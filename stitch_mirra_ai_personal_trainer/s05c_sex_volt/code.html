@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S05c — Sex (split from S05, auto-advance)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      width: 390px;
+      min-height: 844px;
+      overflow-x: hidden;
+    }
+
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Speech bubble tail */
+    .speech-tail::before {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 18px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 8px solid #2a2a2a;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] w-[390px] min-h-[844px] flex flex-col justify-between select-none relative mx-auto pb-8">
+<!-- Top Container: Status Bar + Header + Content -->
+<div class="w-full flex flex-col">
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full h-11 pt-3 px-7 flex justify-between items-center text-[14px] font-semibold tracking-tight text-[#e5e2e1]">
+<span class="font-space">9:41</span>
+<div class="flex items-center space-x-2">
+<!-- Signal -->
+<svg class="w-4 h-3.5 fill-current text-[#e5e2e1]" viewbox="0 0 17 12">
+<rect height="4" rx="0.8" width="2.5" x="0" y="8"></rect>
+<rect height="6.5" rx="0.8" width="2.5" x="4.5" y="5.5"></rect>
+<rect height="9" rx="0.8" width="2.5" x="9" y="3"></rect>
+<rect height="11.5" rx="0.8" width="2.5" x="13.5" y="0.5"></rect>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-3.5 fill-current text-[#e5e2e1]" viewbox="0 0 16 12">
+<path d="M8 2.8C5.2 2.8 2.7 3.9 0.8 5.7L0 4.8C2.1 2.8 5 1.5 8 1.5C11 1.5 13.9 2.8 16 4.8L15.2 5.7C13.3 3.9 10.8 2.8 8 2.8ZM8 6.2C6.2 6.2 4.5 7 3.3 8.3L2.5 7.4C4 5.9 6 5 8 5C10 5 12 5.9 13.5 7.4L12.7 8.3C11.5 7 9.8 6.2 8 6.2ZM8 9.6C7.1 9.6 6.3 10 5.7 10.7L8 13.2L10.3 10.7C9.7 10 8.9 9.6 8 9.6Z"></path>
+</svg>
+<!-- Battery -->
+<div class="w-6 h-3 border border-[#e5e2e1] rounded-sm p-[1px] flex items-center relative">
+<div class="h-full w-full bg-[#e5e2e1] rounded-2xs"></div>
+<div class="absolute -right-1 top-1 w-0.5 h-1 bg-[#e5e2e1] rounded-r-2xs"></div>
+</div>
+</div>
+</div>
+<!-- Quiz Header v3 (48pt row, 8pt below status bar) -->
+<div class="w-full px-5 mt-2 flex flex-col">
+<div class="h-12 flex items-center justify-between">
+<!-- 40pt round back button -->
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] hover:bg-[#353534] active:scale-95 transition-all flex-shrink-0">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- Progress bar container (3 pill segments) -->
+<div class="flex-1 mx-3 flex gap-1 items-center h-1.5">
+<!-- Segment 1: 50% width, 30% fill -->
+<div class="w-1/2 h-1.5 bg-[#353534] rounded-full overflow-hidden relative">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 30%;"></div>
+</div>
+<!-- Segment 2: 25% width, 0% fill -->
+<div class="w-1/4 h-1.5 bg-[#353534] rounded-full overflow-hidden relative">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 0%;"></div>
+</div>
+<!-- Segment 3: 25% width, 0% fill -->
+<div class="w-1/4 h-1.5 bg-[#353534] rounded-full overflow-hidden relative">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 0%;"></div>
+</div>
+</div>
+<!-- Counter 3/20 -->
+<div class="font-space text-[12px] font-semibold text-[#c5c9b0] flex-shrink-0 tracking-tight">
+          3/20
+        </div>
+</div>
+<!-- Segment labels 6pt below the bar -->
+<div class="w-full flex pl-[52px] pr-[38px] mt-1.5">
+<div class="w-1/2 font-space text-[11px] font-bold tracking-[0.08em] text-[#cbf150]">YOU</div>
+<div class="w-1/4 font-space text-[11px] font-bold tracking-[0.08em] text-[#8f937c]">TRAINING</div>
+<div class="w-1/4 font-space text-[11px] font-bold tracking-[0.08em] text-[#8f937c]">PLAN</div>
+</div>
+</div>
+<!-- Volt row (20pt below header) -->
+<div class="px-5 mt-5 flex items-start">
+<!-- Volt Character -->
+<div class="relative flex flex-col items-center flex-shrink-0 w-12">
+<!-- Body: 48pt wide x 60pt tall lime pill -->
+<div class="w-12 h-[60px] bg-[#cbf150] rounded-[24px] relative flex justify-center">
+<!-- Eyes: dark #161e00 vertical capsules, 12% width (5.76px -> ~6px), 22% height (13.2px -> ~13px), 18% width apart (8.64px -> ~9px), center 38% down (22.8px) -->
+<div class="absolute top-[22.8px] -translate-y-1/2 flex items-center" style="gap: 8.6px;">
+<div class="w-[5.8px] h-[13.2px] bg-[#161e00] rounded-full"></div>
+<div class="w-[5.8px] h-[13.2px] bg-[#161e00] rounded-full"></div>
+</div>
+</div>
+<!-- Shadow: 70% width (33.6px), 6pt tall, 6pt below body -->
+<div class="w-[33.6px] h-1.5 bg-[#0e0e0e] rounded-full mt-1.5"></div>
+</div>
+<!-- Speech Bubble (12pt gap to Volt's right, aligns with Volt's top) -->
+<div class="ml-3 relative flex-1 bg-[#2a2a2a] rounded-[20px] px-4 py-3.5 speech-tail">
+<p class="font-space text-[18px] leading-6 font-semibold text-[#e5e2e1] m-0">
+          Your sex, for the math?
+        </p>
+</div>
+</div>
+<!-- Answers (24pt below Volt row, 3 answer rows, 10pt apart) -->
+<div class="px-5 mt-6 flex flex-col gap-2.5">
+<!-- Option 1: Female -->
+<button class="w-full h-[72px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] px-4 flex items-center text-left hover:bg-[#201f1f] active:scale-[0.98] transition-all group">
+<!-- 44pt Circle -->
+<div class="w-11 h-11 rounded-full bg-[#2a2a2a] flex items-center justify-center flex-shrink-0 mr-4 text-[#e5e2e1]">
+<!-- Venus symbol line icon -->
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="9" r="5"></circle>
+<line x1="12" x2="12" y1="14" y2="21"></line>
+<line x1="9" x2="15" y1="18" y2="18"></line>
+</svg>
+</div>
+<!-- Label -->
+<span class="text-[16px] leading-6 font-semibold text-[#e5e2e1] font-space">
+          Female
+        </span>
+</button>
+<!-- Option 2: Male -->
+<button class="w-full h-[72px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] px-4 flex items-center text-left hover:bg-[#201f1f] active:scale-[0.98] transition-all group">
+<!-- 44pt Circle -->
+<div class="w-11 h-11 rounded-full bg-[#2a2a2a] flex items-center justify-center flex-shrink-0 mr-4 text-[#e5e2e1]">
+<!-- Mars symbol line icon -->
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="10" cy="14" r="5"></circle>
+<line x1="19" x2="13.5" y1="5" y2="10.5"></line>
+<polyline points="15 5 19 5 19 9"></polyline>
+</svg>
+</div>
+<!-- Label -->
+<span class="text-[16px] leading-6 font-semibold text-[#e5e2e1] font-space">
+          Male
+        </span>
+</button>
+<!-- Option 3: Prefer not -->
+<button class="w-full h-[72px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] px-4 flex items-center text-left hover:bg-[#201f1f] active:scale-[0.98] transition-all group">
+<!-- 44pt Circle -->
+<div class="w-11 h-11 rounded-full bg-[#2a2a2a] flex items-center justify-center flex-shrink-0 mr-4 text-[#e5e2e1]">
+<!-- Dashed-circle line icon -->
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="7" stroke-dasharray="3.5 3"></circle>
+</svg>
+</div>
+<!-- Label -->
+<span class="text-[16px] leading-6 font-semibold text-[#e5e2e1] font-space">
+          Prefer not
+        </span>
+</button>
+</div>
+</div>
+<!-- Bottom Empty Canvas & Home Indicator -->
+<div class="w-full flex justify-center pb-2 pt-6">
+<div class="w-32 h-1 bg-[#454936] rounded-full"></div>
+</div>
+</body>
+</html>

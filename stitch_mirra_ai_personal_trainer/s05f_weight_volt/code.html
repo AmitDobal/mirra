@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S05f — Weight today (Volt) (Mobile Strict)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #131313;
+      color: #e5e2e1;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-heading {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .label-caps {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] min-h-screen m-0 p-0 flex justify-center">
+<!-- iPhone 390pt Canvas Frame -->
+<main class="w-[390px] min-h-[844px] h-screen max-h-[844px] bg-[#131313] relative flex flex-col justify-between px-5 select-none overflow-hidden">
+<!-- Top Area: Status Bar + Header + Content -->
+<div class="w-full flex flex-col">
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full h-11 pt-3 flex justify-between items-center text-xs font-semibold px-2 text-[#e5e2e1]">
+<span>9:41</span>
+<div class="flex items-center space-x-1.5">
+<!-- Signal Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24">
+<path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L12 22l7.03-4.39C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9zm0 2c3.87 0 7 3.13 7 7 0 1.52-.5 2.93-1.34 4.09L12 19.53l-5.66-3.44C5.5 14.93 5 13.52 5 12c0-3.87 3.13-7 7-7z" style="display:none;"></path>
+<path d="M2 17h3v4H2v-4zm5-4h3v8H7v-8zm5-4h3v12h-3V9zm5-5h3v17h-3V4z"></path>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24">
+<path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4zm0 3.5c3.55 0 6.78 1.41 9.17 3.71L12 18.3 2.83 11.21C5.22 8.91 8.45 7.5 12 7.5z"></path>
+</svg>
+<!-- Battery Icon -->
+<svg class="w-5 h-2.5 fill-current" viewbox="0 0 24 12">
+<rect fill="none" height="10" rx="3" stroke="currentColor" stroke-width="2" width="19" x="1" y="1"></rect>
+<rect fill="currentColor" height="6" rx="1.5" width="13" x="3" y="3"></rect>
+<path d="M21 4h1v4h-1z" fill="currentColor"></path>
+</svg>
+</div>
+</div>
+<!-- Quiz Header v3 (48pt row, 8pt below status bar) -->
+<header class="w-full h-12 mt-2 flex items-center justify-between">
+<!-- 40pt Round Back Button -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] shrink-0 active:scale-95 transition-transform" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Progress Container (Bar + Labels) -->
+<div class="flex-1 ml-3 mr-3 flex flex-col justify-center">
+<!-- 3 Pill Segments Bar (6pt tall, 4pt gap, 50% / 25% / 25%) -->
+<div class="w-full flex items-center space-x-1 h-1.5">
+<!-- Segment 1: YOU (50% width) - 60% fill now -->
+<div class="h-1.5 rounded-full bg-[#353534] overflow-hidden" style="width: 50%;">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 60%;"></div>
+</div>
+<!-- Segment 2: TRAINING (25% width) - 0% fill -->
+<div class="h-1.5 rounded-full bg-[#353534] overflow-hidden" style="width: 25%;">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 0%;"></div>
+</div>
+<!-- Segment 3: PLAN (25% width) - 0% fill -->
+<div class="h-1.5 rounded-full bg-[#353534] overflow-hidden" style="width: 25%;">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 0%;"></div>
+</div>
+</div>
+<!-- Section Labels: 6pt under bar, each under its segment -->
+<div class="w-full flex items-center mt-1.5">
+<span class="label-caps text-[#cbf150]" style="width: 50%;">YOU</span>
+<span class="label-caps text-[#8f937c]" style="width: 25%;">TRAINING</span>
+<span class="label-caps text-[#8f937c]" style="width: 25%;">PLAN</span>
+</div>
+</div>
+<!-- Step Counter 6/20 -->
+<div class="font-heading font-semibold text-xs text-[#c5c9b0] shrink-0">
+          6/20
+        </div>
+</header>
+<!-- Volt Row: 20pt below header, fixed spot -->
+<section class="w-full flex items-start mt-5">
+<!-- Volt Character (Idle State: 48x60pt + shadow) -->
+<div class="relative w-12 shrink-0 flex flex-col items-center">
+<!-- Body Pill (48pt wide x 60pt tall, height = 1.25 * width) -->
+<div class="w-12 h-[60px] bg-[#cbf150] rounded-full relative flex justify-center">
+<!-- Eyes Container: Centered left-right, 38% down from top -->
+<div class="absolute flex items-center justify-between" style="top: 22.8px; width: 17.28px;">
+<!-- Left Eye (12% body width = 5.76px, 22% body height = 13.2px) -->
+<div class="w-[5.76px] h-[13.2px] bg-[#161e00] rounded-full"></div>
+<!-- Right Eye -->
+<div class="w-[5.76px] h-[13.2px] bg-[#161e00] rounded-full"></div>
+</div>
+</div>
+<!-- Ground Shadow Ellipse: 70% width = 33.6px, 6pt tall, 6pt below body -->
+<div class="w-[33.6px] h-1.5 bg-[#0e0e0e] rounded-full mt-1.5"></div>
+</div>
+<!-- Speech Bubble: 12pt gap to right, fill #2a2a2a, radius 20, tail pointing to eyes -->
+<div class="ml-3 relative bg-[#2a2a2a] rounded-[20px] py-3.5 px-4 flex items-center max-w-[290px]">
+<!-- Speech Bubble Triangular Tail aligned with Volt's eye line (~23px from top) -->
+<div class="absolute -left-2 top-[20px] w-0 h-0 border-y-[6px] border-y-transparent border-r-[8px] border-r-[#2a2a2a]"></div>
+<!-- Bubble Text: Space Grotesk headline-sm 18/24 600 on-surface -->
+<p class="font-heading font-semibold text-[18px] leading-6 text-[#e5e2e1] m-0">
+            What do you weigh today?
+          </p>
+</div>
+</section>
+<!-- Answer Section: 32pt below Volt row -->
+<section class="w-full flex flex-col items-center mt-8">
+<!-- Segmented Toggle (140x40pt, track #1c1b1b, 1px #2a2a2a, pill) -->
+<div class="w-[140px] h-10 bg-[#1c1b1b] border border-[#2a2a2a] rounded-full p-1 flex items-center justify-between">
+<!-- Active 'lb' pill (white #e5e2e1, text #131313) -->
+<button class="w-[64px] h-8 bg-[#e5e2e1] text-[#131313] font-heading font-bold text-sm rounded-full flex items-center justify-center" type="button">lb</button>
+<!-- Inactive 'kg' pill -->
+<button class="w-[64px] h-8 text-[#8f937c] font-heading font-medium text-sm rounded-full flex items-center justify-center" type="button">kg</button>
+</div>
+<!-- Weight Display: 32pt below toggle, display-lg 48/52 700 on-surface '158' + headline-md on-surface-variant 'lb' -->
+<div class="flex items-baseline justify-center mt-8">
+<span class="font-heading font-bold text-[48px] leading-[52px] text-[#e5e2e1] tracking-tight">158</span>
+<span class="font-heading font-semibold text-[22px] leading-[28px] text-[#c5c9b0] ml-2">lb</span>
+</div>
+<!-- Horizontal Ruler Card: 24pt below, full width (350pt), 96pt tall, #1c1b1b, radius 24 -->
+<div class="w-full h-24 bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] mt-6 relative flex flex-col justify-end px-3 pb-3 overflow-hidden">
+<!-- Center Indicator: 3pt lime line with small lime triangle on top -->
+<div class="absolute left-1/2 -translate-x-1/2 top-2 bottom-3 flex flex-col items-center z-20 pointer-events-none">
+<!-- Center Indicator Triangle -->
+<div class="w-0 h-0 border-x-[5px] border-x-transparent border-t-[6px] border-t-[#cbf150] mb-0.5"></div>
+<!-- Center Indicator 3pt line -->
+<div class="w-[3px] flex-1 bg-[#cbf150] rounded-full"></div>
+</div>
+<!-- Ruler Labels Row (150, 155, 158 center, 160, 165) -->
+<div class="w-full flex justify-between items-center text-[11px] font-heading font-medium px-4 mb-2 z-10">
+<span class="text-[#8f937c]">150</span>
+<span class="text-[#8f937c]">155</span>
+<span class="text-[#cbf150] font-bold">158</span>
+<span class="text-[#8f937c]">160</span>
+<span class="text-[#8f937c]">165</span>
+</div>
+<!-- Ruler Ticks Grid (Ticks every 8pt, taller every 5th) -->
+<div class="w-full h-8 flex justify-between items-end px-1 z-10">
+<!-- 150 (tall) -->
+<div class="w-[1.5px] h-6 bg-[#8f937c] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<!-- 155 (tall) -->
+<div class="w-[1.5px] h-6 bg-[#8f937c] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<!-- 158 (center highlighted) -->
+<div class="w-[1.5px] h-7 bg-[#cbf150] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<!-- 160 (tall) -->
+<div class="w-[1.5px] h-6 bg-[#8f937c] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<div class="w-[1.5px] h-3 bg-[#454936] rounded-full"></div>
+<!-- 165 (tall) -->
+<div class="w-[1.5px] h-6 bg-[#8f937c] rounded-full"></div>
+</div>
+</div>
+</section>
+</div>
+<!-- Sticky Bottom Section: Next CTA + iOS Home Indicator -->
+<footer class="w-full pb-3 flex flex-col items-center">
+<!-- Sticky CTA Button (16pt above home indicator): full-width lime pill 56pt, label-lg Next in #161e00 -->
+<button class="w-full h-14 bg-[#cbf150] text-[#161e00] font-heading font-semibold text-[15px] rounded-full flex items-center justify-center active:scale-[0.98] transition-transform shadow-none" type="button">
+        Next
+      </button>
+<!-- iOS Home Indicator: 134x5pt, rounded-full, #353534 -->
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full mt-4 mb-1"></div>
+</footer>
+</main>
+</body>
+</html>

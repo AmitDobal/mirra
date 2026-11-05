@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=390, height=844, initial-scale=1.0" name="viewport"/>
+<title>S06g — Which look (physique, auto-advance) (Mobile Strict)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 390px;
+      min-height: 844px;
+      overflow-x: hidden;
+    }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] w-[390px] min-h-[844px] flex flex-col justify-between relative mx-auto select-none">
+<!-- Top Section (Status bar, Quiz header, Volt row, Answers grid) -->
+<div class="w-full flex flex-col">
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full h-11 pt-3 px-7 flex justify-between items-center text-xs font-semibold text-[#e5e2e1]">
+<span class="tracking-tight text-[15px] font-space">9:41</span>
+<div class="flex items-center space-x-1.5">
+<!-- Cellular Icon -->
+<svg class="w-4 h-3.5" fill="currentColor" viewbox="0 0 17 12">
+<path d="M1 9.5h2v2H1v-2zm3.5-3h2v5h-2v-5zm3.5-3h2v8h-2v-8zm3.5-3h2v11h-2v-11z"></path>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-4 h-3.5" fill="currentColor" viewbox="0 0 16 12">
+<path d="M8 2.5a11.96 11.96 0 0 1 6.32 1.8.75.75 0 0 1 .1 1.13l-5.8 5.8a.85.85 0 0 1-1.24 0l-5.8-5.8a.75.75 0 0 1 .1-1.13A11.96 11.96 0 0 1 8 2.5z"></path>
+</svg>
+<!-- Battery Icon -->
+<svg class="w-6 h-3" fill="currentColor" viewbox="0 0 24 12">
+<rect fill="none" height="10" rx="3" stroke="currentColor" stroke-width="1.5" width="19" x="1" y="1"></rect>
+<rect height="7" rx="1.5" width="13" x="2.5" y="2.5"></rect>
+<path d="M21.5 4.5v3" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</div>
+</div>
+<!-- Quiz Header v3 -->
+<div class="w-full px-5 pt-2 flex flex-col">
+<div class="w-full h-12 flex items-center justify-between">
+<!-- 40pt Round Back Button -->
+<button class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform flex-shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- Three separate pill segments progress bar -->
+<div class="flex-1 mx-3 flex items-center space-x-1">
+<!-- Segment 1: YOU (50% width) - 90% filled -->
+<div class="w-1/2 h-1.5 bg-[#353534] rounded-full overflow-hidden">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 90%;"></div>
+</div>
+<!-- Segment 2: TRAINING (25% width) - 0% filled -->
+<div class="w-1/4 h-1.5 bg-[#353534] rounded-full overflow-hidden">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 0%;"></div>
+</div>
+<!-- Segment 3: PLAN (25% width) - 0% filled -->
+<div class="w-1/4 h-1.5 bg-[#353534] rounded-full overflow-hidden">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 0%;"></div>
+</div>
+</div>
+<!-- Counter 9/20 -->
+<span class="font-space text-xs font-semibold text-[#c5c9b0] flex-shrink-0">9/20</span>
+</div>
+<!-- Segment Labels 6pt under bar, each left-aligned under its segment start, >=12pt separation -->
+<div class="w-full pl-[52px] pr-[44px] pt-1.5 flex items-center">
+<!-- Segment 1 (50% wide) -->
+<div class="w-1/2 flex justify-start">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] text-[#cbf150]">YOU</span>
+</div>
+<!-- Segment 2 (25% wide) -->
+<div class="w-1/4 flex justify-start">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] text-[#8f937c]">TRAINING</span>
+</div>
+<!-- Segment 3 (25% wide) -->
+<div class="w-1/4 flex justify-start">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] text-[#8f937c]">PLAN</span>
+</div>
+</div>
+</div>
+<!-- Volt Row (20pt below header, fixed spot) -->
+<div class="w-full px-5 mt-5 flex items-start">
+<!-- Volt Character (48pt wide x 60pt tall + shadow) -->
+<div class="w-12 flex flex-col items-center flex-shrink-0 relative">
+<!-- Body: Lime capsule 48x60 -->
+<div class="w-12 h-[60px] bg-[#cbf150] rounded-full relative overflow-hidden">
+<!-- Eyes: Two dark vertical capsules, 12% width (5.76px), 22% height (13.2px), 18% gap (8.64px), 38% from top (22.8px) -->
+<div class="absolute left-1/2 -translate-x-1/2 top-[22.8px] flex items-center space-x-[8.64px]">
+<div class="w-[5.76px] h-[13.2px] bg-[#161e00] rounded-full"></div>
+<div class="w-[5.76px] h-[13.2px] bg-[#161e00] rounded-full"></div>
+</div>
+</div>
+<!-- Flat ground shadow: 70% width (33.6px) x 6pt tall, 6pt below body -->
+<div class="w-[33.6px] h-[6px] bg-[#0e0e0e] rounded-full mt-[6px]"></div>
+</div>
+<!-- Speech Bubble (radius 20, 12pt gap, tail pointing to Volt's eyes) -->
+<div class="ml-3 flex-1 bg-[#2a2a2a] rounded-[20px] py-3.5 px-4 relative flex items-center">
+<!-- Left triangular tail pointing to Volt's eye height -->
+<div class="absolute -left-2 top-[20px] w-0 h-0 border-y-[6px] border-y-transparent border-r-[8px] border-r-[#2a2a2a]"></div>
+<p class="font-space text-lg font-semibold leading-6 text-[#e5e2e1] m-0">
+          Which look are you after?
+        </p>
+</div>
+</div>
+<!-- Answers (24pt below Volt row: 2-column grid of photo tiles) -->
+<div class="w-full px-5 mt-6 grid grid-cols-2 gap-3">
+<!-- Tile 1: Toned -->
+<div class="h-[150px] bg-[#1c1b1b] rounded-[24px] border border-[#2a2a2a] overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-transform">
+<div class="w-full h-[110px] bg-[#1c1b1b] overflow-hidden flex items-center justify-center">
+<img alt="Toned" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida/AEtjO1W14yVEiWkUe-T4fajQ0JTHCAUn4MEgnJ2oX5HH82Iv_OdiD8kU0OqpXFbGRvgKGiknkyxkg9mJbCZ512DFdjtxS6GYfYlzx10gZOogO4ed9sUzXUO-WQi35kPjFZHImLjszoCHLUEuAxlc5oerDNtTqH7VM6bxxluWWT9dif1KpSd2OeU5Amo3_fvgmoS9fIePtxFuV9tfiQVLCWnqJxexmchGsgPBr78IfkZKPNlpdkeg-ecoatRExPkf"/>
+</div>
+<div class="px-3 pb-2.5">
+<span class="font-space text-base font-semibold text-[#e5e2e1] leading-5">Toned</span>
+</div>
+</div>
+<!-- Tile 2: Lean & cut -->
+<div class="h-[150px] bg-[#1c1b1b] rounded-[24px] border border-[#2a2a2a] overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-transform">
+<div class="w-full h-[110px] bg-[#1c1b1b] overflow-hidden flex items-center justify-center">
+<img alt="Lean &amp; cut" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida/AEtjO1UE9Wa0HzssTOD7-NXjPWSlTUI9wfMsv5IR0UT-Vrsrfm9xIewTP87M8U8fJV9X7Nl7_7I6l2Or4gc5siohnuzv-9CcR_eVJYuZulKBBJIkGpS9wwnsCdqmqcNAvRvbHBHjVnubG3CS15CLbxdiGBr3qU1lnuMSMaPx9gE_nQMSeY3hqom1CtThZDRrg7d-ZUwwkTX1ENPmdMFBHH17htwJ83IYXh6tN3rQxhUQYAqGreYW1XB482ZPZbk"/>
+</div>
+<div class="px-3 pb-2.5">
+<span class="font-space text-base font-semibold text-[#e5e2e1] leading-5">Lean &amp; cut</span>
+</div>
+</div>
+<!-- Tile 3: Athletic -->
+<div class="h-[150px] bg-[#1c1b1b] rounded-[24px] border border-[#2a2a2a] overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-transform">
+<div class="w-full h-[110px] bg-[#1c1b1b] overflow-hidden flex items-center justify-center">
+<img alt="Athletic" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida/AEtjO1VP2oN34Ecngnvrn9Q3v6DMBk3hhEr0JirlbryN0fDVvib4-fulDMzDAliLlqI5mD-Ag4NZPsUiX3kHV_zzjo6xk2A7gqi3kVyHJ12Ceh5-2i1EMOJm-9lr3G-f-GLKZvWrLNxqSRyoi6lHxcs-tL1BMysWVj0iqfecCRWhSlookXRPU0nHXlUouB67I7Xl7MmUbNumx_ZmDf9SItEjpDt1yGKCB6REYlmKO12rfXZo7ewZS_PiU0FuYF2M"/>
+</div>
+<div class="px-3 pb-2.5">
+<span class="font-space text-base font-semibold text-[#e5e2e1] leading-5">Athletic</span>
+</div>
+</div>
+<!-- Tile 4: Strong -->
+<div class="h-[150px] bg-[#1c1b1b] rounded-[24px] border border-[#2a2a2a] overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-transform">
+<div class="w-full h-[110px] bg-[#1c1b1b] overflow-hidden flex items-center justify-center">
+<img alt="Strong" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida/AEtjO1V7DusqjDABja5ZA_RkPuuqWrn7VQK6uK__674E7ASyngiaKt16C_wSiFrW_jM2SZUHUuBcpHXDvtn6tAzi-pTeZyTXwJ0NDe9yws71zSnzITmQWLiGfVEx-xg4WHN9OYK3S8ZytgqJLgHrtF1gjYd11S7YVJbTfTeXhmbOI-aJ8tAuTOijU2r6tUjDTKsvDuEyyCJ7CBZi2abfKMvqnuqcZ4Gjs3ZwN3pxrq7tdnBPwsFVKutc9WYpQ7BW"/>
+</div>
+<div class="px-3 pb-2.5">
+<span class="font-space text-base font-semibold text-[#e5e2e1] leading-5">Strong</span>
+</div>
+</div>
+<!-- Tile 5: Muscular (Spans both columns, photo on left half, label on right) -->
+<div class="col-span-2 h-[150px] bg-[#1c1b1b] rounded-[24px] border border-[#2a2a2a] overflow-hidden flex items-center cursor-pointer active:scale-[0.98] transition-transform">
+<div class="w-1/2 h-full bg-[#1c1b1b] overflow-hidden flex items-center justify-center">
+<img alt="Muscular" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida/AEtjO1WpFOTezjbkkd_t4fHp1dgityHzlYega6Hm8aFzeflwLg40AXW4O6Vfp3wAwx9agOtCWr3AyYp1Pu-Zbc8i6CsgmNZ43jEUjUvoHI0IOSlIY4oo9Gw2eUn_XgjnIPK7elWqk0wp0H3Tq-9_lQaH9mQOwPa6G47nf3DR8YFBd-IMRmF_HxKDbiMnJhCpFb2JZokW03MWPfFuQYOJn3UGUs9ZOgtKY4FZhfugEVnrGLE77owLk1p8uBR1qdIa"/>
+</div>
+<div class="w-1/2 px-4 flex items-center">
+<span class="font-space text-base font-semibold text-[#e5e2e1] leading-5">Muscular</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Skip Footer & iOS Home Indicator -->
+<div class="w-full flex flex-col items-center pb-2 pt-6">
+<!-- Centred text link label-md on-surface-variant Skip, 24pt above home indicator -->
+<a class="font-space text-xs font-semibold text-[#c5c9b0] hover:text-[#e5e2e1] transition-colors mb-6" href="#">Skip</a>
+<!-- iOS Home Indicator -->
+<div class="w-32 h-1 bg-[#353534] rounded-full mb-1"></div>
+</div>
+</body>
+</html>

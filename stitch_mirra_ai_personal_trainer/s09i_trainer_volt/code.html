@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S09i — Coaching voice (Volt)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            outline: '#8f937c',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            'lime-primary': '#cbf150',
+            'on-lime': '#161e00',
+            'lavender-secondary': '#d1beef',
+            'on-lavender': '#21143a',
+          },
+          fontFamily: {
+            headline: ['Space Grotesk', 'sans-serif'],
+            body: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    /* Tail for speech bubble pointing to Volt */
+    .bubble-tail::before {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 20px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 8px solid #2a2a2a;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface flex justify-center min-h-screen">
+<!-- iPhone 390pt container -->
+<div class="w-[390px] min-h-[844px] flex flex-col justify-between px-[20pt] pb-[16pt] pt-0 relative select-none">
+<!-- Top Section (Status Bar, Header, Volt, Grid, Preview) -->
+<div>
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full h-[44pt] flex items-center justify-between pt-[8pt] text-on-surface text-[14px] font-semibold">
+<span>9:41</span>
+<div class="flex items-center space-x-[6px]">
+<svg class="w-[16px] h-[11px]" fill="currentColor" viewbox="0 0 16 11">
+<rect height="3" rx="0.5" width="2.5" x="0" y="8"></rect>
+<rect height="5.5" rx="0.5" width="2.5" x="4.5" y="5.5"></rect>
+<rect height="8" rx="0.5" width="2.5" x="9" y="3"></rect>
+<rect height="11" rx="0.5" width="2.5" x="13.5" y="0"></rect>
+</svg>
+<svg class="w-[15px] h-[11px]" fill="currentColor" viewbox="0 0 15 11">
+<path d="M7.5 3C9.6 3 11.5 3.8 12.9 5.2L14.3 3.8C12.5 2 10.1 1 7.5 1C4.9 1 2.5 2 0.7 3.8L2.1 5.2C3.5 3.8 5.4 3 7.5 3ZM7.5 6.5C8.7 6.5 9.8 7 10.6 7.8L12 6.4C10.8 5.2 9.2 4.5 7.5 4.5C5.8 4.5 4.2 5.2 3 6.4L4.4 7.8C5.2 7 6.3 6.5 7.5 6.5ZM7.5 10C8.1 10 8.5 9.6 8.5 9C8.5 8.4 8.1 8 7.5 8C6.9 8 6.5 8.4 6.5 9C6.5 9.6 6.9 10 7.5 10Z"></path>
+</svg>
+<svg class="w-[24px] h-[11px]" fill="currentColor" viewbox="0 0 24 11">
+<rect fill="none" height="9" rx="2.5" stroke="currentColor" stroke-width="1" width="19" x="1" y="1"></rect>
+<rect height="6" rx="1.5" width="13" x="2.5" y="2.5"></rect>
+<path d="M21.5 4C22.3 4 23 4.7 23 5.5C23 6.3 22.3 7 21.5 7V4Z"></path>
+</svg>
+</div>
+</div>
+<!-- Quiz Header v3 -->
+<div class="mt-[8pt]">
+<!-- 48pt row -->
+<div class="h-[48pt] flex items-center justify-between">
+<!-- Back button: 40pt round, fill #2a2a2a -->
+<button class="w-[40pt] h-[40pt] rounded-full bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<!-- 3-segment Progress Bar: 12pt to right of back button, 12pt before counter -->
+<div class="flex-1 mx-[12pt] flex gap-[4pt] h-[6pt]">
+<!-- Segment 1 (YOU): 50% width, 100% filled -->
+<div class="h-full rounded-full bg-surface-container-highest overflow-hidden" style="width: calc(50% - 2.66px);">
+<div class="h-full bg-lime-primary rounded-full w-full"></div>
+</div>
+<!-- Segment 2 (TRAINING): 25% width, 100% filled -->
+<div class="h-full rounded-full bg-surface-container-highest overflow-hidden" style="width: calc(25% - 2.66px);">
+<div class="h-full bg-lime-primary rounded-full w-full"></div>
+</div>
+<!-- Segment 3 (PLAN): 25% width, 80% filled -->
+<div class="h-full rounded-full bg-surface-container-highest overflow-hidden" style="width: calc(25% - 2.66px);">
+<div class="h-full bg-lime-primary rounded-full w-[80%]"></div>
+</div>
+</div>
+<!-- Counter 19/20 -->
+<div class="text-[12px] leading-[16px] font-semibold text-on-surface-variant font-space">
+            19/20
+          </div>
+</div>
+<!-- 3 tiny caps labels under the bar (6pt under bar) -->
+<div class="flex items-center text-[11px] font-bold tracking-[0.08em] font-space pl-[52pt] pr-[40pt] mt-[-6pt]">
+<div class="text-outline text-left" style="width: calc(50% - 2.66px);">YOU</div>
+<div class="text-outline text-left pl-[4pt]" style="width: calc(25% - 2.66px);">TRAINING</div>
+<div class="text-lime-primary text-left pl-[4pt]" style="width: calc(25% - 2.66px);">PLAN</div>
+</div>
+</div>
+<!-- Volt row (20pt below header) -->
+<div class="mt-[20pt] flex items-start">
+<!-- Volt: 48pt wide × 60pt tall (idle vector capsule) -->
+<div class="w-[48pt] flex flex-col items-center flex-shrink-0">
+<svg fill="none" height="60" viewbox="0 0 48 60" width="48">
+<!-- Body: lime capsule (width 48, height 60, rx 24) -->
+<rect fill="#cbf150" height="60" rx="24" width="48"></rect>
+<!-- Eyes: dark #161e00 capsules. Width: 12% = 5.76, Height: 22% = 13.2, Spacing: 18% = 8.64, Centers: 38% down = 22.8 -->
+<!-- Left eye center at x = 19.68, y = 22.8 -> x = 16.8, y = 16.2 -->
+<rect fill="#161e00" height="13.2" rx="2.88" width="5.76" x="16.8" y="16.2"></rect>
+<!-- Right eye center at x = 28.32, y = 22.8 -> x = 25.44, y = 16.2 -->
+<rect fill="#161e00" height="13.2" rx="2.88" width="5.76" x="25.44" y="16.2"></rect>
+</svg>
+<!-- Shadow: #0e0e0e ellipse, 70% width = 33.6pt, 6pt tall, 6pt below body -->
+<div class="mt-[6pt]">
+<svg fill="none" height="6" viewbox="0 0 34 6" width="34">
+<ellipse cx="17" cy="3" fill="#0e0e0e" rx="17" ry="3"></ellipse>
+</svg>
+</div>
+</div>
+<!-- Speech bubble: 12pt gap to right, fill #2a2a2a, radius 20, p: 14pt v / 16pt h -->
+<div class="ml-[12pt] flex-1 bg-surface-container-high rounded-[20px] px-[16pt] py-[14pt] relative bubble-tail">
+<div class="text-[18px] leading-[24px] font-semibold text-on-surface font-space">
+            How should I talk to you?
+          </div>
+</div>
+</div>
+<!-- Answers Grid (24pt below Volt row): 3-column × 2-row, 10pt gutter, each 132pt tall -->
+<div class="mt-[24pt] grid grid-cols-3 gap-[10pt]">
+<!-- 1. Drill Sergeant -->
+<div class="h-[132pt] bg-surface-container-low rounded-[24px] border border-surface-container-high flex flex-col items-center pt-[14pt] px-[6pt] cursor-pointer">
+<div class="w-[64pt] h-[64pt] rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Drill Sergeant" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1UrJrcDf8J4UZxyQFQPvOJ-XDaeIWkqtWWTHCQfIJIyD023QUmy95GQuBR8cCN25I4CXcEZoTTEJjh65PyeRf0-vljbcp0gHSUUsI4VgUjFsREIQWiNJe7A2sQquxUEQzv5jIYONlySynz6MDj85NAhUvdsD6q-16gUH9tZuw9sI4IEf_44QxFd43EqpPVbr_KgxaaannDHQMm4Fa341IdaBLGze1Xf_9Vf9IuG0-JC6DuF_p4zxOxiq9Q"/>
+</div>
+<div class="mt-[10pt] text-[14px] leading-[18px] font-semibold text-on-surface font-space text-center">
+            Drill Sergeant
+          </div>
+</div>
+<!-- 2. Sweet Spot -->
+<div class="h-[132pt] bg-surface-container-low rounded-[24px] border border-surface-container-high flex flex-col items-center pt-[14pt] px-[6pt] cursor-pointer">
+<div class="w-[64pt] h-[64pt] rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Sweet Spot" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VATHVLlFyJFwrIlIZu72ObIR5LJTgvr9ZKv3vQc2mzPr4FJWPS9q4QABsmkNffrTJDP_HqVW_aP0Of57ntDP1dye4yVhMZRxVCHC_FpYPWZNbNdjozzXqUJKujm5f8AvvYzN8LKLEpSku5T_LdqiV1urPEJxJ_67b7oZdh50QP7sTgqJVh0Tw83DStdT8MvwukHRZOdsULCKPFLwc3gCEKJ2JmN-CpH84z2Y5bkFjxZc2UGX5VhxPY1nim"/>
+</div>
+<div class="mt-[10pt] text-[14px] leading-[18px] font-semibold text-on-surface font-space text-center">
+            Sweet Spot
+          </div>
+</div>
+<!-- 3. Side-Eye -->
+<div class="h-[132pt] bg-surface-container-low rounded-[24px] border border-surface-container-high flex flex-col items-center pt-[14pt] px-[6pt] cursor-pointer">
+<div class="w-[64pt] h-[64pt] rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Side-Eye" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1WvdEjX2b65xadj64yGoeQVwERR7_PXLNQC5y80lEIkyesXOfYC2zwmgk5IKwg-czFXosbtPFcck5dUYG6PohZqgA7NzFqFjEudowxUqqjh_HljH5Tk15d4Qkqm6nHiKCijq9nRMa8xMvq8HmxFOmMU-CJUz14SzYjnSTfW_ZGRYxRtZnPuaSL61LYSCQU_7TxUxYNTgzIYhcVdjMA1vE5yPYBA--POp7DMuEFE7WL31NZBZYvaulfkRDQ"/>
+</div>
+<div class="mt-[10pt] text-[14px] leading-[18px] font-semibold text-on-surface font-space text-center">
+            Side-Eye
+          </div>
+</div>
+<!-- 4. Spark (Selected: fill #2a2a2a, 2px lime border) -->
+<div class="h-[132pt] bg-surface-container-high rounded-[24px] border-2 border-lime-primary flex flex-col items-center pt-[14pt] px-[6pt] cursor-pointer">
+<div class="w-[64pt] h-[64pt] rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Spark" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1XlPeGiXAUmiBdt44O7K8JVkeRDsN1vv3Xz0Dy0f6Ex5VZtFJaPB94tJHPp-zz-1ukbK-oiRWgTnNjEDA1X4h-BHX83qPIOYqsCppIcjlJByKRCEVTmRT7veDlwPTfDnnw3bOW8--mNdYuU5fYSTDWIXKjYnvDO-6NS-8UQHpLmdKPtj84S3-lHk8SDV05qyGNcLM1cSNhtuvxpFAU4oDq84zROHNmw-FENPq9Pghztau0Yk3cSgKfYHbjC"/>
+</div>
+<div class="mt-[10pt] text-[14px] leading-[18px] font-semibold text-on-surface font-space text-center">
+            Spark
+          </div>
+</div>
+<!-- 5. Steady -->
+<div class="h-[132pt] bg-surface-container-low rounded-[24px] border border-surface-container-high flex flex-col items-center pt-[14pt] px-[6pt] cursor-pointer">
+<div class="w-[64pt] h-[64pt] rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Steady" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1WbKehc6Yz2if28sgz0bvSwC1ANsCaN9TA7wnO4338EnugGm4_wFL5MTXBWn6hT7e3kt8UHnboGDZ_3-LqdaDmDw9cgxjWz91N8E7MH-M8MkoPV_o_MG_wAWmgRN15bX2_l6DY-Sj4CAjY6L1b96o7u3iBhX0DSysmFwB-MZhjm_Fg9-5noRZ1Z_4D1M8ljltLf9Y5gN75aGUEbKobyhpFMQrZ7fG888uKtlvw_atwHShzyqaqH71sXywE3"/>
+</div>
+<div class="mt-[10pt] text-[14px] leading-[18px] font-semibold text-on-surface font-space text-center">
+            Steady
+          </div>
+</div>
+<!-- 6. Rival -->
+<div class="h-[132pt] bg-surface-container-low rounded-[24px] border border-surface-container-high flex flex-col items-center pt-[14pt] px-[6pt] cursor-pointer">
+<div class="w-[64pt] h-[64pt] rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Rival" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1Xx-7foNTTXn-QE5f4tx3KaQ2tG2jYol4G1e1bE3B2yia4zAj_Z-5cTrt9EjFdxabKX5-SYU_p-2egBilZP94IbJnSrwyT5vNggZJ6Ccd82TXKNykqZfctARrIvUwBvPBsF2z5J8-ZtUY-wwwLRkg_bPzFBC7_TDqa0pftYlEv_s358kogPdWIaYm7C8Lv0LokFN9hp_q6a3LeXvWWBmsUCZoWV9oGuMAwRPeEvs524cKyPssoCb-HXAyBc"/>
+</div>
+<div class="mt-[10pt] text-[14px] leading-[18px] font-semibold text-on-surface font-space text-center">
+            Rival
+          </div>
+</div>
+</div>
+<!-- Preview Strip (16pt below grid): full-width 56pt, #1c1b1b, pill, 1px #2a2a2a -->
+<div class="mt-[16pt] w-full h-[56pt] bg-surface-container-low rounded-full border border-surface-container-high px-[10pt] flex items-center">
+<!-- 36pt lime circle with #161e00 play icon -->
+<div class="w-[36pt] h-[36pt] rounded-full bg-lime-primary flex items-center justify-center flex-shrink-0 text-on-lime">
+<span class="material-symbols-outlined text-[20px] ml-[2px]">play_arrow</span>
+</div>
+<!-- body-md on-surface "Plot twist: that was the warm-up." -->
+<div class="ml-[12pt] text-[14px] leading-[20px] text-on-surface">
+          Plot twist: that was the warm-up.
+        </div>
+</div>
+</div>
+<!-- Sticky Footer (Next Button + iOS Home Indicator) -->
+<div class="w-full pt-[20pt] pb-[8pt] flex flex-col items-center">
+<!-- Full-width lime #cbf150 pill 56pt, label-lg Next in #161e00 -->
+<button class="w-full h-[56pt] rounded-full bg-lime-primary text-on-lime font-space text-[14px] leading-[18px] font-semibold flex items-center justify-center">
+        Next
+      </button>
+<!-- iOS Home Indicator -->
+<div class="w-[134px] h-[5px] bg-surface-container-highest rounded-full mt-[24pt]"></div>
+</div>
+</div>
+</body>
+</html>

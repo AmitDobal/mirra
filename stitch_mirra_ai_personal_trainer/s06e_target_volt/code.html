@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S06e — Goal weight (Volt)</title>
+<!-- Tailwind CSS CDN with forms and container queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              DEFAULT: '#131313',
+              lowest: '#0e0e0e',
+              low: '#1c1b1b',
+              container: '#201f1f',
+              high: '#2a2a2a',
+              highest: '#353534',
+            },
+            outline: {
+              DEFAULT: '#8f937c',
+              variant: '#454936',
+            },
+            'on-surface': {
+              DEFAULT: '#e5e2e1',
+              variant: '#c5c9b0',
+            },
+            primary: {
+              fixed: '#cbf150',
+              on: '#161e00',
+            },
+            secondary: '#d1beef',
+          }
+        }
+      }
+    };
+  </script>
+<style data-purpose="layout-and-reset">
+    /* Lock layout strictly to 390px mobile viewport */
+    body {
+      background-color: #000000;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    #mobile-canvas {
+      width: 390px;
+      height: 844px;
+      position: relative;
+      overflow: hidden;
+      background-color: #131313;
+      user-select: none;
+    }
+  </style>
+<style data-purpose="speech-bubble-tail">
+    /* Tail for speech bubble pointing to Volt's eye height */
+    .bubble-tail::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: -6px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 7px solid #2a2a2a;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased text-[#e5e2e1]">
+<!-- Mobile Canvas Frame: 390px wide -->
+<main class="flex flex-col justify-between" id="mobile-canvas">
+<!-- Top Container: Status Bar, Header, Volt, Answer Area -->
+<div class="w-full flex flex-col">
+<!-- BEGIN: StatusBar -->
+<section class="w-full h-11 pt-3 px-7 flex items-center justify-between z-20" data-purpose="ios-status-bar">
+<!-- Time -->
+<span class="text-[15px] font-semibold tracking-tight text-[#e5e2e1] font-display">9:41</span>
+<!-- Status Icons -->
+<div class="flex items-center space-x-1.5 text-[#e5e2e1]">
+<!-- Cellular signal -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 17 12">
+<rect height="4" rx="0.5" width="2.5" x="0" y="8"></rect>
+<rect height="6.5" rx="0.5" width="2.5" x="4" y="5.5"></rect>
+<rect height="9" rx="0.5" width="2.5" x="8" y="3"></rect>
+<rect height="11.5" rx="0.5" width="2.5" x="12" y="0.5"></rect>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm-4.24-4.24a6 6 0 0 1 8.48 0 .75.75 0 1 1-1.06 1.06 4.5 4.5 0 0 0-6.36 0 .75.75 0 0 1-1.06-1.06zm-2.83-2.83a10 10 0 0 1 14.14 0 .75.75 0 1 1-1.06 1.06 8.5 8.5 0 0 0-12.02 0 .75.75 0 0 1-1.06-1.06z"></path>
+</svg>
+<!-- Battery -->
+<div class="w-[22px] h-[11px] rounded-[3px] border border-[#e5e2e1] p-0.5 flex items-center relative ml-0.5">
+<div class="h-full w-full bg-[#e5e2e1] rounded-[1px]"></div>
+<div class="absolute -right-1 top-1 w-0.5 h-1 bg-[#e5e2e1] rounded-r-sm"></div>
+</div>
+</div>
+</section>
+<!-- END: StatusBar -->
+<!-- BEGIN: QuizHeader -->
+<header class="mt-2 px-5 w-full flex flex-col" data-purpose="quiz-header-v3">
+<!-- Row: Back button, Progress tracks, Step counter -->
+<div class="h-12 flex items-center w-full">
+<!-- Back Button -->
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center flex-shrink-0" type="button">
+<svg class="w-4 h-4 text-[#e5e2e1]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M15 18l-6-6 6-6"></path>
+</svg>
+</button>
+<!-- 3-Segment Progress Bar -->
+<div class="ml-3 flex-1 flex items-center space-x-1">
+<!-- Segment 1 (50% ratio): 70% filled -->
+<div class="flex-[2] h-1.5 bg-[#353534] rounded-full overflow-hidden">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 70%;"></div>
+</div>
+<!-- Segment 2 (25% ratio): 0% filled -->
+<div class="flex-[1] h-1.5 bg-[#353534] rounded-full"></div>
+<!-- Segment 3 (25% ratio): 0% filled -->
+<div class="flex-[1] h-1.5 bg-[#353534] rounded-full"></div>
+</div>
+<!-- Step Counter -->
+<div class="ml-3 flex-shrink-0">
+<span class="font-display text-xs font-semibold text-[#c5c9b0]">7/20</span>
+</div>
+</div>
+<!-- Progress Labels -->
+<div class="mt-1.5 flex items-center text-[11px] font-bold tracking-[0.08em] font-display">
+<div class="w-10 flex-shrink-0 mr-3"></div> <!-- Offset matching back button -->
+<div class="flex-1 flex items-center">
+<!-- Aligned with Segment 1 -->
+<div class="flex-[2]">
+<span class="text-[#cbf150]">YOU</span>
+</div>
+<!-- Aligned with Segment 2 -->
+<div class="flex-[1] pl-1">
+<span class="text-[#8f937c]">TRAINING</span>
+</div>
+<!-- Aligned with Segment 3 -->
+<div class="flex-[1] pl-2">
+<span class="text-[#8f937c]">PLAN</span>
+</div>
+</div>
+<div class="w-[28px] flex-shrink-0 ml-3"></div> <!-- Offset matching step counter -->
+</div>
+</header>
+<!-- END: QuizHeader -->
+<!-- BEGIN: MascotAndSpeechRow -->
+<section class="mt-5 px-5 flex items-start" data-purpose="volt-row">
+<!-- Volt Mascot Container -->
+<div class="relative w-12 flex flex-col items-center flex-shrink-0">
+<!-- Mascot Body -->
+<div class="w-12 h-[60px] bg-[#cbf150] rounded-full relative z-10 flex justify-center">
+<!-- Left Eye -->
+<div class="w-1.5 h-[13px] bg-[#161e00] rounded-full absolute top-[17px] left-[15px]"></div>
+<!-- Right Eye -->
+<div class="w-1.5 h-[13px] bg-[#161e00] rounded-full absolute top-[17px] right-[15px]"></div>
+</div>
+<!-- Mascot Ground Shadow -->
+<div class="w-[34px] h-1.5 bg-[#0e0e0e] rounded-full mt-1.5 z-0"></div>
+</div>
+<!-- Speech Bubble -->
+<div class="ml-3 relative bg-[#2a2a2a] rounded-[20px] py-3.5 px-4 bubble-tail flex items-center">
+<h2 class="text-[18px] font-semibold text-[#e5e2e1] leading-snug">Goal weight?</h2>
+</div>
+</section>
+<!-- END: MascotAndSpeechRow -->
+<!-- BEGIN: AnswerArea -->
+<section class="mt-10 flex flex-col items-center" data-purpose="weight-selection-area">
+<!-- Primary Value Display -->
+<div class="flex items-baseline justify-center">
+<span class="font-display text-[48px] font-bold text-[#e5e2e1] tracking-tight leading-none">145</span>
+<span class="font-display text-[22px] font-semibold text-[#c5c9b0] ml-1.5 leading-none">lb</span>
+</div>
+<!-- Difference Badge -->
+<div class="mt-2.5">
+<div class="bg-[#cbf150]/15 border border-[#cbf150] rounded-full px-3 py-1 flex items-center justify-center">
+<span class="font-display text-xs font-semibold text-[#cbf150] leading-none">−13 lb</span>
+</div>
+</div>
+<!-- Horizontal Ruler Component Card -->
+<div class="w-[350px] h-24 mx-5 mt-6 bg-[#1c1b1b] rounded-[24px] border border-[#2a2a2a] relative overflow-hidden flex items-center justify-center">
+<!-- Ruler Scales / Ticks Background SVG -->
+<svg class="absolute inset-0 w-full h-full" fill="none" preserveaspectratio="none" viewbox="0 0 350 96">
+<!-- Numbers on Ruler (Aligned above tall tick marks) -->
+<!-- 135: x=75, 140: x=125, 145 (Center): x=175, 150: x=225, 155: x=275 -->
+<text fill="#8f937c" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="75" y="32">135</text>
+<text fill="#8f937c" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="125" y="32">140</text>
+<text fill="#cbf150" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="175" y="32">145</text>
+<text fill="#8f937c" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="225" y="32">150</text>
+<text fill="#8f937c" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="275" y="32">155</text>
+<!-- Ticks group (Thin ticks: 10px high, Tall ticks: 20px high) -->
+<g stroke="#454936" stroke-linecap="round" stroke-width="2">
+<!-- 130 mark (offside) -->
+<line x1="25" x2="25" y1="42" y2="62"></line>
+<line x1="35" x2="35" y1="47" y2="57"></line>
+<line x1="45" x2="45" y1="47" y2="57"></line>
+<line x1="55" x2="55" y1="47" y2="57"></line>
+<line x1="65" x2="65" y1="47" y2="57"></line>
+<!-- 135 mark -->
+<line x1="75" x2="75" y1="42" y2="62"></line>
+<line x1="85" x2="85" y1="47" y2="57"></line>
+<line x1="95" x2="95" y1="47" y2="57"></line>
+<line x1="105" x2="105" y1="47" y2="57"></line>
+<line x1="115" x2="115" y1="47" y2="57"></line>
+<!-- 140 mark -->
+<line x1="125" x2="125" y1="42" y2="62"></line>
+<line x1="135" x2="135" y1="47" y2="57"></line>
+<line x1="145" x2="145" y1="47" y2="57"></line>
+<line x1="155" x2="155" y1="47" y2="57"></line>
+<line x1="165" x2="165" y1="47" y2="57"></line>
+<!-- 145 mark (under center indicator) -->
+<line x1="175" x2="175" y1="42" y2="62"></line>
+<line x1="185" x2="185" y1="47" y2="57"></line>
+<line x1="195" x2="195" y1="47" y2="57"></line>
+<line x1="205" x2="205" y1="47" y2="57"></line>
+<line x1="215" x2="215" y1="47" y2="57"></line>
+<!-- 150 mark -->
+<line x1="225" x2="225" y1="42" y2="62"></line>
+<line x1="235" x2="235" y1="47" y2="57"></line>
+<line x1="245" x2="245" y1="47" y2="57"></line>
+<line x1="255" x2="255" y1="47" y2="57"></line>
+<line x1="265" x2="265" y1="47" y2="57"></line>
+<!-- 155 mark -->
+<line x1="275" x2="275" y1="42" y2="62"></line>
+<line x1="285" x2="285" y1="47" y2="57"></line>
+<line x1="295" x2="295" y1="47" y2="57"></line>
+<line x1="305" x2="305" y1="47" y2="57"></line>
+<line x1="315" x2="315" y1="47" y2="57"></line>
+<!-- 160 mark (offside) -->
+<line x1="325" x2="325" y1="42" y2="62"></line>
+</g>
+<!-- Current Weight Indicator Dot (158 lb = ~40px right of center, x=215) -->
+<circle cx="215" cy="52" fill="#8f937c" r="3"></circle>
+</svg>
+<!-- Center Indicator: 3px Lime vertical needle spanning height with small down triangle -->
+<div class="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 flex flex-col items-center pointer-events-none z-10">
+<!-- Downward triangle arrow -->
+<div class="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[5px] border-t-[#cbf150]"></div>
+<!-- Vertical Line -->
+<div class="w-[3px] h-full bg-[#cbf150] rounded-full"></div>
+</div>
+</div>
+</section>
+<!-- END: AnswerArea -->
+</div>
+<!-- BEGIN: StickyFooter -->
+<footer class="w-full px-5 pb-2 flex flex-col items-center" data-purpose="actions-footer">
+<!-- Next Button -->
+<button class="w-full h-14 bg-[#cbf150] rounded-full flex items-center justify-center font-sans font-bold text-[15px] text-[#161e00] active:scale-[0.99] transition-transform" type="button">
+        Next
+      </button>
+<!-- Skip Button Link -->
+<button class="mt-3 py-1.5 text-[13px] font-medium text-[#c5c9b0] active:opacity-75 transition-opacity" type="button">
+        Skip
+      </button>
+<!-- iOS Home Indicator -->
+<div class="mt-2 mb-2 w-[134px] h-[5px] bg-[#353534] rounded-full"></div>
+</footer>
+<!-- END: StickyFooter -->
+</main>
+</body></html>

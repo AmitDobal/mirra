@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S14c — Save your plan</title>
+<!-- Load Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration for Design Tokens -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            outline: '#8f937c',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            'primary-fixed': '#cbf150',
+            'on-primary-fixed': '#161e00',
+            'secondary': '#d1beef',
+            'on-secondary': '#21143a',
+          },
+          fontFamily: {
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Layout Styles -->
+<style data-purpose="layout">
+    body {
+      background-color: #000000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+    .iphone-screen {
+      width: 390px;
+      height: 844px;
+      background-color: #131313;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+<!-- Volt Character & Speech Tail Styles -->
+<style data-purpose="volt-and-bubble">
+    .bubble-tail {
+      position: absolute;
+      left: -8px;
+      top: 18px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 8px solid #2a2a2a;
+    }
+  </style>
+</head>
+<body>
+<!-- BEGIN: PhoneContainer -->
+<div class="iphone-screen text-on-surface font-body select-none">
+<!-- BEGIN: StatusBar -->
+<header class="w-full h-11 pt-3 px-7 flex justify-between items-center text-on-surface z-10" data-purpose="ios-status-bar">
+<!-- Time -->
+<span class="font-headline font-bold text-sm tracking-tight">9:41</span>
+<!-- Native iOS Status Icons -->
+<div class="flex items-center space-x-1.5">
+<!-- Signal strength icon -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 17 12">
+<path d="M1 11h2.5V8.5H1V11zm4.5 0h2.5V6H5.5v5zm4.5 0h2.5V3.5H10V11zm4.5 0H17V1h-2.5v10z"></path>
+</svg>
+<!-- Wifi icon -->
+<svg class="w-3.5 h-3 fill-current" viewbox="0 0 16 12">
+<path d="M8 2.8c2.8 0 5.4 1.1 7.3 2.9l-1.3 1.3C12.4 5.5 10.3 4.6 8 4.6s-4.4.9-6 2.4L.7 5.7C2.6 3.9 5.2 2.8 8 2.8zm0 3.7c1.8 0 3.4.7 4.7 1.9l-1.4 1.4C10.4 9 9.3 8.3 8 8.3s-2.4.7-3.3 1.5L3.3 8.4c1.3-1.2 2.9-1.9 4.7-1.9zm0 3.7c.9 0 1.6.7 1.6 1.6 0 .9-.7 1.6-1.6 1.6-.9 0-1.6-.7-1.6-1.6 0-.9.7-1.6 1.6-1.6z"></path>
+</svg>
+<!-- Battery icon -->
+<div class="w-5 h-2.5 border border-on-surface rounded-sm p-0.5 flex items-center">
+<div class="h-full w-full bg-on-surface rounded-2xs"></div>
+</div>
+</div>
+</header>
+<!-- END: StatusBar -->
+<!-- BEGIN: HeaderRow -->
+<!-- 48pt row 8pt below the status bar: 40pt round back button at left -->
+<div class="px-5 mt-2 h-12 flex items-center" data-purpose="navigation-header">
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center focus:outline-none">
+<svg class="w-5 h-5 text-on-surface" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- END: HeaderRow -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 px-5 flex flex-col">
+<!-- BEGIN: VoltRow -->
+<!-- 20pt below the header: Volt at 48pt x 60pt + shadow, 12pt gap to speech bubble -->
+<section class="mt-5 flex items-start gap-3" data-purpose="volt-speech-row">
+<!-- Volt character container -->
+<div class="flex flex-col items-center flex-shrink-0" style="width: 48px;">
+<!-- Volt Body: 48pt wide x 60pt tall capsule (1.25 height/width ratio) -->
+<div class="relative bg-primary-fixed rounded-full overflow-hidden" style="width: 48px; height: 60px;">
+<!-- Eyes container: centered left-right, centers 38% down (top: 16.2px) -->
+<div class="absolute left-1/2 -translate-x-1/2 flex justify-between" style="top: 16.2px; width: 20px;">
+<!-- Left Eye: 5.76px (12%) wide, 13.2px (22%) tall capsule -->
+<div class="bg-on-primary-fixed rounded-full" style="width: 5.76px; height: 13.2px;"></div>
+<!-- Right Eye: 5.76px (12%) wide, 13.2px (22%) tall capsule -->
+<div class="bg-on-primary-fixed rounded-full" style="width: 5.76px; height: 13.2px;"></div>
+</div>
+</div>
+<!-- Volt Shadow: 70% width (33.6px), 6pt tall ellipse, 6pt below body -->
+<div class="bg-surface-container-lowest rounded-full" style="width: 33.6px; height: 6px; margin-top: 6px;"></div>
+</div>
+<!-- Speech Bubble: fill #2a2a2a, radius 20, py-14px px-16px, tail pointing to Volt's eyes -->
+<div class="relative bg-surface-container-high rounded-[20px] px-4 py-3.5 flex-1" style="max-width: calc(390px - 40px - 48px - 12px);">
+<div class="bubble-tail"></div>
+<span class="font-headline font-semibold text-[18px] leading-[24px] text-on-surface block">
+            Save your plan?
+          </span>
+</div>
+</section>
+<!-- END: VoltRow -->
+<!-- BEGIN: PlanSummaryCard -->
+<!-- 24pt below Volt row: full width, 88pt, #1c1b1b, radius 24, 1px #2a2a2a, 20pt padding -->
+<section class="mt-6 w-full h-[88px] bg-surface-container-low border border-surface-container-high rounded-[24px] p-5 flex items-center justify-between" data-purpose="current-plan-card">
+<div class="flex flex-col justify-center">
+<span class="font-headline font-bold text-[11px] leading-tight tracking-[0.08em] text-outline uppercase">
+            YOUR PLAN
+          </span>
+<span class="font-headline font-semibold text-[18px] leading-[24px] text-on-surface mt-1">
+            Lose fat · 4 days
+          </span>
+</div>
+<!-- Checkmark indicator: 40pt lime circle with #161e00 checkmark -->
+<div aria-hidden="true" class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center flex-shrink-0">
+<svg class="w-5 h-5 text-on-primary-fixed" fill="none" stroke="currentColor" stroke-width="3" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</section>
+<!-- END: PlanSummaryCard -->
+</main>
+<!-- END: MainContent -->
+<!-- BEGIN: StickyFooter -->
+<!-- Footer: sticky, 16pt above home indicator, 12pt gaps -->
+<footer class="px-5 mb-4 flex flex-col gap-3" data-purpose="sign-in-footer">
+<!-- Apple Sign-In Button: 56pt high, white pill -->
+<button aria-label="Continue with Apple" class="w-full h-14 bg-on-surface rounded-full flex items-center justify-center gap-2 focus:outline-none">
+<svg class="w-5 h-5 fill-surface" viewbox="0 0 170 170">
+<path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.08-7.7-7.97-12.04-14.68-6.19-9.61-11.05-20.69-14.58-33.24-3.53-12.56-5.3-24.16-5.3-34.8 0-14.07 3.59-25.75 10.77-35.03 7.18-9.29 16.34-14.01 27.48-14.18 5.79 0 12.01 1.63 18.66 4.88 6.65 3.25 10.85 4.93 12.6 5.04 1.41 0 5.86-1.78 13.34-5.33 7.48-3.56 14.1-5.11 19.86-4.66 14.77 1.15 26.29 6.78 34.56 16.89-13.06 7.9-19.46 18.64-19.2 32.22.25 10.66 4.34 19.55 12.28 26.66 7.93 7.12 17.3 11.24 28.11 12.37-2.3 7.21-5.34 14.6-9.13 22.18zm-29.43-123.6c0 7.74-2.83 15.05-8.5 21.94-6.85 8.16-15.19 12.87-25.01 14.13-.25-1.52-.37-2.92-.37-4.19 0-7.39 3.03-14.88 9.09-22.47 3.03-3.8 6.78-6.89 11.25-9.27 4.47-2.37 8.97-3.75 13.5-4.14.04 1.34.04 2.65.04 3.93z"></path>
+</svg>
+<span class="font-headline font-semibold text-[14px] leading-[18px] text-surface">
+          Continue with Apple
+        </span>
+</button>
+<!-- Google Sign-In Button: 56pt high, #2a2a2a pill with 1px #454936 border -->
+<button aria-label="Continue with Google" class="w-full h-14 bg-surface-container-high border border-outline-variant rounded-full flex items-center justify-center gap-2 focus:outline-none">
+<!-- Monochrome G Glyph in on-surface -->
+<svg class="w-4 h-4 fill-on-surface" viewbox="0 0 24 24">
+<path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.067 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"></path>
+</svg>
+<span class="font-headline font-semibold text-[14px] leading-[18px] text-on-surface">
+          Continue with Google
+        </span>
+</button>
+<!-- Legal text: centred body-sm #8f937c -->
+<p class="font-body text-[12px] leading-[16px] text-outline text-center mt-1">
+        By continuing you agree to Terms and Privacy.
+      </p>
+</footer>
+<!-- END: StickyFooter -->
+<!-- BEGIN: HomeIndicator -->
+<!-- Home indicator at bottom (16pt gap from footer) -->
+<div class="w-full h-8 flex justify-center items-start flex-shrink-0" data-purpose="home-indicator-area">
+<div class="w-32 h-1 bg-surface-container-highest rounded-full"></div>
+</div>
+<!-- END: HomeIndicator -->
+</div>
+<!-- END: PhoneContainer -->
+</body></html>

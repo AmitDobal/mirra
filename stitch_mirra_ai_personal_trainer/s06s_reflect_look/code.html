@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S06s — Give-back: your focus (Volt)</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Custom Typography & Specific Design System Styles -->
+<style data-purpose="typography">
+    .font-headline {
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+<style data-purpose="layout">
+    body {
+      background-color: #000000;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Mobile Screen Constraint: exactly 390px */
+    .mobile-frame {
+      width: 390px;
+      height: 844px;
+      background-color: #131313;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+</head>
+<body>
+<!-- BEGIN: iPhone Container -->
+<main class="mobile-frame" data-purpose="iphone-screen">
+<!-- BEGIN: iOS Status Bar -->
+<header class="w-full h-11 px-8 pt-3 flex justify-between items-center text-[#e5e2e1] z-20" data-purpose="ios-status-bar">
+<!-- Time -->
+<span class="text-[15px] font-semibold tracking-tight">9:41</span>
+<!-- Native Status Icons -->
+<div class="flex items-center space-x-2">
+<!-- Cellular Signal -->
+<svg class="w-4 h-3 fill-current" viewbox="0 0 17 11">
+<rect height="3" rx="0.5" width="2.5" x="0" y="8"></rect>
+<rect height="5.5" rx="0.5" width="2.5" x="4.5" y="5.5"></rect>
+<rect height="8" rx="0.5" width="2.5" x="9" y="3"></rect>
+<rect height="10.5" rx="0.5" width="2.5" x="13.5" y="0.5"></rect>
+</svg>
+<!-- Wi-Fi -->
+<svg class="w-4 h-3 fill-current" viewbox="0 0 16 12">
+<path d="M8 2.5C10.8 2.5 13.3 3.7 15 5.5L16 4.3C14 2.2 11.2 1 8 1C4.8 1 2 2.2 0 4.3L1 5.5C2.7 3.7 5.2 2.5 8 2.5ZM8 6.5C9.8 6.5 11.5 7.3 12.6 8.6L13.8 7.4C12.3 5.7 10.3 4.8 8 4.8C5.7 4.8 3.7 5.7 2.2 7.4L3.4 8.6C4.5 7.3 6.2 6.5 8 6.5ZM8 10.2C8.7 10.2 9.2 10.7 9.2 11.4C9.2 12.1 8.7 12.6 8 12.6C7.3 12.6 6.8 12.1 6.8 11.4C6.8 10.7 7.3 10.2 8 10.2Z"></path>
+</svg>
+<!-- Battery Icon -->
+<div class="w-6 h-3 border border-[#e5e2e1] rounded-[3px] p-[1px] flex items-center">
+<div class="h-full w-full bg-[#e5e2e1] rounded-[1px]"></div>
+</div>
+</div>
+</header>
+<!-- END: iOS Status Bar -->
+<!-- BEGIN: Main Stage -->
+<div class="flex-1 w-full relative flex flex-col items-center" data-purpose="interactive-stage">
+<!-- Volt Character: positioned at 14% screen height (~118px) -->
+<div class="absolute flex flex-col items-center" data-purpose="volt-character" style="top: 118px;">
+<!-- Floating Pill Body (State: Cheer, floating 6pt higher) -->
+<div class="w-[72px] h-[90px] bg-[#cbf150] rounded-full relative flex items-center justify-center -translate-y-[6px]" data-purpose="volt-body">
+<!-- Eyes: Two upward cheer arcs ^ ^ -->
+<svg class="w-10 h-3" fill="none" viewbox="0 0 40 12">
+<!-- Left Eye Arc -->
+<path d="M 6 9 C 9 3 13 3 16 9" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Right Eye Arc -->
+<path d="M 24 9 C 27 3 31 3 34 9" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+</svg>
+</div>
+<!-- Shadow: Flat #0e0e0e ellipse, 70% width = ~50px, height = 6px -->
+<div class="w-[50px] h-[6px] bg-[#0e0e0e] rounded-full mt-[-3px]" data-purpose="volt-shadow"></div>
+</div>
+<!-- Anatomy Silhouette: 24pt below Volt shadow (~232px) -->
+<div class="absolute flex justify-center items-center" data-purpose="anatomy-silhouette" style="top: 232px; width: 120px; height: 210px;">
+<svg fill="none" height="210" viewbox="0 0 120 210" width="120">
+<!-- BASE / UNTARGETED MUSCLE GROUPS: surface-container-highest #353534 -->
+<!-- Head -->
+<circle cx="60" cy="18" fill="#353534" r="9"></circle>
+<!-- Neck & Traps Base -->
+<path d="M57 27 H63 V35 H57 Z" fill="#353534"></path>
+<!-- Chest / Pectorals -->
+<path d="M47 38 C47 35 52 35 59 35 C59 39 59 45 59 48 C54 48 47 46 47 38 Z" fill="#353534"></path>
+<path d="M73 38 C73 35 68 35 61 35 C61 39 61 45 61 48 C66 48 73 46 73 38 Z" fill="#353534"></path>
+<!-- TARGETED MUSCLE GROUPS: Lime primary-fixed #cbf150 -->
+<!-- ARMS -->
+<!-- Shoulders / Deltoids -->
+<path d="M45 37 C42 37 39 41 39 46 C39 51 43 51 45 49 C46 47 46 41 45 37 Z" fill="#cbf150"></path>
+<path d="M75 37 C78 37 81 41 81 46 C81 51 77 51 75 49 C74 47 74 41 75 37 Z" fill="#cbf150"></path>
+<!-- Biceps / Upper Arms -->
+<rect fill="#cbf150" height="15" rx="3.25" width="6.5" x="38" y="52"></rect>
+<rect fill="#cbf150" height="15" rx="3.25" width="6.5" x="75.5" y="52"></rect>
+<!-- Forearms -->
+<rect fill="#cbf150" height="15" rx="2.75" width="5.5" x="38" y="70"></rect>
+<rect fill="#cbf150" height="15" rx="2.75" width="5.5" x="76.5" y="70"></rect>
+<!-- CORE -->
+<!-- 6-Pack Rectus Abdominis Matrix -->
+<!-- Row 1 -->
+<rect fill="#cbf150" height="5" rx="1.5" width="7" x="52" y="51"></rect>
+<rect fill="#cbf150" height="5" rx="1.5" width="7" x="61" y="51"></rect>
+<!-- Row 2 -->
+<rect fill="#cbf150" height="5" rx="1.5" width="7" x="52" y="58"></rect>
+<rect fill="#cbf150" height="5" rx="1.5" width="7" x="61" y="58"></rect>
+<!-- Row 3 -->
+<rect fill="#cbf150" height="5" rx="1.5" width="7" x="52" y="65"></rect>
+<rect fill="#cbf150" height="5" rx="1.5" width="7" x="61" y="65"></rect>
+<!-- Pelvis / Hips (Untargeted Base) -->
+<path d="M49 75 C49 72 71 72 71 75 C71 83 49 83 49 75 Z" fill="#353534"></path>
+<!-- LEGS -->
+<!-- Upper Legs / Quadriceps -->
+<rect fill="#cbf150" height="31" rx="4.5" width="9" x="49" y="85"></rect>
+<rect fill="#cbf150" height="31" rx="4.5" width="9" x="62" y="85"></rect>
+<!-- Knee Joints (Untargeted Base) -->
+<circle cx="53.5" cy="120" fill="#353534" r="2.5"></circle>
+<circle cx="66.5" cy="120" fill="#353534" r="2.5"></circle>
+<!-- Lower Legs / Calves -->
+<rect fill="#cbf150" height="29" rx="4" width="8" x="49" y="125"></rect>
+<rect fill="#cbf150" height="29" rx="4" width="8" x="63" y="125"></rect>
+<!-- Feet / Ankles (Untargeted Base) -->
+<path d="M48 158 H56 L55 168 H47 Z" fill="#353534"></path>
+<path d="M64 158 H72 L73 168 H65 Z" fill="#353534"></path>
+</svg>
+</div>
+<!-- Information Text Block: 24pt below anatomy silhouette (~466px) -->
+<div class="absolute w-full px-5 text-center flex flex-col items-center" data-purpose="focus-copy-block" style="top: 466px;">
+<!-- Headline-lg: 28/34 700 Space Grotesk on-surface #e5e2e1 -->
+<h1 class="font-headline text-[28px] leading-[34px] font-bold text-[#e5e2e1] tracking-tight m-0">
+          Legs · Core · Arms
+        </h1>
+<!-- Body-lg: 16/24 500 Plus Jakarta Sans on-surface-variant #c5c9b0 (8pt below) -->
+<p class="font-body text-[16px] leading-[24px] font-medium text-[#c5c9b0] mt-2 mb-0">
+          Extra volume goes here.
+        </p>
+</div>
+</div>
+<!-- END: Main Stage -->
+<!-- BEGIN: iOS Home Indicator -->
+<footer class="w-full h-8 flex justify-center items-end pb-2" data-purpose="ios-home-indicator">
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full"></div>
+</footer>
+<!-- END: iOS Home Indicator -->
+</main>
+<!-- END: iPhone Container -->
+</body></html>

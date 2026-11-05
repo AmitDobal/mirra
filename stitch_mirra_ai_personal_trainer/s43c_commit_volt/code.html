@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S43c — Your path + commit (Volt)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-bright": "#393939",
+            "on-secondary-container": "#c2b0e0",
+            "outline": "#8f937c",
+            "primary-fixed-dim": "#b0d434",
+            "on-surface-variant": "#c5c9b0",
+            "inverse-surface": "#e5e2e1",
+            "surface-container-low": "#1c1b1b",
+            "primary": "#ffffff",
+            "background": "#131313",
+            "tertiary": "#ffffff",
+            "surface": "#131313",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#372950",
+            "secondary-fixed-dim": "#d1beef",
+            "surface-container": "#201f1f",
+            "tertiary-fixed": "#ffd9dd",
+            "tertiary-container": "#ffd9dd",
+            "surface-variant": "#353534",
+            "surface-container-lowest": "#0e0e0e",
+            "on-surface": "#e5e2e1",
+            "on-primary-fixed": "#161e00",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "surface-tint": "#b0d434",
+            "secondary": "#d1beef",
+            "on-primary": "#293500",
+            "surface-container-highest": "#353534",
+            "error": "#ffb4ab",
+            "primary-fixed": "#cbf150",
+            "primary-container": "#cbf150",
+            "inverse-primary": "#516600",
+            "on-error-container": "#ffdad6",
+            "on-error": "#690005",
+            "on-secondary-fixed": "#21143a",
+            "outline-variant": "#454936",
+            "on-background": "#e5e2e1",
+            "inverse-on-surface": "#313030",
+            "error-container": "#93000a",
+            "on-tertiary-fixed": "#400013",
+            "on-primary-fixed-variant": "#3c4d00",
+            "secondary-container": "#50426b",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "on-primary-container": "#566c00",
+            "on-secondary-fixed-variant": "#4e4068",
+            "on-tertiary-container": "#b53354",
+            "secondary-fixed": "#ebdcff",
+            "on-tertiary": "#670024",
+            "surface-dim": "#131313"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "space-xl": "1.75rem"
+          },
+          fontFamily: {
+            "headline-sm": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "label-lg": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "label-md": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          fontSize: {
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      background-color: #131313;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface flex justify-center">
+<!-- Mobile Canvas (390px native width) -->
+<div class="w-[390px] min-h-[844px] h-[844px] bg-background relative flex flex-col justify-between overflow-hidden select-none">
+<!-- Top Block: Status Bar, Header, Volt, Chart, Copy -->
+<div class="w-full flex flex-col">
+<!-- 1. iOS Status Bar -->
+<div class="w-full pt-3 px-8 flex justify-between items-center text-on-surface">
+<span class="font-headline-sm text-[15px] font-semibold tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5">
+<!-- Cellular -->
+<svg class="w-4 h-3 fill-current" viewbox="0 0 17 12">
+<rect height="3" rx="0.5" width="3" x="0" y="9"></rect>
+<rect height="6" rx="0.5" width="3" x="4.5" y="6"></rect>
+<rect height="9" rx="0.5" width="3" x="9" y="3"></rect>
+<rect height="12" rx="0.5" width="3" x="13.5" y="0"></rect>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-3 fill-current" viewbox="0 0 16 12">
+<path d="M8 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm-4.4-3a6.2 6.2 0 0 1 8.8 0 .8.8 0 1 0 1.1-1.1 7.8 7.8 0 0 0-11 0 .8.8 0 0 0 1.1 1.1zm-2.6-2.6a9.8 9.8 0 0 1 14 0 .8.8 0 0 0 1.1-1.1 11.4 11.4 0 0 0-16.2 0 .8.8 0 0 0 1.1 1.1z"></path>
+</svg>
+<!-- Battery -->
+<svg class="w-6 h-3 fill-current" viewbox="0 0 25 12">
+<rect fill="none" height="11" rx="3.5" stroke="currentColor" stroke-width="1" width="21" x="0.5" y="0.5"></rect>
+<rect height="8" rx="2" width="14" x="2" y="2"></rect>
+<path d="M23 4.5v3a1.5 1.5 0 0 0 1.5-1.5v0A1.5 1.5 0 0 0 23 4.5z"></path>
+</svg>
+</div>
+</div>
+<!-- 2. Header Row (48pt tall, 8pt below status bar) -->
+<div class="w-full h-12 mt-2 px-5 flex items-center">
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+</div>
+<!-- 3. Volt Row (20pt below header) -->
+<div class="px-5 mt-5 flex items-start">
+<!-- Volt Character Container -->
+<div class="flex flex-col items-center flex-shrink-0">
+<div class="w-[48px] h-[60px] relative">
+<!-- Volt Body -->
+<div class="w-[48px] h-[60px] bg-primary-fixed rounded-[24px] relative overflow-hidden">
+<!-- Left Eye -->
+<div class="absolute w-[5.76px] h-[13.2px] bg-on-primary-fixed rounded-[2.88px] top-[16.2px] left-[15.44px]"></div>
+<!-- Right Eye -->
+<div class="absolute w-[5.76px] h-[13.2px] bg-on-primary-fixed rounded-[2.88px] top-[16.2px] left-[26.8px]"></div>
+</div>
+</div>
+<!-- Volt Ground Shadow -->
+<div class="w-[33.6px] h-[6px] bg-surface-container-lowest rounded-full mt-[6px]"></div>
+</div>
+<!-- Speech Bubble (12pt gap to right) -->
+<div class="ml-3 relative flex items-start">
+<!-- Triangle Tail pointing to eyes -->
+<div class="absolute -left-[6px] top-[16px] w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-r-[7px] border-r-surface-container-high"></div>
+<div class="bg-surface-container-high rounded-[20px] px-4 py-[14px] flex items-center">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Feb 25. Here’s the path.</span>
+</div>
+</div>
+</div>
+<!-- 4. Path Chart Card (24pt below Volt row) -->
+<div class="mx-5 mt-6 w-[350px] h-[220px] bg-surface-container-low rounded-[24px] border border-surface-container-high p-5 flex flex-col justify-between">
+<!-- Chart Vector Canvas -->
+<div class="w-full h-[145px] relative">
+<svg class="w-full h-full overflow-visible" fill="none" viewbox="0 0 310 145">
+<!-- Shaded Trajectory Tolerance Band -->
+<path d="M 12,38 C 90,44 190,82 298,102 L 298,126 C 190,106 90,68 12,62 Z" fill="#cbf150" fill-opacity="0.12"></path>
+<!-- Descending Primary Path Curve -->
+<path d="M 12,50 C 90,56 190,94 298,114" stroke="#cbf150" stroke-linecap="round" stroke-width="3"></path>
+<!-- Start Point (Left): Dot & Label -->
+<circle cx="12" cy="50" fill="#e5e2e1" r="4"></circle>
+<text fill="#c5c9b0" font-family="Space Grotesk" font-size="12" font-weight="600" text-anchor="middle" x="12" y="32">158 lb</text>
+<!-- End Target Point (Right): Lime Ring & Target Label -->
+<circle cx="298" cy="114" fill="#1c1b1b" r="6" stroke="#cbf150" stroke-width="2.5"></circle>
+<text fill="#cbf150" font-family="Space Grotesk" font-size="12" font-weight="700" text-anchor="middle" x="298" y="96">145 lb</text>
+</svg>
+</div>
+<!-- Bottom Axis Labels (spaced evenly) -->
+<div class="w-full flex justify-between items-center px-1">
+<span class="font-label-caps text-label-caps text-outline font-bold tracking-wider">NOV</span>
+<span class="font-label-caps text-label-caps text-outline font-bold tracking-wider">DEC</span>
+<span class="font-label-caps text-label-caps text-outline font-bold tracking-wider">JAN</span>
+<span class="font-label-caps text-label-caps text-outline font-bold tracking-wider">FEB</span>
+</div>
+</div>
+<!-- 5. Helper Text (20pt below chart card, centered) -->
+<div class="mt-5 px-5 text-center">
+<p class="font-body-lg text-body-lg text-on-surface font-medium">4 workouts a week. Log my meals.</p>
+</div>
+</div>
+<!-- Bottom Block: Sticky Footer & Home Indicator -->
+<div class="w-full px-5 pb-2 flex flex-col items-center gap-5">
+<!-- 6. Sticky Footer: Hold to commit Pill Button -->
+<div class="w-[350px] h-[64px] bg-surface-container-high rounded-[32px] border border-surface-variant overflow-hidden relative flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform">
+<!-- Left 30% hold progress indicator -->
+<div class="absolute left-0 top-0 bottom-0 w-[30%] bg-primary-fixed"></div>
+<!-- Interactive Centered Content -->
+<div class="relative z-10 flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-on-surface">fingerprint</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold tracking-wide">Hold to commit</span>
+</div>
+</div>
+<!-- 7. iOS Home Indicator -->
+<div class="w-[134px] h-[5px] bg-[#e5e2e1]/30 rounded-full mb-1"></div>
+</div>
+</div>
+</body></html>

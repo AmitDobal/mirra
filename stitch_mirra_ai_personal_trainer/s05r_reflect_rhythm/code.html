@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S05r — Give-back: your starting rhythm</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] min-h-screen flex justify-center items-start select-none">
+<!-- iPhone 390px Edge-to-Edge Container -->
+<main class="w-[390px] h-[844px] relative flex flex-col overflow-hidden bg-[#131313] shrink-0">
+<!-- iOS Status Bar (9:41) -->
+<header class="w-full h-11 pt-3 px-6 flex justify-between items-center text-sm font-semibold tracking-tight text-[#e5e2e1] z-20 shrink-0">
+<span class="font-medium text-[15px] pl-1">9:41</span>
+<div class="flex items-center space-x-2">
+<!-- Cellular Signal -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 17 12">
+<rect height="4" rx="0.5" width="2.5" x="0" y="8"></rect>
+<rect height="6.5" rx="0.5" width="2.5" x="4" y="5.5"></rect>
+<rect height="9" rx="0.5" width="2.5" x="8" y="3"></rect>
+<rect height="11.5" rx="0.5" width="2.5" x="12" y="0.5"></rect>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-4.24-2.83a6 6 0 0 1 8.48 0 .75.75 0 0 1-1.06 1.06 4.5 4.5 0 0 0-6.36 0 .75.75 0 0 1-1.06-1.06zm-2.83-2.83a10 10 0 0 1 14.14 0 .75.75 0 0 1-1.06 1.06 8.5 8.5 0 0 0-12.02 0 .75.75 0 0 1-1.06-1.06z"></path>
+</svg>
+<!-- Battery -->
+<svg class="w-6 h-3 fill-current" viewbox="0 0 24 12">
+<rect fill="none" height="10" rx="3" stroke="currentColor" stroke-width="1.5" width="19" x="1" y="1"></rect>
+<rect height="7" rx="2" width="16" x="2.5" y="2.5"></rect>
+<path d="M22 4v4" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</div>
+</header>
+<!-- Center layout container -->
+<div class="flex-1 w-full relative flex flex-col items-center">
+<!-- Volt Character (Top at 22% of screen height: 844 * 0.22 = 185.68px ~ 186px) -->
+<div class="absolute left-1/2 -translate-x-1/2 top-[186px] flex flex-col items-center">
+<!-- Volt Body (96pt wide x 120pt tall, capsule in lime #cbf150) -->
+<div class="relative w-[96px] h-[120px] bg-[#cbf150] rounded-full flex items-center justify-center">
+<!-- Cheer Eyes: two upward curved arcs shaped like ^ ^ in #161e00, stroke 3pt, 18% width apart, centres 38% down (45.6px) -->
+<svg class="absolute top-[37px] w-[46px] h-[18px]" fill="none" viewbox="0 0 46 18" xmlns="http://www.w3.org/2000/svg">
+<!-- Left Eye Arc ^ -->
+<path d="M 6 14 Q 14 3 22 14" fill="none" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Right Eye Arc ^ -->
+<path d="M 24 14 Q 32 3 40 14" fill="none" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+</svg>
+</div>
+<!-- Shadow: flat #0e0e0e ellipse, 67pt wide (70% of 96) and 6pt tall, 12pt below Volt's body -->
+<div class="w-[67px] h-[6px] bg-[#0e0e0e] rounded-full mt-[12px]"></div>
+<!-- Typography & Content (40pt below Volt's shadow) -->
+<div class="mt-[40px] flex flex-col items-center text-center px-4 w-full">
+<!-- display-lg 48px / 52px 700 Space Grotesk #e5e2e1 -->
+<h1 class="font-space font-bold text-[48px] leading-[52px] tracking-[-0.03em] text-[#e5e2e1] m-0">
+            3 days
+          </h1>
+<!-- 8pt below, Plus Jakarta Sans body-lg 16px / 24px 500 #c5c9b0 -->
+<p class="mt-[8px] text-[16px] leading-[24px] font-medium text-[#c5c9b0] m-0 whitespace-nowrap">
+            a week to start. Tweak anytime.
+          </p>
+<!-- 24pt below: row of seven 10pt dots, 10pt gap. Dots 1, 3, 5 lime #cbf150, others #353534 -->
+<div class="mt-[24px] flex items-center justify-center gap-[10px]">
+<!-- Dot 1: Lime -->
+<div class="w-[10px] h-[10px] rounded-full bg-[#cbf150] shrink-0"></div>
+<!-- Dot 2: Inactive -->
+<div class="w-[10px] h-[10px] rounded-full bg-[#353534] shrink-0"></div>
+<!-- Dot 3: Lime -->
+<div class="w-[10px] h-[10px] rounded-full bg-[#cbf150] shrink-0"></div>
+<!-- Dot 4: Inactive -->
+<div class="w-[10px] h-[10px] rounded-full bg-[#353534] shrink-0"></div>
+<!-- Dot 5: Lime -->
+<div class="w-[10px] h-[10px] rounded-full bg-[#cbf150] shrink-0"></div>
+<!-- Dot 6: Inactive -->
+<div class="w-[10px] h-[10px] rounded-full bg-[#353534] shrink-0"></div>
+<!-- Dot 7: Inactive -->
+<div class="w-[10px] h-[10px] rounded-full bg-[#353534] shrink-0"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- iOS Home Indicator at bottom (134x5px, radius full, #353534) -->
+<footer class="w-full pb-2 flex justify-center z-20 shrink-0">
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full"></div>
+</footer>
+</main>
+</body></html>

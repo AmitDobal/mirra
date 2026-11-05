@@ -1,9 +1,9 @@
-import * as Haptics from "expo-haptics";
 import { Fingerprint } from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import { Pressable, StyleSheet, Text, View, type AccessibilityActionEvent } from "react-native";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
+import { success } from "@/lib/haptics";
 import { color, font, radius } from "@/theme/tokens";
 
 export const HOLD_MS = 1200;
@@ -34,7 +34,7 @@ export const HoldToCommit = ({ label, accessibilityLabel, accessibilityHint, onC
   const complete = () => {
     if (done.current) return;
     done.current = true;
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+    success();
     onCommit();
     // Re-arm for Back from auth (the screen stays mounted under the pushed route).
     timer.current = setTimeout(() => {

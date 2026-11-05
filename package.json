@@ -9,7 +9,8 @@
   "scripts": {
     "mobile": "npm run start -w @mirra/mobile",
     "api:dev": "npm run dev -w @mirra/api",
-    "typecheck": "npm run typecheck -w @mirra/mobile && npm run typecheck -w @mirra/api && npm run typecheck -w @mirra/contracts"
+    "typecheck": "npm run typecheck -w @mirra/mobile && npm run typecheck -w @mirra/api && npm run typecheck -w @mirra/contracts",
+    "motion:render": "node scripts/motion/render.mjs"
   },
   "engines": {
     "node": ">=20"

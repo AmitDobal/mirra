@@ -1,0 +1,64 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[{"id":"goal","type":"enum","label":"Goal","default":"lose-fat","options":[{"value":"lose-fat","label":"Lose fat"},{"value":"build-muscle","label":"Build muscle"},{"value":"recomp","label":"Recomp"},{"value":"strength","label":"Get stronger"},{"value":"consistency","label":"Get consistent"}]}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=336" />
+    <link rel="stylesheet" href="assets/_shared/kinetic.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Goal tiles sit on surface-container-low, the Stitch s03b motion card fill */
+      html,
+      body {
+        width: 720px;
+        height: 336px;
+        overflow: hidden;
+        background: var(--surface-container-low);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--surface-container-low);
+      }
+      #glyph {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 720px;
+        height: 336px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="4"
+      data-width="720"
+      data-height="336"
+    >
+      <canvas id="glyph" class="clip" width="720" height="336" data-start="0" data-duration="4" data-track-index="0"></canvas>
+    </div>
+    <script src="assets/_shared/tokens.js"></script>
+    <script src="goal-kit.js"></script>
+    <script src="glyphs-a.js"></script>
+    <script src="glyphs-b.js"></script>
+    <script src="glyphs-c.js"></script>
+    <script>
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const goal = vars.goal || "lose-fat";
+      const draw = window.GoalKit.make(document.getElementById("glyph"), goal);
+      const D = window.GoalKit.D;
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      window.__timelines["main"] = tl;
+      draw(0);
+      tl.seek(0);
+    </script>
+  </body>
+</html>

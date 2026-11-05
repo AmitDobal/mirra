@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=720" />
+    <link rel="stylesheet" href="assets/_shared/kinetic.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* 240x240 pt slot at @3x (3 px/pt). End frame = Stitch s01 lockup:
+         headline-lg 28/34 wordmark, 0.06em tracking, 12 pt gap, 40x3 pt lime bar,
+         block vertically centred. Borderless: every edge falls to --surface. */
+      @font-face {
+        font-family: "Space Grotesk";
+        font-weight: 700;
+        font-style: normal;
+        src: url("assets/fonts/SpaceGrotesk-700-latin.woff2") format("woff2");
+      }
+      html,
+      body {
+        width: 720px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--surface);
+        overflow: hidden;
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #bloom {
+        position: absolute;
+        left: 60px;
+        top: 289px;
+        width: 600px;
+        height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(
+          closest-side,
+          color-mix(in srgb, var(--primary-fixed) 20%, transparent),
+          color-mix(in srgb, var(--primary-fixed) 5%, transparent) 55%,
+          transparent 100%
+        );
+        opacity: 0;
+      }
+      #lockup {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 286px;
+        height: 102px;
+        display: flex;
+        justify-content: center;
+      }
+      #wordmark {
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 700;
+        font-size: 84px;
+        line-height: 102px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--primary);
+        white-space: nowrap;
+        /* tracking trails the last glyph; pull it back so the word is optically centred */
+        margin-right: -0.06em;
+      }
+      #wordmark span {
+        display: inline-block;
+        opacity: 0;
+      }
+      #line-wrap {
+        position: absolute;
+        left: 50%;
+        top: 429px;
+        width: 0;
+        height: 0;
+      }
+      #line {
+        position: absolute;
+        left: -260px;
+        top: -4.5px;
+        width: 520px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--primary-fixed);
+        box-shadow:
+          0 0 22px 2px color-mix(in srgb, var(--primary-fixed) 55%, transparent),
+          0 0 64px 6px color-mix(in srgb, var(--primary-fixed) 22%, transparent);
+        overflow: hidden;
+      }
+      #line-core {
+        position: absolute;
+        inset: 1px 0;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          color-mix(in srgb, var(--primary) 90%, transparent) 50%,
+          transparent
+        );
+      }
+      #glint {
+        position: absolute;
+        top: -7px;
+        left: -17px;
+        width: 34px;
+        height: 14px;
+        border-radius: 999px;
+        background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 90%, transparent), transparent);
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="1.8"
+      data-width="720"
+      data-height="720"
+    >
+      <div id="stage" class="clip" data-start="0" data-duration="1.8" data-track-index="0" data-layout-allow-overflow>
+        <div id="bloom"></div>
+        <div id="lockup">
+          <h1 id="wordmark"><span>M</span><span>I</span><span>R</span><span>R</span><span>A</span></h1>
+        </div>
+        <div id="line-wrap">
+          <div id="line"><div id="line-core"></div></div>
+          <div id="glint"></div>
+        </div>
+      </div>
+    </div>
+    <script src="assets/_shared/tokens.js"></script>
+    <script>
+      // Splash sting, 1.8 s, plays once and holds. The last ~0.3 s is dead still and
+      // matches the static Stitch s01 lockup (wordmark + 40 pt lime bar).
+      const tl = gsap.timeline({ paused: true });
+      const letters = gsap.utils.toArray("#wordmark span");
+      const FINAL_W = 120 / 520; // 40 pt bar vs the 520 px energy line
+      const K = window.Kinetic;
+      const HOT_GLOW = `0 0 22px 2px ${K.color("primary-fixed", 0.55)}, 0 0 64px 6px ${K.color("primary-fixed", 0.22)}`;
+      const SETTLED_GLOW = `0 0 6px 0px ${K.color("primary-fixed", 0.4)}, 0 0 0px 0px ${K.color("primary-fixed", 0)}`;
+
+      // energy line ignites from centre, wide and hot
+      tl.fromTo("#line", { scaleX: 0, scaleY: 0.4 }, { scaleX: 1, scaleY: 1, duration: 0.45, ease: "expo.out" }, 0.08);
+      tl.fromTo("#line-core", { opacity: 1 }, { opacity: 0, duration: 0.55, ease: "power2.out" }, 0.4);
+      tl.fromTo("#bloom", { opacity: 0, scaleX: 0.3 }, { opacity: 1, scaleX: 1, duration: 0.4, ease: "expo.out" }, 0.1);
+      tl.to("#bloom", { opacity: 0, scaleX: 0.5, duration: 0.72, ease: "power2.inOut" }, 0.56);
+
+      // wordmark rises out of the line: blur-in per letter, converging tracking
+      letters.forEach((el, i) => {
+        const spread = (i - 2) * 18;
+        tl.fromTo(
+          el,
+          { opacity: 0, y: 34, x: spread, filter: "blur(12px)" },
+          { opacity: 1, y: 0, x: 0, filter: "blur(0px)", duration: 0.63, ease: "expo.out" },
+          0.3 + i * 0.045,
+        );
+      });
+
+      // line contracts into the 40 pt accent bar, glow cools to shadow-sm
+      tl.to("#line", { scaleX: FINAL_W, duration: 0.6, ease: "power3.inOut" }, 0.56);
+      tl.fromTo("#line", { boxShadow: HOT_GLOW }, { boxShadow: SETTLED_GLOW, duration: 0.6, ease: "power2.inOut", immediateRender: true }, 0.56);
+
+      // one glint travels the settled bar
+      tl.fromTo("#glint", { opacity: 0, x: -64 }, { opacity: 1, x: -26, duration: 0.11, ease: "power1.out" }, 1.12);
+      tl.to("#glint", { x: 64, opacity: 0, duration: 0.25, ease: "power1.in" }, 1.23);
+
+      tl.set({}, {}, 1.8);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

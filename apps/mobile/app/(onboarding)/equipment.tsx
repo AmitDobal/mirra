@@ -1,16 +1,16 @@
-import { router } from "expo-router";
 import { MapPin } from "lucide-react-native";
 import { Text, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
 import {
   OnboardingShell,
-  ProgressHeader,
   QuizEyebrow,
   QuizHint,
   useOnboardingStore,
 } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { haptics } from "@/lib/haptics";
+import { QuizEnter } from "@/features/onboarding/components/QuizEnter";
 import { color } from "@/theme/tokens";
 import { Button, Chip } from "@/ui";
 import { sx } from "@/theme/sx";
@@ -24,7 +24,7 @@ const EquipmentScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
+      topInset={false}
       footer={
         <Button
           label={c.continue}
@@ -40,6 +40,7 @@ const EquipmentScreen = () => {
       <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
         {c.sub}
       </Text>
+      <QuizEnter index={1}>
       <View style={sx("mt-space-lg flex-row flex-wrap gap-space-sm")}>
         {c.options.map((opt) => (
           <Chip
@@ -47,10 +48,14 @@ const EquipmentScreen = () => {
             label={opt.label}
             selected={equipment.includes(opt.id)}
             showCheck
-            onPress={() => toggleEquipment(opt.id)}
+            onPress={() => {
+              haptics.select();
+              toggleEquipment(opt.id);
+            }}
           />
         ))}
       </View>
+      </QuizEnter>
       <QuizHint
         icon={<MapPin size={16} color={color.onSecondaryContainer} />}
         caption={c.hintCaption}

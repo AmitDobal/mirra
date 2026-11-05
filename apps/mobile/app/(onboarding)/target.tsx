@@ -1,44 +1,46 @@
-import { router } from "expo-router";
-import { Minus, Plus } from "lucide-react-native";
 import { useMemo } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image, StyleSheet } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  useOnboardingImagery,
-  useOnboardingStore,
-} from "@/features/onboarding";
+import { targetCopy } from "@/content/onboarding-flow";
+import { OnboardingShell, useOnboardingImagery, useOnboardingStore } from "@/features/onboarding";
+import { QuizEnter } from "@/features/onboarding/components/QuizEnter";
+import { QuizTitle } from "@/features/onboarding/components/QuizTitle";
+import { TargetWeightCard } from "@/features/onboarding/components/TargetWeightCard";
+import { TARGET_DIRECTION, targetRange } from "@/features/onboarding/flow/flow-defaults";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
-import { TargetPaceCards } from "@/features/onboarding/components/TargetPaceCards";
 import { buildTargetPaceView } from "@/features/onboarding/goal-preview";
+import { goalClipFor, LB_PER_KG, targetLayout } from "@/features/onboarding/quiz-v2-model";
 import { goalToday, useGoalSource } from "@/features/onboarding/use-goal-preview";
-import { color } from "@/theme/tokens";
+import { MOTION_CLIPS } from "@/motion/clips.generated";
+import { color, radius, space } from "@/theme/tokens";
 import { Button } from "@/ui";
-import { sx } from "@/theme/sx";
 
-/** S06 — Goal weight + pace. */
+/** S06b — Goal weight by direction (down / up / hold); hold hides pace and Skip. */
 const TargetScreen = () => {
   const c = onboardingCopy.target;
   const flow = useFlowStep("target");
-  const { targetAthlete } = useOnboardingImagery();
+  const imagery = useOnboardingImagery();
   const goalWeightKg = useOnboardingStore((s) => s.goalWeightKg);
+  const weightKg = useOnboardingStore((s) => s.weightKg);
+  const heightCm = useOnboardingStore((s) => s.heightCm);
   const pace = useOnboardingStore((s) => s.pace);
   const weightUnit = useOnboardingStore((s) => s.weightUnit);
   const setGoalWeightKg = useOnboardingStore((s) => s.setGoalWeightKg);
   const setPace = useOnboardingStore((s) => s.setPace);
 
-  const kg = goalWeightKg ?? 70;
+  const direction = TARGET_DIRECTION[flow.ctx.goal] ?? "hold";
+  const copy = targetCopy[direction];
+  const layout = targetLayout(direction, imagery.mode, flow.ctx.ageBand);
+  const range = targetRange(direction, weightKg, heightCm);
+  const kg = goalWeightKg ?? range.initial;
   const source = useGoalSource();
   // Live engine numbers for the displayed goal weight (AMI-180); pace changes re-run it.
   const paceView = useMemo(() => buildTargetPaceView(source, kg, goalToday()), [source, kg]);
-  const display =
-    weightUnit === "kg"
-      ? `${Math.round(kg)}`
-      : `${Math.round(kg * 2.2046)}`;
+  const display = weightUnit === "kg" ? `${Math.round(kg)}` : `${Math.round(kg * LB_PER_KG)}`;
 
+  const handleStep = (dir: 1 | -1) =>
+    setGoalWeightKg(Math.min(range.max, Math.max(range.min, Math.round(kg) + dir)));
   const handleContinue = () => {
     // The stepper shows a value even after "Skip" (null); Continue commits what is shown.
     if (goalWeightKg === null) setGoalWeightKg(kg);
@@ -49,78 +51,56 @@ const TargetScreen = () => {
     flow.next();
   };
 
+  const hero =
+    layout.hero === "photo" ? imagery.targetAthlete : MOTION_CLIPS[goalClipFor(flow.ctx.goal)].poster;
+
   return (
     <OnboardingShell
-      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
+      topInset={false}
       footer={
         <>
           <Button label={c.continue} onPress={handleContinue} />
-          <Button label={c.skip} variant="ghost" onPress={handleSkip} />
+          {layout.showSkip ? <Button label={c.skip} variant="ghost" onPress={handleSkip} /> : null}
         </>
       }
     >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-      <Image
-        source={targetAthlete}
-        accessibilityLabel={c.imageLabel}
-        style={{ width: "100%", height: 140, borderRadius: 12, marginTop: 16 }}
-        resizeMode="cover"
-      />
-      <View
-        style={sx("mt-space-lg rounded-DEFAULT bg-surface-container-high p-space-md")}
-      >
-        <Text
-          style={sx("mb-space-sm font-label text-label-md text-on-surface-variant")}
-        >
-          {c.goalWeight}
-        </Text>
-        <View style={sx("flex-row items-center justify-between")}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={c.decrease}
-            onPress={() => setGoalWeightKg(Math.max(40, kg - 1))}
-            style={sx(
-              "h-touch w-touch items-center justify-center rounded-full bg-surface-container-highest",
-            )}
-          >
-            <Minus color={color.onSurface} size={18} />
-          </Pressable>
-          <Text style={sx("font-display text-display-metric text-on-surface")}>
-            {display} {weightUnit}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={c.increase}
-            onPress={() => setGoalWeightKg(Math.min(200, kg + 1))}
-            style={sx(
-              "h-touch w-touch items-center justify-center rounded-full bg-surface-container-highest",
-            )}
-          >
-            <Plus color={color.onSurface} size={18} />
-          </Pressable>
-        </View>
-        <View style={sx("mt-space-sm flex-row items-center justify-between px-space-xs")}>
-          <Text style={sx("font-body text-body-sm text-on-surface-variant")}>
-            {c.current(paceView.current)}
-          </Text>
-          {paceView.overall ? (
-            <Text style={sx("font-label text-label-md text-primary-fixed")}>
-              {c.overall(paceView.overall)}
-            </Text>
-          ) : null}
-        </View>
-        <View style={sx("mt-space-lg")}>
-          <TargetPaceCards pace={pace} view={paceView} onSelect={setPace} />
-        </View>
-      </View>
+      <QuizTitle eyebrow={c.eyebrow} title={copy.title} sub={copy.sub} />
+      <QuizEnter index={1}>
+        <Image
+          source={hero}
+          accessibilityLabel={layout.hero === "photo" ? c.imageLabel : undefined}
+          accessibilityElementsHidden={layout.hero !== "photo"}
+          style={styles.hero}
+          resizeMode="cover"
+        />
+      </QuizEnter>
+      <QuizEnter index={2}>
+        <TargetWeightCard
+          direction={direction}
+          display={display}
+          unit={weightUnit}
+          view={paceView}
+          pace={pace}
+          showPace={layout.showPace}
+          showAggressive={layout.showAggressive}
+          onStep={handleStep}
+          onPace={setPace}
+        />
+      </QuizEnter>
     </OnboardingShell>
   );
 };
+
+const styles = StyleSheet.create({
+  hero: {
+    width: "100%",
+    height: 140,
+    marginTop: space.md,
+    borderRadius: radius.DEFAULT,
+    borderWidth: 1,
+    borderColor: color.surfaceContainerHigh,
+    backgroundColor: color.surfaceContainerLow,
+  },
+});
 
 export default TargetScreen;

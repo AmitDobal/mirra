@@ -31,11 +31,11 @@ export const onboardingCopy = {
     footer: "AI adapts intensity after 3 tracked sessions.",
     continue: "Continue →",
     options: [
-      { id: "lose_fat" as const, label: "Lose fat" },
-      { id: "build_muscle" as const, label: "Build muscle" },
-      { id: "recomp" as const, label: "Recomp" },
-      { id: "consistent" as const, label: "Get consistent" },
-      { id: "performance" as const, label: "Get stronger" },
+      { id: "lose_fat" as const, label: "Lose fat", hint: "Drop fat, keep your muscle" },
+      { id: "build_muscle" as const, label: "Build muscle", hint: "Add size with steady overload" },
+      { id: "recomp" as const, label: "Recomp", hint: "Same weight, new shape" },
+      { id: "performance" as const, label: "Get stronger", hint: "Raise your main lifts" },
+      { id: "consistent" as const, label: "Get consistent", hint: "Train on the days you pick" },
     ],
   },
   experience: {

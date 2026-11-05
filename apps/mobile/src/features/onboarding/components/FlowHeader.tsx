@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react-native";
+import { ChevronLeft } from "lucide-react-native";
 import { useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -39,8 +39,8 @@ export const FlowHeader = ({ index, total, onBack, onSkip }: FlowHeaderProps) =>
   const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
 
   return (
-    <View style={sx("gap-4 pt-2")}>
-      <View style={sx("flex-row items-center justify-between")}>
+    <View style={sx("gap-3")}>
+      <View style={sx("h-14 flex-row items-center justify-between")}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Go back"
@@ -51,19 +51,21 @@ export const FlowHeader = ({ index, total, onBack, onSkip }: FlowHeaderProps) =>
             pressed ? { transform: [{ scale: 0.95 }] } : null,
           ]}
         >
-          <ArrowLeft color={color.onSurface} size={20} />
+          <ChevronLeft color={color.onSurface} size={22} />
         </Pressable>
         <View
           accessible
           accessibilityRole="progressbar"
           accessibilityLabel={`Step ${label.step} of ${label.total}`}
           accessibilityValue={{ min: 0, max: label.total, now: label.step }}
-          style={sx("flex-row items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-1")}
+          style={sx(
+            "flex-row items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container px-3 py-1.5",
+          )}
         >
           <Text style={sx("font-label-caps text-label-caps uppercase text-primary-fixed")}>Step</Text>
           <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>
             {`${label.step} `}
-            <Text style={sx("font-body-sm text-body-sm text-outline")}>{`/ ${label.total}`}</Text>
+            <Text style={sx("font-body-sm text-body-sm text-on-surface-variant")}>{`/ ${label.total}`}</Text>
           </Text>
         </View>
         {onSkip ? (

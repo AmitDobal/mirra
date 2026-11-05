@@ -5,6 +5,8 @@
 import { router, type Href } from "expo-router";
 import { useMemo } from "react";
 
+import { haptics } from "@/lib/haptics";
+
 import { useOnboardingStore } from "../store";
 import { ctxFromAnswers, type FlowCtx } from "./flow-ctx";
 import type { QuizStepId } from "./flow-table";
@@ -15,7 +17,7 @@ export type FlowStepHandle = {
   readonly total: number;
   readonly variant: string | null;
   readonly ctx: FlowCtx;
-  /** Push the resolved next route (reads the latest answers at press time). */
+  /** `step()` haptic, then push the resolved next route (latest answers at press time). */
   next: () => void;
 };
 
@@ -37,6 +39,7 @@ export const useFlowStep = (id: QuizStepId): FlowStepHandle => {
       next: () => {
         // A setter may have run in the same handler (e.g. Skip): resolve from fresh state.
         const route = resolveQuiz(useOnboardingStore.getState()).nextRoute(id);
+        haptics.step();
         router.push(route as Href);
       },
     };

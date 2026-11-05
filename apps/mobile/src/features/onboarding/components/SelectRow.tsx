@@ -2,6 +2,7 @@ import { Check } from "lucide-react-native";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { haptics } from "@/lib/haptics";
 import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
 
@@ -21,6 +22,9 @@ const tintIcon = (icon: ReactNode, selected: boolean) => {
   });
 };
 
+/** DESIGN.md pressed scale. */
+const PRESSED = { transform: [{ scale: 0.98 }] } as const;
+
 /** Single-select elevated row with lime accent, icon, and check when selected. */
 export const SelectRow = ({
   label,
@@ -33,12 +37,18 @@ export const SelectRow = ({
     accessibilityRole="button"
     accessibilityLabel={label}
     accessibilityState={{ selected }}
-    onPress={onPress}
-    style={sx(
+    onPress={() => {
+      haptics.select();
+      onPress();
+    }}
+    style={({ pressed }) => [
+      sx(
       `min-h-touch flex-row items-center overflow-hidden rounded-2xl border bg-surface-container-high ${
         selected ? "border-primary-fixed" : "border-transparent"
       }`,
-    )}
+      ),
+      pressed ? PRESSED : null,
+    ]}
   >
     <View
       style={sx(

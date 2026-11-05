@@ -1,5 +1,4 @@
 import * as ImagePicker from "expo-image-picker";
-import { router } from "expo-router";
 import { Camera, Lock } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Image, Pressable, Text, View } from "react-native";
@@ -7,11 +6,11 @@ import { Alert, Image, Pressable, Text, View } from "react-native";
 import { onboardingCopy } from "@/content/onboarding";
 import {
   OnboardingShell,
-  ProgressHeader,
   QuizEyebrow,
   useOnboardingStore,
 } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { mirrorLineFor } from "@/content/onboarding-flow";
 import { uploadMirrorSelfie } from "@/features/onboarding/services/upload-mirror";
 import { color } from "@/theme/tokens";
 import { Button, Card } from "@/ui";
@@ -131,7 +130,7 @@ const MirrorScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
+      topInset={false}
       footer={
         <>
           <Button
@@ -179,7 +178,7 @@ const MirrorScreen = () => {
         {c.title}
       </Text>
       <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
+        {mirrorLineFor(flow.ctx.goal)}
       </Text>
       {uploadFailed ? (
         <View

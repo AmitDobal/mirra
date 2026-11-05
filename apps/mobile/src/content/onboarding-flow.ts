@@ -25,15 +25,24 @@ export const targetCopy: Record<Direction, { title: string; sub: string }> = {
   },
 };
 
-/** S06c strength baseline (stub until AMI-189 ships the real UI). */
+/** S06b hold variant (recomp): no pace, a "Holding" tag and one band note. */
+export const targetHoldCopy = {
+  holding: "Holding",
+  note: (band: string) => `Your weight stays within about ${band} while your training does the work.`,
+} as const;
+
+/** S06c strength baseline (Stitch `s06c_strength_baseline`). */
 export const strengthBaselineCopy = {
   eyebrow: "Starting point",
-  title: "Your current lifts",
-  sub: "Optional. A recent set sets your starting loads.",
+  title: "Know your numbers?",
+  sub: "Optional. A recent set for any lift sets your starting loads. Skip what you don’t know.",
   notSure: "Not sure yet",
   continue: "Continue →",
   weight: "Weight",
   reps: "Reps",
+  clear: "Clear",
+  addSet: "Add set",
+  tierNote: "Your tier starts after your first logged sessions.",
   lifts: {
     bench_press: "Bench press",
     back_squat: "Back squat",
@@ -70,7 +79,7 @@ export const physiqueLabels: Record<SexVariant, Record<PhysiqueId, string>> = {
 export const focusAreaCopy = {
   title: "Focus areas",
   sub: "Optional. Pick up to 3.",
-  max: "Up to 3",
+  max: "Pick up to 3",
   labels: {
     glutes: "Glutes",
     legs: "Legs",
@@ -87,6 +96,12 @@ export const cycleToggleCopy = {
   label: "Flex my training around my cycle",
   hint: "Mirra asks how you feel. Nothing is tracked.",
 } as const;
+
+/** S09c lifestyle placeholder per goal (falls back to the Stitch default). */
+export const lifestylePlaceholder: Partial<Record<GoalId, string>> = {
+  performance: "e.g. Train before work. Bench stalls around 80 kg. Old knee tweak, squats are fine.",
+  consistent: "e.g. Busy evenings, mornings work best. Gym is 10 minutes away. Hate long sessions.",
+};
 
 /** S10 mirror sub line per goal (falls back to `default`). */
 export const mirrorLine: Partial<Record<GoalId, string>> & { default: string } = {

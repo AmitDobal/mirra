@@ -10,19 +10,27 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color, space } from "@/theme/tokens";
 import { KEYBOARD_BEHAVIOR } from "@/ui/keyboard";
 
+import { QUIZ_CONTENT_GAP, QUIZ_HEADER_BODY } from "../quiz-v2-model";
+
 type OnboardingShellProps = {
   header?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
   scroll?: boolean;
+  /**
+   * `false` on quiz steps: the layout's floating `FlowHeader` covers the top, so content
+   * starts 24 pt below its progress track (Stitch S03b/S05).
+   */
+  topInset?: boolean;
 };
 
-/** Safe-area shell with optional sticky footer for quiz CTAs (footer rides above the keyboard). */
+/** Safe-area shell (quiz steps pass `topInset={false}` under the layout FlowHeader) with optional sticky footer for quiz CTAs (footer rides above the keyboard). */
 export const OnboardingShell = ({
   header,
   footer,
   children,
   scroll = true,
+  topInset = true,
 }: OnboardingShellProps) => {
   const insets = useSafeAreaInsets();
 
@@ -32,7 +40,7 @@ export const OnboardingShell = ({
         style={[
           styles.root,
           {
-            paddingTop: insets.top + space.sm,
+            paddingTop: topInset ? insets.top + space.sm : insets.top + QUIZ_HEADER_BODY + QUIZ_CONTENT_GAP,
             paddingBottom: insets.bottom + space.md,
           },
         ]}

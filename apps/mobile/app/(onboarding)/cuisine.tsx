@@ -1,14 +1,14 @@
-import { router } from "expo-router";
 import { Text, TextInput, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
 import {
   OnboardingShell,
-  ProgressHeader,
   QuizEyebrow,
   useOnboardingStore,
 } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { haptics } from "@/lib/haptics";
+import { QuizEnter } from "@/features/onboarding/components/QuizEnter";
 import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
 import { Button, Chip } from "@/ui";
@@ -30,7 +30,7 @@ const CuisineScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
+      topInset={false}
       footer={
         <Button
           label={c.continue}
@@ -53,6 +53,7 @@ const CuisineScreen = () => {
       <Text style={sx("mt-space-sm font-body text-body-md text-on-surface-variant")}>
         {c.sub}
       </Text>
+      <QuizEnter index={1}>
       <View style={sx("mt-space-lg flex-row flex-wrap gap-space-sm")}>
         {c.options.map((opt) => (
           <Chip
@@ -60,10 +61,14 @@ const CuisineScreen = () => {
             label={opt.label}
             selected={cuisines.includes(opt.id)}
             showCheck
-            onPress={() => toggleCuisine(opt.id)}
+            onPress={() => {
+              haptics.select();
+              toggleCuisine(opt.id);
+            }}
           />
         ))}
       </View>
+      </QuizEnter>
       {otherSelected ? (
         <View style={sx("mt-space-lg")}>
           <Text style={sx("mb-space-sm font-label text-label-md text-on-surface-variant")}>

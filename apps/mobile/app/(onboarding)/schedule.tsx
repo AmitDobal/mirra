@@ -1,15 +1,15 @@
-import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
 import {
   OnboardingShell,
-  ProgressHeader,
   QuizEyebrow,
   useOnboardingStore,
   type SessionMinutes,
 } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { haptics } from "@/lib/haptics";
+import { recoveryAsChip } from "@/features/onboarding/quiz-v2-model";
 import { Button, Chip } from "@/ui";
 import { sx } from "@/theme/sx";
 
@@ -27,7 +27,7 @@ const ScheduleScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
+      topInset={false}
       footer={
         <Button
           label={c.continue}
@@ -62,7 +62,10 @@ const ScheduleScreen = () => {
               accessibilityRole="button"
               accessibilityLabel={`Day ${letter}`}
               accessibilityState={{ selected }}
-              onPress={() => toggleTrainingDay(index)}
+              onPress={() => {
+                haptics.select();
+                toggleTrainingDay(index);
+              }}
               style={sx(
                 `h-12 w-12 items-center justify-center rounded-full ${
                   selected
@@ -85,7 +88,11 @@ const ScheduleScreen = () => {
         })}
       </View>
 
-      {selectedCount > 0 ? (
+      {selectedCount > 0 && recoveryAsChip(flow.ctx.ageBand) ? (
+        <View style={sx("mt-space-sm self-start")}>
+          <Chip label={c.recovery} selected onPress={() => undefined} />
+        </View>
+      ) : selectedCount > 0 ? (
         <Text style={sx("mt-space-sm font-body text-body-sm text-secondary")}>
           {c.recovery}
         </Text>
@@ -104,7 +111,10 @@ const ScheduleScreen = () => {
             key={mins}
             label={`${mins} ${c.minSuffix}`}
             selected={sessionMinutes === mins}
-            onPress={() => setSessionMinutes(mins as SessionMinutes)}
+            onPress={() => {
+              haptics.select();
+              setSessionMinutes(mins as SessionMinutes);
+            }}
           />
         ))}
       </View>

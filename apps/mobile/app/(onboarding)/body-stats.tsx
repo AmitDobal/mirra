@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { Minus, Plus } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -6,7 +5,6 @@ import { Pressable, Text, View } from "react-native";
 import { onboardingCopy } from "@/content/onboarding";
 import {
   OnboardingShell,
-  ProgressHeader,
   QuizEyebrow,
   useOnboardingStore,
 } from "@/features/onboarding";
@@ -89,7 +87,7 @@ const BodyStatsScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
+      topInset={false}
       footer={
         <Button
           label={c.continue}

@@ -31,7 +31,7 @@ const validBaseline = (rows: readonly StrengthBaselineRow[]): StrengthBaselineRo
 
 /**
  * - hidden target → `goalWeightKg: null, pace: null`; hold (recomp) → `pace: null`
- * - minors never send `pace: "aggressive"`
+ * - minors never send `pace: "aggressive"` (v3: the pace step is hidden for them; steady is sent)
  * - hidden baseline → null; hidden physique → physique + focus null
  * - `cycleAware` only when sex = female (else null); hidden mirror → no media id
  */
@@ -42,7 +42,7 @@ export const normalizeForSubmit = (a: OnboardingAnswers): NormalizedFlowFields =
   const showPhysique = isStepVisible("physique", a);
   const baseline =
     isStepVisible("strength-baseline", a) && a.strengthBaseline ? validBaseline(a.strengthBaseline) : [];
-  const focus = showPhysique ? a.focusAreas.slice(0, MAX_FOCUS_AREAS) : [];
+  const focus = isStepVisible("focus", a) ? a.focusAreas.slice(0, MAX_FOCUS_AREAS) : [];
 
   return {
     goalWeightKg: showTarget ? a.goalWeightKg : null,

@@ -7,8 +7,8 @@ import type { MuscleId } from "../anatomy/muscle-ids";
 
 import type { AgeBand } from "./flow/flow-ctx";
 import type { TargetDirection } from "./flow/flow-defaults";
-import { QUIZ_STEP_IDS, type QuizStepId } from "./flow/flow-table";
-import { resolveQuiz } from "./flow/resolve-flow";
+import { QUIZ_STEP_IDS, type QuizStepId, type SectionId } from "./flow/flow-table";
+import { resolveQuiz, sectionsOf, stepById, type SectionProgress } from "./flow/resolve-flow";
 import type { ImageryMode } from "./flow/variants";
 import type {
   BaselineLiftId,
@@ -19,27 +19,37 @@ import type {
   WeightUnit,
 } from "./types";
 
-// ── Persistent header (§5) ──────────────────────────────────────────────
+// ── Persistent header (v3 §1.3, Stitch s03c) ────────────────────────────
 
-/** Header gap under the status bar, then 56 pt row + 12 pt gap + 6 pt track (Stitch S03b). */
-export const QUIZ_HEADER_TOP = 4;
-export const QUIZ_HEADER_BODY = QUIZ_HEADER_TOP + 56 + 12 + 6;
-/** Title block sits 24 pt under the track. */
-export const QUIZ_CONTENT_GAP = 24;
+/** Header gap under the status bar, then 48 pt row + 6 pt gap + 14 pt section caps. */
+export const QUIZ_HEADER_TOP = 8;
+export const QUIZ_HEADER_BODY = QUIZ_HEADER_TOP + 48 + 6 + 14;
+/** Volt row sits 20 pt under the section caps. */
+export const QUIZ_CONTENT_GAP = 20;
 
-export type QuizHeaderState = { readonly index: number; readonly total: number };
+export type QuizHeaderState = {
+  readonly index: number;
+  readonly total: number;
+  readonly section: SectionId;
+  readonly sections: readonly SectionProgress[];
+};
 
 export const isQuizStep = (segment: string | undefined): segment is QuizStepId =>
   segment != null && (QUIZ_STEP_IDS as readonly string[]).includes(segment);
 
-/** Header for the focused route, or `null` off the quiz (splash, welcome, generating…). */
+/** Header for the focused route, or `null` off the quiz (splash, give-backs, generating…). */
 export const quizHeaderFor = (
   segment: string | undefined,
   answers: Pick<OnboardingAnswers, "goal" | "sex" | "experience" | "age">,
 ): QuizHeaderState | null => {
   if (!isQuizStep(segment)) return null;
   const quiz = resolveQuiz(answers);
-  return { index: quiz.indexOf(segment), total: quiz.total };
+  return {
+    index: quiz.indexOf(segment),
+    total: quiz.total,
+    section: stepById(segment).section,
+    sections: sectionsOf(answers, segment),
+  };
 };
 
 // ── S03b goal motion (§2.3, §3) ─────────────────────────────────────────

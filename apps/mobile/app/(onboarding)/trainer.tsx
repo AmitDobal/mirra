@@ -1,44 +1,21 @@
-import { Text } from "react-native";
-
-import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  QuizEyebrow,
-  useOnboardingStore,
-} from "@/features/onboarding";
+import { QUIZ_NEXT, planCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { PersonaGrid, VoicePreviewBar } from "@/features/trainer";
-import { sx } from "@/theme/sx";
-import { Button } from "@/ui";
 
-/** S09B Stitch — pick trainer character portraits. Stored as `trainerPersona`. */
+/** S09i — Trainer persona cards + sample line. Stored as `trainerPersona`. */
 const TrainerScreen = () => {
-  const c = onboardingCopy.trainer;
+  const c = planCopy.trainer;
   const flow = useFlowStep("trainer");
   const trainerPersona = useOnboardingStore((s) => s.trainerPersona);
   const setTrainerPersona = useOnboardingStore((s) => s.setTrainerPersona);
 
-  const handleContinue = () => flow.next();
-
   return (
-    <OnboardingShell
-      topInset={false}
-      footer={<Button label={c.continue} onPress={handleContinue} />}
-    >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-lg text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text
-        style={sx(
-          "mb-space-lg mt-space-sm font-body text-body-md text-on-surface-variant",
-        )}
-      >
-        {c.sub}
-      </Text>
+    <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, onPress: flow.next }}>
       <PersonaGrid value={trainerPersona} onSelect={setTrainerPersona} />
       <VoicePreviewBar personaId={trainerPersona} />
-    </OnboardingShell>
+    </QuizScreen>
   );
 };
 

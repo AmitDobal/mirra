@@ -1,6 +1,8 @@
 /**
- * Pure resolver over `FLOW_TABLE` (AMI-186): answers → visible steps, index/total,
- * next/prev, progress, variant. Routes never hardcode their neighbour or step number.
+ * Pure resolver over `FLOW_ROWS` (AMI-186, v3 AMI-194): answers → visible questions,
+ * index/total (questions only), next/prev, progress, variant, and the route after a
+ * question (a give-back when one follows) or after a give-back (the next question).
+ * Routes never hardcode their neighbour or step number.
  */
 import type { OnboardingAnswers, TouchedAnswers } from "../types";
 import { ctxFromAnswers, type FlowAnswers, type FlowCtx } from "./flow-ctx";
@@ -8,11 +10,15 @@ import { TARGET_DIRECTION } from "./flow-defaults";
 import {
   AFTER_QUIZ_ROUTE,
   BLANK,
+  FLOW_ROWS,
   FLOW_TABLE,
-  QUIZ_STEP_IDS,
+  reflectRoute,
   stepRoute,
+  type FlowRow,
   type FlowStep,
   type QuizStepId,
+  type ReflectId,
+  type SectionId,
   type When,
 } from "./flow-table";
 
@@ -32,6 +38,12 @@ export const stepById = (id: QuizStepId): FlowStep => {
   return row;
 };
 
+/** Visible rows (questions + give-backs) in flow order. */
+export const visibleRows = (answers: FlowAnswers): FlowRow[] => {
+  const ctx = ctxFromAnswers(answers);
+  return FLOW_ROWS.filter((row) => matches(row.when, ctx));
+};
+
 export const visibleSteps = (answers: FlowAnswers): QuizStepId[] => {
   const ctx = ctxFromAnswers(answers);
   return FLOW_TABLE.filter((s) => matches(s.when, ctx)).map((s) => s.id);
@@ -40,40 +52,50 @@ export const visibleSteps = (answers: FlowAnswers): QuizStepId[] => {
 export const isStepVisible = (id: QuizStepId, answers: FlowAnswers): boolean =>
   matches(stepById(id).when, ctxFromAnswers(answers));
 
-const tablePos = (id: QuizStepId) => QUIZ_STEP_IDS.indexOf(id);
+const rowPos = (kind: FlowRow["kind"], id: string): number =>
+  FLOW_ROWS.findIndex((row) => row.kind === kind && row.id === id);
+
+const routeOf = (row: FlowRow | undefined): string => {
+  if (!row) return AFTER_QUIZ_ROUTE;
+  return row.kind === "question" ? stepRoute(row.id) : reflectRoute(row.id);
+};
 
 export type ResolvedQuiz = {
   readonly steps: readonly QuizStepId[];
+  /** Visible questions; give-backs never count. */
   readonly total: number;
   /** 1-based position. A hidden id gets the slot it would take (visible steps before it + 1). */
   indexOf: (id: QuizStepId) => number;
-  /** Next visible step after `id` in table order; `null` after the last quiz step. */
+  /** Next visible question after `id`; `null` after the last quiz step. */
   next: (id: QuizStepId) => QuizStepId | null;
-  /** Previous visible step; `null` on the first step. */
+  /** Previous visible question; `null` on the first step. */
   prev: (id: QuizStepId) => QuizStepId | null;
   /** `index / total`, clamped to [0, 1]. */
   progress: (id: QuizStepId) => number;
-  /** Route to push after `id` (`generating` after the last quiz step). */
+  /** Route after `id`: a visible give-back if one comes first, else the next question. */
   nextRoute: (id: QuizStepId) => string;
+  /** Route after give-back `id`: the next visible question (or `generating`). */
+  afterReflect: (id: ReflectId) => string;
 };
 
 export const resolveQuiz = (answers: FlowAnswers): ResolvedQuiz => {
-  const steps = visibleSteps(answers);
-  const before = (id: QuizStepId) => steps.filter((s) => tablePos(s) < tablePos(id));
-  const after = (id: QuizStepId) => steps.filter((s) => tablePos(s) > tablePos(id));
+  const rows = visibleRows(answers);
+  const steps = rows.filter((row): row is FlowStep => row.kind === "question").map((s) => s.id);
+  const qPos = (id: QuizStepId) => rowPos("question", id);
+  const before = (id: QuizStepId) => steps.filter((s) => qPos(s) < qPos(id));
+  const after = (id: QuizStepId) => steps.filter((s) => qPos(s) > qPos(id));
   const indexOf = (id: QuizStepId) => before(id).length + 1;
-  const next = (id: QuizStepId) => after(id)[0] ?? null;
+  const rowAfter = (pos: number, questionsOnly: boolean) =>
+    rows.find((row) => rowPos(row.kind, row.id) > pos && (!questionsOnly || row.kind === "question"));
   return {
     steps,
     total: steps.length,
     indexOf,
-    next,
+    next: (id) => after(id)[0] ?? null,
     prev: (id) => before(id).at(-1) ?? null,
     progress: (id) => Math.min(1, Math.max(0, indexOf(id) / Math.max(1, steps.length))),
-    nextRoute: (id) => {
-      const n = next(id);
-      return n ? stepRoute(n) : AFTER_QUIZ_ROUTE;
-    },
+    nextRoute: (id) => routeOf(rowAfter(qPos(id), false)),
+    afterReflect: (id) => routeOf(rowAfter(rowPos("reflect", id), true)),
   };
 };
 
@@ -81,6 +103,28 @@ export const resolveQuiz = (answers: FlowAnswers): ResolvedQuiz => {
 export const nextStep = (id: QuizStepId, a: FlowAnswers) => resolveQuiz(a).next(id);
 export const prevStep = (id: QuizStepId, a: FlowAnswers) => resolveQuiz(a).prev(id);
 export const progress = (id: QuizStepId, a: FlowAnswers) => resolveQuiz(a).progress(id);
+
+export type SectionProgress = {
+  readonly id: SectionId;
+  /** Visible questions in the section (segment width ∝ size). */
+  readonly size: number;
+  /** Questions reached in the section, current one included (segment fill = done / size). */
+  readonly done: number;
+};
+
+/** Header segments for `current` (arch §1.3). Sections with no visible question keep size 0. */
+export const sectionsOf = (answers: FlowAnswers, current: QuizStepId): SectionProgress[] => {
+  const quiz = resolveQuiz(answers);
+  const at = quiz.indexOf(current);
+  const sections: SectionId[] = ["you", "training", "plan"];
+  return sections.map((id) => {
+    const inSection = quiz.steps.filter((s) => stepById(s).section === id);
+    return { id, size: inSection.length, done: inSection.filter((s) => quiz.indexOf(s) <= at).length };
+  });
+};
+
+/** True when the step advances on a single pick (no CTA). */
+export const isAutoStep = (id: QuizStepId): boolean => stepById(id).auto === true;
 
 /** Variant key for a step in this context; `null` when the row has no variant rule. */
 export const variantFor = (id: QuizStepId, ctx: FlowCtx): string | null => {
@@ -106,7 +150,7 @@ export const copyKeyFor = (id: QuizStepId, ctx: FlowCtx): string => {
 
 /**
  * Reset answers owned by now-hidden steps (and forget they were touched, so defaults
- * re-fill them if the step comes back). `cycleAware` is female-only.
+ * re-fill them if the step comes back). `cycleAware` is owned by the female-only `cycle`.
  */
 export const pruneHidden = (
   answers: OnboardingAnswers,
@@ -121,10 +165,6 @@ export const pruneHidden = (
       if (key in BLANK) Object.assign(next, { [key]: BLANK[key] });
       delete nextTouched[key];
     }
-  }
-  if (ctx.sex !== "female" && next.cycleAware) {
-    next.cycleAware = false;
-    delete nextTouched.cycleAware;
   }
   return { answers: next, touched: nextTouched };
 };

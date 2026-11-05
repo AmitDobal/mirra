@@ -14,6 +14,20 @@ import { useReducedMotion } from "../use-reduced-motion";
 const CLIP = require("../../../../assets/motion-dev/placeholder.mp4") as number;
 const POSTER = require("../../../../assets/motion-dev/placeholder.poster.png") as number;
 
+/** Dev-only header input: split the demo total into YOU / TRAINING / PLAN (½ · ¼ · ¼). */
+const demoSections = (index: number, total: number) => {
+  const you = Math.ceil(total / 2);
+  const training = Math.floor((total - you) / 2);
+  const sizes = [you, training, total - you - training];
+  let start = 0;
+  return (["you", "training", "plan"] as const).map((id, i) => {
+    const size = sizes[i] ?? 0;
+    const done = Math.min(size, Math.max(0, index - start));
+    start += size;
+    return { id, size, done };
+  });
+};
+
 const Chip = ({ label, onPress }: { label: string; onPress: () => void }) => (
   <Pressable
     accessibilityRole="button"
@@ -46,8 +60,9 @@ export const MotionPreviewScreen = () => {
         <FlowHeader
           index={step.index}
           total={step.total}
+          section="you"
+          sections={demoSections(step.index, step.total)}
           onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-          onSkip={() => haptics.step()}
         />
         <View style={sx("flex-row flex-wrap gap-2")}>
           <Chip label="3 / 8" onPress={() => setStep({ index: 3, total: 8 })} />

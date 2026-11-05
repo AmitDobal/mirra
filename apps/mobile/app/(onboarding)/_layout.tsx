@@ -9,11 +9,12 @@ import { color, space } from "@/theme/tokens";
 import { transition } from "@/ui/nav";
 
 /**
- * Persistent quiz chrome (arch onboarding-v2-motion §5): `FlowHeader` floats over the Stack,
+ * Persistent quiz chrome (arch onboarding-v3-volt §1.3): `FlowHeader` floats over the Stack,
  * outside the sliding screens, and only on quiz routes (an overlay, so mounting it never
  * resizes the screen that is sliding away). Quiz screens reserve the space via
  * `OnboardingShell topInset={false}`. Index / total come from the flow
- * resolver, so changing the goal re-totals and the fill animates.
+ * resolver, so changing the goal re-totals and the fill animates. Hidden on give-backs
+ * (`reflect/[id]` is not a quiz step).
  */
 const QuizHeader = () => {
   const segments = useSegments();
@@ -26,7 +27,13 @@ const QuizHeader = () => {
   if (!header) return null;
   return (
     <View style={[styles.header, { paddingTop: insets.top + QUIZ_HEADER_TOP }]}>
-      <FlowHeader index={header.index} total={header.total} onBack={() => router.back()} />
+      <FlowHeader
+        index={header.index}
+        total={header.total}
+        section={header.section}
+        sections={header.sections}
+        onBack={() => router.back()}
+      />
     </View>
   );
 };
@@ -45,17 +52,27 @@ const OnboardingLayout = () => (
       <Stack.Screen name="welcome" />
       <Stack.Screen name="goal" />
       <Stack.Screen name="experience" />
+      <Stack.Screen name="sex" />
+      <Stack.Screen name="age" />
+      <Stack.Screen name="height" />
+      <Stack.Screen name="weight" />
       <Stack.Screen name="body-stats" />
       <Stack.Screen name="target" />
-      <Stack.Screen name="strength-baseline" />
+      <Stack.Screen name="pace" />
       <Stack.Screen name="physique" />
+      <Stack.Screen name="focus" />
+      <Stack.Screen name="strength-baseline" />
       <Stack.Screen name="equipment" />
       <Stack.Screen name="schedule" />
+      <Stack.Screen name="session" />
       <Stack.Screen name="lifestyle" />
+      <Stack.Screen name="cycle" />
       <Stack.Screen name="diet" />
+      <Stack.Screen name="avoid" />
       <Stack.Screen name="cuisine" />
       <Stack.Screen name="trainer" />
       <Stack.Screen name="mirror" />
+      <Stack.Screen name="reflect/[id]" />
       <Stack.Screen name="generating" />
       <Stack.Screen name="week-reveal" />
       <Stack.Screen name="timeline" />

@@ -6,7 +6,7 @@ Sources for the onboarding and tier-up motion clips (AMI-185, arch
 
 ## Rules
 
-- **No baked copy.** The only text is the `MIRRA` wordmark in `splash-sting`.
+- **No baked copy.** The only text is the `MIRRA` wordmark in `splash-sting` and `volt-splash`.
 - **Tokens only.** `_shared/kinetic.css` holds the DESIGN.md tokens as CSS variables. It is the only file here allowed to contain a hex colour. CSS uses `var(--token)`; canvas and GSAP code read tokens through `_shared/tokens.js` (`window.Kinetic`). The render script fails on any hex or numeric `rgb()` anywhere else.
 - **Slot colour.** Every clip renders on the exact token of its slot. `splash-sting` uses `surface` (borderless, on the splash canvas). Every other clip uses `surface-container-low` (radius-24 card). The script checks the corner pixels of the first and last decoded frames and of the poster: each must be within ±2 of the token.
 - **Deterministic.** Each clip is one paused GSAP timeline. Canvas clips draw only from timeline time. There are no timers or `Date.now()`.
@@ -23,6 +23,8 @@ Sources for the onboarding and tier-up motion clips (AMI-185, arch
 | `generating-blueprint` | `generating-blueprint/` | 350×350, S11b | 720×720 | 6 s | loop | 400 KB |
 | `tier-sweep` | `tier-sweep/` | 350×260, S38 tier card | 720×528 | 1.5 s | once, holds | 180 KB |
 
+Onboarding v3 retires `goal-*` (Volt's live goal flavor replaces them), `welcome-hero`, `generating-blueprint` and `splash-sting` (replaced by the Volt clips below). They stay in the render list until AMI-197 / AMI-191 remove their last import; the sources stay either way.
+
 Posters are WebP and at most 35 KB each. Loops use their first frame as the poster. One-shots use their last frame, which is the resting state. The total for clips plus posters is capped at 2.5 MB. Live sizes are in `apps/mobile/assets/motion/manifest.json`.
 
 - **splash-sting:** a lime energy line ignites. The `MIRRA` letters rise out of it with a per-letter blur-in. The line contracts into the 40 pt accent bar and one glint travels it. The end frame is the Stitch s01 lockup (headline-lg, 0.06em, 12 pt gap, 40×3 pt bar), centred in the slot.
@@ -33,19 +35,20 @@ Posters are WebP and at most 35 KB each. Loops use their first frame as the post
 
 ## Volt (coach character)
 
-`motion/volt/volt-spec.json` is the single source for Volt: body and eye geometry in a 120 u box, Kinetic token names, cubic-bezier eases and per-state keyframe tracks (`form`, `idle`, `cheer`, `think`, `celebrate`, `nudge`, `goal-*`). The in-app Reanimated + SVG component reads the same file. `scripts/motion/volt-spec.mjs` validates it (squash within 0.94–1.06, hop ≤ 8 u, tilt ≤ 9°, loops end on their first value) and writes `_shared/volt-spec.js`; `render.mjs` runs it first. `_shared/volt-rig.js` evaluates the tracks and `_shared/volt-draw.js` paints the pose onto a canvas. No mouth, no limbs, no confetti.
+`motion/volt/volt-spec.json` is the single source for Volt: body and eye geometry in a 120 u box, Kinetic token names, cubic-bezier eases and per-state keyframe tracks (`form`, `idle`, `cheer`, `think`, `celebrate`, `nudge`, `goal-*`). The in-app Reanimated + SVG component reads the same values. `scripts/motion/volt-spec.mjs` validates it (squash within 0.94–1.06, hop ≤ 8 u, tilt ≤ 9°, loops end on their first value) and writes `_shared/volt-spec.js`; `render.mjs` runs it first. `_shared/volt-rig.js` evaluates the tracks and `_shared/volt-draw.js` paints the pose onto a canvas (`place = { scale, x, y }` positions the 120 u box in a larger slot). No mouth, no limbs, no confetti.
 
-| Clip id | Project | px | Length | Loop |
-| --- | --- | --- | --- | --- |
-| `volt-form` | `volt-form/` | 720×720 (240 pt splash slot) | 2.2 s | once; last 0.25 s equals `volt-idle` t=0 |
-| `volt-idle` | `volt-idle/` | 384×384 | 4 s | loop |
-| `volt-cheer` | `volt-cheer/` | 384×384 | 1.2 s | once, holds happy |
-| `volt-think` | `volt-think/` | 384×384 | 3 s | loop |
-| `volt-celebrate` | `volt-celebrate/` | 384×384 | 1.6 s | once, holds rings |
-| `volt-nudge` | `volt-nudge/` | 384×384 | 1 s | once, holds lean + arrow |
-| `volt-goal-{lose-fat,build-muscle,recomp,strength,consistency}` | `volt-goal/` (`goal` variable) | 384×384 | 1.4 s | once, holds reaction |
+Shipped Volt clips are the four brand moments of arch v3 (`docs/03-engineering/onboarding-v3-volt.md` §4.5, §5). They are 720 px wide on `surface`, and together they must stay ≤ 820 KB. Every other Volt state is drawn live in the app.
 
-All Volt clips sit on `surface`. Character clips are 384 px (about 360, kept on 16 px macroblocks).
+| Clip id | Screen | px (slot) | Length | Loop | Budget | Volt rect in the clip |
+| --- | --- | --- | --- | --- | --- | --- |
+| `volt-splash` | S01c | 720×720 (300 pt, 2.4 px/pt) | 2.2 s | once; last 0.25 s = idle t=0 | 120 KB | body 288 px tall, base y 415, centred; `MIRRA` top y 511 |
+| `volt-welcome` | S02e | 720×624 (350 pt, 2.057 px/pt) | 4 s | loop; 7 day pills light then reset | 300 KB | body 247 px tall, top y 115 (56 pt), centred |
+| `volt-think` | S11c | 720×720 (300 pt, 2.4 px/pt) | 3 s | loop; day blocks drop in, stack, clear | 250 KB | body 288 px tall, top y 154 (64 pt), centred |
+| `volt-celebrate` | S43c commit (quiz spot) | 720×720 (full 120 u box, 6 px/u) | 1.6 s | once; rings fade, last 0.16 s = idle t=0 | 150 KB | body 46×56 u at box (37, 36) |
+
+Body sizes follow Stitch `lg` (body 120 pt tall). The poster of a one-shot is its last frame, which is Volt idle, so the live `<Volt>` takes over with no pop.
+
+**Source only (not rendered or shipped):** `volt-idle/`, `volt-cheer/`, `volt-nudge/` and `volt-goal/` (`goal` variable) preview spec states that are live in the app. Arch v3 drops the per-goal video, so they are kept only to review spec changes. `node scripts/motion/volt-contact.mjs` renders the strength and recomp previews next to the shipped clips in `docs/smoke/volt/contact.png`.
 
 ## Commands
 
@@ -54,6 +57,7 @@ npm run motion:render                     # all clips: render, encode, posters, 
 node scripts/motion/render.mjs goal-recomp  # one clip (manifest still covers all)
 node scripts/motion/render.mjs --check      # hex gate + `hyperframes check` on every project
 node scripts/motion/contact-sheet.mjs docs/smoke/ami-185   # 0/25/50/75/100 % sheets
+node scripts/motion/volt-contact.mjs                        # docs/smoke/volt/contact.png
 cd motion/goal-tiles && npx hyperframes preview            # live preview
 ```
 
@@ -63,5 +67,5 @@ Known `hyperframes check` warnings, all deliberate:
 
 - `nested_structure_needs_subcomposition`: each clip is a single-scene unit.
 - `first_frame_empty` on the one-shots and on `generating-blueprint`: they build up from an empty surface.
-- `line_unread` on the splash wordmark: the app holds the last frame.
+- `line_unread` on the splash wordmarks (`splash-sting`, `volt-splash`): the app holds the last frame.
 - `canvas_content_at_edge` on `welcome-hero`: the ribbons run off the card edges by design.

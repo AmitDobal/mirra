@@ -20,21 +20,16 @@ const DOC_IDS = [
   "goal-consistency",
   "generating-blueprint",
   "tier-sweep",
-  // Volt coach character (motion/volt/volt-spec.json)
-  "volt-form",
-  "volt-idle",
-  "volt-cheer",
+  // Volt brand clips (docs/03-engineering/onboarding-v3-volt.md §4.5, §5). Every other
+  // Volt state is the live <Volt> component; goal-* and the v2 brand clips stay until
+  // AMI-197 / AMI-191 remove their last import.
+  "volt-splash",
+  "volt-welcome",
   "volt-think",
   "volt-celebrate",
-  "volt-nudge",
-  "volt-goal-lose-fat",
-  "volt-goal-build-muscle",
-  "volt-goal-recomp",
-  "volt-goal-strength",
-  "volt-goal-consistency",
 ];
-/** Volt character slots render at 384 px square; every other clip is 720 px wide. */
-const isVoltSlot = (id: string) => id.startsWith("volt-") && id !== "volt-form";
+/** Arch v3 §4.5: the four Volt brand clips together stay under 820 KB (clips + posters). */
+const VOLT_BUDGET = 820 * 1024;
 const TOTAL_BUDGET = 2_500_000;
 const POSTER_BUDGET = 35 * 1024;
 
@@ -84,12 +79,15 @@ test("budgets: per clip, per poster, and 2.5 MB total", () => {
     total += c.bytes + c.posterBytes;
   }
   assert.equal(manifest.totalBytes, total);
+  const volt = manifest.clips.filter((c) => c.id.startsWith("volt-"));
+  const voltBytes = volt.reduce((sum, c) => sum + c.bytes + c.posterBytes, 0);
+  assert.ok(voltBytes <= VOLT_BUDGET, `Volt clips ${voltBytes} B > ${VOLT_BUDGET} B`);
   assert.ok(total <= TOTAL_BUDGET, `total ${total} B > ${TOTAL_BUDGET} B`);
 });
 
-test("spec: 720 px wide (Volt slots 384), dims multiple of 16, loops seamless, edges on slot colour", () => {
+test("spec: 720 px wide, dims multiple of 16, loops seamless, edges on slot colour", () => {
   for (const c of manifest.clips) {
-    assert.equal(c.w, isVoltSlot(c.id) ? 384 : 720, c.id);
+    assert.equal(c.w, 720, c.id);
     assert.equal(c.h % 16, 0, `${c.id} height ${c.h}`);
     assert.equal(c.posterAt, c.loop ? "first" : "last", c.id);
     assert.ok(["surface", "surfaceContainerLow"].includes(c.bgToken), c.id);

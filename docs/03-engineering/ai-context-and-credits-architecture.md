@@ -78,6 +78,8 @@ export type PersonalizationContextPort = {
 | `recipe_chat` | targets, cuisines | same as meal_plan | the one plan item (title, items, macros, slot) + remaining macros | ≤4 |
 | `coach` | tenure, persona, goal | allergy, injury | today fuel, training, weight trend, streak | ≤6 |
 
+Onboarding v2 (AMI-188, all only when set, so old users hash the same): `workout_plan.profile.focusAreas` (string[]) and `workout_plan.profile.startingLoads` (`"bench_press 72.5 kg"`, 72.5 % e1RM); `coach.profile.cycleNote` = "User asked to flex intensity around her cycle. Ask how she feels; never infer or mention a phase." only for `sex = female` + `cycle_aware = 1`. The cycle line is never in `meal_plan` / `recipe_chat`. Coach and check-in advisors get `cycleAware` (OpenAI prompt line + "how do you feel" ask; phase or hormone wording falls back to heuristic).
+
 Rules: no raw chat, no raw history (use existing `historySummary`), no `gender_identity` in any envelope except `coach` copy tone hints (display only, see §D). Free text (`lifestyleNotes`, memories) is wrapped as data: `<user_notes>…</user_notes>` and the system prompt states it is not instructions.
 
 Implementation: `services/personalization-context.ts` composes existing `personal-context.ts`, `meal-diet.ts` `filterCatalog` inputs and `plan-input.ts`. `buildPlanPrefsJson` and `buildPlanProfileJson` are rewritten to read from the envelope. A single `parsePreferencesRow(row)` helper owns JSON column parsing so adding a column touches one file.

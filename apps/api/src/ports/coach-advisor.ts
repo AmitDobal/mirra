@@ -13,6 +13,11 @@ export type CoachAdviseInput = {
   persona?: string;
   /** AMI-181: goal, estimate and status (data, never instructions). Null = no goal plan yet. */
   goal?: GoalContext | null;
+  /**
+   * AMI-188: female user asked to flex intensity around her cycle. The coach asks how she feels;
+   * it never tracks, infers or names a phase, and makes no medical claims. Omitted = off.
+   */
+  cycleAware?: boolean;
 };
 
 export type CoachVector = {

@@ -268,6 +268,21 @@ Today's projection, one row per `(user_id, local_date)` (unique; upserted by eve
 
 ---
 
+## Onboarding v2 (0022, AMI-188)
+
+Spec: `onboarding-v2-motion.md` §2.7. Four nullable columns on `preferences` (cascade with the row). Null = never answered (old clients): every consumer then behaves as before.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| focus_areas_json | text null | `FocusArea[]`, max 3, deduped. Plan volume bias (+1 set/week per area) |
+| cycle_aware | integer null | boolean. Stored only when `profiles.sex = female`, else null (a sex change away from female clears it). Adds one coach line; nothing else about her cycle is stored |
+| strength_baseline_json | text null | `StrengthBaselineEntry[]` (max 4). Starting loads = 72.5 % e1RM to 2.5 kg; never feeds strength tiers |
+| flow_version | text null | e.g. `onb-v2` |
+
+Written by `PUT /v1/onboarding` (omitted key = column untouched) and `PATCH /v1/me/profile` (`focusAreas`, `cycleAware`, `strengthBaseline`); echoed by `GET /v1/me`. **Prod:** back up D1 (`wrangler d1 export mirra-db --remote --output backups/pre-0022-<date>.sql`, same runbook as 0021), then `npm run db:migrate:remote -w @mirra/api` (PM step).
+
+---
+
 ## Monetization
 
 ### `entitlements`

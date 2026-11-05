@@ -11,6 +11,7 @@ import { parseBody } from "../lib/validate";
 import type { AuthVars } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
 import { recordAttendanceSafe } from "../services/attendance";
+import { loadCycleAware } from "../services/coach-cycle";
 import { buildGoalContextSafe } from "../services/goal-context";
 import { refreshGoalSafe } from "../services/goal-refresh";
 import { recomputeCheckInStreakSafe } from "../services/streaks";
@@ -57,7 +58,12 @@ checkInRoutes.post("/v1/check-ins", requireAuth, async (c) => {
   if (hasOpenAi(c.env)) {
     try {
       // AMI-184: same persona + GoalContext as POST /v1/coach/advise (after the goal refresh).
-      const [persona, goal] = await Promise.all([loadTrainerPersona(db, userId), buildGoalContextSafe(db, userId)]);
+      // AMI-188: plus the cycle flag (ask how she feels; never track or infer).
+      const [persona, goal, cycleAware] = await Promise.all([
+        loadTrainerPersona(db, userId),
+        buildGoalContextSafe(db, userId),
+        loadCycleAware(db, userId),
+      ]);
       const advise = await getCoachAdvisor(c.env, db).advise({
         userId,
         status: body.status,
@@ -65,6 +71,7 @@ checkInRoutes.post("/v1/check-ins", requireAuth, async (c) => {
         context: body.localDate,
         persona,
         goal,
+        ...(cycleAware && { cycleAware }),
       });
       coachMessage = advise.message;
     } catch {

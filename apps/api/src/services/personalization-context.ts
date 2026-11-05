@@ -9,6 +9,13 @@ import {
 
 import type { preferences, profiles } from "../db/schema";
 import { parseJson } from "../lib/json";
+import {
+  CYCLE_COACH_LINE,
+  cycleLineOn,
+  focusAreasOf,
+  strengthBaselineOf,
+} from "../lib/onboarding-v2";
+import { startingLoadStrings, startingLoads } from "../lib/strength/starting-loads";
 import { weightFreeGoalLine } from "./goal-copy";
 
 type PrefsRow = typeof preferences.$inferSelect;
@@ -125,6 +132,7 @@ const profileFor = (
         physiqueTarget: prefs.physiqueTarget ?? null,
         lifestyleNotes: wrapUserNotes(prefs.lifestyleNotes),
         ...equationInputs(profile),
+        ...onboardingV2Profile(prefs),
       };
     case "meal_plan":
       return {
@@ -140,8 +148,23 @@ const profileFor = (
         cuisineStyles: parseJson<string[]>(prefs.cuisineJson, []),
       };
     case "coach":
-      return { goal: prefs.primaryGoal, trainerPersona: prefs.trainerPersona };
+      return {
+        goal: prefs.primaryGoal,
+        trainerPersona: prefs.trainerPersona,
+        // AMI-188: the flag only adds this one line; nothing about her cycle is stored or inferred.
+        ...(cycleLineOn(profile.sex, prefs.cycleAware) && { cycleNote: CYCLE_COACH_LINE }),
+      };
   }
+};
+
+/** AMI-188 workout_plan extras, present only when set (hash unchanged for old users). */
+const onboardingV2Profile = (prefs: PrefsRow): Profile => {
+  const focusAreas = focusAreasOf(prefs);
+  const loads = startingLoadStrings(startingLoads(strengthBaselineOf(prefs)));
+  return {
+    ...(focusAreas.length > 0 && { focusAreas }),
+    ...(loads.length > 0 && { startingLoads: loads }),
+  };
 };
 
 /**

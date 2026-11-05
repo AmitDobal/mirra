@@ -32,6 +32,8 @@ export const color = {
   primaryFixedDim: "#b0d434",
   onPrimaryFixed: "#161e00",
   onPrimaryFixedVariant: "#3c4d00",
+  /** Pure-black ink for soft floor shadows (motion/_shared/kinetic.css `--shadow-ink`, Volt). */
+  shadowInk: "#000000",
   secondary: "#d1beef",
   onSecondary: "#372950",
   secondaryContainer: "#50426b",

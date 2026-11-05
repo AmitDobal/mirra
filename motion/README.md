@@ -31,6 +31,22 @@ Posters are WebP and at most 35 KB each. Loops use their first frame as the post
 - **generating-blueprint:** seven day capsules. A lime scan beam activates each one: the node lights and set pills drop in. The week holds, then clears back to the idle frame-0 state.
 - **tier-sweep:** tier-neutral. A hex plate and frame settle, the inner hex frame draws on, one light sweep crosses the plate, a lime hex shockwave releases and lavender vertex ticks land. It holds the last 0.35 s still. The app draws the tier badge on top, so no tier colour is baked in.
 
+## Volt (coach character)
+
+`motion/volt/volt-spec.json` is the single source for Volt: body and eye geometry in a 120 u box, Kinetic token names, cubic-bezier eases and per-state keyframe tracks (`form`, `idle`, `cheer`, `think`, `celebrate`, `nudge`, `goal-*`). The in-app Reanimated + SVG component reads the same file. `scripts/motion/volt-spec.mjs` validates it (squash within 0.94–1.06, hop ≤ 8 u, tilt ≤ 9°, loops end on their first value) and writes `_shared/volt-spec.js`; `render.mjs` runs it first. `_shared/volt-rig.js` evaluates the tracks and `_shared/volt-draw.js` paints the pose onto a canvas. No mouth, no limbs, no confetti.
+
+| Clip id | Project | px | Length | Loop |
+| --- | --- | --- | --- | --- |
+| `volt-form` | `volt-form/` | 720×720 (240 pt splash slot) | 2.2 s | once; last 0.25 s equals `volt-idle` t=0 |
+| `volt-idle` | `volt-idle/` | 384×384 | 4 s | loop |
+| `volt-cheer` | `volt-cheer/` | 384×384 | 1.2 s | once, holds happy |
+| `volt-think` | `volt-think/` | 384×384 | 3 s | loop |
+| `volt-celebrate` | `volt-celebrate/` | 384×384 | 1.6 s | once, holds rings |
+| `volt-nudge` | `volt-nudge/` | 384×384 | 1 s | once, holds lean + arrow |
+| `volt-goal-{lose-fat,build-muscle,recomp,strength,consistency}` | `volt-goal/` (`goal` variable) | 384×384 | 1.4 s | once, holds reaction |
+
+All Volt clips sit on `surface`. Character clips are 384 px (about 360, kept on 16 px macroblocks).
+
 ## Commands
 
 ```bash

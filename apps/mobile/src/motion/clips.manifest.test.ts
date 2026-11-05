@@ -20,7 +20,21 @@ const DOC_IDS = [
   "goal-consistency",
   "generating-blueprint",
   "tier-sweep",
+  // Volt coach character (motion/volt/volt-spec.json)
+  "volt-form",
+  "volt-idle",
+  "volt-cheer",
+  "volt-think",
+  "volt-celebrate",
+  "volt-nudge",
+  "volt-goal-lose-fat",
+  "volt-goal-build-muscle",
+  "volt-goal-recomp",
+  "volt-goal-strength",
+  "volt-goal-consistency",
 ];
+/** Volt character slots render at 384 px square; every other clip is 720 px wide. */
+const isVoltSlot = (id: string) => id.startsWith("volt-") && id !== "volt-form";
 const TOTAL_BUDGET = 2_500_000;
 const POSTER_BUDGET = 35 * 1024;
 
@@ -73,9 +87,9 @@ test("budgets: per clip, per poster, and 2.5 MB total", () => {
   assert.ok(total <= TOTAL_BUDGET, `total ${total} B > ${TOTAL_BUDGET} B`);
 });
 
-test("spec: 720 px wide, dims multiple of 16, loops seamless, edges on slot colour", () => {
+test("spec: 720 px wide (Volt slots 384), dims multiple of 16, loops seamless, edges on slot colour", () => {
   for (const c of manifest.clips) {
-    assert.equal(c.w, 720, c.id);
+    assert.equal(c.w, isVoltSlot(c.id) ? 384 : 720, c.id);
     assert.equal(c.h % 16, 0, `${c.id} height ${c.h}`);
     assert.equal(c.posterAt, c.loop ? "first" : "last", c.id);
     assert.ok(["surface", "surfaceContainerLow"].includes(c.bgToken), c.id);

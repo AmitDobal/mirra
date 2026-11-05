@@ -28,6 +28,28 @@ const goal = (goalId, crf) => ({
   ...SLOT.card,
 });
 
+// Volt coach character (motion/volt/volt-spec.json). Character clips are 384 px
+// square (about 180 pt at the ~2x clip scale above; 384 keeps H.264 on 16 px
+// macroblocks) on the screen canvas. volt-form takes the 240 pt splash slot (720 px).
+const volt = (id, seconds, loop, budgetKB = 90, extra = {}) => ({
+  id,
+  project: id,
+  w: 384,
+  h: 384,
+  seconds,
+  loop,
+  crf: 18,
+  budgetKB,
+  ...SLOT.canvas,
+  ...extra,
+});
+
+const voltGoal = (goalId) => ({
+  ...volt(`volt-goal-${goalId}`, 1.4, false),
+  project: "volt-goal",
+  variables: { goal: goalId },
+});
+
 /** @type {Array<{id:string,project:string,variables?:Record<string,string>,w:number,h:number,seconds:number,loop:boolean,crf:number,budgetKB:number,bgToken:string,cssToken:string}>} */
 export const CLIPS = [
   { id: "splash-sting", project: "splash-sting", w: 720, h: 720, seconds: 1.8, loop: false, crf: 16, budgetKB: 150, ...SLOT.canvas },
@@ -39,4 +61,15 @@ export const CLIPS = [
   goal("consistency", 18),
   { id: "generating-blueprint", project: "generating-blueprint", w: 720, h: 720, seconds: 6, loop: true, crf: 18, budgetKB: 400, ...SLOT.card },
   { id: "tier-sweep", project: "tier-sweep", w: 720, h: 528, seconds: 1.5, loop: false, crf: 16, budgetKB: 180, ...SLOT.card },
+  volt("volt-form", 2.2, false, 150, { w: 720, h: 720 }),
+  volt("volt-idle", 4, true),
+  volt("volt-cheer", 1.2, false),
+  volt("volt-think", 3, true),
+  volt("volt-celebrate", 1.6, false),
+  volt("volt-nudge", 1, false),
+  voltGoal("lose-fat"),
+  voltGoal("build-muscle"),
+  voltGoal("recomp"),
+  voltGoal("strength"),
+  voltGoal("consistency"),
 ];

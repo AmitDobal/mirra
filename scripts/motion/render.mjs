@@ -27,6 +27,7 @@ import { scanHex } from "./lib/hex-gate.mjs";
 import { writeClipsTs, writeManifestJson } from "./lib/manifest.mjs";
 import { cornerPixels, cssToken, encodeMp4, posterCorners, ssimStill, writePoster } from "./lib/media.mjs";
 import { minStepSsimFrames, snapshotAtEnd } from "./lib/seam.mjs";
+import { syncSpec } from "./volt-spec.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const MOTION = join(ROOT, "motion");
@@ -49,7 +50,14 @@ function fail(msg) {
   process.exit(1);
 }
 
-// ---- gate 0: tokens only -------------------------------------------------
+// ---- gate 0: Volt spec valid + motion/_shared/volt-spec.js in sync --------
+const specErrs = syncSpec();
+if (specErrs.length) {
+  for (const e of specErrs) console.error(`  volt-spec: ${e}`);
+  fail(`${specErrs.length} problem(s) in motion/volt/volt-spec.json`);
+}
+
+// ---- gate 0b: tokens only ------------------------------------------------
 const hexHits = scanHex(MOTION, KINETIC);
 if (hexHits.length) {
   for (const h of hexHits) console.error(`  hex outside kinetic.css: ${h}`);

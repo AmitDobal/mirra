@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/**
+ * One-command headless E2E smoke. Never opens Simulator.app / an emulator window and never
+ * drives the host mouse or keyboard (no osascript, no cliclick).
+ *
+ *   npm run e2e:ios                     # idb driver on a headless simulator
+ *   npm run e2e:android                 # Maestro on a -no-window emulator
+ *   node e2e/scripts/e2e.mjs --platform android --driver native --flows smoke-core
+ */
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+
+import { stop } from "../runner/exec.mjs";
+import { createDriver, runFlows } from "../runner/run-flow.mjs";
+import * as android from "./lib/android.mjs";
+import { androidExpoGo, iosExpoGo } from "./lib/expo-go.mjs";
+import * as ios from "./lib/ios.mjs";
+import { runMaestro } from "./lib/maestro.mjs";
+import { freePort, prewarmBundle, startApi, startMetro } from "./lib/servers.mjs";
+import { seed } from "./seed.mjs";
+
+const ROOT = path.resolve(import.meta.dirname, "../..");
+const FLOW_DIR = path.join(ROOT, "e2e/maestro");
+const FLOW_ORDER = ["onboarding-fresh", "smoke-core"]; // onboarding needs the un-seeded user
+
+const { values } = parseArgs({
+  options: {
+    platform: { type: "string" },
+    driver: { type: "string" }, // maestro | native
+    flows: { type: "string", default: FLOW_ORDER.join(",") },
+    sim: { type: "string", default: process.env.E2E_IOS_SIM ?? "mirra-e2e" },
+    avd: { type: "string", default: process.env.E2E_AVD ?? "Medium_Phone_API_36" },
+    keep: { type: "boolean", default: false }, // leave device booted
+  },
+});
+const platform = values.platform;
+if (!["ios", "android"].includes(platform)) {
+  console.error("usage: e2e.mjs --platform ios|android [--driver maestro|native] [--flows a,b] [--keep]");
+  process.exit(2);
+}
+const driverKind = values.driver ?? (platform === "ios" ? "native" : "maestro");
+const flows = FLOW_ORDER.filter((f) => values.flows.split(",").includes(f));
+const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+const runId = `e2e-${platform}-${Date.now().toString(36)}`;
+const outDir = path.join(ROOT, "e2e/artifacts", `${platform}-${stamp}`);
+mkdirSync(outDir, { recursive: true });
+const log = (m) => console.log(`[e2e] ${m}`);
+
+const cleanups = [];
+let tornDown = false;
+const teardown = async () => {
+  if (tornDown) return;
+  tornDown = true;
+  log("teardown…");
+  for (const fn of cleanups.reverse()) await fn().catch((e) => log(`cleanup: ${e.message}`));
+};
+process.on("SIGINT", () => void teardown().then(() => process.exit(130)));
+process.on("SIGTERM", () => void teardown().then(() => process.exit(143)));
+
+const results = [];
+try {
+  // 1. Ports + local stack
+  const apiPort = await freePort(8899);
+  const metroPort = await freePort(8199);
+  const inspectorPort = await freePort(0);
+  const apiUrl = `http://127.0.0.1:${apiPort}`;
+  log(`run ${runId} → ${path.relative(ROOT, outDir)} (api :${apiPort}, metro :${metroPort}, driver ${driverKind})`);
+
+  const stateDir = path.join(ROOT, "e2e/.state", runId);
+  cleanups.push(async () => rmSync(stateDir, { recursive: true, force: true }));
+  const api = await startApi({ root: ROOT, port: apiPort, inspectorPort, stateDir, logFile: path.join(outDir, "api.log") });
+  cleanups.push(() => stop(api));
+  log("API ready");
+
+  const metro = await startMetro({ root: ROOT, port: metroPort, apiUrl, userId: runId, logFile: path.join(outDir, "metro.log") });
+  cleanups.push(() => stop(metro));
+  log("Metro ready");
+
+  // 2. Headless device
+  let device;
+  let reset;
+  let openApp;
+  let video;
+  let appId;
+  if (platform === "ios") {
+    const appPath = await iosExpoGo(ROOT);
+    const sim = await ios.ensureSimulator(values.sim);
+    const booted = await ios.bootHeadless(sim.udid, sim.state);
+    device = sim.udid;
+    if (booted && !values.keep) cleanups.push(() => ios.shutdown(device));
+    await ios.killIdbCompanion(device); // never reuse a companion from an earlier boot
+    cleanups.push(() => ios.killIdbCompanion(device));
+    appId = ios.APP_ID;
+    const drv = createDriver("ios", device);
+    reset = () => ios.resetExpoGo(device, appPath);
+    openApp = (url) => drv.openLink(url);
+    video = (name) => ios.startVideo(device, path.join(outDir, `${name}.mp4`), path.join(outDir, "video.log"));
+    log(`simulator ${values.sim} ${device} (headless, ${booted ? "booted now" : "already booted"})`);
+  } else {
+    const emu = await android.ensureEmulator(values.avd, path.join(outDir, "emulator.log"));
+    device = emu.serial;
+    cleanups.push(() => android.teardown(device, values.keep ? null : emu.child, [apiPort, metroPort]));
+    await android.prepareDevice(device, [apiPort, metroPort]);
+    log(`emulator ${values.avd} ${device} (Expo Go ${await android.ensureExpoGo(device, () => androidExpoGo(ROOT))})`);
+    appId = android.APP_ID;
+    reset = () => android.resetExpoGo(device);
+    openApp = (url) => android.openUrl(device, url);
+    video = (name) => android.startVideo(device, outDir, name);
+  }
+
+  log("prewarming JS bundle…");
+  await prewarmBundle(metroPort, platform).catch((e) => log(`prewarm skipped: ${e.message}`));
+
+  // 3. Flows
+  const expoUrl = `exp://127.0.0.1:${metroPort}`;
+  const env = { APP_ID: appId, EXPO_URL: expoUrl, API_URL: apiUrl, USER_ID: runId };
+  let seeded = false;
+  for (const flow of flows) {
+    if (flow === "smoke-core" && !seeded) {
+      await seed({ api: apiUrl, user: runId, log: (m) => log(m) });
+      seeded = true;
+    }
+    await reset();
+    const stopVideo = video(flow);
+    await openApp(expoUrl);
+    const file = path.join(FLOW_DIR, `${flow}.yaml`);
+    const t0 = Date.now();
+    const res =
+      driverKind === "maestro"
+        ? await runMaestro({ device, file, env, outDir: path.join(outDir, flow), log })
+        : (await runFlows({ platform, device, files: [file], env, outDir }))[0];
+    await stopVideo();
+    results.push({ ...res, flow, ms: Date.now() - t0 });
+  }
+} catch (e) {
+  log(`ERROR ${e.message}`);
+  results.push({ flow: "setup", ok: false, error: e.message });
+} finally {
+  await teardown();
+}
+
+writeFileSync(path.join(outDir, "summary.json"), JSON.stringify({ platform, driver: driverKind, runId, results }, null, 2));
+console.log(`\n== E2E ${platform} (${driverKind}) ==`);
+for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.flow.padEnd(18)} ${r.ms ? `${(r.ms / 1000).toFixed(1)}s` : ""}${r.error ? `  ${r.error}` : ""}`);
+console.log(`artifacts: ${path.relative(ROOT, outDir)}`);
+process.exit(results.length > 0 && results.every((r) => r.ok) ? 0 : 1);

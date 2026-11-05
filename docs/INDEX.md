@@ -18,6 +18,7 @@ Open **small** files. Do not load the whole tree into one chat.
 | Security | `03-engineering/security.md` |
 | Integrations (ports/adapters) | `03-engineering/integrations.md` |
 | Stitch asset inventory | `03-engineering/stitch-assets.md` |
+| Headless E2E smoke (no host mouse) | `03-engineering/testing-e2e.md` |
 | Tickets | `05-project-management/STATUS.md` |
 | Last wave summary | `06-knowledge-base/handoff.md` |
 | Decisions | `06-knowledge-base/decisions.md` |

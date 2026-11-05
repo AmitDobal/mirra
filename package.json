@@ -10,9 +10,15 @@
     "mobile": "npm run start -w @mirra/mobile",
     "api:dev": "npm run dev -w @mirra/api",
     "typecheck": "npm run typecheck -w @mirra/mobile && npm run typecheck -w @mirra/api && npm run typecheck -w @mirra/contracts",
-    "motion:render": "node scripts/motion/render.mjs"
+    "motion:render": "node scripts/motion/render.mjs",
+    "e2e:ios": "node e2e/scripts/e2e.mjs --platform ios",
+    "e2e:android": "node e2e/scripts/e2e.mjs --platform android",
+    "e2e:seed": "node e2e/scripts/seed.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
   }
 }

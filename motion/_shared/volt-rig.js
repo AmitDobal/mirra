@@ -100,9 +100,9 @@
     return out;
   }
 
-  /** Bind a canvas to a state; returns draw(t). */
-  function mount(canvas, stateId) {
-    const paint = window.VoltDraw.painter(canvas, S);
+  /** Bind a canvas to a state; returns draw(t). place: see VoltDraw.painter. */
+  function mount(canvas, stateId, place) {
+    const paint = window.VoltDraw.painter(canvas, S, place);
     return (t) => paint(pose(stateId, t));
   }
 

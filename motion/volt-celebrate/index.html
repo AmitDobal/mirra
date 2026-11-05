@@ -2,16 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=384, height=384" />
+    <meta name="viewport" content="width=720, height=720" />
     <link rel="stylesheet" href="assets/_shared/kinetic.css" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-      /* Celebrate: lime ring draws, lavender ring echoes, happy eyes, hold.
+      /* volt-celebrate (S43c commit, quiz spot): lime ring draws, lavender ring echoes, happy eyes;
+         rings fade and Volt settles to idle t=0 (last 0.16 s), so the live Volt takes over with no pop.
+         Full 120 u box at 6 px/u (md Volt: box = 128.6 pt square, body 60 pt tall).
          Volt geometry and timing: motion/volt/volt-spec.json (shared with the app). */
       html,
       body {
-        width: 384px;
-        height: 384px;
+        width: 720px;
+        height: 720px;
         overflow: hidden;
         background: var(--surface);
       }
@@ -25,8 +27,8 @@
         position: absolute;
         left: 0;
         top: 0;
-        width: 384px;
-        height: 384px;
+        width: 720px;
+        height: 720px;
       }
     </style>
   </head>
@@ -36,10 +38,10 @@
       data-composition-id="main"
       data-start="0"
       data-duration="1.6"
-      data-width="384"
-      data-height="384"
+      data-width="720"
+      data-height="720"
     >
-      <canvas id="volt" class="clip" width="384" height="384" data-start="0" data-duration="1.6" data-track-index="0"></canvas>
+      <canvas id="volt" class="clip" width="720" height="720" data-start="0" data-duration="1.6" data-track-index="0"></canvas>
     </div>
     <script src="assets/_shared/tokens.js"></script>
     <script src="assets/_shared/volt-spec.js"></script>

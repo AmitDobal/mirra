@@ -12,17 +12,10 @@ export type MotionClipId =
   | "goal-consistency"
   | "generating-blueprint"
   | "tier-sweep"
-  | "volt-form"
-  | "volt-idle"
-  | "volt-cheer"
+  | "volt-splash"
+  | "volt-welcome"
   | "volt-think"
-  | "volt-celebrate"
-  | "volt-nudge"
-  | "volt-goal-lose-fat"
-  | "volt-goal-build-muscle"
-  | "volt-goal-recomp"
-  | "volt-goal-strength"
-  | "volt-goal-consistency";
+  | "volt-celebrate";
 
 export interface MotionClipMeta {
   id: MotionClipId;
@@ -160,154 +153,60 @@ export const MOTION_CLIPS: Record<MotionClipId, MotionClipMeta> = {
     bytes: 40632,
     posterBytes: 2498,
   },
-  "volt-form": {
-    id: "volt-form",
-    source: require("../../assets/motion/volt-form.mp4"),
-    poster: require("../../assets/motion/volt-form.poster.webp"),
+  "volt-splash": {
+    id: "volt-splash",
+    source: require("../../assets/motion/volt-splash.mp4"),
+    poster: require("../../assets/motion/volt-splash.poster.webp"),
     w: 720,
     h: 720,
     durationMs: 2200,
     loop: false,
     bgToken: "surface",
     posterAt: "last",
-    bytes: 82834,
-    posterBytes: 4574,
+    bytes: 79763,
+    posterBytes: 5498,
   },
-  "volt-idle": {
-    id: "volt-idle",
-    source: require("../../assets/motion/volt-idle.mp4"),
-    poster: require("../../assets/motion/volt-idle.poster.webp"),
-    w: 384,
-    h: 384,
+  "volt-welcome": {
+    id: "volt-welcome",
+    source: require("../../assets/motion/volt-welcome.mp4"),
+    poster: require("../../assets/motion/volt-welcome.poster.webp"),
+    w: 720,
+    h: 624,
     durationMs: 4000,
     loop: true,
     bgToken: "surface",
     posterAt: "first",
-    bytes: 36998,
-    posterBytes: 2296,
-  },
-  "volt-cheer": {
-    id: "volt-cheer",
-    source: require("../../assets/motion/volt-cheer.mp4"),
-    poster: require("../../assets/motion/volt-cheer.poster.webp"),
-    w: 384,
-    h: 384,
-    durationMs: 1200,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 27515,
-    posterBytes: 2520,
+    bytes: 70727,
+    posterBytes: 4390,
   },
   "volt-think": {
     id: "volt-think",
     source: require("../../assets/motion/volt-think.mp4"),
     poster: require("../../assets/motion/volt-think.poster.webp"),
-    w: 384,
-    h: 384,
+    w: 720,
+    h: 720,
     durationMs: 3000,
     loop: true,
     bgToken: "surface",
     posterAt: "first",
-    bytes: 43440,
-    posterBytes: 2878,
+    bytes: 94203,
+    posterBytes: 6762,
   },
   "volt-celebrate": {
     id: "volt-celebrate",
     source: require("../../assets/motion/volt-celebrate.mp4"),
     poster: require("../../assets/motion/volt-celebrate.poster.webp"),
-    w: 384,
-    h: 384,
+    w: 720,
+    h: 720,
     durationMs: 1600,
     loop: false,
     bgToken: "surface",
     posterAt: "last",
-    bytes: 55477,
-    posterBytes: 9248,
-  },
-  "volt-nudge": {
-    id: "volt-nudge",
-    source: require("../../assets/motion/volt-nudge.mp4"),
-    poster: require("../../assets/motion/volt-nudge.poster.webp"),
-    w: 384,
-    h: 384,
-    durationMs: 1000,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 17898,
-    posterBytes: 2968,
-  },
-  "volt-goal-lose-fat": {
-    id: "volt-goal-lose-fat",
-    source: require("../../assets/motion/volt-goal-lose-fat.mp4"),
-    poster: require("../../assets/motion/volt-goal-lose-fat.poster.webp"),
-    w: 384,
-    h: 384,
-    durationMs: 1400,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 28258,
-    posterBytes: 2580,
-  },
-  "volt-goal-build-muscle": {
-    id: "volt-goal-build-muscle",
-    source: require("../../assets/motion/volt-goal-build-muscle.mp4"),
-    poster: require("../../assets/motion/volt-goal-build-muscle.poster.webp"),
-    w: 384,
-    h: 384,
-    durationMs: 1400,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 26106,
-    posterBytes: 2808,
-  },
-  "volt-goal-recomp": {
-    id: "volt-goal-recomp",
-    source: require("../../assets/motion/volt-goal-recomp.mp4"),
-    poster: require("../../assets/motion/volt-goal-recomp.poster.webp"),
-    w: 384,
-    h: 384,
-    durationMs: 1400,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 32874,
-    posterBytes: 2550,
-  },
-  "volt-goal-strength": {
-    id: "volt-goal-strength",
-    source: require("../../assets/motion/volt-goal-strength.mp4"),
-    poster: require("../../assets/motion/volt-goal-strength.poster.webp"),
-    w: 384,
-    h: 384,
-    durationMs: 1400,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 32418,
-    posterBytes: 2298,
-  },
-  "volt-goal-consistency": {
-    id: "volt-goal-consistency",
-    source: require("../../assets/motion/volt-goal-consistency.mp4"),
-    poster: require("../../assets/motion/volt-goal-consistency.poster.webp"),
-    w: 384,
-    h: 384,
-    durationMs: 1400,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 34420,
-    posterBytes: 2520,
+    bytes: 136253,
+    posterBytes: 4574,
   },
 };
 
 export const MOTION_CLIP_IDS = Object.keys(MOTION_CLIPS) as MotionClipId[];
 
 export const GOAL_TILE_CLIP_IDS = ["goal-lose-fat", "goal-build-muscle", "goal-recomp", "goal-strength", "goal-consistency"] as const satisfies readonly MotionClipId[];
-
-/** Volt goal reactions (S03), same goal order as GOAL_TILE_CLIP_IDS. Spec: motion/volt/volt-spec.json. */
-export const VOLT_GOAL_CLIP_IDS = ["volt-goal-lose-fat", "volt-goal-build-muscle", "volt-goal-recomp", "volt-goal-strength", "volt-goal-consistency"] as const satisfies readonly MotionClipId[];

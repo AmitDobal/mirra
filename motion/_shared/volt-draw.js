@@ -1,5 +1,7 @@
 // Volt painter: draws one pose (from VoltRig) onto a canvas in the spec's
 // 120 u design box. Colours come from Kinetic tokens only (tokens.js).
+// place = { scale: px per u, x, y: canvas px of the box's top-left }; default
+// fills the canvas width (scale = width / 120, box at 0,0).
 (function () {
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -9,12 +11,14 @@
   };
   const mix = (c1, c2, k) => [0, 1, 2].map((i) => lerp(c1[i], c2[i], k));
 
-  function painter(canvas, S) {
+  function painter(canvas, S, place = {}) {
     const K = window.Kinetic;
     const ctx = canvas.getContext("2d");
     const G = S.geometry;
     const B = G.body;
-    const px = canvas.width / G.box.w;
+    const px = place.scale || canvas.width / G.box.w;
+    const ox = place.x || 0;
+    const oy = place.y || 0;
     const col = (name) => K.rgb(S.colors[name].css);
     const C = {
       body: col("body"), low: col("bodyLow"), high: col("bodyHigh"), eye: col("eye"),
@@ -101,8 +105,12 @@
         const head = smooth(0, 0.08, prog) * (1 - smooth(0.88, 1, prog));
         spark(B.cx + R.r * Math.cos(a1), cy + R.r * Math.sin(a1), w * 2.6, head * 0.95);
       };
-      draw(G.ring2, p.ring2, C.accent, G.ring2.alpha, G.ring2.stroke * p.ringW);
-      draw(G.ring, p.ring, C.body, 1, G.ring.stroke * p.ringW);
+      // ringFade 0..1 fades both rings out and thins them (celebrate settles back to idle)
+      const keep = 1 - p.ringFade;
+      if (keep <= 0.001) return;
+      const thin = lerp(0.55, 1, keep);
+      draw(G.ring2, p.ring2, C.accent, G.ring2.alpha * keep, G.ring2.stroke * p.ringW * thin);
+      draw(G.ring, p.ring, C.body, keep, G.ring.stroke * p.ringW * thin);
     }
 
     function energyLine(p) {
@@ -182,8 +190,8 @@
         if (p.rim) {
           const side = Math.sign(p.rim), edge = side * (B.w / 2);
           const rg = ctx.createLinearGradient(edge, 0, edge - side * B.w * 0.5 * G.rim.reach, 0);
-          rg.addColorStop(0, rgba(C.accent, G.rim.alpha * Math.abs(p.rim)));
-          rg.addColorStop(1, rgba(C.accent, 0));
+          const ra = G.rim.alpha * Math.abs(p.rim);
+          for (const [at, c, a] of G.rim.stops) rg.addColorStop(at, rgba(C[c], ra * a));
           ctx.fillStyle = rg;
           ctx.fillRect(-B.w, -B.h - 1, B.w * 2, B.h + 2);
         }
@@ -261,7 +269,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = rgba(C.slot, 1);
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(px, 0, 0, px, 0, 0);
+      ctx.setTransform(px, 0, 0, px, ox, oy);
       floor(p);
       // body-centred glow rides with the hop
       ellipseGlow(B.cx, B.baseY + p.y + G.glow.cy, G.glow.r, G.glow.r, C.glow, G.glow.alpha * p.glow, 0.4);

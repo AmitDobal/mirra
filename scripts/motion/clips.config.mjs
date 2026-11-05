@@ -28,26 +28,21 @@ const goal = (goalId, crf) => ({
   ...SLOT.card,
 });
 
-// Volt coach character (motion/volt/volt-spec.json). Character clips are 384 px
-// square (about 180 pt at the ~2x clip scale above; 384 keeps H.264 on 16 px
-// macroblocks) on the screen canvas. volt-form takes the 240 pt splash slot (720 px).
-const volt = (id, seconds, loop, budgetKB = 90, extra = {}) => ({
+// Volt brand clips (docs/03-engineering/onboarding-v3-volt.md §4.5, §5): 720 px,
+// on the screen canvas (`surface`). Volt is drawn from motion/volt/volt-spec.json.
+// Every other Volt state (idle, cheer, nudge, goal flavors) is live in the app;
+// their HyperFrames sources (motion/volt-{idle,cheer,nudge,goal}) stay as
+// previews of the spec and are not rendered or shipped.
+const volt = (id, h, seconds, loop, budgetKB, crf = 18) => ({
   id,
   project: id,
-  w: 384,
-  h: 384,
+  w: 720,
+  h,
   seconds,
   loop,
-  crf: 18,
+  crf,
   budgetKB,
   ...SLOT.canvas,
-  ...extra,
-});
-
-const voltGoal = (goalId) => ({
-  ...volt(`volt-goal-${goalId}`, 1.4, false),
-  project: "volt-goal",
-  variables: { goal: goalId },
 });
 
 /** @type {Array<{id:string,project:string,variables?:Record<string,string>,w:number,h:number,seconds:number,loop:boolean,crf:number,budgetKB:number,bgToken:string,cssToken:string}>} */
@@ -61,15 +56,8 @@ export const CLIPS = [
   goal("consistency", 18),
   { id: "generating-blueprint", project: "generating-blueprint", w: 720, h: 720, seconds: 6, loop: true, crf: 18, budgetKB: 400, ...SLOT.card },
   { id: "tier-sweep", project: "tier-sweep", w: 720, h: 528, seconds: 1.5, loop: false, crf: 16, budgetKB: 180, ...SLOT.card },
-  volt("volt-form", 2.2, false, 150, { w: 720, h: 720 }),
-  volt("volt-idle", 4, true),
-  volt("volt-cheer", 1.2, false),
-  volt("volt-think", 3, true),
-  volt("volt-celebrate", 1.6, false),
-  volt("volt-nudge", 1, false),
-  voltGoal("lose-fat"),
-  voltGoal("build-muscle"),
-  voltGoal("recomp"),
-  voltGoal("strength"),
-  voltGoal("consistency"),
+  volt("volt-splash", 720, 2.2, false, 120),
+  volt("volt-welcome", 624, 4, true, 300),
+  volt("volt-think", 720, 3, true, 250),
+  volt("volt-celebrate", 720, 1.6, false, 150),
 ];

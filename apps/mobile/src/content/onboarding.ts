@@ -35,7 +35,7 @@ export const onboardingCopy = {
       { id: "build_muscle" as const, label: "Build muscle" },
       { id: "recomp" as const, label: "Recomp" },
       { id: "consistent" as const, label: "Get consistent" },
-      { id: "performance" as const, label: "Performance" },
+      { id: "performance" as const, label: "Get stronger" },
     ],
   },
   experience: {

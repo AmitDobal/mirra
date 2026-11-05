@@ -8,6 +8,7 @@ import {
   QuizEyebrow,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { PersonaGrid, VoicePreviewBar } from "@/features/trainer";
 import { sx } from "@/theme/sx";
 import { Button } from "@/ui";
@@ -15,14 +16,15 @@ import { Button } from "@/ui";
 /** S09B Stitch — pick trainer character portraits. Stored as `trainerPersona`. */
 const TrainerScreen = () => {
   const c = onboardingCopy.trainer;
+  const flow = useFlowStep("trainer");
   const trainerPersona = useOnboardingStore((s) => s.trainerPersona);
   const setTrainerPersona = useOnboardingStore((s) => s.setTrainerPersona);
 
-  const handleContinue = () => router.push("/(onboarding)/mirror");
+  const handleContinue = () => flow.next();
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={11} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={<Button label={c.continue} onPress={handleContinue} />}
     >
       <QuizEyebrow label={c.eyebrow} />

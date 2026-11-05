@@ -18,6 +18,7 @@ const OnboardingLayout = () => (
     <Stack.Screen name="experience" />
     <Stack.Screen name="body-stats" />
     <Stack.Screen name="target" />
+    <Stack.Screen name="strength-baseline" />
     <Stack.Screen name="physique" />
     <Stack.Screen name="equipment" />
     <Stack.Screen name="schedule" />

@@ -9,24 +9,26 @@ import {
   SelectRow,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { Button } from "@/ui";
 import { sx } from "@/theme/sx";
 
 /** S04 — Training experience. */
 const ExperienceScreen = () => {
   const c = onboardingCopy.experience;
+  const flow = useFlowStep("experience");
   const experience = useOnboardingStore((s) => s.experience);
   const setExperience = useOnboardingStore((s) => s.setExperience);
 
   const handleBack = () => router.back();
   const handleContinue = () => {
     if (!experience) return;
-    router.push("/(onboarding)/body-stats");
+    flow.next();
   };
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={2} onBack={handleBack} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={handleBack} />}
       footer={
         <Button
           label={c.continue}

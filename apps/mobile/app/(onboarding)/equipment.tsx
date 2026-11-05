@@ -10,6 +10,7 @@ import {
   QuizHint,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { color } from "@/theme/tokens";
 import { Button, Chip } from "@/ui";
 import { sx } from "@/theme/sx";
@@ -17,17 +18,18 @@ import { sx } from "@/theme/sx";
 /** S07 — Multi-select equipment. */
 const EquipmentScreen = () => {
   const c = onboardingCopy.equipment;
+  const flow = useFlowStep("equipment");
   const equipment = useOnboardingStore((s) => s.equipment);
   const toggleEquipment = useOnboardingStore((s) => s.toggleEquipment);
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={6} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <Button
           label={c.continue}
           disabled={equipment.length === 0}
-          onPress={() => router.push("/(onboarding)/schedule")}
+          onPress={() => flow.next()}
         />
       }
     >

@@ -11,6 +11,7 @@ import {
   useOnboardingImagery,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { TargetPaceCards } from "@/features/onboarding/components/TargetPaceCards";
 import { buildTargetPaceView } from "@/features/onboarding/goal-preview";
 import { goalToday, useGoalSource } from "@/features/onboarding/use-goal-preview";
@@ -21,6 +22,7 @@ import { sx } from "@/theme/sx";
 /** S06 — Goal weight + pace. */
 const TargetScreen = () => {
   const c = onboardingCopy.target;
+  const flow = useFlowStep("target");
   const { targetAthlete } = useOnboardingImagery();
   const goalWeightKg = useOnboardingStore((s) => s.goalWeightKg);
   const pace = useOnboardingStore((s) => s.pace);
@@ -40,16 +42,16 @@ const TargetScreen = () => {
   const handleContinue = () => {
     // The stepper shows a value even after "Skip" (null); Continue commits what is shown.
     if (goalWeightKg === null) setGoalWeightKg(kg);
-    router.push("/(onboarding)/physique");
+    flow.next();
   };
   const handleSkip = () => {
     setGoalWeightKg(null);
-    router.push("/(onboarding)/physique");
+    flow.next();
   };
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={4} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <>
           <Button label={c.continue} onPress={handleContinue} />

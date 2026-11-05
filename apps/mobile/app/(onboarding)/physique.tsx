@@ -11,6 +11,7 @@ import {
   SelectRow,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import type { PhysiqueId } from "@/features/onboarding/types";
 import { color } from "@/theme/tokens";
 import { Button } from "@/ui";
@@ -27,10 +28,11 @@ const ICONS: Record<PhysiqueId, ReactNode> = {
 /** Physique target — optional look bias for AI programming. */
 const PhysiqueScreen = () => {
   const c = onboardingCopy.physique;
+  const flow = useFlowStep("physique");
   const physiqueTarget = useOnboardingStore((s) => s.physiqueTarget);
   const setPhysiqueTarget = useOnboardingStore((s) => s.setPhysiqueTarget);
 
-  const goNext = () => router.push("/(onboarding)/equipment");
+  const goNext = () => flow.next();
 
   const handleSkip = () => {
     setPhysiqueTarget(null);
@@ -39,7 +41,7 @@ const PhysiqueScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={5} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <>
           <Button

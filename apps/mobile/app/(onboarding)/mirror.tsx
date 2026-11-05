@@ -11,6 +11,7 @@ import {
   QuizEyebrow,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { uploadMirrorSelfie } from "@/features/onboarding/services/upload-mirror";
 import { color } from "@/theme/tokens";
 import { Button, Card } from "@/ui";
@@ -19,6 +20,7 @@ import { sx } from "@/theme/sx";
 /** S10 — Optional mirror selfie (camera / library). */
 const MirrorScreen = () => {
   const c = onboardingCopy.mirror;
+  const flow = useFlowStep("mirror");
   const mirrorUri = useOnboardingStore((s) => s.mirrorUri);
   const setMirrorSkipped = useOnboardingStore((s) => s.setMirrorSkipped);
   const setMirrorUri = useOnboardingStore((s) => s.setMirrorUri);
@@ -29,7 +31,7 @@ const MirrorScreen = () => {
   const goNext = (skipped: boolean) => {
     setMirrorSkipped(skipped);
     if (skipped) setMirrorUri(null);
-    router.push("/(onboarding)/generating");
+    flow.next();
   };
 
   const saveUri = (uri: string) => {
@@ -129,7 +131,7 @@ const MirrorScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={12} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <>
           <Button

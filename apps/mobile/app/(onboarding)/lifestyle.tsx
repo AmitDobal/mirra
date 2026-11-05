@@ -9,6 +9,7 @@ import {
   QuizHint,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { color } from "@/theme/tokens";
 import { Button } from "@/ui";
 import { sx } from "@/theme/sx";
@@ -18,10 +19,11 @@ const MAX = 2000;
 /** Free-text routine / likes — optional coach context. */
 const LifestyleScreen = () => {
   const c = onboardingCopy.lifestyle;
+  const flow = useFlowStep("lifestyle");
   const lifestyleNotes = useOnboardingStore((s) => s.lifestyleNotes);
   const setLifestyleNotes = useOnboardingStore((s) => s.setLifestyleNotes);
 
-  const goNext = () => router.push("/(onboarding)/diet");
+  const goNext = () => flow.next();
 
   const handleSkip = () => {
     setLifestyleNotes("");
@@ -32,7 +34,7 @@ const LifestyleScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={8} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <>
           <Button label={c.continue} onPress={handleContinue} />

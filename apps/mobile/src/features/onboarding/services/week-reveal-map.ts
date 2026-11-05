@@ -8,7 +8,7 @@ export const goalLabel = (goal: string | null) => {
     build_muscle: "Build muscle",
     recomp: "Recomp",
     consistent: "Get consistent",
-    performance: "Performance",
+    performance: "Get stronger",
   };
   return goal ? (map[goal] ?? "Build muscle") : "Build muscle";
 };

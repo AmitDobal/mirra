@@ -10,6 +10,7 @@ import {
   QuizEyebrow,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { heightA11y, heightDisplay, stepHeightCm } from "@/features/onboarding/height-input";
 import { color } from "@/theme/tokens";
 import { Button, Chip } from "@/ui";
@@ -66,6 +67,7 @@ const Stepper = ({ label, value, valueA11y, onDec, onInc, trailing }: StepperPro
 /** S05 — Sex / age / height / weight. */
 const BodyStatsScreen = () => {
   const c = onboardingCopy.bodyStats;
+  const flow = useFlowStep("body-stats");
   const sex = useOnboardingStore((s) => s.sex);
   const age = useOnboardingStore((s) => s.age);
   const heightCm = useOnboardingStore((s) => s.heightCm);
@@ -87,12 +89,12 @@ const BodyStatsScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={3} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <Button
           label={c.continue}
           disabled={sex == null}
-          onPress={() => router.push("/(onboarding)/target")}
+          onPress={() => flow.next()}
         />
       }
     >

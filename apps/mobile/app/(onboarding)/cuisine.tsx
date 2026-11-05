@@ -8,6 +8,7 @@ import {
   QuizEyebrow,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
 import { Button, Chip } from "@/ui";
@@ -15,6 +16,7 @@ import { Button, Chip } from "@/ui";
 /** S09b — Cuisine styles (required, min 1). Other → free-text for AI context. */
 const CuisineScreen = () => {
   const c = onboardingCopy.cuisine;
+  const flow = useFlowStep("cuisine");
   const cuisines = useOnboardingStore((s) => s.cuisines);
   const cuisineOther = useOnboardingStore((s) => s.cuisineOther);
   const toggleCuisine = useOnboardingStore((s) => s.toggleCuisine);
@@ -24,11 +26,11 @@ const CuisineScreen = () => {
   const otherOk = !otherSelected || cuisineOther.trim().length > 0;
   const canContinue = cuisines.length > 0 && otherOk;
 
-  const handleContinue = () => router.push("/(onboarding)/trainer");
+  const handleContinue = () => flow.next();
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={10} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <Button
           label={c.continue}

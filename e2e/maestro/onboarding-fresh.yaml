@@ -1,4 +1,8 @@
-# Fresh install: splash -> welcome -> 12 onboarding steps -> generating -> week reveal -> timeline.
+# Fresh install, onboarding v3 (AMI-194): splash -> welcome -> 20 questions for
+# lose fat / female / months / 29 with give-backs R0-R5 -> generating -> week reveal -> timeline.
+# The header shows no n/N text (PM lock); its progressbar label "Question n of N, Section" is the
+# selector. Single-pick steps auto-advance (no Continue). Give-backs advance after 2.4 s or on tap,
+# and Back from the next question skips them.
 # Runs against an un-onboarded user (the orchestrator runs it before seeding).
 appId: ${APP_ID}
 name: onboarding-fresh
@@ -8,60 +12,148 @@ name: onboarding-fresh
 - takeScreenshot: 01-welcome
 - tapOn: "Continue →"
 
-- assertVisible: "STEP 1 / 12"
-- tapOn: "Build muscle"
-- tapOn: "Continue →"
+# ── YOU ────────────────────────────────────────────────────────────────
+# The total is only final once sex is known (cycle is female-only): 19 until "Female", then 20.
+# The total is only true once sex is known (cycle is female-only): 19 → 20 after "Female".
+- assertVisible: "Question 1 of \\d+, You"
+- assertVisible: "What's the goal\\?"
+- takeScreenshot: 02-goal
+- tapOn: "Lose fat"
 
-- assertVisible: "STEP 2 / 12"
-- tapOn: "Some months"
-- tapOn: "Continue →"
+- assertVisible: "Question 2 of \\d+, You"
+- tapOn: "Months"
 
-- assertVisible: "STEP 3 / 12"
-- tapOn: "Male"
-- takeScreenshot: 02-body-stats
-- tapOn: "Continue →"
+# R0 rhythm (auto-advances after 2.4 s)
+- extendedWaitUntil:
+    visible: ".*a week to start\\. Tweak anytime\\..*"
+    timeout: 8000
+- takeScreenshot: 03-reflect-rhythm
 
-- assertVisible: "STEP 4 / 12"
-- tapOn: "Continue →"
+- extendedWaitUntil:
+    visible: "Question 3 of \\d+, You"
+    timeout: 8000
+- takeScreenshot: 04-sex
+- tapOn: "Female"
 
-- assertVisible: "STEP 5 / 12"
-- tapOn: "Athletic"
-- tapOn: "Continue →"
+- assertVisible: "Question 4 of 20, You"
+- tapOn: "Increase age"
+- tapOn: "Next"
 
-- assertVisible: "STEP 6 / 12"
-- tapOn: "Full gym"
-- tapOn: "Continue →"
+- assertVisible: "Question 5 of 20, You"
+- tapOn: "Next"
 
-- assertVisible: "STEP 7 / 12"
-- tapOn: "Continue →"
+- assertVisible: "Question 6 of 20, You"
+- tapOn: "Next"
 
-- assertVisible: "STEP 8 / 12"
-- tapOn: "Skip for now"
+# R1 burn: tap anywhere skips
+- extendedWaitUntil:
+    visible: ".*Your body burns this at rest\\..*"
+    timeout: 8000
+- takeScreenshot: 05-reflect-burn
+- tapOn: ".*Your body burns this at rest\\..*"
 
-- assertVisible: "STEP 9 / 12"
-# Build-muscle preselects "High protein"; tapping it would toggle it off and disable Continue.
+- extendedWaitUntil:
+    visible: "Question 7 of 20, You"
+    timeout: 8000
+# Back from the question after a give-back skips the give-back.
+- tapOn: "Go back"
+- assertVisible: "Question 6 of 20, You"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Question 7 of 20, You"
+    timeout: 8000
+- assertVisible: "Goal weight\\?"
+- tapOn: "Next"
+
+- assertVisible: "Question 8 of 20, You"
+- tapOn: "Steady"
+
+# R2 target
+- extendedWaitUntil:
+    visible: ".*Projected for .*, steady pace\\..*"
+    timeout: 8000
+- takeScreenshot: 06-reflect-target
+
+- extendedWaitUntil:
+    visible: "Question 9 of 20, You"
+    timeout: 8000
+- tapOn: "Toned"
+
+- assertVisible: "Question 10 of 20, You"
+- tapOn: "Glutes"
+- tapOn: "Next"
+
+# R3 look
+- extendedWaitUntil:
+    visible: ".*Extra volume goes here\\..*"
+    timeout: 8000
+
+# ── TRAINING ───────────────────────────────────────────────────────────
+- extendedWaitUntil:
+    visible: "Question 11 of 20, Training"
+    timeout: 8000
+- takeScreenshot: 07-equipment
+- tapOn: "Next"
+
+- assertVisible: "Question 12 of 20, Training"
+- tapOn: "Next"
+
+- assertVisible: "Question 13 of 20, Training"
+- tapOn: "45 min"
+
+# R4 week
+- extendedWaitUntil:
+    visible: ".*workouts, 45 min each\\..*"
+    timeout: 8000
+
+- extendedWaitUntil:
+    visible: "Question 14 of 20, Training"
+    timeout: 8000
+- tapOn: "Desk job"
+- tapOn: "Next"
+
+- assertVisible: "Question 15 of 20, Training"
+- tapOn: "More info"
+- assertVisible: "Nothing's tracked\\."
+- takeScreenshot: 08-cycle-info
+- tapOn: "No"
+
+# ── PLAN ───────────────────────────────────────────────────────────────
+- assertVisible: "Question 16 of 20, Plan"
 - assertVisible:
-    text: "Continue →"
+    text: "Next"
     enabled: true
-- tapOn: "Continue →"
+- tapOn: "Next"
 
-- assertVisible: "STEP 10 / 12"
+- assertVisible: "Question 17 of 20, Plan"
+- tapOn: "Peanuts"
+- tapOn: "Next"
+
+# R5 fuel
+- extendedWaitUntil:
+    visible: ".*No peanuts\\. Noted\\..*"
+    timeout: 8000
+- takeScreenshot: 09-reflect-fuel
+
+- extendedWaitUntil:
+    visible: "Question 18 of 20, Plan"
+    timeout: 8000
 - tapOn: "American"
-- tapOn: "Continue →"
+- tapOn: "Next"
 
-- assertVisible: "STEP 11 / 12"
-- takeScreenshot: 03-trainer
-- tapOn: "Continue →"
+- assertVisible: "Question 19 of 20, Plan"
+- takeScreenshot: 10-trainer
+- tapOn: "Next"
 
-- assertVisible: "STEP 12 / 12"
-- tapOn: "Skip for now"
+- assertVisible: "Question 20 of 20, Plan"
+- tapOn: "Skip"
 
 - extendedWaitUntil:
     visible: "Your week is ready"
     timeout: 120000
-- takeScreenshot: 04-week-reveal
+- takeScreenshot: 11-week-reveal
 - tapOn: "Start with Mirra →"
 - extendedWaitUntil:
     visible: "YOUR TIMELINE"
     timeout: 30000
-- takeScreenshot: 05-timeline
+- takeScreenshot: 12-timeline

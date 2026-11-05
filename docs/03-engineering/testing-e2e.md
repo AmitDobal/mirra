@@ -28,7 +28,7 @@ Smoke tests must not take over the developer's screen.
 
 | Flow | File | Covers |
 |---|---|---|
-| `onboarding-fresh` | `e2e/maestro/onboarding-fresh.yaml` | splash → welcome → 12 onboarding steps → generating → week reveal → **timeline** |
+| `onboarding-fresh` | `e2e/maestro/onboarding-fresh.yaml` | splash → welcome → v3 quiz (lose fat / female / 29: 20 questions, give-backs R0–R5, Back skips a give-back, cycle info button) → generating → week reveal → **timeline**. Header selector: progressbar label `Question n of N, Section` (no visible counter). |
 | `smoke-core` | `e2e/maestro/smoke-core.yaml` | Dev Tester sign-in → Today → exercise detail → start workout → log a set → complete (RPE) → You → Goal → plan chat message → **proposal card** |
 
 Flows are Maestro YAML. Android runs them with the real Maestro CLI. iOS runs the **same files**

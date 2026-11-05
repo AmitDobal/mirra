@@ -1,26 +1,22 @@
 import { useMemo } from "react";
-import { Image, StyleSheet } from "react-native";
 
-import { onboardingCopy } from "@/content/onboarding";
-import { targetCopy } from "@/content/onboarding-flow";
-import { OnboardingShell, useOnboardingImagery, useOnboardingStore } from "@/features/onboarding";
-import { QuizEnter } from "@/features/onboarding/components/QuizEnter";
-import { QuizTitle } from "@/features/onboarding/components/QuizTitle";
+import { QUIZ_NEXT, targetHoldCopy, youCopy } from "@/content/onboarding-v3";
+import { weightText } from "@/features/goal/goal-format";
+import { useOnboardingStore } from "@/features/onboarding";
 import { TargetWeightCard } from "@/features/onboarding/components/TargetWeightCard";
 import { TARGET_DIRECTION, targetRange } from "@/features/onboarding/flow/flow-defaults";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { buildTargetPaceView } from "@/features/onboarding/goal-preview";
-import { goalClipFor, LB_PER_KG, targetLayout } from "@/features/onboarding/quiz-v2-model";
+import { LB_PER_KG } from "@/features/onboarding/quiz-v2-model";
 import { goalToday, useGoalSource } from "@/features/onboarding/use-goal-preview";
-import { MOTION_CLIPS } from "@/motion/clips.generated";
-import { color, radius, space } from "@/theme/tokens";
-import { Button } from "@/ui";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 
-/** S06b — Goal weight by direction (down / up / hold); hold hides pace and Skip. */
+/**
+ * S06e — Goal weight by direction (down / up / hold). Pace is its own step now (S06f);
+ * hold (recomp) asks "Stay near …?" and has no Skip.
+ */
 const TargetScreen = () => {
-  const c = onboardingCopy.target;
   const flow = useFlowStep("target");
-  const imagery = useOnboardingImagery();
   const goalWeightKg = useOnboardingStore((s) => s.goalWeightKg);
   const weightKg = useOnboardingStore((s) => s.weightKg);
   const heightCm = useOnboardingStore((s) => s.heightCm);
@@ -30,19 +26,18 @@ const TargetScreen = () => {
   const setPace = useOnboardingStore((s) => s.setPace);
 
   const direction = TARGET_DIRECTION[flow.ctx.goal] ?? "hold";
-  const copy = targetCopy[direction];
-  const layout = targetLayout(direction, imagery.mode, flow.ctx.ageBand);
+  const hold = direction === "hold";
+  const copy = hold ? targetHoldCopy(weightText(weightKg, weightUnit)) : direction === "up" ? youCopy.targetUp : youCopy.targetDown;
   const range = targetRange(direction, weightKg, heightCm);
   const kg = goalWeightKg ?? range.initial;
   const source = useGoalSource();
-  // Live engine numbers for the displayed goal weight (AMI-180); pace changes re-run it.
   const paceView = useMemo(() => buildTargetPaceView(source, kg, goalToday()), [source, kg]);
   const display = weightUnit === "kg" ? `${Math.round(kg)}` : `${Math.round(kg * LB_PER_KG)}`;
 
   const handleStep = (dir: 1 | -1) =>
     setGoalWeightKg(Math.min(range.max, Math.max(range.min, Math.round(kg) + dir)));
-  const handleContinue = () => {
-    // The stepper shows a value even after "Skip" (null); Continue commits what is shown.
+  const handleNext = () => {
+    // The stepper shows a value even after "Skip" (null); Next commits what is shown.
     if (goalWeightKg === null) setGoalWeightKg(kg);
     flow.next();
   };
@@ -51,56 +46,25 @@ const TargetScreen = () => {
     flow.next();
   };
 
-  const hero =
-    layout.hero === "photo" ? imagery.targetAthlete : MOTION_CLIPS[goalClipFor(flow.ctx.goal)].poster;
-
   return (
-    <OnboardingShell
-      topInset={false}
-      footer={
-        <>
-          <Button label={c.continue} onPress={handleContinue} />
-          {layout.showSkip ? <Button label={c.skip} variant="ghost" onPress={handleSkip} /> : null}
-        </>
-      }
+    <QuizScreen
+      bubble={copy.bubble}
+      cta={{ label: QUIZ_NEXT, onPress: handleNext }}
+      secondary={hold ? undefined : { label: youCopy.targetDown.buttons[1], onPress: handleSkip }}
     >
-      <QuizTitle eyebrow={c.eyebrow} title={copy.title} sub={copy.sub} />
-      <QuizEnter index={1}>
-        <Image
-          source={hero}
-          accessibilityLabel={layout.hero === "photo" ? c.imageLabel : undefined}
-          accessibilityElementsHidden={layout.hero !== "photo"}
-          style={styles.hero}
-          resizeMode="cover"
-        />
-      </QuizEnter>
-      <QuizEnter index={2}>
-        <TargetWeightCard
-          direction={direction}
-          display={display}
-          unit={weightUnit}
-          view={paceView}
-          pace={pace}
-          showPace={layout.showPace}
-          showAggressive={layout.showAggressive}
-          onStep={handleStep}
-          onPace={setPace}
-        />
-      </QuizEnter>
-    </OnboardingShell>
+      <TargetWeightCard
+        direction={direction}
+        display={display}
+        unit={weightUnit}
+        view={paceView}
+        pace={pace}
+        showPace={false}
+        showAggressive={false}
+        onStep={handleStep}
+        onPace={setPace}
+      />
+    </QuizScreen>
   );
 };
-
-const styles = StyleSheet.create({
-  hero: {
-    width: "100%",
-    height: 140,
-    marginTop: space.md,
-    borderRadius: radius.DEFAULT,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-});
 
 export default TargetScreen;

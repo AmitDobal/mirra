@@ -1,139 +1,76 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  QuizEyebrow,
-  useOnboardingStore,
-  type SessionMinutes,
-} from "@/features/onboarding";
+import { daysPicked, QUIZ_NEXT, trainingCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { haptics } from "@/lib/haptics";
-import { recoveryAsChip } from "@/features/onboarding/quiz-v2-model";
-import { Button, Chip } from "@/ui";
-import { sx } from "@/theme/sx";
+import { color, font, radius, space, type } from "@/theme/tokens";
 
-/** S08 — Training days + session length. */
+const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+
+/** S08c — Which days (route `schedule` kept): 7 day circles, prefilled by the flow defaults. */
 const ScheduleScreen = () => {
-  const c = onboardingCopy.schedule;
+  const c = trainingCopy.days;
   const flow = useFlowStep("schedule");
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
-  const sessionMinutes = useOnboardingStore((s) => s.sessionMinutes);
   const toggleTrainingDay = useOnboardingStore((s) => s.toggleTrainingDay);
-  const setSessionMinutes = useOnboardingStore((s) => s.setSessionMinutes);
-
-  const selectedCount = trainingDays.filter(Boolean).length;
-  const weeklyMins = selectedCount * sessionMinutes;
+  const letters = Object.values(c.options);
+  const count = trainingDays.filter(Boolean).length;
 
   return (
-    <OnboardingShell
-      topInset={false}
-      footer={
-        <Button
-          label={c.continue}
-          disabled={selectedCount === 0}
-          onPress={() => flow.next()}
-        />
-      }
-    >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-
-      <View style={sx("mt-space-lg flex-row items-center justify-between")}>
-        <Text style={sx("font-label text-label-md text-on-surface-variant")}>
-          {c.trainingDays}
-        </Text>
-        <Text style={sx("font-label-bold text-label-md text-primary-fixed")}>
-          {c.daysSelected(selectedCount)}
-        </Text>
-      </View>
-
-      <View style={sx("mt-space-sm flex-row justify-between")}>
-        {c.dayLetters.map((letter, index) => {
-          const selected = trainingDays[index];
+    <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, disabled: count === 0, onPress: flow.next }}>
+      <View style={styles.row}>
+        {letters.map((letter, i) => {
+          const on = trainingDays[i] === true;
           return (
             <Pressable
-              key={`${letter}-${index}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Day ${letter}`}
-              accessibilityState={{ selected }}
+              key={DAY_NAMES[i]}
+              accessibilityRole="checkbox"
+              accessibilityLabel={DAY_NAMES[i]}
+              accessibilityState={{ checked: on }}
               onPress={() => {
                 haptics.select();
-                toggleTrainingDay(index);
+                toggleTrainingDay(i);
               }}
-              style={sx(
-                `h-12 w-12 items-center justify-center rounded-full ${
-                  selected
-                    ? "bg-primary-container"
-                    : "bg-surface-container-high"
-                }`,
-              )}
+              style={[styles.day, on ? styles.dayOn : null]}
             >
-              <Text
-                style={sx(
-                  `font-label text-label-lg ${
-                    selected ? "text-on-primary-fixed" : "text-on-surface"
-                  }`,
-                )}
-              >
-                {letter}
-              </Text>
+              <Text style={[styles.letter, on ? styles.letterOn : null]}>{letter}</Text>
             </Pressable>
           );
         })}
       </View>
-
-      {selectedCount > 0 && recoveryAsChip(flow.ctx.ageBand) ? (
-        <View style={sx("mt-space-sm self-start")}>
-          <Chip label={c.recovery} selected onPress={() => undefined} />
-        </View>
-      ) : selectedCount > 0 ? (
-        <Text style={sx("mt-space-sm font-body text-body-sm text-secondary")}>
-          {c.recovery}
-        </Text>
-      ) : null}
-
-      <Text
-        style={sx(
-          "mt-space-xl font-label text-label-md text-on-surface-variant",
-        )}
-      >
-        {c.sessionLength}
-      </Text>
-      <View style={sx("mt-space-sm flex-row flex-wrap gap-space-sm")}>
-        {c.minutes.map((mins) => (
-          <Chip
-            key={mins}
-            label={`${mins} ${c.minSuffix}`}
-            selected={sessionMinutes === mins}
-            onPress={() => {
-              haptics.select();
-              setSessionMinutes(mins as SessionMinutes);
-            }}
-          />
-        ))}
-      </View>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sessionNote}
-      </Text>
-      {selectedCount > 0 ? (
-        <View
-          style={sx(
-            "mt-space-md self-start rounded-full bg-secondary-container px-space-md py-space-xs",
-          )}
-        >
-          <Text style={sx("font-label-bold text-label-md text-on-secondary-container")}>
-            {c.targetOutput(weeklyMins)}
-          </Text>
+      {count > 0 ? (
+        <View style={styles.pill}>
+          <Text style={styles.pillText}>{daysPicked(count)}</Text>
         </View>
       ) : null}
-    </OnboardingShell>
+    </QuizScreen>
   );
 };
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", justifyContent: "space-between" },
+  day: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: color.surfaceContainerHigh,
+  },
+  dayOn: { backgroundColor: color.primaryFixed },
+  letter: { fontFamily: font.label, fontSize: type.labelLg.size, color: color.onSurface },
+  letterOn: { color: color.onPrimaryFixed },
+  pill: {
+    marginTop: space.lg,
+    alignSelf: "center",
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.full,
+    backgroundColor: color.secondaryContainer,
+  },
+  pillText: { fontFamily: font.labelBold, fontSize: type.labelMd.size, color: color.onSecondaryContainer },
+});
 
 export default ScheduleScreen;

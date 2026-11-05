@@ -1,11 +1,9 @@
-import { Trophy } from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 
-import { strengthBaselineCopy as c } from "@/content/onboarding-flow";
-import { OnboardingShell, useOnboardingStore } from "@/features/onboarding";
+import { QUIZ_NEXT, trainingCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore, type BaselineLiftId } from "@/features/onboarding";
 import { BaselineLiftRow } from "@/features/onboarding/components/BaselineLiftRow";
-import { QuizEnter } from "@/features/onboarding/components/QuizEnter";
-import { QuizTitle } from "@/features/onboarding/components/QuizTitle";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import {
   BASELINE_LIFTS,
@@ -14,18 +12,21 @@ import {
   startRow,
   upsertBaseline,
 } from "@/features/onboarding/quiz-v2-model";
-import { color, font, radius, space, type } from "@/theme/tokens";
-import { Button } from "@/ui";
+import { AnswerGrid } from "@/features/onboarding/v3/AnswerGrid";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { space } from "@/theme/tokens";
 
 /**
- * S06c — Strength baseline (Get stronger + experience ≥ months). Optional: rows start
- * collapsed ("Add set"); "Not sure yet" sends `strengthBaseline: null`.
+ * S06i — Strength baseline (Get stronger + experience ≥ months). One lift on screen (PM lock);
+ * the lift chips switch which. Up to 4 rows still fit the contract; "Not sure" sends null.
  */
 const StrengthBaselineScreen = () => {
+  const c = trainingCopy.baseline;
   const flow = useFlowStep("strength-baseline");
   const rows = useOnboardingStore((s) => s.strengthBaseline);
   const unit = useOnboardingStore((s) => s.weightUnit);
   const setStrengthBaseline = useOnboardingStore((s) => s.setStrengthBaseline);
+  const [lift, setLift] = useState<BaselineLiftId>(rows?.[0]?.lift ?? "bench_press");
 
   const handleNotSure = () => {
     setStrengthBaseline(null);
@@ -33,58 +34,31 @@ const StrengthBaselineScreen = () => {
   };
 
   return (
-    <OnboardingShell
-      topInset={false}
-      footer={
-        <>
-          <Button label={c.continue} onPress={flow.next} />
-          <Button label={c.notSure} variant="ghost" onPress={handleNotSure} />
-        </>
-      }
+    <QuizScreen
+      bubble={c.bubble}
+      cta={{ label: QUIZ_NEXT, onPress: flow.next }}
+      secondary={{ label: c.buttons[1], onPress: handleNotSure }}
     >
-      <QuizTitle eyebrow={c.eyebrow} title={c.title} sub={c.sub} />
-      <View style={styles.list}>
-        {BASELINE_LIFTS.map((lift, i) => (
-          <QuizEnter key={lift} index={i + 1}>
-            <BaselineLiftRow
-              lift={lift}
-              row={baselineRow(rows, lift)}
-              unit={unit}
-              onAdd={() => setStrengthBaseline(upsertBaseline(rows, startRow(lift, unit)))}
-              onChange={(row) => setStrengthBaseline(upsertBaseline(rows, row))}
-              onClear={() => setStrengthBaseline(clearBaseline(rows, lift))}
-            />
-          </QuizEnter>
-        ))}
+      <AnswerGrid
+        items={BASELINE_LIFTS.map((id) => ({ id, label: c.options[id] }))}
+        layout="center"
+        isSelected={(id) => id === lift}
+        onPick={setLift}
+      />
+      <View style={styles.row}>
+        <BaselineLiftRow
+          lift={lift}
+          row={baselineRow(rows, lift)}
+          unit={unit}
+          onAdd={() => setStrengthBaseline(upsertBaseline(rows, startRow(lift, unit)))}
+          onChange={(row) => setStrengthBaseline(upsertBaseline(rows, row))}
+          onClear={() => setStrengthBaseline(clearBaseline(rows, lift))}
+        />
       </View>
-      <View style={styles.note}>
-        <View style={styles.noteIcon}>
-          <Trophy size={16} color={color.secondary} />
-        </View>
-        <Text style={styles.noteText}>{c.tierNote}</Text>
-      </View>
-    </OnboardingShell>
+    </QuizScreen>
   );
 };
 
-const styles = StyleSheet.create({
-  list: { marginTop: space.lg, gap: 12 },
-  note: { marginTop: space.md, flexDirection: "row", alignItems: "center", gap: 12 },
-  noteIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.secondaryContainer,
-  },
-  noteText: {
-    flex: 1,
-    fontFamily: font.body,
-    fontSize: type.bodySm.size,
-    lineHeight: type.bodySm.line,
-    color: color.onSurfaceVariant,
-  },
-});
+const styles = StyleSheet.create({ row: { marginTop: space.lg } });
 
 export default StrengthBaselineScreen;

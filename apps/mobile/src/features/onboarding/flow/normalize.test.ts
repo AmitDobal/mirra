@@ -79,7 +79,7 @@ test("toOnboardingBody sends v2 fields + flowVersion and passes the contract", (
   st().setCycleAware(true);
   st().toggleFocusArea("glutes");
   const body = toOnboardingBody(st());
-  assert.equal(body.preferences.flowVersion, "onb-v2");
+  assert.equal(body.preferences.flowVersion, "onb-v3");
   assert.equal(body.profile.pace, null);
   assert.deepEqual(body.preferences.focusAreas, ["glutes"]);
   assert.equal(body.preferences.cycleAware, true);

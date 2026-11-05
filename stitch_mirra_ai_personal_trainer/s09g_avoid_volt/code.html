@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, height=844, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S09g — Foods to avoid (Volt)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            surface: "#131313",
+            "outline": "#8f937c",
+            "outline-variant": "#454936",
+            "on-background": "#e5e2e1",
+            "background": "#131313",
+            "surface-container-lowest": "#0e0e0e",
+            "primary-fixed-dim": "#b0d434",
+            "on-primary-fixed": "#161e00",
+            "surface-container": "#201f1f",
+            "primary-container": "#cbf150",
+            "primary-fixed": "#cbf150",
+            "on-surface": "#e5e2e1",
+            "on-surface-variant": "#c5c9b0",
+            "surface-container-low": "#1c1b1b",
+            "surface-variant": "#353534",
+            "surface-container-high": "#2a2a2a",
+            "surface-container-highest": "#353534"
+          },
+          fontFamily: {
+            "space": ["Space Grotesk", "sans-serif"],
+            "body": ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      width: 390px;
+      height: 100vh;
+      min-height: 844px;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] w-[390px] h-screen min-h-[844px] relative mx-auto flex flex-col justify-between select-none">
+<!-- Main Top Content Container -->
+<div class="w-full flex flex-col">
+<!-- 1. Status Bar (top) -->
+<header class="w-full h-[44px] px-5 flex justify-between items-center pt-3 text-[14px] font-semibold text-[#e5e2e1] font-space z-10">
+<span>9:41</span>
+<div class="flex items-center gap-1.5">
+<!-- Cellular Signal -->
+<svg fill="none" height="11" viewbox="0 0 17 11" width="17">
+<rect fill="#e5e2e1" height="3" rx="0.5" width="3" x="0" y="8"></rect>
+<rect fill="#e5e2e1" height="5.5" rx="0.5" width="3" x="4.5" y="5.5"></rect>
+<rect fill="#e5e2e1" height="8" rx="0.5" width="3" x="9" y="3"></rect>
+<rect fill="#e5e2e1" height="10.5" rx="0.5" width="3" x="13.5" y="0.5"></rect>
+</svg>
+<!-- Wifi -->
+<svg fill="none" height="11" viewbox="0 0 15 11" width="15">
+<path d="M7.5 2.5C9.6 2.5 11.5 3.3 12.9 4.7L14.3 3.3C12.5 1.5 10.1 0.5 7.5 0.5C4.9 0.5 2.5 1.5 0.7 3.3L2.1 4.7C3.5 3.3 5.4 2.5 7.5 2.5ZM7.5 6C8.8 6 9.9 6.5 10.8 7.4L12.2 6C11 4.8 9.3 4 7.5 4C5.7 4 4 4.8 2.8 6L4.2 7.4C5.1 6.5 6.2 6 7.5 6ZM7.5 9.5C8.2 9.5 8.7 9.8 9.1 10.2L7.5 11.8L5.9 10.2C6.3 9.8 6.8 9.5 7.5 9.5Z" fill="#e5e2e1"></path>
+</svg>
+<!-- Battery -->
+<svg fill="none" height="12" viewbox="0 0 25 12" width="25">
+<rect height="11" rx="3.5" stroke="#e5e2e1" width="21" x="0.5" y="0.5"></rect>
+<rect fill="#e5e2e1" height="8" rx="2" width="16" x="2" y="2"></rect>
+<path d="M23 4C23.6 4.3 24 4.8 24 5.5V6.5C24 7.2 23.6 7.7 23 8V4Z" fill="#e5e2e1"></path>
+</svg>
+</div>
+</header>
+<!-- 2. Quiz Header v3 (8pt below status bar) -->
+<div class="w-full px-5 mt-[8px] flex flex-col">
+<!-- 48pt row -->
+<div class="h-[48px] flex items-center justify-between w-full">
+<!-- 40pt Round Back Button -->
+<button aria-label="Back" class="w-[40px] h-[40px] rounded-full bg-[#2a2a2a] flex items-center justify-center shrink-0 active:scale-95 transition-transform">
+<svg fill="none" height="20" stroke="#e5e2e1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="20">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- Progress bar with 12pt gap on sides -->
+<div class="flex-1 mx-[12px] flex items-center gap-[4px] h-[6px]">
+<!-- Segment 1: YOU (50% width, 100% filled lime) -->
+<div class="w-[50%] h-[6px] bg-[#353534] rounded-full overflow-hidden">
+<div class="h-full bg-[#cbf150] rounded-full w-full"></div>
+</div>
+<!-- Segment 2: TRAINING (25% width, 100% filled lime) -->
+<div class="w-[25%] h-[6px] bg-[#353534] rounded-full overflow-hidden">
+<div class="h-full bg-[#cbf150] rounded-full w-full"></div>
+</div>
+<!-- Segment 3: PLAN (25% width, 40% filled lime, 60% unfilled #353534) -->
+<div class="w-[25%] h-[6px] bg-[#353534] rounded-full overflow-hidden">
+<div class="h-full bg-[#cbf150] rounded-full w-[40%]"></div>
+</div>
+</div>
+<!-- Step counter: 17/20 -->
+<span class="font-space text-[12px] leading-[16px] font-semibold text-[#c5c9b0] shrink-0">17/20</span>
+</div>
+<!-- Segment Labels: 6pt under bar, aligned under segments -->
+<div class="flex items-center w-full pl-[52px] pr-[44px] pt-[6px]">
+<div class="w-[50%]">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] uppercase text-[#8f937c]">YOU</span>
+</div>
+<div class="w-[25%] pl-[4px]">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] uppercase text-[#8f937c]">TRAINING</span>
+</div>
+<div class="w-[25%] pl-[4px]">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] uppercase text-[#cbf150]">PLAN</span>
+</div>
+</div>
+</div>
+<!-- 3. Volt Character Row (20pt below header, 20pt left margin) -->
+<div class="px-5 mt-[20px] flex items-start">
+<!-- Volt Character Mascot: 48px wide x 60px tall + ground shadow 6px below -->
+<div class="relative w-[48px] h-[72px] shrink-0">
+<!-- Body: 48px x 60px lime #cbf150 vertical pill -->
+<div class="w-[48px] h-[60px] bg-[#cbf150] rounded-full relative overflow-hidden">
+<!-- Eyes: Two dark #161e00 vertical capsule bars (6px wide x 13px tall, 9px apart, centered horizontally, tops 23px from top) -->
+<div class="absolute w-[6px] h-[13px] bg-[#161e00] rounded-full" style="left: calc(50% - 7.5px); top: 23px;"></div>
+<div class="absolute w-[6px] h-[13px] bg-[#161e00] rounded-full" style="left: calc(50% + 1.5px); top: 23px;"></div>
+</div>
+<!-- Ground shadow: flat #0e0e0e ellipse, 34px wide x 6px tall, 6px below Volt -->
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[34px] h-[6px] bg-[#0e0e0e] rounded-full"></div>
+</div>
+<!-- Speech Bubble (12px to Volt's right, fill #2a2a2a, rounded-[20px], py-3.5 px-4) -->
+<div class="ml-[12px] flex-1 relative bg-[#2a2a2a] rounded-[20px] px-4 py-3.5">
+<!-- Triangle tail pointing at Volt's eye line (tops 23px) -->
+<div class="absolute left-[-7px] top-[23px] w-0 h-0 border-t-[7px] border-t-transparent border-b-[7px] border-b-transparent border-r-[8px] border-r-[#2a2a2a]"></div>
+<p class="font-space text-[18px] leading-[24px] font-semibold text-[#e5e2e1] m-0">
+          Anything you won’t eat?
+        </p>
+</div>
+</div>
+<!-- 4. Answers: Pill Chips (24pt below Volt row, px-5, gap-2) -->
+<div class="px-5 mt-[24px] flex flex-wrap gap-2 items-center">
+<!-- 1. Shellfish (Off: #1c1b1b, 1px #2a2a2a border, 44px pill, px-4, #e5e2e1, 12px 600) -->
+<button class="h-[44px] px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] active:scale-95 transition-all">
+        Shellfish
+      </button>
+<!-- 2. Peanuts (On: lime #cbf150 fill, 44px pill, px-4, text #161e00, 12px 700, with check icon) -->
+<button class="h-[44px] px-4 rounded-full bg-[#cbf150] flex items-center justify-center gap-1.5 font-space text-[12px] leading-[16px] font-bold text-[#161e00] active:scale-95 transition-all">
+<svg fill="none" height="14" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24" width="14">
+<polyline points="20 6 9 17 4 12"></polyline>
+</svg>
+<span>Peanuts</span>
+</button>
+<!-- 3. Tree nuts (Off) -->
+<button class="h-[44px] px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] active:scale-95 transition-all">
+        Tree nuts
+      </button>
+<!-- 4. Eggs (Off) -->
+<button class="h-[44px] px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] active:scale-95 transition-all">
+        Eggs
+      </button>
+<!-- 5. Dairy (Off) -->
+<button class="h-[44px] px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] active:scale-95 transition-all">
+        Dairy
+      </button>
+<!-- 6. Soy (Off) -->
+<button class="h-[44px] px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] active:scale-95 transition-all">
+        Soy
+      </button>
+<!-- 7. Pork (Off) -->
+<button class="h-[44px] px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] active:scale-95 transition-all">
+        Pork
+      </button>
+<!-- 8. Beef (Off) -->
+<button class="h-[44px] px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] active:scale-95 transition-all">
+        Beef
+      </button>
+<!-- 9. Other (Off) -->
+<button class="h-[44px] px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] active:scale-95 transition-all">
+        Other
+      </button>
+</div>
+</div>
+<!-- 5. Footer (sticky bottom): px-5 pb-3 pt-2 -->
+<footer class="w-full px-5 pb-3 pt-2 flex flex-col items-center">
+<!-- Next Button: 56px pill, lime #cbf150 fill, text #161e00, 14px 700 -->
+<button class="w-full h-[56px] rounded-full bg-[#cbf150] flex items-center justify-center font-space text-[14px] leading-[18px] font-bold text-[#161e00] active:scale-[0.98] transition-transform">
+      Next
+    </button>
+<!-- Centered link 'Nothing': 12px below, Space Grotesk 12px 600, #c5c9b0 -->
+<button class="mt-[12px] font-space text-[12px] leading-[16px] font-semibold text-[#c5c9b0] hover:text-[#e5e2e1] transition-colors py-1">
+      Nothing
+    </button>
+<!-- iOS Home Indicator: 134px wide x 5px tall #353534 rounded-full, centered, mt-3 -->
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full mt-3"></div>
+</footer>
+</body></html>

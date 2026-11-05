@@ -24,3 +24,16 @@ The end of onboarding is the hot screen (Symmetry: +3 % retention from the commi
 
 ## Path index
 `docs/03-engineering/goal-timeline.md` §1/§3/§7, `features/onboarding/{timeline-view.ts, components/TimelineScreen*.tsx, components/HoldToCommit.tsx}`, `features/goal/chart/**`, AMI-162 tier primitives, Stitch S12, S43, S38 + new S43b.
+
+---
+
+## Rescope for onboarding v3 (Volt), 2026-11-05
+
+Arch `docs/03-engineering/onboarding-v3-volt.md` §6. **Now wave 2** (with AMI-195..197). **Adds depends:** AMI-192 (Volt host), AMI-193 (`volt-celebrate`), AMI-194 (copy files); Stitch s12c, s43c approved.
+
+- **S12 → s12c:** title + sub replaced by Volt (quiz spot, `cheer` on arrival) and bubble "Your week is ready."; CTA `Looks good`; `Edit answers` kept; stagger + `success()` unchanged; per-goal sub dropped.
+- **S43 → s43c:** Volt quiz spot with a bubble per mode (§6 list); chart draw-on unchanged; commit lines replaced by the ≤7-word v3 lines in `content/onboarding-v3/commit.ts` (new, owned here).
+- **Commit success:** play `volt-celebrate` in the Volt quiz spot (host hidden during the clip, token-guarded), `success()`, then auth. **Drop** `CommitSuccess.tsx` from scope. Reduced motion: poster 600 ms.
+- **Tier-up (S38):** unchanged, no Volt.
+- **Acceptance change:** recordings and screenshots are captured headless only (idb / Maestro / `adb`, via `infra/headless-e2e`), never with the host mouse; compare against s12c and s43c (S43b layouts for the other modes, with the Volt row added).
+- **File ownership adds:** `src/content/onboarding-v3/commit.ts`. Removes `CommitSuccess.tsx`.

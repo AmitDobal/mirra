@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S09e — Cycle flex (Volt)</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#131313",
+            "surface-container-lowest": "#0e0e0e",
+            "surface-container-low": "#1c1b1b",
+            "surface-container-high": "#2a2a2a",
+            "surface-container-highest": "#353534",
+            "outline": "#8f937c",
+            "outline-variant": "#454936",
+            "on-surface": "#e5e2e1",
+            "on-surface-variant": "#c5c9b0",
+            "primary-fixed": "#cbf150",
+            "on-primary-fixed": "#161e00",
+            "secondary": "#d1beef",
+          },
+          fontFamily: {
+            space: ["Space Grotesk", "sans-serif"],
+            jakarta: ["Plus Jakarta Sans", "sans-serif"],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] selection:bg-[#cbf150] selection:text-[#161e00]">
+<!-- Mobile Screen Container: exact 390px mobile layout, flush fit without letterboxing or tablet frame -->
+<div class="w-full max-w-[390px] mx-auto min-h-screen bg-[#131313] relative flex flex-col px-[20px] pb-[8px]">
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full pt-[14px] pb-[4px] flex justify-between items-center text-[14px] font-semibold text-[#e5e2e1] font-space shrink-0 select-none">
+<span>9:41</span>
+<div class="flex items-center space-x-[6px]">
+<!-- Cellular Signal -->
+<svg fill="none" height="11" viewbox="0 0 17 11" width="17" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#e5e2e1" height="3" rx="0.5" width="3" x="0" y="8"></rect>
+<rect fill="#e5e2e1" height="5.5" rx="0.5" width="3" x="4.6" y="5.5"></rect>
+<rect fill="#e5e2e1" height="8" rx="0.5" width="3" x="9.3" y="3"></rect>
+<rect fill="#e5e2e1" height="11" rx="0.5" width="3" x="14" y="0"></rect>
+</svg>
+<!-- Wifi -->
+<svg fill="none" height="12" viewbox="0 0 16 12" width="16" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 9.5C8.82843 9.5 9.5 8.82843 9.5 8C9.5 7.17157 8.82843 6.5 8 6.5C7.17157 6.5 6.5 7.17157 6.5 8C6.5 8.82843 7.17157 9.5 8 9.5Z" fill="#e5e2e1"></path>
+<path clip-rule="evenodd" d="M3.24264 4.75736C4.50854 3.49146 6.22536 2.78125 8 2.78125C9.77464 2.78125 11.4915 3.49146 12.7574 4.75736C13.1479 5.14788 13.781 5.14788 14.1716 4.75736C14.5621 4.36683 14.5621 3.73367 14.1716 3.34315C12.5312 1.70274 10.3069 0.78125 8 0.78125C5.69315 0.78125 3.46884 1.70274 1.82843 3.34315C1.4379 3.73367 1.4379 4.36683 1.82843 4.75736C2.21895 5.14788 2.85211 5.14788 3.24264 4.75736Z" fill="#e5e2e1" fill-rule="evenodd"></path>
+</svg>
+<!-- Battery -->
+<div class="w-[22px] h-[11px] border border-[#e5e2e1] rounded-[3px] p-[1px] flex items-center">
+<div class="h-full w-full bg-[#e5e2e1] rounded-[1.5px]"></div>
+</div>
+</div>
+</div>
+<!-- Quiz header v3 (48pt row, 8pt below status bar) -->
+<div class="w-full mt-[8px] h-[48px] flex items-center justify-between shrink-0">
+<!-- 40pt round back button -->
+<button aria-label="Back" class="w-[40px] h-[40px] rounded-full bg-[#2a2a2a] flex items-center justify-center shrink-0 border-0 focus:outline-none transition-transform active:scale-95" type="button">
+<svg fill="none" height="20" stroke="#e5e2e1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="20">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- 12pt gap + 3-segment progress bar & caps labels -->
+<div class="flex-1 ml-[12px] mr-[12px] flex flex-col justify-center">
+<!-- 3 segments: 50% / 25% / 25% with 4pt gap -->
+<div class="w-full flex items-center gap-[4px]">
+<!-- Segment 1: 50% width, 100% lime -->
+<div class="h-[6px] rounded-full bg-[#353534] overflow-hidden flex-[2]">
+<div class="h-full bg-[#cbf150] rounded-full w-full"></div>
+</div>
+<!-- Segment 2: 25% width, 100% lime -->
+<div class="h-[6px] rounded-full bg-[#353534] overflow-hidden flex-[1]">
+<div class="h-full bg-[#cbf150] rounded-full w-full"></div>
+</div>
+<!-- Segment 3: 25% width, 0% lime -->
+<div class="h-[6px] rounded-full bg-[#353534] overflow-hidden flex-[1]">
+<div class="h-full bg-[#cbf150] rounded-full w-0"></div>
+</div>
+</div>
+<!-- 6pt below progress bar: 3 caps labels -->
+<div class="w-full flex mt-[6px] font-space text-[11px] leading-[14px] font-bold tracking-[0.08em] uppercase select-none">
+<div class="flex-[2] text-[#8f937c] text-left">YOU</div>
+<div class="flex-[1] text-[#cbf150] text-left">TRAINING</div>
+<div class="flex-[1] text-[#8f937c] text-left">PLAN</div>
+</div>
+</div>
+<!-- Counter: 15/20 in Space Grotesk label-md on-surface-variant -->
+<div class="font-space text-[12px] leading-[16px] font-semibold tracking-[0.04em] text-[#c5c9b0] shrink-0 select-none">
+        15/20
+      </div>
+</div>
+<!-- Volt Mascot row (20pt below header) -->
+<div class="w-full mt-[20px] flex items-start shrink-0">
+<!-- Mascot container: 48pt wide x 66pt tall (60pt body + 6pt flat ground shadow) -->
+<div class="relative w-[48px] h-[66px] shrink-0 flex flex-col items-center">
+<!-- Body: 48pt x 60pt flat lime capsule -->
+<div class="w-[48px] h-[60px] bg-[#cbf150] rounded-full relative overflow-hidden shrink-0">
+<!-- Eyes: two #161e00 capsules, 12% width (5.76px), 22% height (13.2px), 18% width apart (8.64px), centers at 38% down (22.8px) -->
+<div class="absolute w-[5.76px] h-[13.2px] bg-[#161e00] rounded-full" style="top: 16.2px; left: calc(50% - 2.88px - 7.2px);"></div>
+<div class="absolute w-[5.76px] h-[13.2px] bg-[#161e00] rounded-full" style="top: 16.2px; left: calc(50% - 2.88px + 7.2px);"></div>
+</div>
+<!-- Flat Ground Shadow: #0e0e0e ellipse, 70% width (33.6px), 6pt tall, placed under body -->
+<div class="w-[33.6px] h-[6px] bg-[#0e0e0e] rounded-full mt-0"></div>
+</div>
+<!-- Speech Bubble (12pt gap): #2a2a2a, radius 20, py 14pt, px 16pt -->
+<div class="relative ml-[12px] flex-1 bg-[#2a2a2a] rounded-[20px] px-[16px] py-[14px]">
+<!-- Triangular tail pointing at Volt's eye line (~16pt from top) -->
+<div class="absolute left-[-8px] top-[16px] w-0 h-0 border-t-[8px] border-t-transparent border-b-[8px] border-b-transparent border-r-[8px] border-r-[#2a2a2a]"></div>
+<!-- Speech text: Space Grotesk headline-sm 18/24 600 on-surface (#e5e2e1) -->
+<p class="font-space text-[18px] leading-[24px] font-semibold text-[#e5e2e1] m-0">
+          Flex workouts to your cycle? Nothing’s tracked.
+        </p>
+</div>
+</div>
+<!-- Answers Grid (24pt below Volt row, two tiles side by side, 16pt gutter, each 140pt tall) -->
+<div class="w-full mt-[24px] grid grid-cols-2 gap-[16px] shrink-0">
+<!-- Tile 1: Yes (Wave Icon) -->
+<button class="w-full h-[140px] rounded-[24px] bg-[#1c1b1b] border border-[#2a2a2a] flex flex-col items-center justify-center p-0 transition-transform active:scale-[0.98] focus:outline-none" type="button">
+<!-- 44pt circle (#2a2a2a) with 22pt line icon in #c5c9b0 -->
+<div class="w-[44px] h-[44px] rounded-full bg-[#2a2a2a] flex items-center justify-center mb-[14px]">
+<svg fill="none" height="22" stroke="#c5c9b0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="22">
+<path d="M2 12c2.5-4 5.5-4 8 0s5.5 4 8 0 3-2 4-2"></path>
+</svg>
+</div>
+<!-- Space Grotesk body-lg 16/24 600 on-surface -->
+<span class="font-space text-[16px] leading-[24px] font-semibold text-[#e5e2e1]">Yes</span>
+</button>
+<!-- Tile 2: No (Minus Icon) -->
+<button class="w-full h-[140px] rounded-[24px] bg-[#1c1b1b] border border-[#2a2a2a] flex flex-col items-center justify-center p-0 transition-transform active:scale-[0.98] focus:outline-none" type="button">
+<!-- 44pt circle (#2a2a2a) with 22pt line icon in #c5c9b0 -->
+<div class="w-[44px] h-[44px] rounded-full bg-[#2a2a2a] flex items-center justify-center mb-[14px]">
+<svg fill="none" height="22" stroke="#c5c9b0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24" width="22">
+<line x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</div>
+<!-- Space Grotesk body-lg 16/24 600 on-surface -->
+<span class="font-space text-[16px] leading-[24px] font-semibold text-[#e5e2e1]">No</span>
+</button>
+</div>
+<!-- Remaining empty canvas space -->
+<div class="flex-1"></div>
+<!-- iOS Home Indicator (134px x 5px pill, #353534, 8px above bottom edge) -->
+<div class="w-full flex justify-center items-center pb-[8px] pt-[12px] shrink-0 select-none">
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full"></div>
+</div>
+</div>
+</body></html>

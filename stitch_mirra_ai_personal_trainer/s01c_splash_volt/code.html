@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mirra Splash Screen</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#ffdad6",
+            "primary": "#ffffff",
+            "primary-fixed-dim": "#b0d434",
+            "on-tertiary-container": "#b53354",
+            "on-primary-fixed-variant": "#3c4d00",
+            "error-container": "#93000a",
+            "primary-fixed": "#cbf150",
+            "on-error": "#690005",
+            "background": "#131313",
+            "on-secondary-container": "#c2b0e0",
+            "inverse-surface": "#e5e2e1",
+            "on-primary-fixed": "#161e00",
+            "tertiary": "#ffffff",
+            "secondary": "#d1beef",
+            "surface-variant": "#353534",
+            "on-background": "#e5e2e1",
+            "outline-variant": "#454936",
+            "on-secondary-fixed-variant": "#4e4068",
+            "on-primary": "#293500",
+            "surface": "#131313",
+            "on-primary-container": "#566c00",
+            "surface-container-lowest": "#0e0e0e",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "inverse-primary": "#516600",
+            "tertiary-container": "#ffd9dd",
+            "surface-container-highest": "#353534",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-fixed": "#21143a",
+            "surface-container": "#201f1f",
+            "tertiary-fixed": "#ffd9dd",
+            "on-surface-variant": "#c5c9b0",
+            "on-secondary": "#372950",
+            "surface-tint": "#b0d434",
+            "outline": "#8f937c",
+            "inverse-on-surface": "#313030",
+            "surface-dim": "#131313",
+            "surface-container-low": "#1c1b1b",
+            "surface-bright": "#393939",
+            "on-tertiary-fixed": "#400013",
+            "primary-container": "#cbf150",
+            "secondary-fixed": "#ebdcff",
+            "secondary-container": "#50426b",
+            "error": "#ffb4ab",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "on-tertiary": "#670024",
+            "secondary-fixed-dim": "#d1beef",
+            "on-surface": "#e5e2e1"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.25rem",
+            "margin": "1.25rem",
+            "space-xl": "1.75rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "0.06em", "fontWeight": "700" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      background-color: #0e0e0e;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+    }
+    .material-symbols-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest">
+<!-- Mobile iPhone Frame: 390px x 844px portrait -->
+<main class="relative w-[390px] h-[844px] bg-surface overflow-hidden flex flex-col justify-between select-none">
+<!-- Top iOS Status Bar (9:41) -->
+<header class="w-full pt-3 px-7 flex justify-between items-center z-10 text-on-surface">
+<span class="font-label-md text-label-md tracking-tight font-semibold">9:41</span>
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-[15px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined material-symbols-filled text-[19px] leading-none" data-icon="battery_full">battery_full</span>
+</div>
+</header>
+<!-- Center Branded Anchor: Volt Character & Wordmark -->
+<div class="absolute inset-x-0 top-[287px] flex flex-col items-center">
+<!-- Volt Character Body -->
+<div class="relative w-[96px] h-[120px] bg-primary-fixed rounded-full">
+<!-- Volt Eyes -->
+<div class="absolute top-[33px] left-0 w-full flex justify-center" style="column-gap: 17.3px;">
+<div class="w-[11.5px] h-[26.4px] bg-on-primary-fixed rounded-full"></div>
+<div class="w-[11.5px] h-[26.4px] bg-on-primary-fixed rounded-full"></div>
+</div>
+</div>
+<!-- Volt Shadow -->
+<div class="w-[67px] h-[6px] bg-surface-container-lowest rounded-full mt-[6px]"></div>
+<!-- Mirra Wordmark -->
+<h1 class="mt-[28px] font-headline-lg text-headline-lg font-bold text-on-surface text-center tracking-[0.06em]">
+        MIRRA
+      </h1>
+</div>
+<!-- Bottom iOS Home Indicator -->
+<footer class="w-full flex justify-center pb-2 z-10">
+<div class="w-[134px] h-[5px] bg-on-surface/30 rounded-full"></div>
+</footer>
+</main>
+</body></html>

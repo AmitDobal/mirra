@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S04c — Lifting experience</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#2a2a2a",
+            "primary": "#ffffff",
+            "on-secondary-fixed": "#21143a",
+            "on-primary-fixed": "#161e00",
+            "tertiary-fixed": "#ffd9dd",
+            "surface-container-low": "#1c1b1b",
+            "surface-container": "#201f1f",
+            "surface-container-highest": "#353534",
+            "on-tertiary-fixed": "#400013",
+            "tertiary-container": "#ffd9dd",
+            "primary-fixed": "#cbf150",
+            "on-surface": "#e5e2e1",
+            "outline-variant": "#454936",
+            "error": "#ffb4ab",
+            "on-surface-variant": "#c5c9b0",
+            "inverse-surface": "#e5e2e1",
+            "inverse-primary": "#516600",
+            "on-primary-container": "#566c00",
+            "secondary-fixed-dim": "#d1beef",
+            "on-primary-fixed-variant": "#3c4d00",
+            "surface": "#131313",
+            "on-secondary-fixed-variant": "#4e4068",
+            "surface-tint": "#b0d434",
+            "on-secondary": "#372950",
+            "inverse-on-surface": "#313030",
+            "background": "#131313",
+            "primary-fixed-dim": "#b0d434",
+            "surface-dim": "#131313",
+            "outline": "#8f937c",
+            "on-secondary-container": "#c2b0e0",
+            "surface-variant": "#353534",
+            "surface-bright": "#393939",
+            "on-background": "#e5e2e1",
+            "secondary-fixed": "#ebdcff",
+            "on-tertiary-container": "#b53354",
+            "surface-container-lowest": "#0e0e0e",
+            "on-error": "#690005",
+            "tertiary": "#ffffff",
+            "primary-container": "#cbf150",
+            "on-primary": "#293500",
+            "on-tertiary": "#670024",
+            "on-error-container": "#ffdad6",
+            "secondary-container": "#50426b",
+            "secondary": "#d1beef",
+            "error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "tertiary-fixed-dim": "#ffb2bd"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "space-xl": "1.75rem",
+            "space-md": "1rem",
+            "margin": "1.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-caps": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "label-md": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased flex justify-center items-start min-h-screen">
+<!-- iPhone Frame 390pt Canvas -->
+<main class="w-[390px] min-h-[844px] h-[844px] bg-surface relative flex flex-col justify-between overflow-hidden select-none">
+<!-- Top Structure -->
+<div class="w-full flex flex-col">
+<!-- Status Bar Top -->
+<div class="w-full pt-3 px-5 flex justify-between items-center text-on-surface">
+<span class="font-label-lg text-label-lg font-semibold tracking-tight text-on-surface text-[15px]">9:41</span>
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[20px]">battery_full</span>
+</div>
+</div>
+<!-- Quiz Header v3 -->
+<section class="w-full px-5 mt-2 flex flex-col">
+<!-- 48pt row -->
+<div class="h-12 flex items-center">
+<!-- 40pt Round Back Button -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface shrink-0 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<!-- Progress Bar Container -->
+<div class="flex-1 ml-3 mr-3 flex items-center gap-1">
+<!-- Segment 1: 53% width, 20% filled with lime #cbf150 -->
+<div class="h-[6px] rounded-full bg-surface-container-highest overflow-hidden relative" style="width: 53%;">
+<div class="h-full bg-primary-fixed rounded-full" style="width: 20%;"></div>
+</div>
+<!-- Segment 2: 21% width, 0% filled -->
+<div class="h-[6px] rounded-full bg-surface-container-highest overflow-hidden relative" style="width: 21%;"></div>
+<!-- Segment 3: 26% width, 0% filled -->
+<div class="h-[6px] rounded-full bg-surface-container-highest overflow-hidden relative" style="width: 26%;"></div>
+</div>
+<!-- Counter Far Right -->
+<div class="shrink-0">
+<span class="font-label-md text-label-md text-on-surface-variant">2/19</span>
+</div>
+</div>
+<!-- 6pt Under Bar: 3 Caps Labels -->
+<div class="mt-1.5 pl-[52px] pr-[40px] flex items-center gap-1">
+<div style="width: 53%;">
+<span class="font-label-caps text-label-caps text-primary-fixed uppercase tracking-[0.08em] block">YOU</span>
+</div>
+<div style="width: 21%;">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-[0.08em] block">TRAINING</span>
+</div>
+<div style="width: 26%;">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-[0.08em] block">PLAN</span>
+</div>
+</div>
+</section>
+<!-- Volt Row (20pt below header, 20pt left margin) -->
+<section class="mt-5 px-5 flex items-start">
+<!-- Volt Mascot Column -->
+<div class="w-12 flex flex-col items-center shrink-0">
+<!-- Volt Vector Mascot (48pt wide x 60pt tall) -->
+<div class="w-12 h-[60pt] bg-primary-fixed rounded-full relative shrink-0">
+<!-- Eyes: 5.76pt wide x 13.2pt tall, 8.64pt apart, centers 22.8pt from top -->
+<div class="absolute w-[5.76px] h-[13.2px] bg-on-primary-fixed rounded-full top-[16.2px] left-[13.92px]"></div>
+<div class="absolute w-[5.76px] h-[13.2px] bg-on-primary-fixed rounded-full top-[16.2px] right-[13.92px]"></div>
+</div>
+<!-- Flat Shadow (6pt below Volt, 33.6pt wide x 6pt tall, flat #0e0e0e ellipse) -->
+<div class="mt-1.5 w-[33.6px] h-[6px] bg-surface-container-lowest rounded-full shrink-0"></div>
+</div>
+<!-- Speech Bubble (12pt to Volt's right, radius 20, fill #2a2a2a, py-3.5 px-4) -->
+<div class="ml-3 relative bg-surface-container-high rounded-[20px] py-[14px] px-4 flex-1">
+<!-- Small triangular tail on left edge pointing at Volt's eyes (center ~22.8pt down) -->
+<div class="absolute -left-2 top-[18px] w-0 h-0 border-t-[7px] border-t-transparent border-b-[7px] border-b-transparent border-r-[8px] border-r-surface-container-high"></div>
+<!-- Text inside -->
+<p class="font-headline-sm text-headline-sm text-on-surface m-0 font-semibold leading-[24px]">How long have you lifted?</p>
+</div>
+</section>
+<!-- Answers (24pt below Volt row, 20pt margins) -->
+<section class="mt-6 px-5 flex flex-col gap-[10px]">
+<!-- Row 1: New (1 bar lime, 3 bars outline-variant) -->
+<div class="h-[72px] bg-surface-container-low rounded-[24px] border border-surface-container-high px-4 flex items-center active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-end justify-center pb-2.5 gap-[3px] shrink-0">
+<span class="w-[3px] h-[6px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[11px] bg-outline-variant rounded-full block"></span>
+<span class="w-[3px] h-[16px] bg-outline-variant rounded-full block"></span>
+<span class="w-[3px] h-[21px] bg-outline-variant rounded-full block"></span>
+</div>
+<span class="ml-4 font-body-lg text-body-lg text-on-surface font-semibold">New</span>
+</div>
+<!-- Row 2: Months (2 bars lime, 2 bars outline-variant) -->
+<div class="h-[72px] bg-surface-container-low rounded-[24px] border border-surface-container-high px-4 flex items-center active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-end justify-center pb-2.5 gap-[3px] shrink-0">
+<span class="w-[3px] h-[6px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[11px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[16px] bg-outline-variant rounded-full block"></span>
+<span class="w-[3px] h-[21px] bg-outline-variant rounded-full block"></span>
+</div>
+<span class="ml-4 font-body-lg text-body-lg text-on-surface font-semibold">Months</span>
+</div>
+<!-- Row 3: 1–2 years (3 bars lime, 1 bar outline-variant) -->
+<div class="h-[72px] bg-surface-container-low rounded-[24px] border border-surface-container-high px-4 flex items-center active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-end justify-center pb-2.5 gap-[3px] shrink-0">
+<span class="w-[3px] h-[6px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[11px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[16px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[21px] bg-outline-variant rounded-full block"></span>
+</div>
+<span class="ml-4 font-body-lg text-body-lg text-on-surface font-semibold">1–2 years</span>
+</div>
+<!-- Row 4: 3+ years (4 bars lime, 0 bars outline-variant) -->
+<div class="h-[72px] bg-surface-container-low rounded-[24px] border border-surface-container-high px-4 flex items-center active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-end justify-center pb-2.5 gap-[3px] shrink-0">
+<span class="w-[3px] h-[6px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[11px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[16px] bg-primary-fixed rounded-full block"></span>
+<span class="w-[3px] h-[21px] bg-primary-fixed rounded-full block"></span>
+</div>
+<span class="ml-4 font-body-lg text-body-lg text-on-surface font-semibold">3+ years</span>
+</div>
+</section>
+</div>
+<!-- Bottom Container: Clean Dark Surface + iOS Home Indicator -->
+<div class="w-full pb-2 flex flex-col items-center justify-end">
+<!-- Home Indicator (134pt x 5pt, fill #353534, rounded-full) -->
+<div class="w-[134px] h-[5px] bg-surface-container-highest rounded-full mb-1"></div>
+</div>
+</main>
+</body></html>

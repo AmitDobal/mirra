@@ -1,3 +1,22 @@
+# Wave: Onboarding v3 — Volt, one question per screen, give-backs (AMI-192..198, AMI-191 rescoped)
+
+Architecture: `docs/03-engineering/onboarding-v3-volt.md`. Research: `docs/01-research/onboarding-character-motion.md`. Stitch prompts: `stitch/prompts/*_volt.md` + `s05r/s05s/s06r/s06s/s08r/s09r_reflect_*.md` (exports in `stitch_mirra_ai_personal_trainer/<same name>/`). **Wave 0** = PM + user approve the 33 v3 Stitch screens (branch `arch/onboarding-v3`) and the Volt style board on `design/volt-motion` (worktree `../mirra-volt`).
+
+| ID | Title | Wave | Depends on | Area |
+| --- | --- | --- | --- | --- |
+| AMI-192 | Volt: shared spec + in-app `<Volt>` (Reanimated + SVG) + host | 1 | Stitch s03c/s05r | mobile |
+| AMI-193 | Volt HyperFrames clips: splash formation, welcome, think, celebrate | 1 | AMI-192 first commit (`volt-spec.ts`), style board | motion + mobile assets |
+| AMI-194 | Flow engine v3: split steps, sections, give-back rows, header v3, quiz shell, copy | 1 | none | mobile |
+| AMI-195 | Screens A: YOU section + give-backs R0–R3 + VoltHost mount | 2 | AMI-192, AMI-194, Stitch s03c–s06s | mobile |
+| AMI-196 | Screens B: TRAINING + PLAN sections + give-backs R4–R5 | 2 | AMI-192, AMI-194, Stitch s06i–s10c | mobile |
+| AMI-197 | Volt brand screens: splash, welcome, generating, auth corner | 2 | AMI-192, AMI-193, AMI-194, Stitch s01c/s02e/s11c/s14c | mobile |
+| AMI-191 | (rescoped) Week reveal + S43 with Volt, `volt-celebrate` commit | 2 | AMI-192, AMI-193, AMI-194, Stitch s12c/s43c | mobile |
+| AMI-198 | Headless E2E (3 personas), word audit, Stitch parity sweep | 3 | AMI-191, AMI-195, AMI-196, AMI-197 | e2e + docs |
+
+Locks this wave: `app/(onboarding)/_layout.tsx` (AMI-194 in wave 1; AMI-195 adds the `VoltHost` line in wave 2), `features/onboarding/flow/**` and `features/onboarding/v3/{QuizScreen,QuizBubble,Answer*,ChipGroup,ReflectScreen}.tsx` + `reflect/registry.ts` (AMI-194), `features/volt/**` (AMI-192), `src/content/onboarding-v3/*` (AMI-194 writes all; then `you.ts` AMI-195, `training.ts`/`plan.ts` AMI-196, `brand.ts` AMI-197, `commit.ts` AMI-191), `clips.generated.ts` + `manifest.json` (AMI-193 script only), `e2e/maestro/onboarding-fresh.yaml` (AMI-198). No contract or D1 change (`flowVersion` becomes `onb-v3`). No new npm dependencies. **Device checks are headless only:** `npm run e2e:ios` (idb) / `npm run e2e:android` (Maestro) from `infra/headless-e2e`, `xcrun simctl io`, `adb exec-out screencap`; never automate the host mouse or keyboard.
+
+---
+
 # Wave: Onboarding v2 — adaptive flow + HyperFrames motion (AMI-185..191)
 
 Architecture: `docs/03-engineering/onboarding-v2-motion.md`. Stitch prompts: `stitch/prompts/{s01b,s02d,s03b,s06b,s06c,s06d,s09c,s11b,s43b}_*.md` (exports land in `stitch_mirra_ai_personal_trainer/<same name>/`). **Wave 0** = PM generates + approves those Stitch screens, and PM + user approve the motion style board on branch `design/motion-r3` (worktree `../mirra-motion-r3`).

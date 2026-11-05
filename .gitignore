@@ -67,3 +67,8 @@ apps/api/.dev.vars
 *.key
 *.mobileprovision
 *.orig.*
+
+# E2E (e2e/scripts/e2e.mjs): per-run artifacts, isolated D1 state, Expo Go downloads
+e2e/artifacts/
+e2e/.state/
+e2e/.cache/

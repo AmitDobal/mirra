@@ -1,0 +1,67 @@
+# Fresh install: splash -> welcome -> 12 onboarding steps -> generating -> week reveal -> timeline.
+# Runs against an un-onboarded user (the orchestrator runs it before seeding).
+appId: ${APP_ID}
+name: onboarding-fresh
+---
+- runFlow: subflows/wait-for-app.yaml
+- assertVisible: "Continue →"
+- takeScreenshot: 01-welcome
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 1 / 12"
+- tapOn: "Build muscle"
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 2 / 12"
+- tapOn: "Some months"
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 3 / 12"
+- tapOn: "Male"
+- takeScreenshot: 02-body-stats
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 4 / 12"
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 5 / 12"
+- tapOn: "Athletic"
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 6 / 12"
+- tapOn: "Full gym"
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 7 / 12"
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 8 / 12"
+- tapOn: "Skip for now"
+
+- assertVisible: "STEP 9 / 12"
+# Build-muscle preselects "High protein"; tapping it would toggle it off and disable Continue.
+- assertVisible:
+    text: "Continue →"
+    enabled: true
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 10 / 12"
+- tapOn: "American"
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 11 / 12"
+- takeScreenshot: 03-trainer
+- tapOn: "Continue →"
+
+- assertVisible: "STEP 12 / 12"
+- tapOn: "Skip for now"
+
+- extendedWaitUntil:
+    visible: "Your week is ready"
+    timeout: 120000
+- takeScreenshot: 04-week-reveal
+- tapOn: "Start with Mirra →"
+- extendedWaitUntil:
+    visible: "YOUR TIMELINE"
+    timeout: 30000
+- takeScreenshot: 05-timeline

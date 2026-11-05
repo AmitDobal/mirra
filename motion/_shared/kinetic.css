@@ -22,6 +22,8 @@
   --secondary: #d1beef;
   --secondary-fixed: #ebdcff;
   --transparent: rgba(0, 0, 0, 0);
+  /* Contact-shadow ink for the Volt character (DESIGN.md Level 3 anchor shadow is rgba(0,0,0,0.45)). */
+  --shadow-ink: #000000;
 }
 
 * {

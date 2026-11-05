@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=384, height=384" />
+    <link rel="stylesheet" href="assets/_shared/kinetic.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Nudge: eyes lead right, lean, lavender arrow, hold.
+         Volt geometry and timing: motion/volt/volt-spec.json (shared with the app). */
+      html,
+      body {
+        width: 384px;
+        height: 384px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--surface);
+      }
+      #volt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 384px;
+        height: 384px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="1"
+      data-width="384"
+      data-height="384"
+    >
+      <canvas id="volt" class="clip" width="384" height="384" data-start="0" data-duration="1" data-track-index="0"></canvas>
+    </div>
+    <script src="assets/_shared/tokens.js"></script>
+    <script src="assets/_shared/volt-spec.js"></script>
+    <script src="assets/_shared/volt-draw.js"></script>
+    <script src="assets/_shared/volt-rig.js"></script>
+    <script>
+      const STATE = "nudge";
+      const draw = window.VoltRig.mount(document.getElementById("volt"), STATE);
+      const D = window.VoltRig.duration(STATE);
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      window.__timelines["main"] = tl;
+      draw(0);
+      tl.seek(0);
+    </script>
+  </body>
+</html>

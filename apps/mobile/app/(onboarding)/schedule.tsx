@@ -9,12 +9,14 @@ import {
   useOnboardingStore,
   type SessionMinutes,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { Button, Chip } from "@/ui";
 import { sx } from "@/theme/sx";
 
 /** S08 — Training days + session length. */
 const ScheduleScreen = () => {
   const c = onboardingCopy.schedule;
+  const flow = useFlowStep("schedule");
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
   const sessionMinutes = useOnboardingStore((s) => s.sessionMinutes);
   const toggleTrainingDay = useOnboardingStore((s) => s.toggleTrainingDay);
@@ -25,12 +27,12 @@ const ScheduleScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={7} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <Button
           label={c.continue}
           disabled={selectedCount === 0}
-          onPress={() => router.push("/(onboarding)/lifestyle")}
+          onPress={() => flow.next()}
         />
       }
     >

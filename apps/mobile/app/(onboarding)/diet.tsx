@@ -8,6 +8,7 @@ import {
   QuizEyebrow,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { color } from "@/theme/tokens";
 import { Button, Chip } from "@/ui";
 import { sx } from "@/theme/sx";
@@ -15,6 +16,7 @@ import { sx } from "@/theme/sx";
 /** S09 — Diet prefs + avoid field. */
 const DietScreen = () => {
   const c = onboardingCopy.diet;
+  const flow = useFlowStep("diet");
   const diet = useOnboardingStore((s) => s.diet);
   const foodsToAvoid = useOnboardingStore((s) => s.foodsToAvoid);
   const toggleDiet = useOnboardingStore((s) => s.toggleDiet);
@@ -22,12 +24,12 @@ const DietScreen = () => {
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={9} onBack={() => router.back()} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={() => router.back()} />}
       footer={
         <Button
           label={c.continue}
           disabled={diet.length === 0}
-          onPress={() => router.push("/(onboarding)/cuisine")}
+          onPress={() => flow.next()}
         />
       }
     >

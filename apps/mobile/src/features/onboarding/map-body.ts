@@ -1,5 +1,7 @@
 import type { OnboardingPutBody } from "@/lib/api/types";
 
+import { FLOW_VERSION } from "./flow/flow-ctx";
+import { normalizeForSubmit } from "./flow/normalize";
 import type {
   ExperienceId,
   GoalId,
@@ -50,6 +52,9 @@ export const toOnboardingBody = (
       ? "imperial"
       : "metric";
 
+  // AMI-186: hidden steps / guards decide what flow-dependent fields may be sent.
+  const flow = normalizeForSubmit(answers);
+
   const timezone =
     Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
@@ -66,10 +71,10 @@ export const toOnboardingBody = (
       ageYears: answers.age,
       heightCm: answers.heightCm,
       weightKg: answers.weightKg,
-      goalWeightKg: answers.goalWeightKg,
-      pace: answers.pace,
+      goalWeightKg: flow.goalWeightKg,
+      pace: flow.pace,
       timezone,
-      mirrorMediaId: answers.mirrorMediaId,
+      mirrorMediaId: flow.mirrorMediaId,
     },
     preferences: {
       primaryGoal: GOAL_MAP[answers.goal ?? "build_muscle"],
@@ -82,8 +87,12 @@ export const toOnboardingBody = (
       cuisineStyles: answers.cuisines,
       units,
       trainerPersona: answers.trainerPersona,
-      physiqueTarget: answers.physiqueTarget,
+      physiqueTarget: flow.physiqueTarget,
       lifestyleNotes: lifestyleParts.length ? lifestyleParts.join("\n") : null,
+      focusAreas: flow.focusAreas,
+      cycleAware: flow.cycleAware,
+      strengthBaseline: flow.strengthBaseline,
+      flowVersion: FLOW_VERSION,
     },
     // S43 hold-to-commit (AMI-180); null = "Not now" / not reached.
     commitment: answers.commitment ?? null,

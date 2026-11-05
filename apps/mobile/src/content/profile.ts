@@ -41,7 +41,7 @@ export const profileCopy = {
     build_muscle: "Build muscle",
     recomp: "Recomp",
     consistency: "Get consistent",
-    performance: "Performance",
+    performance: "Get stronger",
   } as Record<string, string>,
   experience: {
     new: "New",

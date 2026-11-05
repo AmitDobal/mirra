@@ -49,6 +49,19 @@ export const PhysiqueTargetSchema = z.enum(PHYSIQUE_TARGET_IDS);
 export const TRAINING_LOCATION_IDS = ["gym", "home", "hotel"] as const;
 export const TrainingLocationSchema = z.enum(TRAINING_LOCATION_IDS);
 
+/** Onboarding v2 (AMI-186): optional body focus, max 3. */
+export const FOCUS_AREA_IDS = ["glutes", "legs", "core", "arms", "shoulders", "back", "chest"] as const;
+export const FocusAreaSchema = z.enum(FOCUS_AREA_IDS);
+
+/** Strength baseline lifts (S06c). Ids match the exercise library (`apps/api/src/data/exercises`). */
+export const STRENGTH_BASELINE_LIFTS = ["bench_press", "back_squat", "deadlift", "overhead_press"] as const;
+export const StrengthBaselineLiftSchema = z.enum(STRENGTH_BASELINE_LIFTS);
+export const StrengthBaselineEntrySchema = z.object({
+  lift: StrengthBaselineLiftSchema,
+  weightKg: z.number().positive().max(500),
+  reps: z.number().int().min(1).max(20),
+});
+
 export const OnboardingPreferencesSchema = z.object({
   primaryGoal: PrimaryGoalSchema,
   experience: ExperienceSchema,
@@ -69,6 +82,13 @@ export const OnboardingPreferencesSchema = z.object({
   trainingLocation: TrainingLocationSchema.default("gym"),
   /** Meals planned per day (1-4). Null/omit = default 4 slots (breakfast, lunch, snack, dinner). */
   mealsPerDay: z.number().int().min(1).max(4).nullable().optional(),
+  /** Onboarding v2 (AMI-186), all optional so older clients/APIs are unaffected. */
+  focusAreas: z.array(FocusAreaSchema).max(3).nullable().optional(),
+  /** Female only: flex intensity around her cycle (coach asks; nothing tracked). */
+  cycleAware: z.boolean().nullable().optional(),
+  strengthBaseline: z.array(StrengthBaselineEntrySchema).max(4).nullable().optional(),
+  /** Which flow table produced the answers, e.g. "onb-v2". */
+  flowVersion: z.string().max(32).nullable().optional(),
 });
 
 export const OnboardingProfileSchema = z.object({
@@ -109,6 +129,9 @@ export type Experience = z.infer<typeof ExperienceSchema>;
 export type CuisineStyle = z.infer<typeof CuisineStyleSchema>;
 export type PhysiqueTarget = z.infer<typeof PhysiqueTargetSchema>;
 export type TrainingLocation = z.infer<typeof TrainingLocationSchema>;
+export type FocusArea = z.infer<typeof FocusAreaSchema>;
+export type StrengthBaselineLift = z.infer<typeof StrengthBaselineLiftSchema>;
+export type StrengthBaselineEntry = z.infer<typeof StrengthBaselineEntrySchema>;
 export type Units = z.infer<typeof UnitsSchema>;
 export type OnboardingPreferences = z.infer<typeof OnboardingPreferencesSchema>;
 export type OnboardingProfile = z.infer<typeof OnboardingProfileSchema>;

@@ -19,6 +19,7 @@ import {
   SelectRow,
   useOnboardingStore,
 } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { markQuizWalked } from "@/features/onboarding/services/submit-guard";
 import { color } from "@/theme/tokens";
 import { Button } from "@/ui";
@@ -35,6 +36,7 @@ const GOAL_ICONS: Record<string, ReactNode> = {
 /** S03 — Main goal single-select. */
 const GoalScreen = () => {
   const c = onboardingCopy.goal;
+  const flow = useFlowStep("goal");
   const goal = useOnboardingStore((s) => s.goal);
   const setGoal = useOnboardingStore((s) => s.setGoal);
 
@@ -42,12 +44,12 @@ const GoalScreen = () => {
   const handleContinue = () => {
     if (!goal) return;
     markQuizWalked();
-    router.push("/(onboarding)/experience");
+    flow.next();
   };
 
   return (
     <OnboardingShell
-      header={<ProgressHeader step={1} onBack={handleBack} />}
+      header={<ProgressHeader step={flow.index} total={flow.total} onBack={handleBack} />}
       footer={
         <Button
           label={c.continue}

@@ -3,23 +3,34 @@
  * keeps them in sync). AMI-180 inserts S43 `timeline` between week-reveal and paywall/auth.
  * AMI-186: quiz visibility/order per user comes from `flow/flow-table.ts`; this list only
  * registers routes (incl. `strength-baseline`, shown for Get stronger + experience ≥ months).
+ * AMI-194 (v3): split steps, give-backs at `reflect/[id]`, `body-stats` kept as a redirect to `sex`.
  */
 export const ONBOARDING_SCREENS = [
   "splash",
   "welcome",
   "goal",
   "experience",
+  "sex",
+  "age",
+  "height",
+  "weight",
   "body-stats",
   "target",
-  "strength-baseline",
+  "pace",
   "physique",
+  "focus",
+  "strength-baseline",
   "equipment",
   "schedule",
+  "session",
   "lifestyle",
+  "cycle",
   "diet",
+  "avoid",
   "cuisine",
   "trainer",
   "mirror",
+  "reflect/[id]",
   "generating",
   "week-reveal",
   "timeline",

@@ -126,7 +126,7 @@ export type OnboardingPlanOption = OnboardingWeekPlan & {
 export type OnboardingAnswers = {
   goal: GoalId | null;
   experience: ExperienceId | null;
-  /** Null until body-stats; Continue disabled until female|male|prefer_not. */
+  /** Null until the sex step; it cannot advance until female|male|prefer_not. */
   sex: SexId | null;
   age: number;
   heightCm: number;

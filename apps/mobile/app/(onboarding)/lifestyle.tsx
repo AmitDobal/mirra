@@ -1,82 +1,61 @@
-import { Sparkles } from "lucide-react-native";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, TextInput } from "react-native";
 
-import { onboardingCopy } from "@/content/onboarding";
-import { lifestylePlaceholder } from "@/content/onboarding-flow";
-import { OnboardingShell, useOnboardingStore } from "@/features/onboarding";
-import { CycleToggleCard } from "@/features/onboarding/components/CycleToggleCard";
-import { QuizEnter } from "@/features/onboarding/components/QuizEnter";
-import { QuizTitle } from "@/features/onboarding/components/QuizTitle";
+import { lifestylePhrase, QUIZ_NEXT, trainingCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
-import { showsCycleToggle } from "@/features/onboarding/flow/variants";
+import { hasPhrase, togglePhrase } from "@/features/onboarding/v3/chip-text";
+import { ChipGroup } from "@/features/onboarding/v3/ChipGroup";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { color, font, radius, space, type } from "@/theme/tokens";
-import { Button } from "@/ui";
 
 const MAX = 2000;
 
-/** S09c — Free-text routine / likes; female users also get the optional cycle toggle. */
+/**
+ * S09d — Anything about your days: 7 chips (each appends a phrase to `lifestyleNotes`, no
+ * contract change) + free text. Optional: Skip clears it. The cycle toggle moved to S09e.
+ */
 const LifestyleScreen = () => {
-  const c = onboardingCopy.lifestyle;
+  const c = trainingCopy.lifestyle;
   const flow = useFlowStep("lifestyle");
-  const lifestyleNotes = useOnboardingStore((s) => s.lifestyleNotes);
-  const cycleAware = useOnboardingStore((s) => s.cycleAware);
-  const setLifestyleNotes = useOnboardingStore((s) => s.setLifestyleNotes);
-  const setCycleAware = useOnboardingStore((s) => s.setCycleAware);
+  const notes = useOnboardingStore((s) => s.lifestyleNotes);
+  const setNotes = useOnboardingStore((s) => s.setLifestyleNotes);
+  const chips = Object.entries(c.options).map(([id, label]) => ({ id, label }));
 
   const handleSkip = () => {
-    setLifestyleNotes("");
+    setNotes("");
     flow.next();
   };
 
   return (
-    <OnboardingShell
-      topInset={false}
-      footer={
-        <>
-          <Button label={c.continue} onPress={() => flow.next()} />
-          <Button label={c.skip} variant="ghost" onPress={handleSkip} />
-        </>
-      }
+    <QuizScreen
+      bubble={c.bubble}
+      cta={{ label: QUIZ_NEXT, onPress: flow.next }}
+      secondary={{ label: c.buttons[1], onPress: handleSkip }}
     >
-      <QuizTitle eyebrow={c.eyebrow} title={c.title} sub={c.sub} />
-      <QuizEnter index={1}>
-        <TextInput
-          accessibilityLabel={c.title}
-          multiline
-          textAlignVertical="top"
-          maxLength={MAX}
-          placeholder={lifestylePlaceholder[flow.ctx.goal] ?? c.placeholder}
-          placeholderTextColor={color.outline}
-          value={lifestyleNotes}
-          onChangeText={setLifestyleNotes}
-          style={styles.input}
-        />
-        <View style={styles.counter}>
-          <Text style={styles.meta}>{lifestyleNotes.trim().length > 0 ? "Context saved" : "Optional"}</Text>
-          <Text style={styles.count}>{`${lifestyleNotes.length}/${MAX}`}</Text>
-        </View>
-      </QuizEnter>
-      {showsCycleToggle(flow.ctx.sex) ? (
-        <QuizEnter index={2}>
-          <CycleToggleCard value={cycleAware} onChange={setCycleAware} />
-        </QuizEnter>
-      ) : null}
-      <View style={styles.helper}>
-        <View style={styles.helperIcon}>
-          <Sparkles size={14} color={color.secondary} />
-        </View>
-        <Text style={styles.helperText}>{c.helper}</Text>
-      </View>
-    </OnboardingShell>
+      <ChipGroup
+        items={chips}
+        isSelected={(id) => hasPhrase(notes, lifestylePhrase(c.options[id as keyof typeof c.options]))}
+        onToggle={(id) => setNotes(togglePhrase(notes, lifestylePhrase(c.options[id as keyof typeof c.options])))}
+      />
+      <TextInput
+        accessibilityLabel={c.bubble}
+        multiline
+        textAlignVertical="top"
+        maxLength={MAX}
+        placeholder={c.placeholder}
+        placeholderTextColor={color.outline}
+        value={notes}
+        onChangeText={setNotes}
+        style={styles.input}
+      />
+    </QuizScreen>
   );
 };
-
-const small = { fontSize: type.bodySm.size, lineHeight: type.bodySm.line } as const;
 
 const styles = StyleSheet.create({
   input: {
     marginTop: space.lg,
-    height: 160,
+    height: 120,
     padding: space.md,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -87,19 +66,6 @@ const styles = StyleSheet.create({
     lineHeight: type.bodyMd.line,
     color: color.onSurface,
   },
-  counter: { marginTop: space.sm, paddingHorizontal: space.xs, flexDirection: "row", justifyContent: "space-between" },
-  meta: { ...small, fontFamily: font.body, color: color.onSurfaceVariant },
-  count: { fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.onSurfaceVariant },
-  helper: { marginTop: space.md, flexDirection: "row", alignItems: "center", gap: 12 },
-  helperIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  helperText: { ...small, flex: 1, fontFamily: font.body, color: color.onSurfaceVariant },
 });
 
 export default LifestyleScreen;

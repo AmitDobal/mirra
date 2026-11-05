@@ -28,7 +28,7 @@ import type {
 const baseAnswers: OnboardingAnswers = {
   goal: "build_muscle",
   experience: "one_two_years",
-  // Unselected until body-stats; never default prefer_not (AMI-147).
+  // Unselected until the sex step; never default prefer_not (AMI-147).
   sex: null,
   age: 28,
   heightCm: 175,

@@ -4,21 +4,20 @@ import { useState } from "react";
 import { Alert, Image, Pressable, Text, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  QuizEyebrow,
-  useOnboardingStore,
-} from "@/features/onboarding";
+import { planCopy } from "@/content/onboarding-v3";
+import { OnboardingShell, useOnboardingStore } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
-import { mirrorLineFor } from "@/content/onboarding-flow";
 import { uploadMirrorSelfie } from "@/features/onboarding/services/upload-mirror";
+import { QuizBubble } from "@/features/onboarding/v3/QuizBubble";
+import { VoltSlot } from "@/features/onboarding/v3/VoltSlot";
 import { color } from "@/theme/tokens";
 import { Button, Card } from "@/ui";
 import { sx } from "@/theme/sx";
 
-/** S10 — Optional mirror selfie (camera / library). */
+/** S10c — Optional mirror selfie (camera / library), Volt asks (adults only). */
 const MirrorScreen = () => {
   const c = onboardingCopy.mirror;
+  const v3 = planCopy.mirror;
   const flow = useFlowStep("mirror");
   const mirrorUri = useOnboardingStore((s) => s.mirrorUri);
   const setMirrorSkipped = useOnboardingStore((s) => s.setMirrorSkipped);
@@ -141,7 +140,7 @@ const MirrorScreen = () => {
                   ? c.retryUpload
                   : mirrorUri
                     ? c.continue
-                    : c.capture
+                    : v3.buttons[0]
             }
             disabled={locked}
             onPress={handleContinue}
@@ -164,7 +163,7 @@ const MirrorScreen = () => {
             />
           ) : (
             <Button
-              label={c.skip}
+              label={v3.buttons[1]}
               variant="outline"
               disabled={locked}
               onPress={() => goNext(true)}
@@ -173,13 +172,10 @@ const MirrorScreen = () => {
         </>
       }
     >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {mirrorLineFor(flow.ctx.goal)}
-      </Text>
+      <View style={sx("flex-row items-start")}>
+        <VoltSlot />
+        <QuizBubble text={v3.bubble} />
+      </View>
       {uploadFailed ? (
         <View
           accessibilityRole="alert"
@@ -222,13 +218,6 @@ const MirrorScreen = () => {
           ) : (
             <View style={sx("items-center justify-center px-space-lg")}>
               <Camera color={color.onSurfaceVariant} size={48} />
-              <Text
-                style={sx(
-                  "mt-space-sm text-center font-body text-body-sm text-on-surface-variant",
-                )}
-              >
-                {c.tapHint}
-              </Text>
               <View
                 style={sx(
                   "mt-space-md flex-row items-center justify-center gap-space-xs",
@@ -236,7 +225,7 @@ const MirrorScreen = () => {
               >
                 <Lock color={color.outline} size={14} />
                 <Text style={sx("text-center font-body text-body-sm text-outline")}>
-                  {c.privacy}
+                  {v3.helpers[0]}
                 </Text>
               </View>
             </View>

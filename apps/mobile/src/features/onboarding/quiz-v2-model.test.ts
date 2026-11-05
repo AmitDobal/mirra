@@ -20,25 +20,32 @@ import {
 
 const adult = { goal: "lose_fat" as const, sex: "female" as const, experience: "some_months" as const, age: 29 };
 
-test("header shows only on quiz routes", () => {
+test("header shows only on quiz routes (not on give-backs)", () => {
   assert.equal(quizHeaderFor("welcome", adult), null);
   assert.equal(quizHeaderFor("generating", adult), null);
+  assert.equal(quizHeaderFor("[id]", adult), null);
   assert.equal(quizHeaderFor(undefined, adult), null);
-  assert.deepEqual(quizHeaderFor("goal", adult), { index: 1, total: 12 });
+  const goal = quizHeaderFor("goal", adult);
+  assert.deepEqual([goal?.index, goal?.total, goal?.section], [1, 20, "you"]);
   assert.ok(isQuizStep("strength-baseline"));
+  assert.ok(isQuizStep("sex"));
+  assert.ok(!isQuizStep("body-stats"));
   assert.ok(!isQuizStep("timeline"));
 });
 
-test("header re-totals when the goal changes (lose_fat 12 → consistent 10, adult)", () => {
-  assert.equal(quizHeaderFor("goal", adult)?.total, 12);
-  assert.equal(quizHeaderFor("goal", { ...adult, goal: "consistent" })?.total, 10);
+test("header re-totals when the goal changes (lose_fat 20 → consistent 16, adult female)", () => {
+  assert.equal(quizHeaderFor("goal", adult)?.total, 20);
+  assert.equal(quizHeaderFor("goal", { ...adult, goal: "consistent" })?.total, 16);
 });
 
-test("persona totals: strength 1–2y = 12 (baseline at 4), consistent minor = 9", () => {
+test("persona totals: strength 1–2y = 18 (baseline at 9, TRAINING), consistent minor = 14", () => {
   const strong = { goal: "performance" as const, sex: "male" as const, experience: "one_two_years" as const, age: 30 };
-  assert.deepEqual(quizHeaderFor("strength-baseline", strong), { index: 4, total: 12 });
+  const h = quizHeaderFor("strength-baseline", strong);
+  assert.deepEqual([h?.index, h?.total, h?.section], [9, 18, "training"]);
   const teen = { goal: "consistent" as const, sex: "prefer_not" as const, experience: "new" as const, age: 16 };
-  assert.deepEqual(quizHeaderFor("trainer", teen), { index: 9, total: 9 });
+  const t = quizHeaderFor("trainer", teen);
+  assert.deepEqual([t?.index, t?.total, t?.section], [14, 14, "plan"]);
+  assert.deepEqual(t?.sections.map((x) => x.done), [6, 4, 4]);
 });
 
 test("goal clip per goal, default build muscle", () => {

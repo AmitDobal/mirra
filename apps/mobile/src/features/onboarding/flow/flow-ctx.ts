@@ -8,7 +8,7 @@ export type AgeBand = "minor" | "adult" | "midlife" | "senior";
 
 export type FlowCtx = {
   readonly goal: GoalId;
-  /** `null` until body-stats. */
+  /** `null` until the sex step. */
   readonly sex: SexId | null;
   readonly experience: ExperienceId;
   readonly age: number;
@@ -18,7 +18,7 @@ export type FlowCtx = {
 export type FlowAnswers = Pick<OnboardingAnswers, "goal" | "sex" | "experience" | "age">;
 
 /** Version tag sent as `preferences.flowVersion` (which table produced the answers). */
-export const FLOW_VERSION = "onb-v2";
+export const FLOW_VERSION = "onb-v3";
 
 /** minor 13–17 · adult 18–39 · midlife 40–54 · senior 55+. */
 export const ageBand = (age: number): AgeBand => {

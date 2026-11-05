@@ -1,77 +1,52 @@
-import { Text, TextInput, View } from "react-native";
-
-import { onboardingCopy } from "@/content/onboarding";
 import {
-  OnboardingShell,
-  QuizEyebrow,
-  useOnboardingStore,
-} from "@/features/onboarding";
+  Beef,
+  Leaf,
+  MilkOff,
+  MoonStar,
+  Sprout,
+  Utensils,
+  WheatOff,
+  type LucideIcon,
+} from "lucide-react-native";
+
+import { QUIZ_NEXT, planCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore, type DietId } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { haptics } from "@/lib/haptics";
-import { QuizEnter } from "@/features/onboarding/components/QuizEnter";
-import { color } from "@/theme/tokens";
-import { Button, Chip } from "@/ui";
-import { sx } from "@/theme/sx";
+import { AnswerGrid } from "@/features/onboarding/v3/AnswerGrid";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 
-/** S09 — Diet prefs + avoid field. */
+const ICONS: Record<DietId, LucideIcon> = {
+  no_preference: Utensils,
+  high_protein: Beef,
+  vegetarian: Leaf,
+  vegan: Sprout,
+  halal: MoonStar,
+  dairy_free: MilkOff,
+  gluten_free: WheatOff,
+};
+
+const IDS = Object.keys(planCopy.diet.options) as DietId[];
+
+/** S09f — How you eat: 7 icon tiles, multi-pick (`No preference` shows as "Anything"). */
 const DietScreen = () => {
-  const c = onboardingCopy.diet;
+  const c = planCopy.diet;
   const flow = useFlowStep("diet");
   const diet = useOnboardingStore((s) => s.diet);
-  const foodsToAvoid = useOnboardingStore((s) => s.foodsToAvoid);
   const toggleDiet = useOnboardingStore((s) => s.toggleDiet);
-  const setFoodsToAvoid = useOnboardingStore((s) => s.setFoodsToAvoid);
 
   return (
-    <OnboardingShell
-      topInset={false}
-      footer={
-        <Button
-          label={c.continue}
-          disabled={diet.length === 0}
-          onPress={() => flow.next()}
-        />
-      }
-    >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-      <QuizEnter index={1}>
-      <View style={sx("mt-space-lg flex-row flex-wrap gap-space-sm")}>
-        {c.options.map((opt) => (
-          <Chip
-            key={opt.id}
-            label={opt.label}
-            selected={diet.includes(opt.id)}
-            showCheck
-            onPress={() => {
-              haptics.select();
-              toggleDiet(opt.id);
-            }}
-          />
-        ))}
-      </View>
-      </QuizEnter>
-      <Text
-        style={sx("mt-space-xl font-label text-label-md text-on-surface-variant")}
-      >
-        {c.avoid}
-      </Text>
-      <TextInput
-        accessibilityLabel={c.avoid}
-        placeholder={c.avoidPlaceholder}
-        placeholderTextColor={color.outline}
-        value={foodsToAvoid}
-        onChangeText={setFoodsToAvoid}
-        style={sx(
-          "mt-space-sm min-h-touch rounded-DEFAULT bg-surface-container-high px-space-md font-body text-body-lg text-on-surface",
-        )}
+    <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, disabled: diet.length === 0, onPress: flow.next }}>
+      <AnswerGrid
+        multi
+        items={IDS.map((id) => ({ id, label: c.options[id], Icon: ICONS[id] }))}
+        isSelected={(id) => diet.includes(id)}
+        onPick={(id) => {
+          haptics.select();
+          toggleDiet(id);
+        }}
       />
-    </OnboardingShell>
+    </QuizScreen>
   );
 };
 

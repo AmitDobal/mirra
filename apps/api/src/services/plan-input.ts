@@ -1,5 +1,7 @@
 import type { preferences, profiles } from "../db/schema";
 import { parseJson } from "../lib/json";
+import { focusAreasOf, strengthBaselineOf } from "../lib/onboarding-v2";
+import { startingLoads } from "../lib/strength/starting-loads";
 
 type PrefsRow = typeof preferences.$inferSelect;
 type ProfileRow = typeof profiles.$inferSelect;
@@ -13,8 +15,11 @@ type PrefsOverrides = {
  * Single source for the PlanGenerator `prefsJson` bundle.
  * Used by first-time generate and rebuild so both see equipment, cuisines, physique, lifestyle, etc.
  */
-export const buildPlanPrefsJson = (prefs: PrefsRow, overrides: PrefsOverrides = {}): string =>
-  JSON.stringify({
+export const buildPlanPrefsJson = (prefs: PrefsRow, overrides: PrefsOverrides = {}): string => {
+  // AMI-188: only present when set, so old users get byte-identical bundles.
+  const focusAreas = focusAreasOf(prefs);
+  const loads = startingLoads(strengthBaselineOf(prefs));
+  return JSON.stringify({
     primaryGoal: prefs.primaryGoal,
     experience: prefs.experience,
     trainDays: overrides.trainDays ?? parseJson<number[]>(prefs.trainDaysJson, []),
@@ -29,7 +34,10 @@ export const buildPlanPrefsJson = (prefs: PrefsRow, overrides: PrefsOverrides = 
     /** Active site (gym/home/hotel) — generators bias kit/equipment to this context. */
     trainingLocation: prefs.trainingLocation ?? "gym",
     variant: overrides.variant ?? "recommended",
+    ...(focusAreas.length > 0 && { focusAreas }),
+    ...(loads.length > 0 && { startingLoads: loads, units: prefs.units }),
   });
+};
 
 /** Single source for the PlanGenerator `profileJson` bundle. */
 export const buildPlanProfileJson = (profile: ProfileRow): string =>

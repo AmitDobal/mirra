@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   ExperienceSchema,
+  FocusAreaSchema,
   OnboardingPreferencesSchema,
   OnboardingProfileSchema,
   PaceSchema,
@@ -9,6 +10,7 @@ import {
   PrimaryGoalSchema,
   SessionMinutesSchema,
   SexSchema,
+  StrengthBaselineEntrySchema,
   TrainDaySchema,
   UnitsSchema,
 } from "./onboarding";
@@ -44,6 +46,11 @@ export const UpdateProfileBodySchema = z
     sessionMinutes: SessionMinutesSchema.optional(),
     equipment: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
     mealsPerDay: z.number().int().min(1).max(4).nullable().optional(),
+    /** Onboarding v2 (AMI-188). Null clears. */
+    focusAreas: z.array(FocusAreaSchema).max(3).nullable().optional(),
+    /** Stored only when sex is female; ignored (null) otherwise. */
+    cycleAware: z.boolean().nullable().optional(),
+    strengthBaseline: z.array(StrengthBaselineEntrySchema).max(4).nullable().optional(),
     /**
      * S43 hold-to-commit (AMI-182). Sets `goal_plans.committed_at` on the active plan when it has
      * none yet (first commitment wins). Used when post-auth sync skips the onboarding PUT.
@@ -69,6 +76,8 @@ export const PLAN_AFFECTING_FIELDS = [
   "experience",
   "mealsPerDay",
   "dietTags",
+  "focusAreas",
+  "strengthBaseline",
 ] as const;
 
 export type UpdateProfileBody = z.infer<typeof UpdateProfileBodySchema>;

@@ -6,6 +6,7 @@ import type { MirraEnv } from "../env";
 import { logAiUsage } from "../lib/ai-usage";
 import { canSpend } from "../services/ai-budget";
 import { parseJson } from "../lib/json";
+import { applyStartingLoads, startingLoadsFromPrefs } from "../lib/plan-baseline";
 import { trainDaysOf, trainDaysRule } from "../lib/plan-train-days";
 import type {
   PlanGenerateInput,
@@ -91,8 +92,25 @@ const scheduleOf = (input: PlanGenerateInput) => {
   return { liftDays: days.map((d) => names[d - 1]), liftDayIndexes: days.map((d) => d - 1), sessions: days.length };
 };
 
+/** AMI-188: appended only when the envelope carries focus areas / starting loads. */
+const FOCUS_SYSTEM =
+  "FOCUS AREAS: context.profile.focusAreas are body areas the user wants to emphasise. A small bias only: first build the balanced full-body week you would build without them (upper and lower body every week), then add one working set per week for each focus area (at most 3 extra sets in total) inside the existing lift days and the session length. Never add a lift day, never give a focus area its own day, never drop a muscle group.";
+const LOADS_SYSTEM =
+  "STARTING LOADS: context.profile.startingLoads lists \"<lift> <kg> kg\" first-week working weights from the user's own baseline (about 72 % of their estimated 1RM). Program bench_press, back_squat, deadlift and overhead_press when the equipment allows, use those weights, and never prescribe heavier.";
+
+const hasList = (c: ContextEnvelope | undefined, key: string): boolean => {
+  const v = c?.profile[key];
+  return Array.isArray(v) && v.length > 0;
+};
+
 export const planSystemPrompt = (input: PlanGenerateInput): string =>
-  [SYSTEM, trainDaysRule(trainDaysOf(input)), hasGoal(input.context) ? GOAL_SYSTEM : null]
+  [
+    SYSTEM,
+    trainDaysRule(trainDaysOf(input)),
+    hasGoal(input.context) ? GOAL_SYSTEM : null,
+    hasList(input.context, "focusAreas") ? FOCUS_SYSTEM : null,
+    hasList(input.context, "startingLoads") ? LOADS_SYSTEM : null,
+  ]
     .filter((x): x is string => !!x)
     .join("\n");
 
@@ -180,7 +198,10 @@ export const createOpenAiPlanGenerator = (
 
       const summary = fitToGoalKcal(parsed.data.summary, input.context);
       const outcomeLine = guardGoalCopy(summary.outcomeLine, SAFE_OUTCOME, "openai-plan.outcomeLine");
-      return { ...parsed.data, summary: { ...summary, outcomeLine, generator: "openai" } };
+      // AMI-188: the cue carries the exact starting load (same numbers as the heuristic).
+      const prefs = parseJson<{ startingLoads?: unknown; units?: string; equipment?: string[] }>(input.prefsJson, {});
+      const workouts = applyStartingLoads(parsed.data.workouts, startingLoadsFromPrefs(prefs.startingLoads), prefs);
+      return { ...parsed.data, workouts, summary: { ...summary, outcomeLine, generator: "openai" } };
     } catch (err) {
       console.warn(
         "[openai-plan] fallback to heuristic: error —",

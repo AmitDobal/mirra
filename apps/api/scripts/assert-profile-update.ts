@@ -99,6 +99,20 @@ const run = async () => {
   assert.equal(out.profile.goalWeightKg, null);
   console.log("ok  nullable fields clear");
 
+  // 3b. AMI-188 v2 fields: focus + baseline stored; male cycleAware ignored; others untouched.
+  const baseline = [{ lift: "deadlift", weightKg: 140, reps: 3 }];
+  res = await patch(owner, { focusAreas: ["back", "back", "chest"], strengthBaseline: baseline, cycleAware: true });
+  assert.equal(res.status, 200);
+  out = (await res.json()) as typeof out;
+  assert.deepEqual(out.preferences.focusAreas, ["back", "chest"]);
+  assert.deepEqual(out.preferences.strengthBaseline, baseline);
+  assert.equal(out.preferences.cycleAware, null);
+  assert.deepEqual(out.preferences.trainDays, [1, 2, 4, 6]);
+  res = await patch(owner, { ageYears: 31 });
+  out = (await res.json()) as typeof out;
+  assert.deepEqual(out.preferences.focusAreas, ["back", "chest"]);
+  console.log("ok  v2 fields patch; male cycleAware stays null; later patches keep them");
+
   // 4. Ownership: the other user is untouched.
   const o = await DB.prepare("SELECT age_years a FROM profiles WHERE user_id = ?").bind(other).first<{ a: number }>();
   const op = await DB.prepare("SELECT train_days_json t, units u FROM preferences WHERE user_id = ?").bind(other).first<{ t: string; u: string }>();
@@ -138,6 +152,11 @@ const run = async () => {
     { userId: other, ageYears: 40 },
     { commitment: { committedAt: "now" } },
     { commitment: { committedAt: 1, extra: true } },
+    { focusAreas: ["glutes", "legs", "core", "arms"] },
+    { focusAreas: ["calves"] },
+    { strengthBaseline: [{ lift: "curl", weightKg: 20, reps: 8 }] },
+    { strengthBaseline: [{ lift: "bench_press", weightKg: 80, reps: 25 }] },
+    { flowVersion: "onb-v2" },
   ];
   for (const b of bad) {
     assert.equal(UpdateProfileBodySchema.safeParse(b).success, false, JSON.stringify(b));

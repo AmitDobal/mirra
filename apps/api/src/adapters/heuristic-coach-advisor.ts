@@ -5,6 +5,9 @@ import type {
   CoachAdvisor,
 } from "../ports/coach-advisor";
 
+/** Deterministic ask for users with the cycle flag on. */
+export const CYCLE_ASK = "How are you feeling today? Say the word and we adjust the intensity.";
+
 const SKIP_STATUSES = new Set(["skipped", "travel", "low_sleep"]);
 
 /** Deterministic coach copy when OpenAI is unavailable. */
@@ -43,7 +46,9 @@ export const heuristicCoachAdvisor: CoachAdvisor = {
 
     // AMI-181: one goal sentence from the shared templates (status-aware, ETA at most once).
     const note = heuristicGoalNote(input.goal);
-    const message = note ? `${base} ${note}` : base;
+    // AMI-188: cycle flag on → ask, never assume (no phase, no medical claim).
+    const ask = input.cycleAware ? CYCLE_ASK : null;
+    const message = [base, note, ask].filter(Boolean).join(" ");
     return { message, vectors, rebuildSuggested, source: "heuristic" };
   },
 };

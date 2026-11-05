@@ -1,3 +1,21 @@
+# Wave: Onboarding v2 — adaptive flow + HyperFrames motion (AMI-185..191)
+
+Architecture: `docs/03-engineering/onboarding-v2-motion.md`. Stitch prompts: `stitch/prompts/{s01b,s02d,s03b,s06b,s06c,s06d,s09c,s11b,s43b}_*.md` (exports land in `stitch_mirra_ai_personal_trainer/<same name>/`). **Wave 0** = PM generates + approves those Stitch screens, and PM + user approve the motion style board on branch `design/motion-r3` (worktree `../mirra-motion-r3`).
+
+| ID | Title | Wave | Depends on | Area |
+| --- | --- | --- | --- | --- |
+| AMI-185 | Motion assets: HyperFrames sources, render pipeline, v1 clips | 1 | style board approved | motion + mobile assets |
+| AMI-186 | Adaptive onboarding flow engine: flow table, defaults, contracts, store | 1 | none | mobile + contracts |
+| AMI-187 | MotionClip player (expo-video), reduced motion, haptics, FlowHeader primitive | 1 | none | mobile |
+| AMI-188 | API: persist onboarding v2 fields (D1 0022) + plan / coach context | 2 | AMI-186 | API |
+| AMI-189 | Quiz screens v2: persistent header, goal motion, target variants, strength baseline, physique + focus, cycle toggle | 2 | AMI-185, AMI-186, AMI-187, S03b/S06b/S06c/S06d/S09c | mobile |
+| AMI-190 | Brand motion moments: splash sting, welcome hero, generating sequence | 2 | AMI-185, AMI-186, AMI-187, S01b/S02d/S11b | mobile |
+| AMI-191 | Reveal motion: week reveal, S43 per-goal timeline + chart draw, commit success, tier-up sweep | 3 | AMI-186, AMI-187, AMI-189, AMI-185, S43b | mobile |
+
+Locks this wave: `apps/mobile/app/(onboarding)/_layout.tsx` (AMI-189), `apps/mobile/package.json` (AMI-187; AMI-185 adds nothing there), root `package.json` (AMI-185, one script line), `apps/mobile/src/motion/clips.generated.ts` (AMI-185 script only), `src/content/onboarding.ts` (AMI-189 in wave 2), migration `0022` (AMI-188). AMI-186 touches every quiz route in wave 1 for nav lines only; wave 2 tickets own those files afterwards. **Expo Go rule:** only modules in `node_modules/expo/bundledNativeModules.json` (SDK 58); `expo-video` qualifies, nothing else new. UI smoke adds Expo Go iOS + Android screen recordings for every motion moment and one reduced-motion screenshot set.
+
+---
+
 # Wave: Goal timeline (AMI-178..182)
 
 Architecture: `docs/03-engineering/goal-timeline.md`. Stitch prompts: `stitch/prompts/s43..s46_*.md` (exports land in `stitch_mirra_ai_personal_trainer/s43_*`..`s46_*`). Wave 0 = PM generates + approves S43-S46.

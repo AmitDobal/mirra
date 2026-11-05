@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S09c — Lifestyle notes + optional cycle toggle</title>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#131313',
+            surfaceCard: '#1c1b1b',
+            surfaceHigh: '#2a2a2a',
+            trackInactive: '#353534',
+            borderMuted: '#454936',
+            textPrimary: '#e5e2e1',
+            textSecondary: '#c5c9b0',
+            textPlaceholder: '#8f937c',
+            limeAccent: '#cbf150',
+            limeDark: '#161e00',
+            lavenderAccent: '#d1beef',
+          },
+          fontFamily: {
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="base-typography">
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    textarea::placeholder {
+      color: #8f937c;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="flex justify-center bg-[#131313] min-h-screen">
+<!-- Mobile Container: strictly 390px edge-to-edge frame -->
+<main class="w-full max-w-[390px] min-h-screen flex flex-col justify-between px-5 pt-3 pb-2 select-none" data-purpose="screen-container">
+<!-- BEGIN: TopHeaderSection -->
+<div data-purpose="header-section">
+<!-- iOS Status Bar Simulation -->
+<div class="flex items-center justify-between text-xs font-semibold text-[#e5e2e1] pt-1 pb-3 px-1" data-purpose="status-bar">
+<span>9:41</span>
+<div class="flex items-center space-x-2 text-[10px]">
+<!-- Cellular Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24">
+<path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.38 19.64 10.64 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 2c3.87 0 7 3.13 7 7s-3.13 7-7 7c-1.38 0-2.67-.4-3.77-1.1l1.54-1.54C10.45 16.78 11.2 17 12 17c2.76 0 5-2.24 5-5s-2.24-5-5-5c-.8 0-1.55.22-2.23.64L8.23 6.1C9.33 5.4 10.62 5 12 5z" opacity="0"></path>
+<path d="M2 17h3v4H2v-4zm6-5h3v9H8v-9zm6-5h3v14h-3V7zm6-5h3v19h-3V2z"></path>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24">
+<path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4zm0 3.5c3.78 0 7.22 1.46 9.8 3.86L12 19.34 2.2 11.36C4.78 8.96 8.22 7.5 12 7.5z"></path>
+</svg>
+<!-- Battery Icon -->
+<div class="w-5 h-2.5 border border-[#e5e2e1] rounded-sm p-0.5 flex items-center">
+<div class="h-full w-3 bg-[#e5e2e1] rounded-2xs"></div>
+</div>
+</div>
+</div>
+<!-- Navigation & Step Pill -->
+<div class="flex items-center justify-between py-2 relative">
+<!-- Back Navigation Button -->
+<button aria-label="Go back" class="w-9 h-9 rounded-full bg-[#1c1b1b] border border-[#353534] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Step Indicator Pill -->
+<div class="px-3.5 py-1 rounded-full border border-[#353534] bg-[#1c1b1b] flex items-center space-x-1 font-headline text-xs font-semibold">
+<span class="text-[#cbf150]">STEP</span>
+<span class="text-[#e5e2e1]">8</span>
+<span class="text-[#8f937c]">/ 12</span>
+</div>
+<!-- Ghost Placeholder for Balance -->
+<div class="w-9 h-9 opacity-0 pointer-events-none"></div>
+</div>
+<!-- Linear Step Progress Bar -->
+<div class="w-full bg-[#353534] h-[3px] rounded-full mt-3 overflow-hidden" data-purpose="progress-bar">
+<!-- 8/12 ≈ 66.6% progress -->
+<div class="bg-[#cbf150] h-full w-[66.6%] rounded-full"></div>
+</div>
+</div>
+<!-- END: TopHeaderSection -->
+<!-- BEGIN: MainContentFormSection -->
+<div class="flex flex-col flex-1 mt-6" data-purpose="form-content">
+<!-- Category Tagline -->
+<span class="font-headline text-xs font-bold tracking-wider uppercase text-[#cbf150]">
+        YOUR WORLD
+      </span>
+<!-- Page Heading -->
+<h1 class="font-headline text-2xl font-bold text-[#e5e2e1] mt-1.5 tracking-tight">
+        Tell Mirra about your days
+      </h1>
+<!-- Explanatory Subtext -->
+<p class="font-body text-sm text-[#c5c9b0] mt-2 leading-relaxed">
+        Optional. Work hours, sleep, what you love or hate in training — anything that helps personalize.
+      </p>
+<!-- Lifestyle Notes Textarea Card -->
+<div class="mt-5" data-purpose="textarea-container">
+<div class="bg-[#1c1b1b] rounded-2xl p-4 border border-[#353534] focus-within:border-[#454936] transition-colors">
+<textarea class="w-full bg-transparent border-0 p-0 text-sm font-body text-[#e5e2e1] placeholder-[#8f937c] focus:ring-0 resize-none leading-relaxed" placeholder="e.g. Desk 9–6, evenings free after 7. Hate burpees. Love heavy squats. Travel every other Thursday." rows="5"></textarea>
+</div>
+<!-- Length and Status Counters -->
+<div class="flex justify-between items-center px-1 mt-2 text-xs font-body text-[#c5c9b0]">
+<span>Optional</span>
+<span class="font-headline text-[#c5c9b0]">0/2000</span>
+</div>
+</div>
+<!-- Training & Cycle Toggle Card -->
+<div class="mt-4 bg-[#1c1b1b] rounded-2xl p-4 border border-[#353534] flex items-center justify-between" data-purpose="cycle-toggle-card">
+<div class="flex flex-col pr-3">
+<span class="font-headline text-sm font-semibold text-[#e5e2e1]">
+            Flex my training around my cycle
+          </span>
+<span class="font-body text-xs text-[#c5c9b0] mt-0.5">
+            Mirra asks how you feel. Nothing is tracked.
+          </span>
+</div>
+<!-- Inactive iOS Style Switch -->
+<button aria-checked="false" class="relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#353534] transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="sr-only">Flex my training around my cycle</span>
+<span aria-hidden="true" class="translate-x-0.5 inline-block h-6 w-6 transform rounded-full bg-white transition duration-200 ease-in-out shadow-none my-auto"></span>
+</button>
+</div>
+<!-- Coach Context Helper Callout -->
+<div class="flex items-center space-x-3 mt-4 px-1" data-purpose="coach-note">
+<!-- Sparkle Icon Container -->
+<div class="w-7 h-7 rounded-full bg-[#2a2a2a] flex items-center justify-center flex-shrink-0 text-[#d1beef]">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12 2L14.39 8.26L21 9.27L16.2 13.97L17.34 20.73L12 17.27L6.66 20.73L7.8 13.97L3 9.27L9.61 8.26L12 2Z"></path>
+</svg>
+</div>
+<p class="font-body text-xs text-[#c5c9b0] leading-snug">
+          This becomes coach context for your week — not shared publicly.
+        </p>
+</div>
+</div>
+<!-- END: MainContentFormSection -->
+<!-- BEGIN: BottomActionsSection -->
+<div class="pt-6 pb-2" data-purpose="bottom-actions">
+<!-- Primary CTA Button -->
+<button class="w-full bg-[#cbf150] text-[#161e00] font-headline font-bold text-base py-4 rounded-full flex items-center justify-center space-x-1.5 active:opacity-95 transition-opacity" type="button">
+<span>Continue</span>
+<span class="text-lg leading-none">→</span>
+</button>
+<!-- Secondary Skip Action -->
+<button class="w-full text-center text-sm font-body text-[#c5c9b0] mt-3 py-1 hover:text-[#e5e2e1] active:opacity-75 transition-colors" type="button">
+        Skip for now
+      </button>
+<!-- iOS Home Bar Indicator -->
+<div class="w-32 h-1 bg-[#353534] rounded-full mx-auto mt-4" data-purpose="home-indicator"></div>
+</div>
+<!-- END: BottomActionsSection -->
+</main>
+</body></html>

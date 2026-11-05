@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S11b — Generating your week with motion</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#ffd9dd",
+            "primary": "#ffffff",
+            "on-tertiary-fixed": "#400013",
+            "on-error": "#690005",
+            "primary-container": "#cbf150",
+            "error-container": "#93000a",
+            "surface-bright": "#393939",
+            "on-secondary": "#372950",
+            "on-surface": "#e5e2e1",
+            "on-primary-fixed-variant": "#3c4d00",
+            "surface-tint": "#b0d434",
+            "on-secondary-container": "#c2b0e0",
+            "on-primary": "#293500",
+            "inverse-primary": "#516600",
+            "on-secondary-fixed": "#21143a",
+            "error": "#ffb4ab",
+            "surface-dim": "#131313",
+            "primary-fixed-dim": "#b0d434",
+            "inverse-surface": "#e5e2e1",
+            "outline": "#8f937c",
+            "inverse-on-surface": "#313030",
+            "outline-variant": "#454936",
+            "surface": "#131313",
+            "secondary": "#d1beef",
+            "secondary-fixed": "#ebdcff",
+            "surface-container-low": "#1c1b1b",
+            "surface-container-lowest": "#0e0e0e",
+            "surface-container": "#201f1f",
+            "on-tertiary-container": "#b53354",
+            "on-primary-container": "#566c00",
+            "secondary-container": "#50426b",
+            "on-error-container": "#ffdad6",
+            "surface-container-high": "#2a2a2a",
+            "surface-variant": "#353534",
+            "secondary-fixed-dim": "#d1beef",
+            "background": "#131313",
+            "tertiary-fixed": "#ffd9dd",
+            "tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#4e4068",
+            "primary-fixed": "#cbf150",
+            "on-primary-fixed": "#161e00",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "surface-container-highest": "#353534",
+            "on-tertiary": "#670024",
+            "on-surface-variant": "#c5c9b0",
+            "on-background": "#e5e2e1"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.75rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem",
+            "margin": "1.25rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-caps": [
+              "Space Grotesk"
+            ],
+            "headline-lg": [
+              "Space Grotesk"
+            ],
+            "body-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-sm": [
+              "Space Grotesk"
+            ],
+            "display-lg": [
+              "Space Grotesk"
+            ],
+            "body-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-md": [
+              "Space Grotesk"
+            ],
+            "display-metric": [
+              "Space Grotesk"
+            ],
+            "label-lg": [
+              "Space Grotesk"
+            ],
+            "body-md": [
+              "Plus Jakarta Sans"
+            ],
+            "label-md": [
+              "Space Grotesk"
+            ]
+          },
+          "fontSize": {
+            "label-caps": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.08em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-lg": [
+              "28px",
+              {
+                "lineHeight": "34px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-sm": [
+              "18px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "display-lg": [
+              "48px",
+              {
+                "lineHeight": "52px",
+                "letterSpacing": "-0.03em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "500"
+              }
+            ],
+            "headline-md": [
+              "22px",
+              {
+                "lineHeight": "28px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "display-metric": [
+              "38px",
+              {
+                "lineHeight": "42px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "18px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased select-none flex justify-center items-center min-h-screen">
+<!-- Native iPhone container (390px fixed width, 844px height, dark mode, no scroll) -->
+<main class="w-[390px] h-[844px] bg-surface relative flex flex-col overflow-hidden">
+<!-- iOS Status Bar -->
+<header class="w-full h-11 px-6 pt-3 flex justify-between items-center text-on-surface text-[14px] font-semibold tracking-tight z-10">
+<span>9:41</span>
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-[17px] leading-none">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[17px] leading-none">wifi</span>
+<span class="material-symbols-outlined text-[20px] leading-none">battery_full</span>
+</div>
+</header>
+<!-- Top Label: 24pt below status bar -->
+<div class="mt-6 flex justify-center items-center px-margin">
+<span class="text-on-surface-variant font-label-caps text-label-caps tracking-[0.08em]">BUILDING YOUR WEEK</span>
+</div>
+<!-- Motion slot box: 20pt below, 350x350pt, bg-[#1c1b1b], border-dashed -->
+<section class="mt-5 mx-auto w-[350px] h-[350px] bg-surface-container-low rounded-[24px] border border-dashed border-outline-variant flex items-center justify-center">
+<span class="text-on-surface-variant font-label-caps text-[11px] font-bold tracking-wider">MOTION · generating-blueprint</span>
+</section>
+<!-- Headline: 24pt below motion box -->
+<h1 class="mt-6 text-center text-on-surface font-headline-lg text-headline-lg">
+      Building your week…
+    </h1>
+<!-- Sub-row status indicator: 8pt below headline -->
+<div class="mt-2 flex items-center justify-center space-x-2">
+<div class="w-[6px] h-[6px] rounded-full bg-primary-container"></div>
+<span class="text-on-surface-variant font-body-md text-body-md">Setting your deficit…</span>
+</div>
+<!-- Step & Progress Bar Section: 24pt below -->
+<section class="mt-6 px-margin">
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant font-label-caps text-[11px] font-bold tracking-wider">STEP 3 OF 4</span>
+<span class="text-on-surface font-label-md text-label-md">74%</span>
+</div>
+<div class="mt-2 w-full h-[6px] rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full w-[74%]"></div>
+</div>
+</section>
+<!-- Seven day chips row: 20pt below, 6pt gaps, 44x56pt each -->
+<section class="mt-5 px-margin flex justify-between items-center gap-[6px]">
+<!-- 1. M : LIFT -->
+<div class="w-[44px] h-[56px] rounded-[16px] bg-surface-container-low border border-secondary flex flex-col items-center justify-center">
+<span class="font-label-md text-[12px] font-bold text-on-surface-variant leading-none">M</span>
+<span class="mt-1 font-label-caps text-[10px] font-bold text-secondary leading-none">LIFT</span>
+</div>
+<!-- 2. T : REST -->
+<div class="w-[44px] h-[56px] rounded-[16px] bg-surface-container-low border border-surface-container-high flex flex-col items-center justify-center">
+<span class="font-label-md text-[12px] font-bold text-on-surface-variant leading-none">T</span>
+<span class="mt-1 font-label-caps text-[10px] font-bold text-on-surface-variant leading-none">REST</span>
+</div>
+<!-- 3. W : LIFT -->
+<div class="w-[44px] h-[56px] rounded-[16px] bg-surface-container-low border border-secondary flex flex-col items-center justify-center">
+<span class="font-label-md text-[12px] font-bold text-on-surface-variant leading-none">W</span>
+<span class="mt-1 font-label-caps text-[10px] font-bold text-secondary leading-none">LIFT</span>
+</div>
+<!-- 4. T : REST -->
+<div class="w-[44px] h-[56px] rounded-[16px] bg-surface-container-low border border-surface-container-high flex flex-col items-center justify-center">
+<span class="font-label-md text-[12px] font-bold text-on-surface-variant leading-none">T</span>
+<span class="mt-1 font-label-caps text-[10px] font-bold text-on-surface-variant leading-none">REST</span>
+</div>
+<!-- 5. F : LIFT -->
+<div class="w-[44px] h-[56px] rounded-[16px] bg-surface-container-low border border-secondary flex flex-col items-center justify-center">
+<span class="font-label-md text-[12px] font-bold text-on-surface-variant leading-none">F</span>
+<span class="mt-1 font-label-caps text-[10px] font-bold text-secondary leading-none">LIFT</span>
+</div>
+<!-- 6. S : LIFT -->
+<div class="w-[44px] h-[56px] rounded-[16px] bg-surface-container-low border border-secondary flex flex-col items-center justify-center">
+<span class="font-label-md text-[12px] font-bold text-on-surface-variant leading-none">S</span>
+<span class="mt-1 font-label-caps text-[10px] font-bold text-secondary leading-none">LIFT</span>
+</div>
+<!-- 7. S : REST -->
+<div class="w-[44px] h-[56px] rounded-[16px] bg-surface-container-low border border-surface-container-high flex flex-col items-center justify-center">
+<span class="font-label-md text-[12px] font-bold text-on-surface-variant leading-none">S</span>
+<span class="mt-1 font-label-caps text-[10px] font-bold text-on-surface-variant leading-none">REST</span>
+</div>
+</section>
+<!-- Parameter Chips: 16pt below -->
+<section class="mt-4 px-margin flex items-center justify-center gap-2">
+<!-- Chip 1 -->
+<div class="h-[36px] px-4 py-2 rounded-full bg-surface-container-high flex items-center gap-2 text-on-surface text-[12px] font-semibold">
+<span class="material-symbols-outlined text-[16px] leading-none text-on-surface">fitness_center</span>
+<span class="font-body-sm text-[12px] font-semibold leading-none">Full gym · Dumbbells</span>
+</div>
+<!-- Chip 2 -->
+<div class="h-[36px] px-4 py-2 rounded-full bg-surface-container-high flex items-center gap-2 text-on-surface text-[12px] font-semibold">
+<span class="material-symbols-outlined text-[16px] leading-none text-on-surface">schedule</span>
+<span class="font-body-sm text-[12px] font-semibold leading-none">45 min sessions</span>
+</div>
+</section>
+<!-- Empty Canvas spacer pushing to bottom -->
+<div class="flex-1"></div>
+<!-- iOS Home Indicator -->
+<footer class="w-full pb-2 flex justify-center items-center pointer-events-none">
+<div class="w-[134px] h-[5px] bg-on-surface/40 rounded-full"></div>
+</footer>
+</main>
+</body></html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S06b — Target: down (Lose fat)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #131313;
+      color: #e5e2e1;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-grotesk {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] min-h-screen selection:bg-[#cbf150] selection:text-[#161e00]">
+<!-- Mobile container: 390px fixed width -->
+<main class="w-full max-w-[390px] min-h-screen mx-auto bg-[#131313] relative flex flex-col justify-between px-4 py-4 pb-8 text-[#e5e2e1]">
+<!-- Top Section -->
+<div>
+<!-- iOS Status Bar (9:41) -->
+<div class="flex justify-between items-center h-11 text-xs font-semibold px-2 text-[#e5e2e1]">
+<span>9:41</span>
+<div class="flex items-center space-x-2">
+<!-- Signal Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 16 16">
+<path d="M1 11h2v3H1v-3zm4-3h2v6H5V8zm4-3h2v9H9V5zm4-3h2v12h-2V2z"></path>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 16 16">
+<path d="M8 2.5a11.95 11.95 0 00-6.84 2.15l-.74.56.98 1.3.74-.56A10.35 10.35 0 018 4.15c2.25 0 4.36.7 6.1 1.98l.74.56.98-1.3-.74-.56A11.95 11.95 0 008 2.5zm0 3.7c-2.15 0-4.14.77-5.69 2.06l-.72.6 1.03 1.25.72-.6a7.28 7.28 0 014.66-1.68c1.74 0 3.36.6 4.66 1.68l.72.6 1.03-1.25-.72-.6A8.93 8.93 0 008 6.2zm0 3.7c-1.18 0-2.28.45-3.13 1.21l-.7.62 1.08 1.21.7-.62a3.17 3.17 0 012.05-.79c.79 0 1.52.28 2.05.79l.7.62 1.08-1.21-.7-.62A4.77 4.77 0 008 9.9zm0 3.3a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8z"></path>
+</svg>
+<!-- Battery Icon -->
+<svg class="w-5 h-2.5 fill-current" viewbox="0 0 24 12">
+<rect fill="none" height="10" rx="3" stroke="currentColor" stroke-width="2" width="19" x="1" y="1"></rect>
+<rect height="6" rx="1.5" width="14" x="3" y="3"></rect>
+<path d="M22 4.5v3a1.5 1.5 0 000-3z"></path>
+</svg>
+</div>
+</div>
+<!-- Quiz Header (shared by every quiz step, exact 56pt row) -->
+<header class="h-14 flex items-center justify-between">
+<!-- 40pt round back button left -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Centred pill: STEP 4 / 12 -->
+<div class="bg-[#201f1f] border border-[#454936] rounded-full py-1.5 px-3 flex items-center space-x-1.5">
+<span class="font-grotesk text-[11px] font-bold text-[#cbf150] uppercase tracking-[0.08em]">STEP</span>
+<span class="font-grotesk text-[18px] leading-[24px] font-semibold text-[#e5e2e1]">4</span>
+<span class="text-[12px] leading-[16px] text-[#c5c9b0]">/ 12</span>
+</div>
+<!-- Empty 40pt spacer to perfectly balance the header row -->
+<div class="w-10 h-10"></div>
+</header>
+<!-- Progress Track (12pt below header): 6pt fully rounded track spanning full content width, 33% filled -->
+<div class="mt-3 w-full h-1.5 rounded-full bg-[#353534] overflow-hidden">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 33.33%;"></div>
+</div>
+<!-- Main Content (24pt below track) -->
+<div class="mt-6">
+<!-- Caps lime DIRECTION -->
+<p class="font-grotesk text-[11px] font-bold text-[#cbf150] uppercase tracking-[0.08em]">DIRECTION</p>
+<!-- Headline: Your target (8pt below) -->
+<h1 class="mt-2 font-grotesk text-[22px] leading-[28px] font-semibold text-[#e5e2e1]">Your target</h1>
+<!-- Subtitle (6pt below) -->
+<p class="mt-1.5 text-[12px] leading-[16px] text-[#c5c9b0]">Pick a goal weight and how fast to lose.</p>
+<!-- Athlete Photo (16pt below): 350x140pt, radius 16 -->
+<div class="mt-4 w-full h-[140px] rounded-2xl overflow-hidden bg-[#1c1b1b] border border-[#2a2a2a]">
+<img alt="Female athlete tying running shoes in dark low-key gym" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida/AEtjO1UiC3OaFXjn4YqnjIEwxlrnA23LC3wRHFeR4_AXd2YjiwNX-NeRF6f1_gp6WUimBBYe86oqZkXrr8J-KEDDTt_GbKj2koYSz6gnLniPgmdgijLpU3K6ZOTeWInN-m1SjKxGOnMAu6e0iU50y_GviLmp8w2ksFIkchMflsATOfpnWStyiDYEcn7Bg39HQ5ENxouWHO5u-9p8zkpOlHlPh1BVNrBnr8EeGW7NcJvC9qH6eL0rPm97tYxphOex"/>
+</div>
+<!-- Target Weight & Pace Card (20pt below): surface-container-high #2a2a2a, radius 24, 16pt padding -->
+<section class="mt-5 rounded-3xl bg-[#2a2a2a] border border-[#2a2a2a] p-4">
+<!-- Goal weight label -->
+<p class="font-grotesk text-[12px] leading-[16px] font-semibold text-[#c5c9b0]">Goal weight</p>
+<!-- Stepper Row -->
+<div class="mt-2 flex items-center justify-between">
+<!-- 48pt round - button -->
+<button aria-label="Decrease weight" class="w-12 h-12 rounded-full bg-[#353534] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M5 12h14" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Centred display-metric on-surface: 75 kg -->
+<div class="font-grotesk text-[38px] leading-[42px] font-bold text-[#e5e2e1] tracking-tight">
+              75 kg
+            </div>
+<!-- 48pt round + button -->
+<button aria-label="Increase weight" class="w-12 h-12 rounded-full bg-[#353534] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 5v14m-7-7h14" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- 8pt below: Current vs Delta -->
+<div class="mt-2 flex items-center justify-between">
+<span class="text-[12px] leading-[16px] text-[#c5c9b0]">Current: 82 kg</span>
+<span class="font-grotesk text-[12px] leading-[16px] font-semibold text-[#cbf150]">−7 kg overall</span>
+</div>
+<!-- 20pt below: Pace header row -->
+<div class="mt-5 flex items-center justify-between">
+<span class="font-grotesk text-[12px] leading-[16px] font-semibold text-[#c5c9b0]">Pace</span>
+<span class="font-grotesk text-[12px] leading-[16px] font-semibold text-[#e5e2e1]">Target: ~18 weeks</span>
+</div>
+<!-- 8pt below: Two pace cards side by side (16pt gutter) -->
+<div class="mt-2 grid grid-cols-2 gap-4">
+<!-- Card 1: Steady (Selected) -->
+<div class="relative bg-[#201f1f] rounded-2xl p-3 border-[1.5pt] border-[#cbf150] flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between">
+<h3 class="font-grotesk text-[18px] leading-[24px] font-semibold text-[#e5e2e1]">Steady</h3>
+<!-- Lime check-circle top-right -->
+<div class="w-5 h-5 rounded-full bg-[#cbf150] flex items-center justify-center text-[#161e00] shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewbox="0 0 24 24">
+<path d="M4.5 12.75l6 6 9-13.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+<p class="mt-1 font-grotesk text-[12px] leading-[16px] font-semibold text-[#d1beef]">~0.5 kg / week</p>
+</div>
+<p class="mt-3 text-[12px] leading-[16px] text-[#c5c9b0]">Sustainable fat loss &amp; muscle retention</p>
+</div>
+<!-- Card 2: Aggressive -->
+<div class="relative bg-[#201f1f] rounded-2xl p-3 border border-[#2a2a2a] flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between">
+<h3 class="font-grotesk text-[18px] leading-[24px] font-semibold text-[#e5e2e1]">Aggressive</h3>
+<!-- Empty #353534 circle top-right -->
+<div class="w-5 h-5 rounded-full border-2 border-[#353534] shrink-0 mt-0.5"></div>
+</div>
+<p class="mt-1 font-grotesk text-[12px] leading-[16px] font-semibold text-[#d1beef]">~0.8 kg / week</p>
+</div>
+<p class="mt-3 text-[12px] leading-[16px] text-[#c5c9b0]">Strict calorie deficit &amp; high volume</p>
+</div>
+</div>
+</section>
+</div>
+</div>
+<!-- Footer: sticky bottom with Continue & Skip, then Home Indicator -->
+<footer class="mt-8 mb-4">
+<!-- Full-width lime pill 56pt -->
+<button class="w-full h-14 bg-[#cbf150] rounded-full flex items-center justify-center space-x-2 text-[#161e00] font-grotesk text-[15px] font-bold active:scale-[0.98] transition-transform shadow-none" type="button">
+<span>Continue</span>
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- 8pt below: Centred ghost text button 44pt tall -->
+<button class="mt-2 w-full h-11 flex items-center justify-center text-[#c5c9b0] font-grotesk text-[15px] font-semibold hover:text-[#e5e2e1] active:opacity-70 transition-colors" type="button">
+        Skip target weight
+      </button>
+<!-- Home Indicator (16pt below ghost button / 16pt margin) -->
+<div class="mt-3 flex justify-center">
+<div class="w-36 h-1 rounded-full bg-[#353534]"></div>
+</div>
+</footer>
+</main>
+</body>
+</html>

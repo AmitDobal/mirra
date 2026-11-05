@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S06d — Physique + focus areas (Female)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            'lime-primary': '#cbf150',
+            'on-lime': '#161e00',
+            lavender: '#d1beef',
+            'on-lavender': '#21143a',
+          },
+          fontFamily: {
+            space: ['Space Grotesk', 'sans-serif'],
+            jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #131313;
+      color: #e5e2e1;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-outlined.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface flex justify-center min-h-screen">
+<!-- 390px Native Mobile Canvas Frame -->
+<main class="w-[390px] min-h-screen bg-surface relative flex flex-col px-5 pb-8 selection:bg-lime-primary selection:text-on-lime">
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full pt-3 pb-2 flex justify-between items-center text-on-surface text-[14px] font-semibold px-2 select-none">
+<span>9:41</span>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- Quiz Header (56pt row + 12pt gap + progress bar) -->
+<header class="w-full pt-2">
+<div class="h-14 flex items-center justify-between relative">
+<!-- Back button (40pt round, surface-container-high, chevron-left) -->
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<!-- Centred Step pill -->
+<div class="absolute left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant flex items-center space-x-1.5">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] text-lime-primary uppercase">STEP</span>
+<span class="font-space text-[18px] font-semibold text-on-surface leading-none">5</span>
+<span class="font-jakarta text-[12px] text-on-surface-variant leading-none">/ 12</span>
+</div>
+<div class="w-10"></div>
+</div>
+<!-- 6pt Track with 42% Lime Fill -->
+<div class="mt-3 w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-lime-primary rounded-full w-[42%]"></div>
+</div>
+</header>
+<!-- Header copy -->
+<section class="mt-6">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] uppercase text-lime-primary block">LOOK &amp; FEEL</span>
+<h1 class="font-space text-[22px] leading-[28px] font-semibold text-on-surface mt-2">What physique are you chasing?</h1>
+<p class="font-jakarta text-[12px] leading-[16px] text-on-surface-variant mt-1.5">Optional. Guides split bias and volume — not a medical body type.</p>
+</section>
+<!-- Physique Options (5 rows, 8pt apart) -->
+<section class="mt-4 flex flex-col space-y-2">
+<!-- Option 1: Toned & defined (SELECTED) -->
+<div class="h-16 w-full rounded-[24px] bg-surface-container-high border border-[#2a2a2a] relative overflow-hidden flex items-center px-4 cursor-pointer">
+<!-- 4pt Lime Left Bar -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-lime-primary rounded-l-[24px]"></div>
+<!-- 36pt Icon Circle -->
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant shrink-0 ml-1">
+<span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+</div>
+<!-- Label + Hint -->
+<div class="ml-3 flex-1 min-w-0 pr-2">
+<div class="font-jakarta text-[15px] leading-tight font-semibold text-on-surface truncate">Toned &amp; defined</div>
+<div class="font-jakarta text-[12px] leading-tight text-on-surface-variant truncate mt-0.5">Firm shape without bulk</div>
+</div>
+<!-- Radio: Selected lime circle with #161e00 checkmark -->
+<div class="w-5 h-5 rounded-full bg-lime-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[15px] text-on-lime font-bold">check</span>
+</div>
+</div>
+<!-- Option 2: Lean & cut -->
+<div class="h-16 w-full rounded-[24px] bg-surface-container-low border border-[#2a2a2a] flex items-center px-4 cursor-pointer">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+</div>
+<div class="ml-3 flex-1 min-w-0 pr-2">
+<div class="font-jakarta text-[15px] leading-tight font-semibold text-on-surface truncate">Lean &amp; cut</div>
+<div class="font-jakarta text-[12px] leading-tight text-on-surface-variant truncate mt-0.5">Lower body fat, visible definition</div>
+</div>
+<div class="w-5 h-5 rounded-full border border-surface-container-highest shrink-0"></div>
+</div>
+<!-- Option 3: Athletic -->
+<div class="h-16 w-full rounded-[24px] bg-surface-container-low border border-[#2a2a2a] flex items-center px-4 cursor-pointer">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[20px]">pulse_alert</span>
+</div>
+<div class="ml-3 flex-1 min-w-0 pr-2">
+<div class="font-jakarta text-[15px] leading-tight font-semibold text-on-surface truncate">Athletic</div>
+<div class="font-jakarta text-[12px] leading-tight text-on-surface-variant truncate mt-0.5">Power + movement quality</div>
+</div>
+<div class="w-5 h-5 rounded-full border border-surface-container-highest shrink-0"></div>
+</div>
+<!-- Option 4: Strong & capable -->
+<div class="h-16 w-full rounded-[24px] bg-surface-container-low border border-[#2a2a2a] flex items-center px-4 cursor-pointer">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+</div>
+<div class="ml-3 flex-1 min-w-0 pr-2">
+<div class="font-jakarta text-[15px] leading-tight font-semibold text-on-surface truncate">Strong &amp; capable</div>
+<div class="font-jakarta text-[12px] leading-tight text-on-surface-variant truncate mt-0.5">Strength first, aesthetics second</div>
+</div>
+<div class="w-5 h-5 rounded-full border border-surface-container-highest shrink-0"></div>
+</div>
+<!-- Option 5: Muscular -->
+<div class="h-16 w-full rounded-[24px] bg-surface-container-low border border-[#2a2a2a] flex items-center px-4 cursor-pointer">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[20px]">fitness_center</span>
+</div>
+<div class="ml-3 flex-1 min-w-0 pr-2">
+<div class="font-jakarta text-[15px] leading-tight font-semibold text-on-surface truncate">Muscular</div>
+<div class="font-jakarta text-[12px] leading-tight text-on-surface-variant truncate mt-0.5">Size and progressive overload</div>
+</div>
+<div class="w-5 h-5 rounded-full border border-surface-container-highest shrink-0"></div>
+</div>
+</section>
+<!-- FOCUS AREAS Section Header (28pt below) -->
+<section class="mt-7">
+<div class="flex items-center justify-between">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] uppercase text-on-surface-variant">FOCUS AREAS</span>
+<span class="font-jakarta text-[12px] leading-[16px] font-semibold text-on-surface-variant">Pick up to 3</span>
+</div>
+<!-- Focus Areas Card (12pt below) -->
+<div class="mt-3 w-full rounded-[24px] bg-surface-container-low border border-[#2a2a2a] p-4 flex gap-3.5 items-center">
+<!-- Left Column: 136pt wide anatomy figure pair (Front + Back) -->
+<div class="w-[136px] flex items-center justify-center shrink-0">
+<svg fill="none" height="128" viewbox="0 0 136 128" width="136" xmlns="http://www.w3.org/2000/svg"><g transform="translate(2, 0)"><ellipse cx="30" cy="8" fill="#2a2a2a" rx="5.5" ry="7.5" stroke="#454936" stroke-width="1"></ellipse><path d="M28 15.5H32V20H28V15.5Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M22 20C20 20 16 22 15 27C14 32 15 41 15 45C15 47 16 47 17 45C18 41 19 32 21 27C22 24 24 22 25 21" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M38 20C40 20 44 22 45 27C46 32 45 41 45 45C45 47 44 47 43 45C42 41 41 32 39 27C38 24 36 22 35 21" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M15 46L13 64C13 66 15 66 16 64L17 46Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M45 46L47 64C47 66 45 66 44 64L43 46Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M22 20H38C37 27 36 33 35 36C34 39 33 43 33 47H27C27 43 26 39 25 36C24 33 23 27 22 20Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M25 27C28 28 32 28 35 27" stroke="#454936" stroke-width="1"></path><path d="M26 47H34L36 56C36 58 34 59 30 59C26 59 24 58 24 56L26 47Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M24 58C24 58 23 67 23 74C23 80 24 86 25 89C26 90 29 90 29 87C29 81 29 73 29 59L24 58Z" fill="#cbf150" stroke="#454936" stroke-width="1"></path><path d="M36 58C36 58 37 67 37 74C37 80 36 86 35 89C34 90 31 90 31 87C31 81 31 73 31 59L36 58Z" fill="#cbf150" stroke="#454936" stroke-width="1"></path><circle cx="27" cy="92" fill="#2a2a2a" r="2.5" stroke="#454936" stroke-width="1"></circle><circle cx="33" cy="92" fill="#2a2a2a" r="2.5" stroke="#454936" stroke-width="1"></circle><path d="M25 95C24 99 24 109 25 117C25 120 27 121 28 121C28 121 29 115 29 109C29 103 29 96 29 95Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M35 95C36 99 36 109 35 117C35 120 33 121 32 121C32 121 31 115 31 109C31 103 31 96 31 95Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path></g><g transform="translate(74, 0)"><ellipse cx="30" cy="8" fill="#2a2a2a" rx="5.5" ry="7.5" stroke="#454936" stroke-width="1"></ellipse><path d="M28 15.5H32V20H28V15.5Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M22 20C20 20 16 22 15 27C14 32 15 41 15 45C15 47 16 47 17 45C18 41 19 32 21 27C22 24 24 22 25 21" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M38 20C40 20 44 22 45 27C46 32 45 41 45 45C45 47 44 47 43 45C42 41 41 32 39 27C38 24 36 22 35 21" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M15 46L13 64C13 66 15 66 16 64L17 46Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M45 46L47 64C47 66 45 66 44 64L43 46Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M22 20H38C37 27 36 33 35 36C34 39 33 43 33 47H27C27 43 26 39 25 36C24 33 23 27 22 20Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><line stroke="#454936" stroke-width="1" x1="30" x2="30" y1="20" y2="46"></line><path d="M24 47C24 47 22 54 23 59C24 63 27 64 30 64C30 59 30 51 29 47H24Z" fill="#cbf150" stroke="#454936" stroke-width="1"></path><path d="M36 47C36 47 38 54 37 59C36 63 33 64 30 64C30 59 30 51 31 47H36Z" fill="#cbf150" stroke="#454936" stroke-width="1"></path><path d="M24 64C23 70 23 77 24 84C25 88 28 88 29 85C29 79 29 71 29 64H24Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M36 64C37 70 37 77 36 84C35 88 32 88 31 85C31 79 31 71 31 64H36Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><circle cx="27" cy="92" fill="#2a2a2a" r="2.5" stroke="#454936" stroke-width="1"></circle><circle cx="33" cy="92" fill="#2a2a2a" r="2.5" stroke="#454936" stroke-width="1"></circle><path d="M24 95C23 99 24 109 25 117C25 120 27 121 28 121C28 121 29 115 29 109C29 103 29 96 29 95Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path><path d="M36 95C37 99 36 109 35 117C35 120 33 121 32 121C32 121 31 115 31 109C31 103 31 96 31 95Z" fill="#2a2a2a" stroke="#454936" stroke-width="1"></path></g></svg>
+</div>
+<!-- Right Column: Wrap of 36pt chips in exact order -->
+<div class="flex-1 flex flex-wrap gap-2">
+<!-- Glutes (Selected) -->
+<div class="h-9 px-4 rounded-full bg-lime-primary text-on-lime font-jakarta text-[12px] leading-[16px] font-semibold flex items-center justify-center cursor-pointer select-none">
+            Glutes
+          </div>
+<!-- Legs (Selected) -->
+<div class="h-9 px-4 rounded-full bg-lime-primary text-on-lime font-jakarta text-[12px] leading-[16px] font-semibold flex items-center justify-center cursor-pointer select-none">
+            Legs
+          </div>
+<!-- Core (Unselected) -->
+<div class="h-9 px-3.5 rounded-full bg-surface-container-high text-on-surface font-jakarta text-[12px] leading-[16px] font-semibold flex items-center justify-center cursor-pointer select-none hover:bg-surface-container-highest transition-colors">
+            Core
+          </div>
+<!-- Arms (Unselected) -->
+<div class="h-9 px-3.5 rounded-full bg-surface-container-high text-on-surface font-jakarta text-[12px] leading-[16px] font-semibold flex items-center justify-center cursor-pointer select-none hover:bg-surface-container-highest transition-colors">
+            Arms
+          </div>
+<!-- Shoulders (Unselected) -->
+<div class="h-9 px-3.5 rounded-full bg-surface-container-high text-on-surface font-jakarta text-[12px] leading-[16px] font-semibold flex items-center justify-center cursor-pointer select-none hover:bg-surface-container-highest transition-colors">
+            Shoulders
+          </div>
+<!-- Back (Unselected) -->
+<div class="h-9 px-3.5 rounded-full bg-surface-container-high text-on-surface font-jakarta text-[12px] leading-[16px] font-semibold flex items-center justify-center cursor-pointer select-none hover:bg-surface-container-highest transition-colors">
+            Back
+          </div>
+<!-- Chest (Unselected) -->
+<div class="h-9 px-3.5 rounded-full bg-surface-container-high text-on-surface font-jakarta text-[12px] leading-[16px] font-semibold flex items-center justify-center cursor-pointer select-none hover:bg-surface-container-highest transition-colors">
+            Chest
+          </div>
+</div>
+</div>
+</section>
+<!-- Empty buffer before footer -->
+<div class="flex-1 min-h-[32px]"></div>
+<!-- Footer: Sticky bottom 16pt above home indicator -->
+<footer class="w-full mt-6 flex flex-col items-center">
+<!-- 56pt Full-width Lime Continue Pill -->
+<button class="w-full h-14 rounded-full bg-lime-primary text-on-lime font-space text-[15px] font-bold flex items-center justify-center space-x-1.5 active:scale-[0.98] transition-transform shadow-lg">
+<span>Continue</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<!-- 44pt Centred Ghost text button -->
+<button class="h-11 mt-2 text-on-surface-variant font-jakarta text-[14px] font-semibold flex items-center justify-center hover:text-on-surface transition-colors">
+        Skip for now
+      </button>
+<!-- iOS Home Indicator -->
+<div class="w-32 h-1 bg-surface-container-highest rounded-full mt-3 mb-1"></div>
+</footer>
+</main>
+</body>
+</html>

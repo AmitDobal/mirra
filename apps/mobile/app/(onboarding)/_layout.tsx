@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOnboardingStore } from "@/features/onboarding";
 import { FlowHeader } from "@/features/onboarding/components/FlowHeader";
 import { QUIZ_HEADER_TOP, quizHeaderFor } from "@/features/onboarding/quiz-v2-model";
+import { OnboardingVolt } from "@/features/onboarding/v3/you/OnboardingVolt";
 import { color, space } from "@/theme/tokens";
 import { transition } from "@/ui/nav";
 
@@ -80,6 +81,7 @@ const OnboardingLayout = () => (
       <Stack.Screen name="auth" />
     </Stack>
     <QuizHeader />
+    <OnboardingVolt />
   </View>
 );
 

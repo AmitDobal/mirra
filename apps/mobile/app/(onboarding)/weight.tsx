@@ -1,15 +1,24 @@
+import { useEffect, useMemo } from "react";
+
 import { QUIZ_NEXT, youCopy } from "@/content/onboarding-v3";
 import { useOnboardingStore, type WeightUnit } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
-import { LB_PER_KG } from "@/features/onboarding/quiz-v2-model";
-import { NumberStepper } from "@/features/onboarding/v3/NumberStepper";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { MeasureRuler } from "@/features/onboarding/v3/you/MeasureRuler";
+import { useVoltGlance } from "@/features/onboarding/v3/you/use-volt-glance";
+import {
+  bodyDefaults,
+  glance,
+  rulerToWeightKg,
+  weightSpec,
+  weightToRuler,
+} from "@/features/onboarding/v3/you/you-models";
+import { useVoltScene } from "@/features/volt";
 
 const UNITS: readonly WeightUnit[] = ["lb", "kg"];
-const MIN_KG = 35;
-const MAX_KG = 250;
+const label = (v: number) => `${v}`;
 
-/** S05f — Weight today (numeric + lb/kg, sticky Next). Steps 1 kg or 1 lb. */
+/** S05f — Weight today: ruler + lb/kg (sticky Next). First visit: default by sex, lb (Stitch). */
 const WeightScreen = () => {
   const c = youCopy.weight;
   const flow = useFlowStep("weight");
@@ -17,23 +26,36 @@ const WeightScreen = () => {
   const weightUnit = useOnboardingStore((s) => s.weightUnit);
   const setWeightKg = useOnboardingStore((s) => s.setWeightKg);
   const setWeightUnit = useOnboardingStore((s) => s.setWeightUnit);
+  const look = useVoltGlance();
+  useVoltScene({ slot: "quiz" });
 
-  const shown = weightUnit === "kg" ? Math.round(weightKg) : Math.round(weightKg * LB_PER_KG);
-  const step = (dir: 1 | -1) => {
-    const next = weightUnit === "kg" ? Math.round(weightKg) + dir : (shown + dir) / LB_PER_KG;
-    setWeightKg(Math.min(MAX_KG, Math.max(MIN_KG, next)));
-  };
+  useEffect(() => {
+    const s = useOnboardingStore.getState();
+    if (s.touched.weightKg) return;
+    setWeightUnit("lb");
+    setWeightKg(bodyDefaults(s.sex).weightKg);
+  }, [setWeightKg, setWeightUnit]);
+
+  const spec = useMemo(() => weightSpec(weightUnit), [weightUnit]);
+  const value = weightToRuler(weightKg, weightUnit);
 
   return (
-    <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, onPress: flow.next }}>
-      <NumberStepper
+    <QuizScreen bubble={c.bubble} scroll={false} cta={{ label: QUIZ_NEXT, onPress: flow.next }}>
+      <MeasureRuler
         name="weight"
-        value={`${shown}`}
+        big={`${value}`}
         unit={weightUnit}
-        onStep={step}
+        valueA11y={`${value} ${weightUnit === "lb" ? "pounds" : "kilograms"}`}
         units={UNITS}
         activeUnit={weightUnit}
         onUnit={setWeightUnit}
+        spec={spec}
+        value={value}
+        label={label}
+        onChange={(v) => {
+          look(glance(value, v, "x"));
+          setWeightKg(rulerToWeightKg(v, weightUnit));
+        }}
       />
     </QuizScreen>
   );

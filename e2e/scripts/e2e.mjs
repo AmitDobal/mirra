@@ -22,13 +22,14 @@ import { seed } from "./seed.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_DIR = path.join(ROOT, "e2e/maestro");
-const FLOW_ORDER = ["onboarding-fresh", "smoke-core"]; // onboarding needs the un-seeded user
+const FLOW_ORDER = ["onboarding-fresh", "onboarding-v3-you", "smoke-core"]; // onboarding needs the un-seeded user
+const DEFAULT_FLOWS = ["onboarding-fresh", "smoke-core"];
 
 const { values } = parseArgs({
   options: {
     platform: { type: "string" },
     driver: { type: "string" }, // maestro | native
-    flows: { type: "string", default: FLOW_ORDER.join(",") },
+    flows: { type: "string", default: DEFAULT_FLOWS.join(",") },
     sim: { type: "string", default: process.env.E2E_IOS_SIM ?? "mirra-e2e" },
     avd: { type: "string", default: process.env.E2E_AVD ?? "Medium_Phone_API_36" },
     keep: { type: "boolean", default: false }, // leave device booted
@@ -61,8 +62,9 @@ process.on("SIGTERM", () => void teardown().then(() => process.exit(143)));
 const results = [];
 try {
   // 1. Ports + local stack
-  const apiPort = await freePort(8899);
-  const metroPort = await freePort(8199);
+  // E2E_API_PORT / E2E_METRO_PORT pin ports when parallel runs share the machine.
+  const apiPort = await freePort(Number(process.env.E2E_API_PORT ?? 8899));
+  const metroPort = await freePort(Number(process.env.E2E_METRO_PORT ?? 8199));
   const inspectorPort = await freePort(0);
   const apiUrl = `http://127.0.0.1:${apiPort}`;
   log(`run ${runId} → ${path.relative(ROOT, outDir)} (api :${apiPort}, metro :${metroPort}, driver ${driverKind})`);

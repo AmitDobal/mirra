@@ -22,7 +22,7 @@ import { seed } from "./seed.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_DIR = path.join(ROOT, "e2e/maestro");
-const FLOW_ORDER = ["onboarding-fresh", "smoke-core"]; // onboarding needs the un-seeded user
+const FLOW_ORDER = ["onboarding-fresh", "onboarding-v3-plan", "smoke-core"]; // onboarding needs the un-seeded user
 
 const { values } = parseArgs({
   options: {
@@ -61,8 +61,9 @@ process.on("SIGTERM", () => void teardown().then(() => process.exit(143)));
 const results = [];
 try {
   // 1. Ports + local stack
-  const apiPort = await freePort(8899);
-  const metroPort = await freePort(8199);
+  // E2E_API_PORT / E2E_METRO_PORT pick other preferred ports when parallel stacks run.
+  const apiPort = await freePort(Number(process.env.E2E_API_PORT ?? 8899));
+  const metroPort = await freePort(Number(process.env.E2E_METRO_PORT ?? 8199));
   const inspectorPort = await freePort(0);
   const apiUrl = `http://127.0.0.1:${apiPort}`;
   log(`run ${runId} → ${path.relative(ROOT, outDir)} (api :${apiPort}, metro :${metroPort}, driver ${driverKind})`);

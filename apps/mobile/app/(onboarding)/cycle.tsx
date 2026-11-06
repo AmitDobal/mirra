@@ -5,6 +5,7 @@ import { useOnboardingStore } from "@/features/onboarding";
 import { useAutoAdvance } from "@/features/onboarding/flow/use-auto-advance";
 import { AnswerGrid } from "@/features/onboarding/v3/AnswerGrid";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
 
 /**
  * S09e — Cycle (female only, optional). Yes / No tiles auto-advance. PM lock: "Nothing's
@@ -16,6 +17,7 @@ const CycleScreen = () => {
   const cycleAware = useOnboardingStore((s) => s.cycleAware);
   const touched = useOnboardingStore((s) => s.touched.cycleAware === true);
   const setCycleAware = useOnboardingStore((s) => s.setCycleAware);
+  useQuizVolt({ answered: touched });
 
   return (
     <QuizScreen

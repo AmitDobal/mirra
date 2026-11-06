@@ -8,7 +8,7 @@ import { useOnboardingStore } from "../../store";
 import { useGoalPreview } from "../../use-goal-preview";
 import { ReflectScreen } from "../ReflectScreen";
 import { DayDots } from "./DayDots";
-import { burnView, fuelView, lookView, rhythmView, targetView, weekView } from "./reflect-model";
+import { burnView, lookView, rhythmView, targetView } from "./reflect-model";
 
 export const RhythmReflect = () => {
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
@@ -36,16 +36,6 @@ export const LookReflect = () => {
   return <ReflectScreen id="look" view={lookView({ focusAreas })} top={0.14} />;
 };
 
-export const WeekReflect = () => {
-  const a = useOnboardingStore(useShallow((s) => ({ trainingDays: s.trainingDays, sessionMinutes: s.sessionMinutes })));
-  return (
-    <ReflectScreen id="week" view={weekView(a)}>
-      <DayDots days={a.trainingDays} />
-    </ReflectScreen>
-  );
-};
-
-export const FuelReflect = () => {
-  const a = useOnboardingStore(useShallow((s) => ({ diet: s.diet, foodsToAvoid: s.foodsToAvoid })));
-  return <ReflectScreen id="fuel" view={fuelView(a)} />;
-};
+// R4 / R5 live in their own files (AMI-196).
+export { FuelReflect } from "./fuel";
+export { WeekReflect } from "./week";

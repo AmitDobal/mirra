@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S60 — Tier ladder v3</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            outline: '#8f937c',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            'primary-fixed': '#cbf150',
+            'on-primary-fixed': '#161e00',
+            secondary: '#d1beef',
+            'on-secondary': '#21143a',
+            'secondary-container': '#50426b'
+          },
+          fontFamily: {
+            headline: ['Space Grotesk', 'sans-serif'],
+            body: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen w-full">
+<!-- Native Mobile Canvas 390px edge-to-edge root -->
+<div class="w-full max-w-[390px] mx-auto min-h-screen bg-surface flex flex-col relative overflow-hidden select-none px-5">
+<!-- iOS Status Bar (9:41) -->
+<div class="h-11 pt-3 flex justify-between items-center text-on-surface text-xs font-semibold tracking-tight z-50">
+<span class="font-headline font-bold text-[14px] pl-2">9:41</span>
+<div class="flex items-center space-x-1.5 pr-2 text-on-surface">
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M1 9h2V3H1v6zm4 2h2V1H5v10zm4-4h2V5H9v2zm4 4h2V0h-2v11z"></path>
+</svg>
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 2.5a10.9 10.9 0 0 0-7.8 3.3.75.75 0 0 0 0 1.06l1.06 1.06a.75.75 0 0 0 1.06 0A8.9 8.9 0 0 1 8 5.5c2.2 0 4.2.8 5.68 2.12a.75.75 0 0 0 1.06 0l1.06-1.06a.75.75 0 0 0 0-1.06A10.9 10.9 0 0 0 8 2.5zM8 7a6.9 6.9 0 0 0-4.8 1.9.75.75 0 0 0 0 1.06l1.06 1.06a.75.75 0 0 0 1.06 0A4.9 4.9 0 0 1 8 10c1.2 0 2.3.4 3.18 1.02a.75.75 0 0 0 1.06 0l1.06-1.06a.75.75 0 0 0 0-1.06A6.9 6.9 0 0 0 8 7zm0 4.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"></path>
+</svg>
+<div class="w-6 h-3 border border-on-surface rounded-[3px] p-0.5 flex items-center">
+<div class="h-full w-full bg-on-surface rounded-[1px]"></div>
+</div>
+</div>
+</div>
+<!-- Top Bar (56pt) -->
+<div class="h-14 flex items-center justify-between relative mt-1">
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center active:scale-95 transition-transform">
+<svg class="w-5 h-5 text-on-surface stroke-[2.2]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewbox="0 0 24 24">
+<path d="m15 18-6-6 6-6"></path>
+</svg>
+</button>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<span class="font-headline font-semibold text-[15px] text-on-surface tracking-wide">Tiers</span>
+</div>
+<div class="w-10"></div>
+</div>
+<!-- Subtitle: Exactly "Ranked from your working sets." -->
+<div class="mt-1">
+<p class="font-body text-sm leading-5 text-on-surface-variant">Ranked from your working sets.</p>
+</div>
+<!-- Divisions Legend Card -->
+<div class="mt-3.5 h-[88pt] bg-surface-container-low rounded-[24px] border border-surface-container-high px-4 flex items-center justify-between">
+<!-- III -->
+<div class="flex flex-col items-center flex-1">
+<div class="w-10 h-10 flex items-center justify-center">
+<svg class="w-10 h-10" fill="none" viewbox="0 0 40 40">
+<polygon fill="#e8c15a" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#a27e2a" stroke-width="2"></polygon>
+<path d="M14 16 L20 12 L26 16" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M14 21 L20 17 L26 21" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M14 26 L20 22 L26 26" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex space-x-1.5 mt-1">
+<div class="w-[5px] h-[5px] rounded-full bg-on-surface"></div>
+<div class="w-[5px] h-[5px] rounded-full bg-surface-container-highest"></div>
+<div class="w-[5px] h-[5px] rounded-full bg-surface-container-highest"></div>
+</div>
+<span class="font-headline font-semibold text-[12px] text-on-surface mt-0.5">III</span>
+</div>
+<!-- Chevron -->
+<svg class="w-4 h-4 text-outline -mt-3 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="m9 18 6-6-6-6"></path>
+</svg>
+<!-- II -->
+<div class="flex flex-col items-center flex-1">
+<div class="w-10 h-10 flex items-center justify-center">
+<svg class="w-10 h-10" fill="none" viewbox="0 0 40 40">
+<polygon fill="#e8c15a" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#a27e2a" stroke-width="2"></polygon>
+<path d="M14 16 L20 12 L26 16" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M14 21 L20 17 L26 21" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M14 26 L20 22 L26 26" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex space-x-1.5 mt-1">
+<div class="w-[5px] h-[5px] rounded-full bg-on-surface"></div>
+<div class="w-[5px] h-[5px] rounded-full bg-on-surface"></div>
+<div class="w-[5px] h-[5px] rounded-full bg-surface-container-highest"></div>
+</div>
+<span class="font-headline font-semibold text-[12px] text-on-surface mt-0.5">II</span>
+</div>
+<!-- Chevron -->
+<svg class="w-4 h-4 text-outline -mt-3 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="m9 18 6-6-6-6"></path>
+</svg>
+<!-- I -->
+<div class="flex flex-col items-center flex-1">
+<div class="w-10 h-10 flex items-center justify-center">
+<svg class="w-10 h-10" fill="none" viewbox="0 0 40 40">
+<polygon fill="#e8c15a" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#a27e2a" stroke-width="2"></polygon>
+<path d="M14 16 L20 12 L26 16" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M14 21 L20 17 L26 21" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M14 26 L20 22 L26 26" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex space-x-1.5 mt-1">
+<div class="w-[5px] h-[5px] rounded-full bg-on-surface"></div>
+<div class="w-[5px] h-[5px] rounded-full bg-on-surface"></div>
+<div class="w-[5px] h-[5px] rounded-full bg-on-surface"></div>
+</div>
+<span class="font-headline font-semibold text-[12px] text-on-surface mt-0.5">I</span>
+</div>
+</div>
+<!-- Vertical Ladder Container -->
+<div class="mt-3.5 relative flex-1 pb-4">
+<!-- Track: Top half (#353534) above Silver center -->
+<div class="absolute left-[31px] top-6 bottom-[155px] w-[2px] bg-surface-container-highest pointer-events-none z-0"></div>
+<!-- Track: Bottom half (lime #cbf150) below Silver -->
+<div class="absolute left-[31px] top-[340px] bottom-6 w-[2px] bg-primary-fixed pointer-events-none z-0"></div>
+<div class="flex flex-col space-y-[2px]">
+<!-- Row 1: Legendary -->
+<div class="h-[60px] flex items-center px-2 opacity-45 relative z-10">
+<div class="w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12" fill="none" viewbox="0 0 48 48">
+<polygon fill="#cbf150" points="24,2 44,13 44,35 24,46 4,35 4,13" stroke="#8cb01e" stroke-width="2.5"></polygon>
+<path d="M15 31 L15 22 L20 26 L24 17 L28 26 L33 22 L33 31 Z" fill="#8cb01e"></path>
+</svg>
+</div>
+<span class="font-headline font-semibold text-[17px] text-on-surface ml-4 tracking-wide">Legendary</span>
+</div>
+<!-- Row 2: Elite -->
+<div class="h-[60px] flex items-center px-2 opacity-45 relative z-10">
+<div class="w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12" fill="none" viewbox="0 0 48 48">
+<polygon fill="#d1beef" points="24,2 44,13 44,35 24,46 4,35 4,13" stroke="#8e76b5" stroke-width="2.5"></polygon>
+<polygon fill="#8e76b5" points="24,15 26.5,22 34,22 28,26.5 30.5,33.5 24,29 17.5,33.5 20,26.5 14,22 21.5,22"></polygon>
+</svg>
+</div>
+<span class="font-headline font-semibold text-[17px] text-on-surface ml-4 tracking-wide">Elite</span>
+</div>
+<!-- Row 3: Diamond -->
+<div class="h-[60px] flex items-center px-2 opacity-45 relative z-10">
+<div class="w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12" fill="none" viewbox="0 0 48 48">
+<polygon fill="#9cc8ff" points="24,2 44,13 44,35 24,46 4,35 4,13" stroke="#5b88c7" stroke-width="2.5"></polygon>
+<polygon fill="none" points="19,19 29,19 33,24 24,33 15,24" stroke="#5b88c7" stroke-width="2"></polygon>
+<line stroke="#5b88c7" stroke-width="1.5" x1="15" x2="33" y1="24" y2="24"></line>
+<line stroke="#5b88c7" stroke-width="1.5" x1="24" x2="24" y1="19" y2="33"></line>
+</svg>
+</div>
+<span class="font-headline font-semibold text-[17px] text-on-surface ml-4 tracking-wide">Diamond</span>
+</div>
+<!-- Row 4: Platinum -->
+<div class="h-[60px] flex items-center px-2 opacity-45 relative z-10">
+<div class="w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12" fill="none" viewbox="0 0 48 48">
+<polygon fill="#8fd6cf" points="24,2 44,13 44,35 24,46 4,35 4,13" stroke="#4d9b93" stroke-width="2.5"></polygon>
+<polygon fill="none" points="24,16 32,24 24,32 16,24" stroke="#4d9b93" stroke-width="2.5"></polygon>
+</svg>
+</div>
+<span class="font-headline font-semibold text-[17px] text-on-surface ml-4 tracking-wide">Platinum</span>
+</div>
+<!-- Row 5: Gold -->
+<div class="h-[60px] flex items-center px-2 opacity-45 relative z-10">
+<div class="w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12" fill="none" viewbox="0 0 48 48">
+<polygon fill="#e8c15a" points="24,2 44,13 44,35 24,46 4,35 4,13" stroke="#a27e2a" stroke-width="2.5"></polygon>
+<path d="M16 19 L24 14 L32 19" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+<path d="M16 25 L24 20 L32 25" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+<path d="M16 31 L24 26 L32 31" stroke="#a27e2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<span class="font-headline font-semibold text-[17px] text-on-surface ml-4 tracking-wide">Gold</span>
+</div>
+<!-- Row 6: Silver (ACTIVE / HIGHLIGHTED) -->
+<div class="h-[64px] bg-surface-container-high rounded-[20px] border-[1.5px] border-primary-fixed flex items-center justify-between px-2 relative z-20">
+<div class="flex items-center">
+<div class="w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12" fill="none" viewbox="0 0 48 48">
+<polygon fill="#c5c9d4" points="24,2 44,13 44,35 24,46 4,35 4,13" stroke="#878b96" stroke-width="2.5"></polygon>
+<path d="M16 21 L24 16 L32 21" stroke="#878b96" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M16 28 L24 23 L32 28" stroke="#878b96" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+<span class="font-headline font-bold text-[18px] text-on-surface ml-4 tracking-wide">Silver</span>
+</div>
+<div class="bg-primary-fixed text-on-primary-fixed font-headline font-bold text-[13px] px-3.5 py-1.5 rounded-full mr-2">
+            You · II
+          </div>
+</div>
+<!-- Row 7: Bronze -->
+<div class="h-[60px] flex items-center px-2 relative z-10">
+<div class="w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12" fill="none" viewbox="0 0 48 48">
+<polygon fill="#b9825f" points="24,2 44,13 44,35 24,46 4,35 4,13" stroke="#7a4d2e" stroke-width="2.5"></polygon>
+<path d="M16 25 L24 19 L32 25" stroke="#7a4d2e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+<span class="font-headline font-semibold text-[17px] text-on-surface ml-4 tracking-wide">Bronze</span>
+</div>
+<!-- Row 8: Iron -->
+<div class="h-[60px] flex items-center px-2 relative z-10">
+<div class="w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12" fill="none" viewbox="0 0 48 48">
+<polygon fill="#8f937c" points="24,2 44,13 44,35 24,46 4,35 4,13" stroke="#5d604e" stroke-width="2.5"></polygon>
+<rect fill="#5d604e" height="4" rx="2" width="16" x="16" y="22"></rect>
+</svg>
+</div>
+<span class="font-headline font-semibold text-[17px] text-on-surface ml-4 tracking-wide">Iron</span>
+</div>
+</div>
+</div>
+<!-- Home Indicator -->
+<div class="h-6 flex justify-center items-end pb-2 shrink-0">
+<div class="w-32 h-1 bg-surface-container-highest rounded-full"></div>
+</div>
+</div>
+</body>
+</html>

@@ -1,3 +1,28 @@
+# Wave: Visual-first r4 — every post-onboarding screen like Today (AMI-202..215)
+
+Spec: `docs/03-engineering/visual-first-r4.md` (principles, word budgets, per-screen changes, motion, Volt placement). Stitch prompts: `stitch/prompts/s50..s72_*_v3.md`; exports in `stitch_mirra_ai_personal_trainer/<same name>/` (index `stitch_mirra_ai_personal_trainer/V3_INDEX.md`). **Wave 0** = PM + user approve s50–s72 on branch `design/visual-first-r4` (worktree `../mirra-design-r4`) and decide D1 (Rank tier `Volt` → `Surge`), D2 (drop fake intensity curve), D3 (drop disabled adaptive-rebuild row). Exercise hub = AMI-200 (separate); onboarding = AMI-192..198 (separate).
+
+| ID | Title | Wave | Depends on | Area |
+| --- | --- | --- | --- | --- |
+| AMI-202 | Visual-first primitives, micro-motion, word budgets, Today fixes | 1 | none | mobile |
+| AMI-203 | Fuel tab + Log meal v3 (S50, S51) | 2 | AMI-202; Stitch s50, s51 approved | mobile |
+| AMI-204 | Meal scan + result v3 (S52, S53) | 2 | AMI-202; Stitch s52, s53 approved | mobile |
+| AMI-205 | Nutrition history v3 (S54) | 2 | AMI-202; Stitch s54 approved | mobile |
+| AMI-206 | Progress, Compare and Goal v3 (S55, S56, S57) | 2 | AMI-202; Stitch s55–s57 approved | mobile |
+| AMI-207 | Strength map, muscle sheet, tier ladder, Kinetic Rank v3 (S58–S61) | 2 | AMI-202; Stitch s58–s61 approved; PM decision D1 | mobile |
+| AMI-208 | Exercise detail v3 (S62) | 2b | AMI-202; **AMI-200 merged**; Stitch s62 approved | mobile |
+| AMI-209 | Live workout HUD + Workout complete v3 (S63, S64) | 2 | AMI-202; Stitch s63, s64 approved | mobile |
+| AMI-210 | Plan chat + Rebuild v3 with Volt (S65, S66) | 2 | AMI-202; Stitch s65, s66 approved | mobile |
+| AMI-211 | Daily check-in + result v3 with Volt (S67, S68) | 2 | AMI-202; Stitch s67, s68 approved | mobile |
+| AMI-212 | Alerts inbox v3 + short alert copy (S69) | 2 | AMI-202; Stitch s69 approved | mobile + API copy |
+| AMI-213 | You tab + personal details v3 (S70, S71) | 2 | AMI-202, AMI-206 (`GoalTimelineCard` variant); Stitch s70, s71 approved | mobile |
+| AMI-214 | Paywall v3 (S72) | 2 | AMI-202; Stitch s72 approved | mobile |
+| AMI-215 | Headless iOS visual sweep, word audit, Stitch parity (r4) | 3 | AMI-203..AMI-214 | e2e + docs |
+
+Locks this wave: `src/ui/visual/**`, `src/ui/motion/micro.ts`, `src/content/visual-budget.ts` (AMI-202 in wave 1; wave-2 tickets only append their copy module to the budget test registry), `src/ui/index.ts` (AMI-202, append-only), `src/content/copy.ts` (each ticket removes only its own keys), `features/you/GoalTimelineCard.tsx` (AMI-206; AMI-213 consumes), `features/alerts/AlertsReminderPrefs.tsx` (AMI-212; AMI-213 mounts it), `features/volt/**` read-only (no geometry changes), `features/anatomy/**` untouched (AMI-201). Root `package.json` one line (AMI-215). No contract, D1 or migration change; no new npm dependencies (Reanimated, gesture-handler, SVG, expo-video already present). **Device checks are headless iOS only for now (no Android):** `npm run e2e:ios` / `xcrun simctl io booted screenshot`; shut down every simulator you booted; never automate the host mouse or keyboard.
+
+---
+
 # Wave: Onboarding v3 — Volt, one question per screen, give-backs (AMI-192..198, AMI-191 rescoped)
 
 Architecture: `docs/03-engineering/onboarding-v3-volt.md`. Research: `docs/01-research/onboarding-character-motion.md`. Stitch prompts: `stitch/prompts/*_volt.md` + `s05r/s05s/s06r/s06s/s08r/s09r_reflect_*.md` (exports in `stitch_mirra_ai_personal_trainer/<same name>/`). **Wave 0** = PM + user approve the 33 v3 Stitch screens (branch `arch/onboarding-v3`) and the Volt style board on `design/volt-motion` (worktree `../mirra-volt`).

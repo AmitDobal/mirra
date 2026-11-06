@@ -44,6 +44,9 @@ export type GoalChartModel = {
   readonly band: string | null;
   readonly expected: string | null;
   readonly expectedEnd: Pt | null;
+  /** Last point of the expected line (ETA or series end) and its length, for draw-on (AMI-191). */
+  readonly expectedLast: Pt | null;
+  readonly expectedLength: number;
   readonly trend: string | null;
   readonly dots: readonly Pt[];
   readonly target: { readonly y: number; readonly x1: number; readonly x2: number; readonly label: AxisLabel | null } | null;
@@ -144,7 +147,7 @@ export const buildGoalChartModel = (input: ChartModelInput): GoalChartModel => {
   if (data.targetKg !== null) all.push(data.targetKg);
 
   const empty: GoalChartModel = {
-    width, height, band: null, expected: null, expectedEnd: null, trend: null, dots: [],
+    width, height, band: null, expected: null, expectedEnd: null, expectedLast: null, expectedLength: 0, trend: null, dots: [],
     target: null, todayDot: null, todayLine: null, todayCaps: null, trendEnd: null, yLabels: [], xLabels: [],
   };
   if (all.length === 0) return empty;
@@ -186,6 +189,8 @@ export const buildGoalChartModel = (input: ChartModelInput): GoalChartModel => {
     }
   }
   const expectedEnd = input.etaWeeks != null && exp.length > 1 ? exp[exp.length - 1]! : null;
+  const expectedLast = exp.length ? exp[exp.length - 1]! : null;
+  const expectedLength = exp.reduce((n, p, i) => (i === 0 ? 0 : n + Math.hypot(p.x - exp[i - 1]!.x, p.y - exp[i - 1]!.y)), 0);
 
   const weekOfDate = (iso: string) => goalEngine.diffDays(iso, data.start) / 7;
   // Weigh-in dots only on S44; the S45/S46 sparkline shows the trend alone.
@@ -240,7 +245,7 @@ export const buildGoalChartModel = (input: ChartModelInput): GoalChartModel => {
   const xLabels = labeled ? monthLabels(data.start, lastWeek, xOf, height - 5, pad.left + 10, width) : [];
 
   return {
-    width, height, band, expected: pathOf(exp), expectedEnd, trend, dots, target, todayDot, todayLine, todayCaps, trendEnd, yLabels, xLabels,
+    width, height, band, expected: pathOf(exp), expectedEnd, expectedLast, expectedLength, trend, dots, target, todayDot, todayLine, todayCaps, trendEnd, yLabels, xLabels,
   };
 };
 

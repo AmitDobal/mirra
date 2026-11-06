@@ -67,6 +67,20 @@ export const goalCopy = {
     holdA11yHint: "Press and hold, or double tap to commit",
     notNow: "Not now",
     disclaimer: "Estimate based on your pace and plan. Not medical advice.",
+    /** S43b rows for goals without a weight chart (AMI-191): data rows, not counted copy. */
+    rowsV3: {
+      climbs: "Strength usually climbs first",
+      climbsDetail: "Weeks 2–6",
+      tier: "First tier",
+      tierDetail: "After 2 logged sessions",
+      tierWhen: "Soon",
+      check: "30-day check",
+      twoWeeks: "Two weeks in",
+      thirtyDays: "30 days",
+      habitWindow: "Habit window",
+      habitDetail: "About 66 days, varies a lot",
+      sessionsOf: (hit: number, total: number) => `${hit} of ${total} sessions`,
+    },
     flags: {
       direction_mismatch: (down: boolean) =>
         down

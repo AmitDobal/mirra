@@ -1,0 +1,86 @@
+# AMI-200 exercise hub v2 on a seeded user (e2e/scripts/seed.mjs):
+# search -> filter -> paginate (cursor page 2) -> open detail -> add to workout -> swap sheet.
+appId: ${APP_ID}
+name: exercise-hub
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "I already have an account"
+- tapOn: "Day-test only: Dev Tester.*"
+- runFlow:
+    when:
+      visible: "Dismiss alerts prompt"
+    commands:
+      - tapOn: "Dismiss alerts prompt"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 60000
+
+# Hub: library loads from GET /v1/exercises
+- tapOn: "Open Exercise tab"
+- extendedWaitUntil:
+    visible: "Open Ab Wheel Rollout"
+    timeout: 30000
+- takeScreenshot: 01-hub
+
+# Search (debounced, server-side)
+- tapOn: "Search exercises"
+- inputText: "row"
+- extendedWaitUntil:
+    visible: "Open Barbell Bent-Over Row"
+    timeout: 20000
+- takeScreenshot: 02-search-row
+
+# Filter: muscle chip narrows the same query
+- hideKeyboard
+- tapOn: "Filter Back"
+- extendedWaitUntil:
+    visible: "Open Seated Cable Row"
+    timeout: 20000
+- assertNotVisible: "Open Rowing Machine"
+- takeScreenshot: 03-filter-back
+
+# Paginate: Back alone has 60 lifts; the gorilla row sits on cursor page 2 (index 30)
+- tapOn: "Clear search"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Open Lat Pulldown"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Open Kettlebell Gorilla Row"
+    direction: DOWN
+    timeout: 45000
+- takeScreenshot: 04-paginated
+
+# Detail -> add to today's workout
+- tapOn: "Open Kettlebell Gorilla Row"
+- extendedWaitUntil:
+    visible: "MUSCLES WORKED"
+    timeout: 20000
+- takeScreenshot: 05-detail
+- tapOn: "Add to session"
+- extendedWaitUntil:
+    visible: "Kettlebell Gorilla Row added to today\\."
+    timeout: 20000
+- takeScreenshot: 06-added
+- tapOn: "Back"
+
+# Swap sheet (S27b) uses the same search: open the first lift in "For today"
+- tapOn: "Filter Back" # selected chip: tap clears it, back to browsing
+- extendedWaitUntil:
+    visible: "Open .* from today"
+    timeout: 20000
+- tapOn:
+    text: "Open .* from today"
+    index: 0
+- extendedWaitUntil:
+    visible: "MUSCLES WORKED"
+    timeout: 20000
+- tapOn: "Swap"
+- extendedWaitUntil:
+    visible: "Swap exercise"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Swap to .*"
+    timeout: 20000
+- takeScreenshot: 07-swap-sheet
+- tapOn: "Close"

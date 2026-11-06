@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeftRight, ArrowRight } from "lucide-react-native";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ScrimGradient } from "@/features/checkin/ScrimGradient";
@@ -10,11 +10,14 @@ import { useWorkoutStore } from "@/features/workout/workout-store";
 import { color, font, space } from "@/theme/tokens";
 import { LimeCta } from "@/ui/LimeCta";
 
+import type { PlanExercise } from "@/lib/api";
+
 import {
   entryForPlanExercise,
   findCatalogById,
   findCatalogByName,
   heroSource,
+  type CatalogEntry,
 } from "./catalog";
 import { DetailHead, DetailHero } from "./DetailHero";
 import { CoachCue, MuscleBars, PrescriptionCard, StepsList } from "./DetailParts";
@@ -23,16 +26,26 @@ import { ExerciseTierCard } from "./ExerciseTierCard";
 import { primaryMuscleLabel } from "./exercise-muscles";
 import { useExerciseDetail } from "./use-exercise-detail";
 import { useExerciseSheet } from "./use-exercise-sheet";
+import { useLibraryEntry } from "./use-library-entry";
 import { useNotice } from "./use-notice";
+
+const norm = (s: string) => s.trim().toLowerCase();
+
+/** Plan row is this lift: same canonical id, same seeded catalog entry, or same name. */
+const sameLift = (e: PlanExercise, entry: CatalogEntry): boolean =>
+  (entry.canonicalId != null && e.canonicalId === entry.canonicalId) ||
+  findCatalogByName(e.name)?.id === entry.id ||
+  norm(e.name) === norm(entry.name);
 
 /**
  * S36 Exercise detail (anatomy v2): hero, tags, prescription, muscles worked
  * (front + back anatomy), your tier, execution protocol, cue, muscle bars, Swap / Add bar.
  */
 export const ExerciseDetailScreen = () => {
-  const { exerciseId, catalogId } = useLocalSearchParams<{
+  const { exerciseId, catalogId, libraryId } = useLocalSearchParams<{
     exerciseId?: string;
     catalogId?: string;
+    libraryId?: string;
   }>();
   const insets = useSafeAreaInsets();
   const workout = useTodayStore((s) => s.workout);
@@ -40,6 +53,7 @@ export const ExerciseDetailScreen = () => {
   const { notice, show } = useNotice();
   const { openSwap, addEntry, sheet } = useExerciseSheet(workout, show);
   const profileUnit = useLoadUnit();
+  const lib = useLibraryEntry(libraryId);
 
   const exercises = workout?.exercises ?? [];
   const fromId = exerciseId ? exercises.find((e) => e.id === exerciseId) : undefined;
@@ -47,10 +61,22 @@ export const ExerciseDetailScreen = () => {
     ? entryForPlanExercise(fromId)
     : catalogId
       ? findCatalogById(catalogId)
-      : undefined;
-  const inSession =
-    fromId ?? (entry ? exercises.find((e) => findCatalogByName(e.name)?.id === entry.id) : undefined);
+      : lib.status === "ready"
+        ? lib.entry
+        : undefined;
+  const inSession = fromId ?? (entry ? exercises.find((e) => sameLift(e, entry)) : undefined);
   const { muscles, strength } = useExerciseDetail(inSession, entry);
+
+  if (!entry && lib.status === "loading") {
+    return (
+      <View
+        accessibilityLabel="Loading exercise"
+        style={[styles.root, styles.missing, { paddingTop: insets.top + space.lg }]}
+      >
+        <ActivityIndicator color={color.primaryFixed} />
+      </View>
+    );
+  }
 
   if (!entry) {
     return (

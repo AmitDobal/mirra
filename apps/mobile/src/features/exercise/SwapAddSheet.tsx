@@ -1,29 +1,23 @@
-import { Search, Sparkles, X } from "lucide-react-native";
-import { useMemo, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import type { ExerciseListItem, LibraryEquipmentId, MuscleId } from "@mirra/contracts";
+import { X, Zap } from "lucide-react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FlatList, Modal, Pressable, StyleSheet, Text, View, type ListRenderItem } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { MUSCLE_LABEL } from "@/features/anatomy/muscle-ids";
+import { useProfileSex } from "@/features/exercise/body-map/use-profile-sex";
 import type { PlanExercise } from "@/lib/api";
+import { getLibraryExercise } from "@/lib/api/exercise-library";
 import { color, space } from "@/theme/tokens";
 import { CapsLabel } from "@/ui/CapsLabel";
 
-import {
-  entryForPlanExercise,
-  filterCatalog,
-  suggestAlternatives,
-  type CatalogEntry,
-  type CatalogEquipment,
-} from "./catalog";
-import { AltCard } from "./AltCard";
+import { GENERIC_STEPS, entryForPlanExercise, type CatalogEntry } from "./catalog";
+import { ExerciseRow, RowSkeleton } from "./ExerciseRow";
+import { HubEmpty } from "./HubSections";
+import { ChipRow, SearchField } from "./HubSearch";
+import { MUSCLE_CHIPS, entryFromLibrary, recallItem } from "./library-item";
 import { styles } from "./SwapAddSheet.styles";
+import { useExerciseSearch } from "./use-exercise-search";
 
 export type SheetMode =
   | { readonly kind: "add" }
@@ -32,20 +26,21 @@ export type SheetMode =
 type Props = {
   readonly mode: SheetMode | null;
   readonly session: readonly PlanExercise[];
-  readonly available: ReadonlySet<CatalogEquipment>;
+  /** Library gear the user owns ("My equipment" chip). */
+  readonly owned: readonly LibraryEquipmentId[];
   readonly onClose: () => void;
   readonly onSelect: (entry: CatalogEntry) => void;
 };
 
-/** S27 swap / add bottom sheet — equipment-aware alternatives + library search. */
-export const SwapAddSheet = ({ mode, session, available, onClose, onSelect }: Props) => (
+/** S27b swap / add sheet: the hub's server search, chips and result cards. */
+export const SwapAddSheet = ({ mode, session, owned, onClose, onSelect }: Props) => (
   <Modal visible={mode !== null} transparent animationType="slide" onRequestClose={onClose}>
     {mode ? (
       <SheetBody
         key={mode.kind === "swap" ? mode.exercise.id : "add"}
         mode={mode}
         session={session}
-        available={available}
+        owned={owned}
         onClose={onClose}
         onSelect={onSelect}
       />
@@ -53,35 +48,72 @@ export const SwapAddSheet = ({ mode, session, available, onClose, onSelect }: Pr
   </Modal>
 );
 
-const SheetBody = ({ mode, session, available, onClose, onSelect }: Props & { mode: SheetMode }) => {
-  const insets = useSafeAreaInsets();
-  const [query, setQuery] = useState("");
-  const isSwap = mode.kind === "swap";
-  const target = isSwap ? entryForPlanExercise(mode.exercise) : null;
-  const names = useMemo(() => session.map((e) => e.name), [session]);
+const SWAP_CHIPS = [
+  { id: "same", label: "Same muscle" },
+  { id: "mine", label: "My equipment" },
+  { id: "all", label: "All" },
+];
 
-  const results = useMemo(() => {
-    if (target) {
-      return suggestAlternatives({
-        target,
-        available,
-        exclude: names,
-        query,
-        limit: query.trim() ? 8 : 3,
-      });
-    }
-    const taken = new Set(names.map((n) => n.toLowerCase()));
-    return filterCatalog({ query }).filter((e) => !taken.has(e.name.toLowerCase()));
-  }, [target, available, names, query]);
+const norm = (s: string) => s.trim().toLowerCase();
+
+/** Primary muscle of the lift being replaced: remembered list row, else the library entry. */
+const useTargetMuscle = (canonicalId: string | null | undefined): MuscleId | null => {
+  const [muscle, setMuscle] = useState<MuscleId | null>(() => (canonicalId ? recallItem(canonicalId)?.primaryMuscle ?? null : null));
+  useEffect(() => {
+    if (!canonicalId || muscle) return;
+    let alive = true;
+    getLibraryExercise(canonicalId)
+      .then((e) => {
+        const top = e.muscles.find((m) => m.role === "primary") ?? e.muscles[0];
+        if (alive && top) setMuscle(top.id);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [canonicalId, muscle]);
+  return muscle;
+};
+
+const SheetBody = ({ mode, session, owned, onClose, onSelect }: Props & { mode: SheetMode }) => {
+  const insets = useSafeAreaInsets();
+  const sex = useProfileSex() === "female" ? "female" : "male";
+  const isSwap = mode.kind === "swap";
+  const target = isSwap ? mode.exercise : null;
+  const targetMuscle = useTargetMuscle(target?.canonicalId);
+  const [query, setQuery] = useState("");
+  const [chip, setChip] = useState<string | null>(isSwap ? "same" : null);
+
+  const swapMuscle = isSwap && chip !== "all" && targetMuscle ? [targetMuscle] : [];
+  const search = useExerciseSearch({
+    query,
+    muscle: isSwap ? swapMuscle : chip ? [chip] : [],
+    equipment: isSwap && chip === "mine" ? [...owned] : [],
+  });
+
+  const taken = useMemo(
+    () => new Set(session.flatMap((e) => [norm(e.name), e.canonicalId ?? ""]).filter(Boolean)),
+    [session],
+  );
+  const rows = useMemo(
+    () => search.items.filter((i) => !taken.has(i.canonicalId) && !taken.has(norm(i.name))),
+    [search.items, taken],
+  );
+  const showBest = isSwap && chip === "same" && !search.settledQuery.trim() && rows.length > 0;
+  const best = showBest ? rows[0] : null;
+  const rest = best ? rows.slice(1) : rows;
+
+  const pick = useCallback((item: ExerciseListItem) => onSelect(entryFromLibrary(item, GENERIC_STEPS)), [onSelect]);
+  const renderItem = useCallback<ListRenderItem<ExerciseListItem>>(
+    ({ item }) => <ExerciseRow item={item} sex={sex} action={isSwap ? "swap" : "add"} onOpen={pick} onAction={pick} />,
+    [sex, isSwap, pick],
+  );
+
+  const muscleName = targetMuscle ? MUSCLE_LABEL[targetMuscle] : target ? entryForPlanExercise(target).muscle : "";
 
   return (
     <View style={styles.backdrop}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss"
-        onPress={onClose}
-        style={StyleSheet.absoluteFill}
-      />
+      <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={onClose} style={StyleSheet.absoluteFill} />
       <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
         <View style={styles.handle} />
         <View style={styles.header}>
@@ -92,82 +124,77 @@ const SheetBody = ({ mode, session, available, onClose, onSelect }: Props & { mo
             </View>
             <Text style={styles.title}>{isSwap ? "Swap exercise" : "Add exercise"}</Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            onPress={onClose}
-            style={styles.closeBtn}
-          >
+          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
             <X size={18} color={color.onSurface} />
           </Pressable>
         </View>
 
-        {isSwap ? (
+        {target ? (
           <View style={styles.replacing}>
-            <Text style={styles.replLabel}>Replacing:</Text>
+            <Text style={styles.replLabel}>Replacing</Text>
             <Text style={styles.replName} numberOfLines={1}>
-              {mode.exercise.name}
+              {target.name}
             </Text>
             <View style={styles.replSets}>
               <Text style={styles.replSetsText}>
-                {mode.exercise.targetSets} × {mode.exercise.targetReps}
+                {target.targetSets} × {target.targetReps}
               </Text>
             </View>
             <Text style={styles.replMuscle} numberOfLines={1}>
-              {target?.muscle}
+              {muscleName}
             </Text>
           </View>
         ) : null}
 
-        <View style={styles.search}>
-          <Search size={18} color={color.onSurfaceVariant} />
-          <TextInput
-            accessibilityLabel="Search exercises"
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search by name, muscle or equipment"
-            placeholderTextColor={color.onSurfaceVariant}
-            autoCorrect={false}
-            returnKeyType="search"
-            style={styles.searchInput}
-          />
-          {query ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery("")}>
-              <X size={16} color={color.onSurfaceVariant} />
-            </Pressable>
-          ) : null}
-        </View>
+        <SearchField value={query} onChange={setQuery} tone="surface" />
+        {isSwap ? (
+          <ChipRow chips={SWAP_CHIPS} selected={chip} onSelect={(id) => setChip(id ?? "all")} a11yPrefix="Show" />
+        ) : (
+          <ChipRow chips={MUSCLE_CHIPS} selected={chip} onSelect={setChip} allLabel="All" a11yPrefix="Filter" />
+        )}
 
-        <ScrollView
+        <FlatList
           style={styles.flex1}
+          data={rest}
+          keyExtractor={(i) => i.canonicalId}
+          renderItem={renderItem}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.listHead}>
-            <Sparkles size={13} color={color.primaryFixed} />
-            <CapsLabel>{isSwap ? "Mirra alternatives" : "Exercise library"}</CapsLabel>
-            {isSwap && !query.trim() ? (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>Preserves volume</Text>
+          onEndReached={search.loadMore}
+          onEndReachedThreshold={0.6}
+          initialNumToRender={6}
+          windowSize={5}
+          ListHeaderComponent={
+            best ? (
+              <View>
+                <View style={styles.bestBadge}>
+                  <Zap size={11} color={color.onPrimaryFixed} />
+                  <Text style={styles.bestText}>BEST MATCH</Text>
+                </View>
+                <ExerciseRow item={best} sex={sex} action="swap" highlight onOpen={pick} onAction={pick} />
               </View>
-            ) : null}
-          </View>
-          {results.length === 0 ? (
-            <Text style={styles.empty}>No matches. Try a muscle or equipment name.</Text>
-          ) : null}
-          {results.map((entry, i) => (
-            <AltCard
-              key={entry.id}
-              entry={entry}
-              best={isSwap && i === 0 && !query.trim()}
-              sets={isSwap ? mode.exercise.targetSets : entry.sets}
-              owned={available.has(entry.equipment)}
-              intent={isSwap ? "swap" : "add"}
-              onSelect={() => onSelect(entry)}
-            />
-          ))}
-        </ScrollView>
+            ) : undefined
+          }
+          ListEmptyComponent={
+            best ? undefined : search.status === "loading" ? (
+              <View>
+                <RowSkeleton />
+                <RowSkeleton />
+                <RowSkeleton />
+              </View>
+            ) : (
+              <HubEmpty
+                onClear={() => {
+                  setQuery("");
+                  setChip(isSwap ? "all" : null);
+                }}
+              />
+            )
+          }
+          ListFooterComponent={search.loadingMore ? <RowSkeleton /> : undefined}
+        />
 
         <Pressable accessibilityRole="button" onPress={onClose} style={styles.cancel}>
           <Text style={styles.cancelText}>Cancel</Text>

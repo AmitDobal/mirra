@@ -1,25 +1,45 @@
+import { Briefcase, Footprints, Moon, MoonStar, Pill, Plane, Sunrise, type LucideIcon } from "lucide-react-native";
 import { StyleSheet, TextInput } from "react-native";
 
 import { lifestylePhrase, QUIZ_NEXT, trainingCopy } from "@/content/onboarding-v3";
 import { useOnboardingStore } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
-import { hasPhrase, togglePhrase } from "@/features/onboarding/v3/chip-text";
-import { ChipGroup } from "@/features/onboarding/v3/ChipGroup";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { setNoteTyped, splitNotes, toggleNotePhrase } from "@/features/onboarding/v3/training/chip-notes";
+import { PickChips } from "@/features/onboarding/v3/training/PickChips";
+import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
+import { color, font, radius, type } from "@/theme/tokens";
 
-const MAX = 2000;
+type LifestyleId = keyof typeof trainingCopy.lifestyle.options;
+
+const ICONS: Record<LifestyleId, LucideIcon> = {
+  desk: Briefcase,
+  feet: Footprints,
+  nights: Moon,
+  travel: Plane,
+  early: Sunrise,
+  owl: MoonStar,
+  injury: Pill,
+};
+
+const IDS = Object.keys(trainingCopy.lifestyle.options) as LifestyleId[];
+const PHRASES = IDS.map((id) => lifestylePhrase(trainingCopy.lifestyle.options[id]));
+const phraseOf = (id: LifestyleId) => lifestylePhrase(trainingCopy.lifestyle.options[id]);
+/** Contract cap for `lifestyleNotes` (onboarding body) minus room for the chip phrases. */
+const TYPED_MAX = 2000 - PHRASES.join(" ").length - 1;
 
 /**
- * S09d — Anything about your days: 7 chips (each appends a phrase to `lifestyleNotes`, no
- * contract change) + free text. Optional: Skip clears it. The cycle toggle moved to S09e.
+ * S09d — Anything about your days: 7 icon chips (each adds exactly its phrase to
+ * `lifestyleNotes`) + "Or type it…" (the typed part only; chips never overwrite it).
+ * Optional: Skip clears it.
  */
 const LifestyleScreen = () => {
   const c = trainingCopy.lifestyle;
   const flow = useFlowStep("lifestyle");
   const notes = useOnboardingStore((s) => s.lifestyleNotes);
   const setNotes = useOnboardingStore((s) => s.setLifestyleNotes);
-  const chips = Object.entries(c.options).map(([id, label]) => ({ id, label }));
+  const { picked, typed } = splitNotes(notes, PHRASES);
+  useQuizVolt({ answered: notes.trim().length > 0 });
 
   const handleSkip = () => {
     setNotes("");
@@ -32,20 +52,20 @@ const LifestyleScreen = () => {
       cta={{ label: QUIZ_NEXT, onPress: flow.next }}
       secondary={{ label: c.buttons[1], onPress: handleSkip }}
     >
-      <ChipGroup
-        items={chips}
-        isSelected={(id) => hasPhrase(notes, lifestylePhrase(c.options[id as keyof typeof c.options]))}
-        onToggle={(id) => setNotes(togglePhrase(notes, lifestylePhrase(c.options[id as keyof typeof c.options])))}
+      <PickChips
+        height={40}
+        items={IDS.map((id) => ({ id, label: c.options[id], Icon: ICONS[id] }))}
+        isSelected={(id) => picked.includes(phraseOf(id))}
+        onToggle={(id) => setNotes(toggleNotePhrase(notes, phraseOf(id), PHRASES))}
       />
       <TextInput
-        accessibilityLabel={c.bubble}
-        multiline
-        textAlignVertical="top"
-        maxLength={MAX}
+        accessibilityLabel={c.placeholder}
+        maxLength={TYPED_MAX}
         placeholder={c.placeholder}
         placeholderTextColor={color.outline}
-        value={notes}
-        onChangeText={setNotes}
+        value={typed}
+        onChangeText={(text) => setNotes(setNoteTyped(notes, PHRASES, text))}
+        returnKeyType="done"
         style={styles.input}
       />
     </QuizScreen>
@@ -54,16 +74,15 @@ const LifestyleScreen = () => {
 
 const styles = StyleSheet.create({
   input: {
-    marginTop: space.lg,
-    height: 120,
-    padding: space.md,
-    borderRadius: radius.md,
+    marginTop: 20,
+    height: 56,
+    paddingHorizontal: 20,
+    borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: color.surfaceContainerHighest,
-    backgroundColor: color.surfaceContainerHigh,
+    borderColor: color.surfaceContainerHigh,
+    backgroundColor: color.surfaceContainerLow,
     fontFamily: font.body,
     fontSize: type.bodyMd.size,
-    lineHeight: type.bodyMd.line,
     color: color.onSurface,
   },
 });

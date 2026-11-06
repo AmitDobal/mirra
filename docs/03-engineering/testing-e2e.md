@@ -29,6 +29,7 @@ Smoke tests must not take over the developer's screen.
 | Flow | File | Covers |
 |---|---|---|
 | `onboarding-fresh` | `e2e/maestro/onboarding-fresh.yaml` | splash → welcome → v3 quiz (lose fat / female / 29: 20 questions, give-backs R0–R5, Back skips a give-back, cycle info button) → generating → week reveal → **timeline**. Header selector: progressbar label `Question n of N, Section` (no visible counter). |
+| `onboarding-v3-plan` | `e2e/maestro/onboarding-v3-plan.yaml` | AMI-196: get stronger / male / 1–2 yrs (18 questions): strength baseline (one lift), no cycle, session auto-advance, R4 `days × min`, lifestyle chip + typed text, exclusive `Anything` diet, avoid `Pork`/`Beef` (diet guard words), R5 echo, cuisine tiles, trainer cards, mirror Skip → week reveal. Run on its own (`--flows onboarding-v3-plan`): needs an un-onboarded user. |
 | `smoke-core` | `e2e/maestro/smoke-core.yaml` | Dev Tester sign-in → Today → exercise detail → start workout → log a set → complete (RPE) → You → Goal → plan chat message → **proposal card** |
 | `exercise-hub` | `e2e/maestro/exercise-hub.yaml` | AMI-200 hub v2 on the seeded user: search "row" → **Back** chip → **Legs** chip + scroll to a cursor page-2 lift → detail → **Add to session** → For today card → **Swap** sheet results |
 

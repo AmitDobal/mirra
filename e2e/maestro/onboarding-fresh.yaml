@@ -55,7 +55,10 @@ name: onboarding-fresh
     visible: ".*Your body burns this at rest\\..*"
     timeout: 8000
 - takeScreenshot: 05-reflect-burn
-- tapOn: ".*Your body burns this at rest\\..*"
+# The screenshot can outlast the 2.4 s auto-advance: the tap is optional.
+- tapOn:
+    text: ".*Your body burns this at rest\\..*"
+    optional: true
 
 - extendedWaitUntil:
     visible: "Question 7 of 20, You"
@@ -108,7 +111,10 @@ name: onboarding-fresh
 - tapOn: "Next"
 
 - assertVisible: "Question 13 of 20, Training"
-- tapOn: "45 min"
+# Give-backs last 2.4 s: skip the runner's 1.2 s re-tap watch so the wait below catches R4.
+- tapOn:
+    text: "45 min"
+    retryTapIfNoChange: false
 
 # R4 week
 - extendedWaitUntil:
@@ -136,7 +142,9 @@ name: onboarding-fresh
 
 - assertVisible: "Question 17 of 20, Plan"
 - tapOn: "Peanuts"
-- tapOn: "Next"
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: false
 
 # R5 fuel
 - extendedWaitUntil:

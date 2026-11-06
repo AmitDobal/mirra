@@ -50,3 +50,10 @@ export const planCopy = {
     buttons: ["Take photo", "Skip"],
   },
 } as const satisfies Record<string, ScreenCopy>;
+
+/** R5 target pills under the fuel line (numbers + units; "protein" is counted). */
+export const fuelTargetCopy = {
+  kcal: (kcal: number) => `${kcal.toLocaleString("en-US")} kcal`,
+  protein: (grams: number) => `${grams} g protein`,
+  a11y: (kcal: number, grams: number) => `About ${kcal} kcal and ${grams} grams of protein a day.`,
+} as const;

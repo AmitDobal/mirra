@@ -23,7 +23,7 @@ import { seed } from "./seed.mjs";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_DIR = path.join(ROOT, "e2e/maestro");
 // onboarding flows need the un-seeded user; the rest run on the seeded user.
-const FLOW_ORDER = ["onboarding-fresh", "onboarding-v3-you", "smoke-core", "exercise-hub"];
+const FLOW_ORDER = ["onboarding-fresh", "onboarding-v3-you", "onboarding-v3-plan", "smoke-core", "exercise-hub"];
 const DEFAULT_FLOWS = ["onboarding-fresh", "smoke-core", "exercise-hub"];
 const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub"]);
 

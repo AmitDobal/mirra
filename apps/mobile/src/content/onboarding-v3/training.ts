@@ -10,7 +10,7 @@ export const trainingCopy = {
   baseline: {
     bubble: "Know a recent lift?",
     buttons: [NEXT, "Not sure"],
-    options: { bench_press: "Bench", back_squat: "Squat", deadlift: "Deadlift", overhead_press: "Press" },
+    options: { bench_press: "Bench", back_squat: "Squat", deadlift: "Deadlift", overhead_press: "Press", reps: "reps" },
   },
   equipment: {
     bubble: "What can you train with?",
@@ -37,7 +37,7 @@ export const trainingCopy = {
   },
   lifestyle: {
     bubble: "Anything about your days?",
-    placeholder: "Anything else?",
+    placeholder: "Or type it…",
     buttons: [NEXT, "Skip"],
     options: {
       desk: "Desk job",

@@ -64,6 +64,9 @@ colors:
   tier-elite-bevel: '#8e76b5'
   tier-legendary: '#cbf150'
   tier-legendary-bevel: '#8cb01e'
+  anatomy-passive: '#353534'
+  anatomy-base: '#2a2a2a'
+  anatomy-stroke: '#8f937c'
 typography:
   display-lg:
     fontFamily: Space Grotesk
@@ -248,4 +251,16 @@ Source of truth: Stitch S37 (`s37_tier_ladder`, screen `f87abb1b9ecd49f78b157add
 - **Badge:** pointy-top rounded hexagon in the tier color, 2px bevel stroke in the matching `-bevel` token, one white glyph centered. Never a circle (circles are Kinetic Rank).
 - **Division pips:** dots in the tier color under the hexagon. III = 1, II = 2, I = 3. Legendary has none.
 - **Sizes:** sm 24pt, md 40pt, lg 72pt.
-- **Unranked:** `#353534` hexagon outline (badge) or `#353534` at 55% (anatomy region).
+- **Unranked:** `#353534` hexagon outline (badge) or `anatomy-passive` (anatomy region).
+
+### Anatomy Figure (S31, S34, S36)
+Note (AMI-201): the Stitch exports drew untargeted muscles as `#353534` at 55% with `#0e0e0e` seams. On `background` and `surface-container` that measured about 1.2:1, so the body vanished on device. The figure keeps the Stitch hexes and changes only opacity and seam color:
+
+| Token | Hex | Same as | Usage |
+| --- | --- | --- | --- |
+| `anatomy-passive` | `#353534` | `surface-container-highest` | Untargeted / unranked muscle, full opacity (was 55%). |
+| `anatomy-base` | `#2a2a2a` | `surface-container-high` | Non-muscle art: head, hands, knees, feet. Never tinted. |
+| `anatomy-stroke` | `#8f937c` | `outline` | Silhouette and muscle seams, 1 unit per 250 units of figure height. |
+
+- **Contrast (WCAG 1.4.11, 3:1 for graphics):** seams 5.9:1 on `background`, 5.2:1 on `surface-container`; seams vs passive fill 3.9:1. Lime primary 9.5:1, lavender secondary 7.2:1, `tier-iron` 3.9:1 and `tier-bronze` 3.8:1 against the passive fill.
+- **Highlights:** focus mode uses `primary-container` (primary) and `secondary` (secondary); tier mode uses the `tier-*` fills above. No backdrop behind the figure.

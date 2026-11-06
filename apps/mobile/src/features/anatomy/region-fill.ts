@@ -31,7 +31,8 @@ export type RegionFill = {
   readonly label?: string;
 };
 
-export const PASSIVE_OPACITY = 0.55;
+/** Full opacity since AMI-201: 55% sank the figure into dark surfaces. */
+export const PASSIVE_OPACITY = 1;
 const PASSIVE: RegionPaint = { kind: "passive" };
 const BASE: RegionPaint = { kind: "base" };
 
@@ -64,9 +65,9 @@ export const paintFill = (paint: RegionPaint): { fill: string; fillOpacity: numb
     case "tier":
       return { fill: tierColor(paint.place.tier), fillOpacity: 1 };
     case "base":
-      return { fill: color.surfaceContainerHigh, fillOpacity: 1 };
+      return { fill: color.anatomy.base, fillOpacity: 1 };
     default:
-      return { fill: color.surfaceContainerHighest, fillOpacity: PASSIVE_OPACITY };
+      return { fill: color.anatomy.passive, fillOpacity: PASSIVE_OPACITY };
   }
 };
 

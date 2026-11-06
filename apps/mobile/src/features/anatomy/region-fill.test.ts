@@ -31,8 +31,9 @@ test("tier mode: chest Gold II, upper back Bronze III, unranked passive", () => 
   assert.equal(upper.label, "Lats and upper back, Bronze III");
 
   const quads = byKey(front, "quadriceps");
-  assert.equal(quads.fill, color.surfaceContainerHighest);
+  assert.equal(quads.fill, color.anatomy.passive);
   assert.equal(quads.fillOpacity, PASSIVE_OPACITY);
+  assert.equal(PASSIVE_OPACITY, 1, "passive muscles render opaque (AMI-201)");
   assert.equal(quads.label, "Quads, unranked");
 });
 
@@ -59,7 +60,7 @@ test("focus mode: lime primary, lavender secondary, strongest role wins", () => 
   assert.equal(byKey(front, "deltoids").fill, color.secondary);
   assert.equal(byKey(front, "deltoids").label, "Front delts and side delts, secondary");
   assert.equal(byKey(back, "triceps").fill, color.secondary);
-  assert.equal(byKey(back, "deltoids").fill, color.surfaceContainerHighest);
+  assert.equal(byKey(back, "deltoids").fill, color.anatomy.passive);
   assert.equal(byKey(front, "biceps").label, "Biceps, not targeted");
   assert.deepEqual(
     regionPaint({ kind: "focus", muscles: [{ id: "lats", role: "secondary" }, { id: "upper_back", role: "primary" }] }, [
@@ -73,7 +74,7 @@ test("focus mode: lime primary, lavender secondary, strongest role wins", () => 
 test("non-muscle art is plain surface, unlabeled, unmapped", () => {
   const front = resolveRegions(MALE_FRONT.parts, "front", tierMode);
   const head = byKey(front, "head");
-  assert.equal(head.fill, color.surfaceContainerHigh);
+  assert.equal(head.fill, color.anatomy.base);
   assert.equal(head.label, undefined);
   assert.deepEqual(head.muscles, []);
 });
@@ -99,4 +100,31 @@ test("every mapped slug exists in male and female art for that side", () => {
     }
   }
   assert.deepEqual(musclesForSlug("back", "gluteal"), ["glutes"]);
+});
+
+/** WCAG 2.x contrast ratio of two #rrggbb colors. */
+const contrast = (a: string, b: string): number => {
+  const lum = (hex: string) => {
+    const [r = 0, g = 0, bl = 0] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const x = lum(a);
+  const y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+
+test("AMI-201: figure reads on dark surfaces (>= 3:1 graphics contrast)", () => {
+  for (const bg of [color.background, color.surfaceContainerLow, color.surfaceContainer]) {
+    assert.ok(contrast(color.anatomy.stroke, bg) >= 3, `stroke vs ${bg}`);
+  }
+  assert.ok(contrast(color.anatomy.stroke, color.anatomy.passive) >= 3, "seams vs passive fill");
+  const tierFills = Object.entries(color.tier)
+    .filter(([k]) => !k.endsWith("Bevel"))
+    .map(([, v]) => v);
+  for (const fill of [color.primaryContainer, color.secondary, ...tierFills]) {
+    assert.ok(contrast(fill, color.anatomy.passive) >= 3, `${fill} vs passive fill`);
+  }
 });

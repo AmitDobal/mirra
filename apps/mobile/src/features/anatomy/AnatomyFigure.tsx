@@ -13,8 +13,11 @@ import type { MuscleId } from "./muscle-ids";
 import { figureArt, viewBoxAspect, type AnatomySex, type AnatomySide } from "./paths";
 import { resolveRegions, type AnatomyMode, type RegionFill } from "./region-fill";
 
-/** Stitch S34/S36 stroke: 0.8 on a 250-unit-tall figure, scaled with the art. */
-const STROKE_RATIO = 0.8 / 250;
+/**
+ * Seam width: 1 unit on a 250-unit-tall figure, scaled with the art. Stitch drew
+ * 0.8; AMI-201 widened it so the light `anatomy.stroke` stays crisp on device.
+ */
+const STROKE_RATIO = 1 / 250;
 
 export type AnatomyFigureProps = {
   /** Unknown sex (null / undefined) renders male art. */
@@ -50,7 +53,7 @@ const Region = memo(function Region({
           d={d}
           fill={region.fill}
           fillOpacity={region.fillOpacity}
-          stroke={color.surfaceContainerLowest}
+          stroke={color.anatomy.stroke}
           strokeWidth={strokeWidth}
         />
       ))}

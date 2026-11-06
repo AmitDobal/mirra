@@ -22,8 +22,10 @@ import { seed } from "./seed.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_DIR = path.join(ROOT, "e2e/maestro");
-const FLOW_ORDER = ["onboarding-fresh", "onboarding-v3-you", "smoke-core"]; // onboarding needs the un-seeded user
-const DEFAULT_FLOWS = ["onboarding-fresh", "smoke-core"];
+// onboarding flows need the un-seeded user; the rest run on the seeded user.
+const FLOW_ORDER = ["onboarding-fresh", "onboarding-v3-you", "smoke-core", "exercise-hub"];
+const DEFAULT_FLOWS = ["onboarding-fresh", "smoke-core", "exercise-hub"];
+const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub"]);
 
 const { values } = parseArgs({
   options: {
@@ -119,7 +121,7 @@ try {
   const env = { APP_ID: appId, EXPO_URL: expoUrl, API_URL: apiUrl, USER_ID: runId };
   let seeded = false;
   for (const flow of flows) {
-    if (flow === "smoke-core" && !seeded) {
+    if (SEEDED_FLOWS.has(flow) && !seeded) {
       await seed({ api: apiUrl, user: runId, log: (m) => log(m) });
       seeded = true;
     }

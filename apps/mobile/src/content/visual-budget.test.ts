@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScreenId } from "./visual-budget";
+
+/**
+ * Registry: later r4 tickets (AMI-203..214) add their screen's copy strings here.
+ * Each entry must stay within `VISUAL_BUDGET[id]`.
+ */
+const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {};
+
+test("visualWords ignores numbers, units and symbols", () => {
+  assert.equal(visualWords(["Left today", "1,200 kcal", "Snap meal", "12 min · 3 sets"]), 5);
+  assert.equal(visualWords([]), 0);
+});
+
+test("overBudget flags only screens above their budget", () => {
+  const over = overBudget({ compare: ["one two three four five six seven eight nine"], goal: ["Goal"] });
+  assert.deepEqual(over, [{ id: "compare", words: 9, max: VISUAL_BUDGET.compare }]);
+});
+
+test("registered screen copy fits its budget", () => {
+  assert.deepEqual(overBudget(REGISTRY), []);
+});

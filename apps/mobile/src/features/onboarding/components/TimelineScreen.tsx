@@ -1,37 +1,62 @@
-import { router } from "expo-router";
-import { ChevronLeft, TrendingUp } from "lucide-react-native";
-import { useMemo, useRef } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { ChevronLeft } from "lucide-react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { goalCopy } from "@/content/goal";
 import { onboardingCopy } from "@/content/onboarding";
+import { commitButtons } from "@/content/onboarding-v3/commit";
+import { VoltBubble, volt } from "@/features/volt";
+import { MOTION_CLIPS } from "@/motion/clips.generated";
 import { color, font, radius, space, type } from "@/theme/tokens";
-import { CapsLabel } from "@/ui";
+import { Button } from "@/ui";
+import { useReducedMotion } from "@/ui/motion";
 
 import { sessionsPerWeek } from "../goal-preview";
+import { commitPlan, createRunGuard } from "../reveal-motion";
 import { syncCommitment } from "../services/commit-sync";
 import { handleWeekRevealStart } from "../services/week-reveal-nav";
 import { useOnboardingStore } from "../store";
-import { buildTimelineView } from "../timeline-view";
+import { buildTimelineV3 } from "../timeline-mode";
 import { useGoalPreview } from "../use-goal-preview";
-import { OnboardingShell } from "./OnboardingShell";
 import { HoldToCommit } from "./HoldToCommit";
-import { TimelineChartCard, TimelineMilestones, TimelinePicked } from "./TimelineScreenCards";
+import { OnboardingShell } from "./OnboardingShell";
+import { TimelineChartCard, TimelineMilestones, TimelinePathCard } from "./TimelineScreenCards";
+import { VoltSpot } from "./VoltSpot";
 
 const c = goalCopy.onboarding;
+const [HOLD_LABEL, NOT_NOW] = commitButtons;
+const CELEBRATE_MS = MOTION_CLIPS["volt-celebrate"].durationMs;
+/** Re-arm the commit for Back from auth (the screen stays mounted under the pushed route). */
+const REARM_MS = 1000;
 
-/** S43 — "Your timeline": projection, milestones, answers summary, hold-to-commit. */
-export const TimelineScreen = () => {
+type Props = {
+  /** Dev preview override; defaults to the OS setting. */
+  readonly reducedMotion?: boolean;
+};
+
+/**
+ * S43c / S43b "Your path" with Volt (AMI-191, arch onboarding-v3-volt §6): Volt in the quiz
+ * spot + per-mode bubble, the goal's layout (chart draw-on, recomp band, or milestones only),
+ * the ≤7-word commit line, hold to commit. Commit saves first, then Volt plays
+ * `volt-celebrate` once and hands back to the live idle Volt before auth / paywall.
+ */
+export const TimelineScreen = ({ reducedMotion }: Props = {}) => {
+  const osReduced = useReducedMotion();
+  const reduced = reducedMotion ?? osReduced;
   const { source, projection } = useGoalPreview();
   const sessionMinutes = useOnboardingStore((s) => s.sessionMinutes);
   const summary = useOnboardingStore((s) => s.weekPlan?.summary);
   const setCommitment = useOnboardingStore((s) => s.setCommitment);
+  const guard = useRef(createRunGuard()).current;
+  const failsafe = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leaving = useRef(false);
+  const [celebrate, setCelebrate] = useState<number | null>(null);
 
-  const view = useMemo(() => {
+  const t = useMemo(() => {
     const goalLabel = onboardingCopy.goal.options.find((o) => o.id === source.goal)?.label ?? "";
     const experienceLabel = onboardingCopy.experience.options.find((o) => o.id === source.experience)?.label ?? "";
-    return buildTimelineView(projection, {
+    return buildTimelineV3(source.goal, projection, {
       unit: source.weightUnit,
       goalLabel,
       paceLabel: onboardingCopy.target[source.pace],
@@ -43,74 +68,102 @@ export const TimelineScreen = () => {
     });
   }, [projection, source, sessionMinutes, summary]);
 
-  const finish = (committed: boolean) => {
-    if (leaving.current) return;
+  const clearFailsafe = () => {
+    if (failsafe.current) clearTimeout(failsafe.current);
+    failsafe.current = null;
+  };
+
+  // The layout's persistent Volt (AMI-195) stays hidden here: this screen draws its own in-row
+  // Volt so the celebrate clip can cover it rect-for-rect.
+  useFocusEffect(
+    useCallback(() => {
+      volt.setSlot("hidden");
+      return () => {
+        guard.cancel();
+        clearFailsafe();
+        setCelebrate(null);
+      };
+    }, [guard]),
+  );
+  useEffect(() => () => clearFailsafe(), []);
+
+  const persist = (committed: boolean) => {
+    setCommitment(committed ? { committedAt: Date.now() } : null);
+    void syncCommitment();
+  };
+
+  const finishRun = (token: number) => {
+    if (!guard.isCurrent(token)) return;
+    guard.cancel();
+    clearFailsafe();
+    handleWeekRevealStart();
+    setTimeout(() => setCelebrate(null), REARM_MS);
+  };
+
+  const commit = () => {
+    if (celebrate !== null) return;
+    // Persist before the beat: leaving mid-clip still keeps the commitment (AMI-180/182).
+    persist(true);
+    const token = guard.next();
+    setCelebrate(token);
+    failsafe.current = setTimeout(() => finishRun(token), commitPlan(reduced, CELEBRATE_MS).failsafeMs);
+  };
+
+  const notNow = () => {
+    if (leaving.current || celebrate !== null) return;
     leaving.current = true;
     setTimeout(() => {
       leaving.current = false;
-    }, 1000);
-    setCommitment(committed ? { committedAt: Date.now() } : null);
-    void syncCommitment();
+    }, REARM_MS);
+    persist(false);
     handleWeekRevealStart();
   };
 
   const header = (
     <View style={styles.top}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={c.backLabel}
-        onPress={() => router.back()}
-        style={styles.back}
-      >
+      <Pressable accessibilityRole="button" accessibilityLabel={c.backLabel} onPress={() => router.back()} style={styles.back}>
         <ChevronLeft size={20} color={color.onSurface} />
       </Pressable>
-      <View pointerEvents="none" style={styles.topTitle}>
-        <CapsLabel>{c.title}</CapsLabel>
-      </View>
     </View>
   );
 
-  return (
-    <OnboardingShell header={header}>
-      <View style={styles.eyebrowRow}>
-        <View style={styles.eyebrowDot} />
-        <CapsLabel tone="lime">{c.eyebrow}</CapsLabel>
-      </View>
-      <Text accessibilityRole="header" style={styles.headline}>
-        {view.headline}
-      </Text>
-      <Text style={styles.sub}>{view.sub}</Text>
-
-      <TimelineChartCard view={view} />
-      {view.milestones.length ? <TimelineMilestones rows={view.milestones} /> : null}
-      <TimelinePicked rows={view.picked} onEdit={() => router.replace("/(onboarding)/goal")} />
-
-      {view.whatIf ? (
-        <View style={styles.whatIf}>
-          <TrendingUp size={18} color={color.primaryContainer} />
-          <Text style={styles.whatIfText}>{view.whatIf}</Text>
-        </View>
-      ) : null}
-
-      <Text style={styles.commitLine}>{view.commitLine}</Text>
+  const footer = (
+    <>
       <HoldToCommit
-        label={c.hold}
+        label={HOLD_LABEL}
         accessibilityLabel={c.holdA11y}
         accessibilityHint={c.holdA11yHint}
-        onCommit={() => finish(true)}
+        disabled={celebrate !== null}
+        onCommit={commit}
       />
-      <Pressable accessibilityRole="button" onPress={() => finish(false)} style={styles.notNow}>
-        <Text style={styles.notNowText}>{c.notNow}</Text>
-      </Pressable>
-      <Text style={styles.disclaimer}>{c.disclaimer}</Text>
+      <Button label={NOT_NOW} variant="ghost" onPress={notNow} />
+    </>
+  );
+
+  return (
+    <OnboardingShell header={header} footer={footer}>
+      <View style={styles.voltRow}>
+        <VoltSpot
+          state="idle"
+          goal={source.goal}
+          celebrate={celebrate}
+          onCelebrateEnd={finishRun}
+          reducedMotion={reduced}
+        />
+        <VoltBubble text={t.bubble} inset={false} style={styles.bubble} />
+      </View>
+
+      {t.layout === "chart" ? <TimelinePathCard t={t} reducedMotion={reduced} /> : null}
+      {t.layout === "band" ? <TimelineChartCard view={t.view} reducedMotion={reduced} /> : null}
+      {t.layout === "milestones" ? <TimelineMilestones rows={t.rows} reducedMotion={reduced} /> : null}
+
+      <Text style={styles.commitLine}>{t.commitLine}</Text>
     </OnboardingShell>
   );
 };
 
-const bodyMd = { fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: type.bodyMd.line } as const;
-
 const styles = StyleSheet.create({
-  top: { height: 56, flexDirection: "row", alignItems: "center" },
+  top: { height: 48, flexDirection: "row", alignItems: "center" },
   back: {
     width: 40,
     height: 40,
@@ -118,36 +171,15 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceContainerHigh,
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 1,
   },
-  topTitle: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  eyebrowRow: { marginTop: space.md, flexDirection: "row", alignItems: "center", gap: space.sm },
-  eyebrowDot: { width: 6, height: 6, borderRadius: radius.full, backgroundColor: color.primaryFixed },
-  headline: {
-    marginTop: space.sm,
-    fontFamily: font.headline,
-    fontSize: type.headlineLg.size,
-    lineHeight: type.headlineLg.line,
-    color: color.onSurface,
-  },
-  sub: { ...bodyMd, marginTop: 10, color: color.onSurfaceVariant },
-  whatIf: {
-    marginTop: space.xl,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.sm,
-  },
-  whatIfText: { ...bodyMd, flexShrink: 1, textAlign: "center", color: color.onSurfaceVariant },
-  commitLine: { ...bodyMd, marginTop: space.xl, marginBottom: space.md, textAlign: "center", color: color.onSurface },
-  notNow: { marginTop: space.sm, height: space.touch, alignSelf: "center", justifyContent: "center", paddingHorizontal: space.md },
-  notNowText: { fontFamily: font.label, fontSize: 15, lineHeight: 20, color: color.onSurfaceVariant },
-  disclaimer: {
-    marginTop: 12,
+  voltRow: { marginTop: space.lg, flexDirection: "row", alignItems: "flex-start" },
+  bubble: { marginLeft: 12, marginRight: 0, flexShrink: 1 },
+  commitLine: {
+    marginTop: space.lg,
     textAlign: "center",
-    fontFamily: font.body,
-    fontSize: type.labelCaps.size,
-    lineHeight: 15,
-    color: color.onSurfaceVariant,
+    fontFamily: font.bodyMedium,
+    fontSize: type.bodyLg.size,
+    lineHeight: type.bodyLg.line,
+    color: color.onSurface,
   },
 });

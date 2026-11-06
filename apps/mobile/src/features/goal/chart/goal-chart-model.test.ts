@@ -57,6 +57,13 @@ test("expected line stops at the ETA on the goal line", () => {
   assert.ok(m.expectedEnd!.x < 326 - 8);
 });
 
+test("draw-on: expected line exposes its last point and a length ≥ its x span", () => {
+  const m = model(base);
+  assert.deepEqual(m.expectedLast, m.expectedEnd);
+  const xs = nums(m.expected).filter((_, i) => i % 2 === 0);
+  assert.ok(m.expectedLength >= Math.max(...xs) - Math.min(...xs) - 0.5);
+});
+
 test("labels: today, goal and y ticks in kg", () => {
   const m = model(base);
   assert.equal(m.todayDot!.label!.text, "Today 82 kg");

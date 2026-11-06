@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View, type AccessibilityActionEvent } from
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { success } from "@/lib/haptics";
-import { color, font, radius } from "@/theme/tokens";
+import { color, font, radius, type } from "@/theme/tokens";
 
 export const HOLD_MS = 1200;
 
@@ -13,13 +13,15 @@ type Props = {
   readonly accessibilityLabel: string;
   readonly accessibilityHint: string;
   readonly onCommit: () => void;
+  /** Ignore presses (commit beat in progress). */
+  readonly disabled?: boolean;
 };
 
 /**
- * S43 hold-to-commit: 56 pt lime pill, a darker fill grows over 1.2 s while held, success
- * haptic on completion. Screen readers get a plain "activate" action (arch §7).
+ * S43c hold-to-commit: 64 pt surface-container-high pill, a lime fill grows over 1.2 s while
+ * held, success haptic on completion. Screen readers get a plain "activate" action (arch §7).
  */
-export const HoldToCommit = ({ label, accessibilityLabel, accessibilityHint, onCommit }: Props) => {
+export const HoldToCommit = ({ label, accessibilityLabel, accessibilityHint, onCommit, disabled = false }: Props) => {
   const progress = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const done = useRef(false);
@@ -32,7 +34,7 @@ export const HoldToCommit = ({ label, accessibilityLabel, accessibilityHint, onC
   );
 
   const complete = () => {
-    if (done.current) return;
+    if (done.current || disabled) return;
     done.current = true;
     success();
     onCommit();
@@ -44,7 +46,7 @@ export const HoldToCommit = ({ label, accessibilityLabel, accessibilityHint, onC
   };
 
   const handlePressIn = () => {
-    if (done.current) return;
+    if (done.current || disabled) return;
     progress.value = withTiming(1, { duration: HOLD_MS });
     timer.current = setTimeout(complete, HOLD_MS);
   };
@@ -66,6 +68,7 @@ export const HoldToCommit = ({ label, accessibilityLabel, accessibilityHint, onC
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityActions={[{ name: "activate" }]}
@@ -76,7 +79,7 @@ export const HoldToCommit = ({ label, accessibilityLabel, accessibilityHint, onC
     >
       <Animated.View style={[styles.fill, fillStyle]} />
       <View style={styles.content}>
-        <Fingerprint size={22} color={color.onPrimaryFixed} />
+        <Fingerprint size={20} color={color.onSurface} />
         <Text style={styles.label}>{label}</Text>
       </View>
     </Pressable>
@@ -86,14 +89,22 @@ export const HoldToCommit = ({ label, accessibilityLabel, accessibilityHint, onC
 const styles = StyleSheet.create({
   pill: {
     width: "100%",
-    height: 56,
+    height: 64,
     borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: color.surfaceVariant,
     overflow: "hidden",
-    backgroundColor: color.primaryFixed,
+    backgroundColor: color.surfaceContainerHigh,
     alignItems: "center",
     justifyContent: "center",
   },
-  fill: { position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: color.primaryFixedDim },
+  fill: { position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: color.primaryFixed },
   content: { flexDirection: "row", alignItems: "center", gap: 8 },
-  label: { fontFamily: font.label, fontSize: 15, lineHeight: 20, color: color.onPrimaryFixed },
+  label: {
+    fontFamily: font.label,
+    fontSize: type.labelLg.size,
+    lineHeight: type.labelLg.line,
+    letterSpacing: type.labelLg.size * type.labelLg.tracking,
+    color: color.onSurface,
+  },
 });

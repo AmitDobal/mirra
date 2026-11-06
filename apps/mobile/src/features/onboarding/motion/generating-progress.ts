@@ -1,18 +1,16 @@
 /**
- * S11b generating progress (AMI-190). Pure: no RN imports.
+ * S11c generating progress (AMI-190, AMI-197). Pure: no RN imports.
  *
  * Real job state picks the step (profile save → job queued → job running → plan ready);
  * time inside a step only eases the bar toward that step's ceiling, never past it, so the
- * bar cannot claim "done" before the plan is. The video loop is ambient and drives nothing.
+ * bar cannot claim "done" before the plan is. The status line follows the same phase.
+ * The `volt-think` loop is ambient and drives nothing.
  */
-import type { EquipmentId } from "../types";
 
 export type GenPhase = "saving" | "queued" | "running" | "ready";
 
 export const GEN_STEPS = 4;
 
-/** Status line rotation (existing S11 cadence). */
-export const STATUS_ROTATE_MS = 1500;
 /** Minimum time on screen so the moment reads (unchanged from S11). */
 export const GEN_MIN_MS = 2600;
 /** Bar fills to 100 % before the week-reveal replace (smooth hand-off). */
@@ -54,29 +52,10 @@ export const keepMonotonic = (prev: GenProgress, next: GenProgress): GenProgress
   percent: Math.max(prev.percent, next.percent),
 });
 
-/** Status line for the elapsed time (cycles through the goal's lines). */
-export const statusIndex = (elapsedMs: number, count: number): number =>
-  count <= 0 ? 0 : Math.floor(Math.max(0, elapsedMs) / STATUS_ROTATE_MS) % count;
+/** Status line for the job phase: save, queued, running; ready keeps the running line. */
+export const statusForPhase = (phase: GenPhase): 0 | 1 | 2 =>
+  phase === "saving" ? 0 : phase === "queued" ? 1 : 2;
 
 /** Wait before replacing with week-reveal: the S11 minimum, and always room for the 100 % fill. */
 export const handoffDelay = (elapsedMs: number): number =>
   Math.max(HANDOFF_MS, GEN_MIN_MS - Math.max(0, elapsedMs));
-
-/** S11b equipment chip: first two picks in label order, then "+n"; none → fallback. */
-export const equipmentChipLabel = (
-  picked: readonly EquipmentId[],
-  options: readonly { readonly id: EquipmentId; readonly label: string }[],
-  copy: { readonly joiner: string; readonly more: (n: number) => string; readonly fallback: string },
-): string => {
-  const labels = options.filter((o) => picked.includes(o.id)).map((o) => o.label);
-  if (labels.length === 0) return copy.fallback;
-  const head = labels.slice(0, 2).join(copy.joiner);
-  return labels.length > 2 ? `${head} ${copy.more(labels.length - 2)}` : head;
-};
-
-/** S11b day chips from the schedule answer (Mon-first booleans). */
-export const dayChips = (
-  trainingDays: readonly boolean[],
-  letters: readonly string[],
-): { readonly letter: string; readonly lift: boolean }[] =>
-  letters.map((letter, i) => ({ letter, lift: trainingDays[i] === true }));

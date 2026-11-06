@@ -61,8 +61,8 @@ process.on("SIGTERM", () => void teardown().then(() => process.exit(143)));
 const results = [];
 try {
   // 1. Ports + local stack
-  const apiPort = await freePort(8899);
-  const metroPort = await freePort(8199);
+  const apiPort = await freePort(Number(process.env.E2E_API_PORT) || 8899);
+  const metroPort = await freePort(Number(process.env.E2E_METRO_PORT) || 8199);
   const inspectorPort = await freePort(0);
   const apiUrl = `http://127.0.0.1:${apiPort}`;
   log(`run ${runId} → ${path.relative(ROOT, outDir)} (api :${apiPort}, metro :${metroPort}, driver ${driverKind})`);

@@ -1,15 +1,13 @@
 import { router, type Href } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { generatingStatusLines } from "@/content/onboarding-flow";
-import { onboardingMotionCopy } from "@/content/onboarding-motion";
+import { generatingStatus } from "@/content/onboarding-v3/brand";
 import { useOnboardingStore } from "@/features/onboarding";
+import { ClipFeather } from "@/features/onboarding/components/ClipFeather";
 import { GeneratingStatus } from "@/features/onboarding/components/GeneratingStatus";
-import { GeneratingWeek } from "@/features/onboarding/components/GeneratingWeek";
 import { handoffDelay } from "@/features/onboarding/motion/generating-progress";
-import { GENERATING_CHROME, GENERATING_SLOT, fitSlot } from "@/features/onboarding/motion/slot-fit";
 import { useGeneratingProgress } from "@/features/onboarding/motion/use-generating-progress";
 import {
   loadFunnelSnapshot,
@@ -20,14 +18,18 @@ import {
   runOnboardingGenerate,
 } from "@/features/onboarding/services/run-generate";
 import type { OnboardingWeekPlan } from "@/features/onboarding/types";
+import { useVoltScene } from "@/features/volt";
 import type { CurrentPlan } from "@/lib/api";
 import { logger } from "@/lib/logger";
 import { MOTION_CLIPS } from "@/motion/clips.generated";
 import { usePlanStore } from "@/stores/plan-store";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { color, space } from "@/theme/tokens";
 import { MotionClip, useReducedMotion } from "@/ui/motion";
 
-const clip = MOTION_CLIPS["generating-blueprint"];
+const clip = MOTION_CLIPS["volt-think"];
+/** Stitch s11c: 300 pt slot, 120 pt below the status bar. */
+const SLOT = 300;
+const SLOT_TOP = 120;
 
 const toCurrentPlan = (plan: OnboardingWeekPlan): CurrentPlan => ({
   id: plan.id,
@@ -45,26 +47,23 @@ const toCurrentPlan = (plan: OnboardingWeekPlan): CurrentPlan => ({
   })),
 });
 
-/** S11b — PUT onboarding → generate plan → week-reveal, over the `generating-blueprint` loop. */
+/**
+ * S11c — PUT onboarding → generate plan → week-reveal over the `volt-think` loop (Volt is in
+ * the clip, host hidden). Status line + pill follow the real job (AMI-190); AMI-177 guard kept.
+ */
 const GeneratingScreen = () => {
-  const c = onboardingMotionCopy.generating;
+  useVoltScene({ slot: "hidden" });
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const goal = useOnboardingStore((s) => s.goal) ?? "build_muscle";
-  const trainingDays = useOnboardingStore((s) => s.trainingDays);
-  const equipment = useOnboardingStore((s) => s.equipment);
-  const sessionMinutes = useOnboardingStore((s) => s.sessionMinutes);
   const setWeekPlan = useOnboardingStore((s) => s.setWeekPlan);
   const setPlan = usePlanStore((s) => s.setPlan);
   const started = useRef(false);
   const [ready, setReady] = useState(false);
-  const lines = generatingStatusLines[goal];
-  const { progress, lineIndex } = useGeneratingProgress(ready, lines.length);
-  const slot = Math.min(
-    width - space.margin * 2,
-    fitSlot(height - insets.top - insets.bottom, GENERATING_CHROME, GENERATING_SLOT),
-  );
+  const lines = generatingStatus[goal];
+  const { progress, lineIndex } = useGeneratingProgress(ready);
+  const slot = Math.min(SLOT, width - space.margin * 2);
 
   useEffect(() => {
     if (started.current) return;
@@ -102,24 +101,12 @@ const GeneratingScreen = () => {
   }, [setPlan, setWeekPlan]);
 
   return (
-    <View
-      style={[
-        styles.root,
-        { paddingTop: insets.top + space.md + 4, paddingBottom: insets.bottom + space.md },
-      ]}
-    >
-      <Text style={styles.kicker}>{c.kicker}</Text>
-      <View style={[styles.slot, { width: slot }]}>
-        <MotionClip
-          source={clip.source}
-          poster={clip.poster}
-          aspect={clip.w / clip.h}
-          bg="surfaceContainerLow"
-          style={styles.clip}
-        />
+    <View style={[styles.root, { paddingTop: insets.top + SLOT_TOP, paddingBottom: insets.bottom }]}>
+      <View style={{ width: slot, height: slot }}>
+        <MotionClip source={clip.source} poster={clip.poster} aspect={clip.w / clip.h} bg="surface" />
+        <ClipFeather width={slot} height={slot} />
       </View>
-      <GeneratingStatus line={lines[lineIndex] ?? lines[0] ?? ""} progress={progress} reducedMotion={reducedMotion} />
-      <GeneratingWeek trainingDays={trainingDays} equipment={equipment} sessionMinutes={sessionMinutes} />
+      <GeneratingStatus line={lines[lineIndex]} progress={progress} reducedMotion={reducedMotion} />
     </View>
   );
 };
@@ -127,23 +114,9 @@ const GeneratingScreen = () => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    alignItems: "center",
     paddingHorizontal: space.margin,
     backgroundColor: color.surface,
-  },
-  kicker: {
-    textAlign: "center",
-    fontFamily: font.labelBold,
-    fontSize: type.labelCaps.size,
-    lineHeight: type.labelCaps.line,
-    letterSpacing: type.labelCaps.tracking * type.labelCaps.size,
-    color: color.onSurfaceVariant,
-  },
-  slot: {
-    marginTop: space.lg,
-    alignSelf: "center",
-  },
-  clip: {
-    borderRadius: radius.md,
   },
 });
 

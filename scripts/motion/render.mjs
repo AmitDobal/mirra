@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Motion pipeline (AMI-185, arch docs/03-engineering/onboarding-v2-motion.md §4).
 //
-//   node scripts/motion/render.mjs [clip-id ...] [--reuse-frames] [--check]
+//   node scripts/motion/render.mjs [clip-id ...] [--reuse-frames] [--check] [--manifest-only]
+//
+// --manifest-only renders nothing: it re-gates the shipped assets (budgets) and rewrites
+// the manifest from clips.config.mjs, and deletes shipped assets of clips no longer listed.
 //
 // For every clip in clips.config.mjs: HyperFrames PNG master -> H.264 MP4 ->
 // WebP poster -> gates -> apps/mobile/assets/motion/<id>.{mp4,poster.webp}.
@@ -42,7 +45,8 @@ const reuse = args.includes("--reuse-frames");
 const only = args.filter((a) => !a.startsWith("--"));
 const unknown = only.filter((id) => !CLIPS.some((c) => c.id === id));
 if (unknown.length) fail(`unknown clip id(s): ${unknown.join(", ")}`);
-const selected = only.length ? CLIPS.filter((c) => only.includes(c.id)) : CLIPS;
+const manifestOnly = args.includes("--manifest-only");
+const selected = manifestOnly ? [] : only.length ? CLIPS.filter((c) => only.includes(c.id)) : CLIPS;
 
 const failures = [];
 function fail(msg) {
@@ -119,6 +123,16 @@ for (const clip of selected) {
   copyFileSync(mp4, join(ASSETS, `${clip.id}.mp4`));
   copyFileSync(poster, join(ASSETS, `${clip.id}.poster.webp`));
   gateById.set(clip.id, { id: clip.id, seamSsim, cornerDelta, crf: clip.crf, posterQuality: p.quality });
+}
+
+// ---- retired clips: drop their shipped assets ------------------------------
+if (manifestOnly) {
+  const keep = new Set(CLIPS.flatMap((c) => [`${c.id}.mp4`, `${c.id}.poster.webp`]));
+  for (const f of readdirSync(ASSETS)) {
+    if (!/\.(mp4|poster\.webp)$/.test(f) || keep.has(f)) continue;
+    rmSync(join(ASSETS, f));
+    console.log(`removed retired asset ${f}`);
+  }
 }
 
 // ---- manifest + total budget ---------------------------------------------

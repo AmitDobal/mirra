@@ -1,8 +1,7 @@
 /**
  * AMI-189 quiz v2 view models (arch onboarding-v2-motion §2–§5). Pure: no RN imports,
- * so `node --test` covers the header, goal clip, target layout, baseline and focus rules.
+ * so `node --test` covers the header, target layout, baseline and focus rules.
  */
-import type { MotionClipId } from "../../motion/clips.generated";
 import type { MuscleId } from "../anatomy/muscle-ids";
 
 import type { AgeBand } from "./flow/flow-ctx";
@@ -13,7 +12,6 @@ import type { ImageryMode } from "./flow/variants";
 import type {
   BaselineLiftId,
   FocusAreaId,
-  GoalId,
   OnboardingAnswers,
   StrengthBaselineRow,
   WeightUnit,
@@ -51,19 +49,6 @@ export const quizHeaderFor = (
     sections: sectionsOf(answers, segment),
   };
 };
-
-// ── S03b goal motion (§2.3, §3) ─────────────────────────────────────────
-
-export const GOAL_CLIP: Record<GoalId, MotionClipId> = {
-  lose_fat: "goal-lose-fat",
-  build_muscle: "goal-build-muscle",
-  recomp: "goal-recomp",
-  performance: "goal-strength",
-  consistent: "goal-consistency",
-};
-
-/** Clip for the selected goal; nothing picked yet shows the store default (build muscle). */
-export const goalClipFor = (goal: GoalId | null): MotionClipId => GOAL_CLIP[goal ?? "build_muscle"];
 
 // ── S06b target variants (§2.3, §2.4) ───────────────────────────────────
 

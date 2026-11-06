@@ -2,6 +2,7 @@ import { getSetCookie } from "@better-auth/expo/client";
 import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
+import type { ReactNode } from "react";
 
 import { onboardingCopy } from "@/content/onboarding";
 import { GoogleGlyph } from "@/features/onboarding/components/AuthGlyphs";
@@ -31,6 +32,8 @@ type Props = {
    */
   readonly onSignedIn: (userId: string, bearer?: string | null) => void | Promise<void>;
   readonly onError?: (message: string) => void;
+  /** Custom look (S14c pill); the sign-in behaviour is unchanged. Default: `Button`. */
+  readonly renderButton?: (p: { label: string; disabled: boolean; onPress: () => void }) => ReactNode;
 };
 
 const isMissingWebBrowserError = (message: string): boolean =>
@@ -85,6 +88,7 @@ export const GoogleSignInButton = ({
   onPendingChange,
   onSignedIn,
   onError,
+  renderButton,
 }: Props) => {
 
   const handlePress = () => {
@@ -176,9 +180,11 @@ export const GoogleSignInButton = ({
     })();
   };
 
+  const shown = pending ? onboardingCopy.auth.googleConnecting : label;
+  if (renderButton) return <>{renderButton({ label: shown, disabled: pending, onPress: handlePress })}</>;
   return (
     <Button
-      label={pending ? onboardingCopy.auth.googleConnecting : label}
+      label={shown}
       variant="surfaceLow"
       size="tall"
       icon={<GoogleGlyph />}

@@ -37,7 +37,7 @@ visible text / accessibility labels; no testIDs were needed.
 
 Orchestrator (`e2e/scripts/e2e.mjs`) per run:
 
-1. Picks free ports (prefers API 8899, Metro 8199).
+1. Picks free ports (prefers API 8899, Metro 8199; override with `E2E_API_PORT` / `E2E_METRO_PORT`).
 2. `wrangler d1 migrations apply --local --persist-to e2e/.state/<runId>` (fresh DB every run),
    then `wrangler dev` with `AI_PROVIDER=heuristic` (offline, deterministic, no OpenAI key).
 3. Metro: `expo start --go` with `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_MIRRA_USER_ID=<runId>`,

@@ -1,8 +1,9 @@
-import { Linking, Text } from "react-native";
+import { Linking, StyleSheet, Text } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
+import { brandChrome } from "@/content/onboarding-v3/brand";
 import { errorMessage, logger } from "@/lib/logger";
-import { sx } from "@/theme/sx";
+import { color, font, space, type } from "@/theme/tokens";
 
 const handleOpenUrl = (url: string) => {
   void (async () => {
@@ -14,32 +15,34 @@ const handleOpenUrl = (url: string) => {
   })();
 };
 
-/** S14 footer — "By continuing…" with tappable Privacy / Terms. */
+/** S14c footer: "By continuing you agree to Terms and Privacy." (both tappable). */
 export const AuthLegalLine = () => {
-  const c = onboardingCopy.auth;
-  const linkStyle = sx("font-body text-body-sm text-on-surface-variant underline");
+  const c = brandChrome.auth;
+  const urls = onboardingCopy.auth;
 
   return (
-    <Text
-      style={sx("mx-space-md mb-space-sm text-center font-body text-body-sm text-on-surface-variant/60")}
-    >
+    <Text style={styles.line}>
       {c.legalLead}
-      <Text
-        accessibilityRole="link"
-        style={linkStyle}
-        onPress={() => handleOpenUrl(c.privacyUrl)}
-      >
-        {c.privacyLink}
+      <Text accessibilityRole="link" style={styles.link} onPress={() => handleOpenUrl(urls.termsUrl)}>
+        {c.terms}
       </Text>
       {c.legalMid}
-      <Text
-        accessibilityRole="link"
-        style={linkStyle}
-        onPress={() => handleOpenUrl(c.termsUrl)}
-      >
-        {c.termsLink}
+      <Text accessibilityRole="link" style={styles.link} onPress={() => handleOpenUrl(urls.privacyUrl)}>
+        {c.privacy}
       </Text>
       .
     </Text>
   );
 };
+
+const styles = StyleSheet.create({
+  line: {
+    marginTop: space.xs,
+    textAlign: "center",
+    fontFamily: font.body,
+    fontSize: type.bodySm.size,
+    lineHeight: type.bodySm.line,
+    color: color.outline,
+  },
+  link: { color: color.outline },
+});

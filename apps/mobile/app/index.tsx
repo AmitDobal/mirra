@@ -18,12 +18,13 @@ import { logger } from "@/lib/logger";
  * - session, not onboarded → resume quiz / reveal (never the auth screen)
  * - no session → welcome (the sting already played here), or week-reveal when a guest plan exists
  *
- * S01b sting (AMI-190) plays while the decision resolves. Routing waits for both, but the
- * sting holds at most `STING_TIMEOUT_MS` and never under reduced motion.
+ * S01c `volt-splash` sting (AMI-197) plays while the decision resolves. A first run waits
+ * for the sting (≤ `STING_TIMEOUT_MS`); returning users route as soon as the decision is
+ * ready (the sting never holds them); reduced motion never waits.
  */
 const Index = () => {
   const [dest, setDest] = useState<ColdStartDest | null>(null);
-  const { gate, onEnd, startedAt } = useStingGate();
+  const { gate, onEnd, onStart, startedAt } = useStingGate();
   const href = bootRoute(dest, gate);
 
   useEffect(() => {
@@ -48,7 +49,7 @@ const Index = () => {
   }, [href, startedAt, gate.stingEnded, gate.reducedMotion]);
 
   if (href) return <Redirect href={href as Href} />;
-  return <SplashSting onEnd={onEnd} />;
+  return <SplashSting onEnd={onEnd} onStart={onStart} />;
 };
 
 export default Index;

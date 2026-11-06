@@ -1,15 +1,19 @@
 import { router } from "expo-router";
-import { ChevronLeft, Mail, Zap } from "lucide-react-native";
+import { ChevronLeft } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
+import { brandChrome, brandCopy } from "@/content/onboarding-v3/brand";
+import { youCopy } from "@/content/onboarding-v3/you";
 import { OnboardingShell, useOnboardingStore } from "@/features/onboarding";
-import { AppleGlyph } from "@/features/onboarding/components/AuthGlyphs";
-import { AuthLoadingOverlay } from "@/features/onboarding/components/AuthLoadingOverlay";
 import { AuthLegalLine } from "@/features/onboarding/components/AuthLegalLine";
+import { AuthLoadingOverlay } from "@/features/onboarding/components/AuthLoadingOverlay";
 import { AuthPlanCard } from "@/features/onboarding/components/AuthPlanCard";
+import { AuthProviderButton } from "@/features/onboarding/components/AuthProviderButton";
+import { AuthVoltRow } from "@/features/onboarding/components/AuthVoltRow";
 import { finishAfterAuth } from "@/features/onboarding/services/post-auth-flow";
+import { useVoltScene } from "@/features/volt";
 import {
   getBearerToken,
   hasSession,
@@ -22,18 +26,19 @@ import { devTesterAllowed } from "@/lib/auth/dev-tester";
 import { isGoogleAuthHandoff } from "@/lib/auth/funnel-nav";
 import { logger } from "@/lib/logger";
 import { getPurchases } from "@/lib/purchases";
-import { Button } from "@/ui";
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
+import { color, font, radius, space, type } from "@/theme/tokens";
 
 const devAuthAllowed = devTesterAllowed();
 
-/** S14 — Google save-plan. Routing after sign-in comes from /v1/me (`finishAfterAuth`). */
+/** S14c — Volt asks "Save your plan?"; Google save-plan. Routing after sign-in comes from /v1/me. */
 const AuthScreen = () => {
+  // The screen draws its own quiz-spot Volt (S14c row); the shared host stays hidden.
+  useVoltScene({ slot: "hidden" });
   const c = onboardingCopy.auth;
+  const chrome = brandChrome.auth;
+  const [appleLabel, googleLabel] = brandCopy.auth.buttons;
   const goal = useOnboardingStore((s) => s.goal);
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
-  const kcalTarget = useOnboardingStore((s) => s.weekPlan?.summary?.kcalTarget);
   /** Google flow in flight: authorize URL → browser return → session → post-auth start. */
   const [googlePending, setGooglePending] = useState(false);
   const autoRan = useRef(false);
@@ -42,11 +47,9 @@ const AuthScreen = () => {
   const postAuthIntent = peekPostAuthIntent();
   const paywallIntent = postAuthIntent === "paywall" || postAuthIntent === "restore";
 
-  const goalLabel = onboardingCopy.goal.options.find((o) => o.id === goal)?.label;
-  const planTitle = goalLabel
-    ? `${c.planFallbackName} · ${goalLabel}`
-    : c.planFallbackName;
-  const sessionsPerWeek = trainingDays.filter(Boolean).length;
+  const days = trainingDays.filter(Boolean).length;
+  const goalLabel = goal ? youCopy.goal.options[goal] : chrome.planFallback;
+  const planTitle = days > 0 ? `${goalLabel} · ${chrome.planDays(days)}` : goalLabel;
 
   const handleBack = () => {
     if (googlePending) return;
@@ -73,13 +76,7 @@ const AuthScreen = () => {
     })();
   };
 
-  /** Never skip signup via Not now — Google (or existing Google session) only. */
-  const handleNotNow = () => {
-    if (googlePending) return;
-    Alert.alert(c.authRequiredTitle, c.authRequiredBody);
-  };
-
-  const handleComingSoon = () => {
+  const handleApple = () => {
     if (googlePending) return;
     Alert.alert(c.comingSoonTitle, c.comingSoonBody);
   };
@@ -102,102 +99,73 @@ const AuthScreen = () => {
   return (
     <OnboardingShell
       header={
-        <View style={sx("flex-row items-center justify-between pb-space-md")}>
+        <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={c.backLabel}
+            accessibilityLabel={chrome.back}
             onPress={handleBack}
             disabled={googlePending}
-            style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container")}
+            style={styles.back}
           >
-            <ChevronLeft color={color.onSurface} size={20} />
+            <ChevronLeft color={color.onSurface} size={20} strokeWidth={2.5} />
           </Pressable>
-          <Text style={sx("font-headline-semi text-headline-sm uppercase tracking-widest text-on-surface")}>
-            {c.wordmark}
-          </Text>
-          <View style={sx("h-10 w-10")} />
         </View>
       }
-      footer={<AuthLegalLine />}
-    >
-      <View style={sx("items-start gap-space-sm")}>
-        <View
-          style={sx("flex-row items-center gap-space-xs rounded-full bg-primary-fixed px-space-md py-space-xs")}
-        >
-          <Zap color={color.onPrimaryFixed} fill={color.onPrimaryFixed} size={13} />
-          <Text style={sx("font-label-bold text-label-caps uppercase text-on-primary-fixed")}>
-            {c.badge}
-          </Text>
+      footer={
+        <View style={styles.footer}>
+          <AuthProviderButton provider="apple" label={appleLabel} disabled={googlePending} onPress={handleApple} />
+          <GoogleSignInButton
+            label={googleLabel}
+            pending={googlePending}
+            onPendingChange={setGooglePending}
+            onSignedIn={handleGoogleSignedIn}
+            onError={handleGoogleError}
+            renderButton={(p) => <AuthProviderButton provider="google" {...p} />}
+          />
+          <AuthLegalLine />
         </View>
-        <Text style={sx("font-headline text-headline-lg text-primary")}>{c.title}</Text>
-        <Text style={sx("max-w-[320px] font-body text-body-md text-on-surface-variant")}>
-          {c.subtitle}
-        </Text>
+      }
+    >
+      <AuthVoltRow text={brandCopy.auth.bubble} />
+      <View style={styles.card}>
+        <AuthPlanCard title={planTitle} />
       </View>
-
-      <View style={sx("mt-space-lg")}>
-        <AuthPlanCard
-          title={planTitle}
-          sessionsPerWeek={sessionsPerWeek}
-          kcalTarget={kcalTarget}
-        />
-      </View>
-
-      <View style={sx("mt-space-lg gap-space-md")}>
-        <Button
-          label={c.apple}
-          variant="apple"
-          size="tall"
-          icon={<AppleGlyph />}
-          disabled={googlePending}
-          onPress={handleComingSoon}
-        />
-        <GoogleSignInButton
-          label={c.google}
-          pending={googlePending}
-          onPendingChange={setGooglePending}
-          onSignedIn={handleGoogleSignedIn}
-          onError={handleGoogleError}
-        />
-        <Button
-          label={c.email}
-          variant="surface"
-          size="tall"
-          icon={<Mail color={color.onSurfaceVariant} size={20} />}
-          disabled={googlePending}
-          onPress={handleComingSoon}
-        />
-      </View>
-
-      <View style={sx("mt-space-sm items-center")}>
+      {devAuthAllowed ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={c.notNow}
-          onPress={handleNotNow}
+          accessibilityLabel={c.devTester}
+          onPress={handleDevTester}
           disabled={googlePending}
           hitSlop={8}
-          style={sx("px-space-md py-space-sm")}
+          style={styles.dev}
         >
-          <Text style={sx("font-body text-body-md text-on-surface-variant")}>{c.notNow}</Text>
+          <Text style={styles.devText}>{paywallIntent ? c.devTesterPaywall : c.devTester}</Text>
         </Pressable>
-        {devAuthAllowed ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={c.devTester}
-            onPress={handleDevTester}
-            disabled={googlePending}
-            hitSlop={8}
-            style={sx("px-space-md py-space-xs")}
-          >
-            <Text style={sx("font-label text-label-md text-primary-container")}>
-              {paywallIntent ? c.devTesterPaywall : c.devTester}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
+      ) : null}
       <AuthLoadingOverlay visible={googlePending} />
     </OnboardingShell>
   );
 };
+
+const styles = StyleSheet.create({
+  header: { height: 48, justifyContent: "center" },
+  back: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: color.surfaceContainerHigh,
+  },
+  card: { marginTop: space.lg + 4 },
+  dev: { marginTop: space.md, alignSelf: "center", paddingHorizontal: space.md, paddingVertical: space.xs },
+  devText: {
+    fontFamily: font.label,
+    fontSize: type.labelMd.size,
+    lineHeight: type.labelMd.line,
+    color: color.primaryContainer,
+  },
+  footer: { gap: space.md - 4, paddingBottom: space.xs },
+});
 
 export default AuthScreen;

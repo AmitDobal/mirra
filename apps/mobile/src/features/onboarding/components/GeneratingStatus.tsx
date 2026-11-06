@@ -8,12 +8,13 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { onboardingMotionCopy } from "@/content/onboarding-motion";
+import { brandChrome, brandCopy } from "@/content/onboarding-v3/brand";
 import { color, font, radius, space, type } from "@/theme/tokens";
 
-import { GEN_STEPS, type GenProgress } from "../motion/generating-progress";
+import type { GenProgress } from "../motion/generating-progress";
 
 type GeneratingStatusProps = {
+  /** Goal-specific status for the current job phase (≤6 words). */
   readonly line: string;
   readonly progress: GenProgress;
   readonly reducedMotion: boolean;
@@ -21,10 +22,11 @@ type GeneratingStatusProps = {
 
 const LINE_IN_MS = 320;
 const BAR_MS = 400;
+/** Stitch s11c: 200 pt × 6 pt pill track. */
+const TRACK_W = 200;
 
-/** S11b: headline, live status line (goal copy), STEP n OF 4 + percent bar. */
+/** S11c: "Building your week", the live lime status line, and the progress pill. */
 export const GeneratingStatus = ({ line, progress, reducedMotion }: GeneratingStatusProps) => {
-  const c = onboardingMotionCopy.generating;
   const fill = useSharedValue(progress.percent);
   const lineOpacity = useSharedValue(1);
 
@@ -48,23 +50,17 @@ export const GeneratingStatus = ({ line, progress, reducedMotion }: GeneratingSt
   const lineStyle = useAnimatedStyle(() => ({ opacity: lineOpacity.value }));
 
   return (
-    <View>
+    <View style={styles.root}>
       <Text style={styles.title} accessibilityRole="header">
-        {c.title}
+        {brandCopy.generating.bubble}
       </Text>
-      <View style={styles.statusRow} accessibilityLiveRegion="polite">
-        <View style={styles.dot} />
-        <Animated.Text style={[styles.statusText, lineStyle]} numberOfLines={1}>
-          {line}
-        </Animated.Text>
-      </View>
-      <View style={styles.progressHead}>
-        <Text style={styles.step}>{c.step(progress.step, GEN_STEPS)}</Text>
-        <Text style={styles.percent}>{c.percent(progress.percent)}</Text>
-      </View>
+      <Animated.Text style={[styles.status, lineStyle]} numberOfLines={1} accessibilityLiveRegion="polite">
+        {line}
+      </Animated.Text>
       <View
         style={styles.track}
         accessibilityRole="progressbar"
+        accessibilityLabel={brandChrome.generating.progressLabel}
         accessibilityValue={{ min: 0, max: 100, now: progress.percent }}
       >
         <Animated.View style={[styles.fill, fillStyle]} />
@@ -74,55 +70,27 @@ export const GeneratingStatus = ({ line, progress, reducedMotion }: GeneratingSt
 };
 
 const styles = StyleSheet.create({
+  root: { alignItems: "center" },
   title: {
-    marginTop: space.lg + 4,
+    marginTop: 32,
     textAlign: "center",
-    fontFamily: font.headline,
-    fontSize: type.headlineLg.size,
-    lineHeight: type.headlineLg.line,
+    fontFamily: font.headlineSemi,
+    fontSize: type.headlineMd.size,
+    lineHeight: type.headlineMd.line,
+    letterSpacing: type.headlineMd.tracking * type.headlineMd.size,
     color: color.onSurface,
   },
-  statusRow: {
+  status: {
     marginTop: space.sm,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.sm,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: radius.full,
-    backgroundColor: color.primaryContainer,
-  },
-  statusText: {
-    fontFamily: font.body,
+    textAlign: "center",
+    fontFamily: font.bodyMedium,
     fontSize: type.bodyMd.size,
     lineHeight: type.bodyMd.line,
-    color: color.onSurfaceVariant,
-  },
-  progressHead: {
-    marginTop: space.lg + 4,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  step: {
-    fontFamily: font.labelBold,
-    fontSize: type.labelCaps.size,
-    lineHeight: type.labelCaps.line,
-    letterSpacing: 0.05 * type.labelCaps.size,
-    color: color.onSurfaceVariant,
-  },
-  percent: {
-    fontFamily: font.label,
-    fontSize: type.labelMd.size,
-    lineHeight: type.labelMd.line,
-    letterSpacing: type.labelMd.tracking * type.labelMd.size,
-    color: color.onSurface,
+    color: color.primaryFixed,
   },
   track: {
-    marginTop: space.sm,
+    marginTop: space.lg + 4,
+    width: TRACK_W,
     height: 6,
     borderRadius: radius.full,
     overflow: "hidden",
@@ -131,6 +99,6 @@ const styles = StyleSheet.create({
   fill: {
     height: "100%",
     borderRadius: radius.full,
-    backgroundColor: color.primaryContainer,
+    backgroundColor: color.primaryFixed,
   },
 });

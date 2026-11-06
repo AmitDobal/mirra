@@ -19,6 +19,7 @@
     "test:revise-caps": "tsx scripts/assert-revise-caps.ts",
     "test:revise-drafts": "tsx scripts/assert-revise-drafts.ts",
     "test:exercise-resolve": "tsx scripts/assert-exercise-resolve.ts",
+    "test:exercise-library": "tsx scripts/assert-exercise-library.ts",
     "test:workout-revise": "tsx scripts/assert-workout-revise.ts",
     "test:strength": "tsx scripts/assert-strength.ts",
     "test:workout-edit": "tsx scripts/assert-workout-edit.ts",

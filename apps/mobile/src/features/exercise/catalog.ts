@@ -7,11 +7,18 @@ import {
   s36ExerciseAnatomyV2,
 } from "../../../assets/stitch";
 import raw from "@/content/exercise-catalog.json";
-import type { EquipmentId } from "@/features/onboarding/types";
 import type { PlanExercise } from "@/lib/api";
 
 export type CatalogPattern = "push" | "pull" | "legs" | "core";
-export type CatalogEquipment = "Barbell" | "Dumbbells" | "Cables" | "Machine" | "Bodyweight";
+export type CatalogEquipment =
+  | "Barbell"
+  | "Dumbbells"
+  | "Cables"
+  | "Machine"
+  | "Bodyweight"
+  | "Kettlebell"
+  | "Bands"
+  | "Medicine ball";
 
 type ThumbKey =
   | "hero"
@@ -86,21 +93,6 @@ export const heroSource = (e: CatalogEntry): ImageSourcePropType =>
       ? s26ExerciseDetail.hero
       : THUMBS[e.thumb];
 
-export const PATTERN_LABEL: Record<CatalogPattern, string> = {
-  push: "Push",
-  pull: "Pull",
-  legs: "Legs",
-  core: "Core",
-};
-
-export const EQUIPMENT_FILTERS: readonly CatalogEquipment[] = [
-  "Barbell",
-  "Dumbbells",
-  "Cables",
-  "Machine",
-  "Bodyweight",
-];
-
 const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -124,7 +116,7 @@ export const findCatalogByName = (name: string): CatalogEntry | undefined => {
   );
 };
 
-const GENERIC_STEPS: readonly CatalogStep[] = [
+export const GENERIC_STEPS: readonly CatalogStep[] = [
   { title: "Set Up", body: "Pick a load you can control and set your stance or seat before the first rep." },
   { title: "Brace", body: "Take a breath, brace your core, and keep your spine neutral." },
   { title: "Move With Control", body: "Lower for 2–3 seconds, pause briefly, then drive back up smoothly." },
@@ -161,66 +153,3 @@ export const entryForPlanExercise = (ex: PlanExercise): CatalogEntry => {
     steps: GENERIC_STEPS,
   };
 };
-
-type FilterArgs = {
-  readonly pattern?: CatalogPattern | null;
-  readonly equipment?: CatalogEquipment | null;
-  readonly query?: string;
-};
-
-export const filterCatalog = ({ pattern, equipment, query }: FilterArgs): CatalogEntry[] => {
-  const q = normalize(query ?? "");
-  return EXERCISE_CATALOG.filter((e) => {
-    if (pattern && e.pattern !== pattern) return false;
-    if (equipment && e.equipment !== equipment) return false;
-    if (!q) return true;
-    return [e.name, e.muscle, e.equipment, PATTERN_LABEL[e.pattern]].some((f) =>
-      normalize(f).includes(q),
-    );
-  });
-};
-
-/** Onboarding equipment ids → catalog equipment the user can train with. */
-export const availableEquipment = (ids: readonly EquipmentId[]): Set<CatalogEquipment> => {
-  const out = new Set<CatalogEquipment>(["Bodyweight"]);
-  if (ids.includes("full_gym")) EQUIPMENT_FILTERS.forEach((e) => out.add(e));
-  if (ids.includes("dumbbells")) out.add("Dumbbells");
-  if (ids.includes("barbell")) out.add("Barbell");
-  if (ids.includes("machines")) out.add("Machine");
-  if (ids.includes("cables")) out.add("Cables");
-  return out;
-};
-
-type AltArgs = {
-  readonly target: CatalogEntry;
-  readonly available: ReadonlySet<CatalogEquipment>;
-  /** Names already in today's session (never suggested). */
-  readonly exclude: readonly string[];
-  readonly query?: string;
-  readonly limit?: number;
-};
-
-/** Equipment-aware swaps: same movement pattern, same muscle first, owned gear first. */
-export const suggestAlternatives = ({
-  target,
-  available,
-  exclude,
-  query,
-  limit = 3,
-}: AltArgs): CatalogEntry[] => {
-  const taken = new Set(exclude.map(normalize));
-  const score = (e: CatalogEntry) =>
-    (e.muscle === target.muscle ? 3 : 0) +
-    (available.has(e.equipment) ? 2 : 0) +
-    (e.kind === target.kind ? 1 : 0) +
-    (e.equipment !== target.equipment ? 0.5 : 0);
-  const pool = query?.trim()
-    ? filterCatalog({ query })
-    : EXERCISE_CATALOG.filter((e) => e.pattern === target.pattern);
-  return pool
-    .filter((e) => e.id !== target.id && !taken.has(normalize(e.name)))
-    .sort((a, b) => score(b) - score(a))
-    .slice(0, limit);
-};
-
-export const prescription = (e: CatalogEntry) => `${e.sets} × ${e.reps}`;

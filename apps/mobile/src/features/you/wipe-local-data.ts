@@ -1,5 +1,6 @@
 import { getLocalUserId, LOCAL_USER_ID, wipeUserRows } from "@/db";
 import { clearVoiceCuePrefs } from "@/features/coach/voice-cue-prefs";
+import { clearRecentSearches } from "@/features/exercise/use-recent-searches";
 import { useCoachStore, usePlanChatStore } from "@/features/coach";
 import { useChefStore } from "@/features/fuel/chef-store";
 import { useFuelStore } from "@/features/fuel";
@@ -76,6 +77,7 @@ export const wipeLocalUserData = async (): Promise<void> => {
     useMeStore.getState().clear(),
     useCreditsStore.getState().clear(),
     clearVoiceCuePrefs(),
+    clearRecentSearches(),
   ]);
   resetStores();
   clearQuizWalked();

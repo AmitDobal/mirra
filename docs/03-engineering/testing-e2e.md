@@ -30,6 +30,7 @@ Smoke tests must not take over the developer's screen.
 |---|---|---|
 | `onboarding-fresh` | `e2e/maestro/onboarding-fresh.yaml` | splash → welcome → v3 quiz (lose fat / female / 29: 20 questions, give-backs R0–R5, Back skips a give-back, cycle info button) → generating → week reveal → **timeline**. Header selector: progressbar label `Question n of N, Section` (no visible counter). |
 | `smoke-core` | `e2e/maestro/smoke-core.yaml` | Dev Tester sign-in → Today → exercise detail → start workout → log a set → complete (RPE) → You → Goal → plan chat message → **proposal card** |
+| `exercise-hub` | `e2e/maestro/exercise-hub.yaml` | AMI-200 hub v2 on the seeded user: search "row" → **Back** chip → **Legs** chip + scroll to a cursor page-2 lift → detail → **Add to session** → For today card → **Swap** sheet results |
 
 Flows are Maestro YAML. Android runs them with the real Maestro CLI. iOS runs the **same files**
 with `e2e/runner/` (a small interpreter for the Maestro subset we use, driving idb). Selectors are
@@ -47,12 +48,12 @@ Orchestrator (`e2e/scripts/e2e.mjs`) per run:
 5. For each flow: fresh Expo Go state, start video, open `exp://127.0.0.1:<metro>`, run flow.
    `onboarding-fresh` runs first (un-onboarded user); then `e2e/scripts/seed.mjs` seeds the same
    user (onboarding with all 7 train days, dev entitlement, alerts soft-ask dismissed, plan) for
-   `smoke-core`.
+   `smoke-core` and `exercise-hub`.
 6. Teardown: stop Metro/wrangler, stop video, kill idb companion, remove `adb reverse`, shut down
    the simulator / kill the emulator **only if this run booted it** (`--keep` leaves it up).
 
 Options: `node e2e/scripts/e2e.mjs --platform ios|android [--driver maestro|native]
-[--flows onboarding-fresh,smoke-core] [--sim mirra-e2e] [--avd Medium_Phone_API_36] [--keep]`.
+[--flows onboarding-fresh,smoke-core,exercise-hub] [--sim mirra-e2e] [--avd Medium_Phone_API_36] [--keep]`.
 
 ## One-time setup (macOS)
 
@@ -67,7 +68,7 @@ Options: `node e2e/scripts/e2e.mjs --platform ios|android [--driver maestro|nati
 | JDK 17 or 21 (GA) | For Maestro. The script pins `JAVA_HOME` via `/usr/libexec/java_home -v 21` (`E2E_JAVA_HOME` to override) |
 | Expo Go | Auto: iOS uses `~/.expo/ios-simulator-app-cache/Expo-Go-<sdk>.*.app` or downloads it from `api.expo.dev`; Android installs the matching APK if missing |
 
-Env overrides: `E2E_IOS_SIM`, `E2E_AVD`, `E2E_EXPO_GO_APP`, `E2E_EXPO_GO_APK`, `E2E_IDB_BIN`,
+Env overrides: `E2E_API_PORT` / `E2E_METRO_PORT` (preferred ports, default 8899 / 8199), `E2E_IOS_SIM`, `E2E_AVD`, `E2E_EXPO_GO_APP`, `E2E_EXPO_GO_APK`, `E2E_IDB_BIN`,
 `E2E_MAESTRO_BIN`, `E2E_JAVA_HOME`, `E2E_LOOKUP_TIMEOUT_MS` (default 10000), `E2E_EMULATOR_READ_ONLY=1`
 (boot a second instance of an AVD that is already in use).
 

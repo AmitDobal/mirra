@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Exercise Hub</title>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed": "#ebdcff",
+            "secondary-fixed-dim": "#d1beef",
+            "tertiary-container": "#ffd9dd",
+            "primary-fixed": "#cbf150",
+            "on-primary": "#293500",
+            "surface-bright": "#393939",
+            "on-surface": "#e5e2e1",
+            "on-primary-fixed": "#161e00",
+            "on-secondary": "#372950",
+            "surface-container-lowest": "#0e0e0e",
+            "surface": "#131313",
+            "surface-variant": "#353534",
+            "secondary-container": "#50426b",
+            "error-container": "#93000a",
+            "on-error-container": "#ffdad6",
+            "on-secondary-container": "#c2b0e0",
+            "primary": "#ffffff",
+            "on-error": "#690005",
+            "primary-container": "#cbf150",
+            "tertiary": "#ffffff",
+            "error": "#ffb4ab",
+            "on-secondary-fixed-variant": "#4e4068",
+            "on-background": "#e5e2e1",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "outline-variant": "#454936",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "tertiary-fixed": "#ffd9dd",
+            "surface-container-low": "#1c1b1b",
+            "surface-container-highest": "#353534",
+            "inverse-on-surface": "#313030",
+            "background": "#131313",
+            "surface-container": "#201f1f",
+            "secondary": "#d1beef",
+            "on-surface-variant": "#c5c9b0",
+            "inverse-surface": "#e5e2e1",
+            "on-secondary-fixed": "#21143a",
+            "surface-dim": "#131313",
+            "surface-tint": "#b0d434",
+            "on-primary-container": "#566c00",
+            "on-tertiary-fixed": "#400013",
+            "on-tertiary-container": "#b53354",
+            "on-tertiary": "#670024",
+            "primary-fixed-dim": "#b0d434",
+            "outline": "#8f937c",
+            "on-primary-fixed-variant": "#3c4d00",
+            "inverse-primary": "#516600",
+            "surface-container-high": "#2a2a2a"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "1.75rem",
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-lg": "1.25rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-caps": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "label-md": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Space Grotesk"],
+            "label-lg": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Hide scrollbars for clean athletic mobile UI */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    body {
+      background-color: #131313;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased select-none selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- iPhone Mobile Screen Wrapper (390 x 844 viewport exact layout) -->
+<main class="relative w-[390px] h-[844px] bg-surface overflow-hidden flex flex-col justify-between">
+<!-- Top iOS Status Bar (44pt native height) -->
+<header class="w-full h-11 px-6 flex justify-between items-center z-40 shrink-0">
+<span class="font-headline-sm text-[15px] font-semibold text-on-surface tracking-tight">9:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px] leading-none" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px] leading-none" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[18px] leading-none" data-icon="battery_full">battery_full</span>
+</div>
+</header>
+<!-- Scrollable Content Canvas -->
+<div class="w-full flex-1 overflow-y-auto no-scrollbar pb-24">
+<!-- Section Header -->
+<section class="px-5 pt-1 pb-4 flex items-center justify-between">
+<div>
+<div class="flex items-center space-x-1.5 mb-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed inline-block"></span>
+<span class="font-label-caps text-label-caps uppercase text-primary-fixed tracking-[0.08em]">EXERCISE</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface leading-tight">Exercises</h1>
+</div>
+<button aria-label="Calendar" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="calendar_today">calendar_today</span>
+</button>
+</section>
+<!-- Search Input -->
+<section class="px-5 mb-4">
+<div class="w-full h-11 bg-surface-container-low border border-surface-container-high rounded-full px-4 flex items-center space-x-2.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="search">search</span>
+<input class="bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:ring-0 focus:outline-none w-full" placeholder="Search 300+ exercises" type="text"/>
+</div>
+</section>
+<!-- Filter Chips -->
+<section class="mb-5 space-y-2.5">
+<!-- Main Filter Row -->
+<div class="flex overflow-x-auto no-scrollbar px-5 space-x-2">
+<button class="shrink-0 h-9 px-4 rounded-full bg-primary-container text-on-primary-fixed font-label-md text-label-md flex items-center justify-center active:scale-95 transition-transform" type="button">
+            All
+          </button>
+<button class="shrink-0 h-9 px-4 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center active:scale-95 transition-transform" type="button">
+            Chest
+          </button>
+<button class="shrink-0 h-9 px-4 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center active:scale-95 transition-transform" type="button">
+            Back
+          </button>
+<button class="shrink-0 h-9 px-4 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center active:scale-95 transition-transform" type="button">
+            Shoulders
+          </button>
+<button class="shrink-0 h-9 px-4 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center active:scale-95 transition-transform" type="button">
+            Arms
+          </button>
+</div>
+<!-- Sub-filters Row -->
+<div class="flex overflow-x-auto no-scrollbar px-5 space-x-2">
+<button class="shrink-0 h-7 px-3 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface-variant font-body-sm text-[11px] font-medium flex items-center justify-center active:scale-95 transition-transform" type="button">
+            Barbell
+          </button>
+<button class="shrink-0 h-7 px-3 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface-variant font-body-sm text-[11px] font-medium flex items-center justify-center active:scale-95 transition-transform" type="button">
+            Dumbbells
+          </button>
+<button class="shrink-0 h-7 px-3 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface-variant font-body-sm text-[11px] font-medium flex items-center justify-center active:scale-95 transition-transform" type="button">
+            Cables
+          </button>
+<button class="shrink-0 h-7 px-3 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface-variant font-body-sm text-[11px] font-medium flex items-center justify-center active:scale-95 transition-transform" type="button">
+            Machines
+          </button>
+</div>
+</section>
+<!-- 'FOR TODAY' Section -->
+<section class="mb-6">
+<div class="px-5 flex items-center justify-between mb-3">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-[0.08em]">FOR TODAY</span>
+<span class="font-label-md text-label-md font-semibold text-primary-fixed">Upper Strength</span>
+</div>
+<!-- Carousel (Horizontal Scrolling, 3 Cards) -->
+<div class="flex overflow-x-auto no-scrollbar px-5 space-x-3">
+<!-- Card 1: Bench Press -->
+<article class="relative shrink-0 w-[130px] h-[160px] rounded-[20px] overflow-hidden border border-surface-container-high group active:scale-98 transition-transform">
+<img alt="Bench Press" class="absolute inset-0 w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1WSFldhYU-jYwgEcvDcNcZOsyqZWHgMJQdfYVmK8EO2WhMNK0PktIGiPQP0M6YI_D8uQZKZJSbhHvV8sFjl1hkteOYOEplYEEhp8lRlUF13wtUGZuXQe-Kq0Dob3BzcpMtrluXMf3Gw5lRWDyje3IFOAbN0ofLsKAOGQoA25JjEgQJC_0EYao-fbR7vczuDyabG5kXzQTqcm2cKKu_G-jKdmD9c-URW1w6rQ7nSHobrfbisPNoXtNxWx1wG"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+<div class="absolute inset-x-0 bottom-0 p-3 flex flex-col items-start space-y-1.5">
+<span class="font-headline-sm text-[14px] leading-tight font-bold text-on-surface">Bench Press</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-[10px] font-bold">4 × 8</span>
+</div>
+</article>
+<!-- Card 2: Bent-Over Row -->
+<article class="relative shrink-0 w-[130px] h-[160px] rounded-[20px] overflow-hidden border border-surface-container-high group active:scale-98 transition-transform">
+<img alt="Bent-Over Row" class="absolute inset-0 w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1Xq_mgk_Hi8cInw1QeoF7A270D-8gR1OgB_42w5fHOb1OasqnuqMk10KPjUj-6KJzU_pyqSYr6hb286dELOFJwo_tm-z85it8uGRLFWYnI2VotXVFjSqIddCEDi5QnLxQmbvcNeMCi79FBcVGPoZ4obYvcjt6bgtb6Lzl2lZVldwzSM0URS2J0s4rSheXfKp1Ql-EWYz57P29qtscDOWGt6Zb7gXq-r7lv25C92zMe34N2gXWukljo_T_ys"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+<div class="absolute inset-x-0 bottom-0 p-3 flex flex-col items-start space-y-1.5">
+<span class="font-headline-sm text-[14px] leading-tight font-bold text-on-surface">Bent-Over Row</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-[10px] font-bold">4 × 8</span>
+</div>
+</article>
+<!-- Card 3: Overhead Press -->
+<article class="relative shrink-0 w-[130px] h-[160px] rounded-[20px] overflow-hidden border border-surface-container-high group active:scale-98 transition-transform">
+<img alt="Overhead Press" class="absolute inset-0 w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkLbLZ_dYphzUobHaeRUxuo9KASbdYm3864kDqkQIj4v4TnFhzb20p0yk5bnd3dLnbbOJSGIqKaOwmwDjec96-JNJ4Zq7Z93ETHNq_vQJP3liDfohH9PYNKxaHMVMKzUtenFNZVKEADGc4SZiObPS8tS8nn8YDJ6f69ujT-icl70ANUXZGX4zGE4cyRut-uxqoNsgd6uPNPTS19ZKI3DJ7T7VCTYmR6RHQs-j2UbgCRqhhs8PMIQwMcaDTumBZiXhlJKhzeJZAyU53"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+<div class="absolute inset-x-0 bottom-0 p-3 flex flex-col items-start space-y-1.5">
+<span class="font-headline-sm text-[14px] leading-tight font-bold text-on-surface">Overhead Press</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-[10px] font-bold">3 × 10</span>
+</div>
+</article>
+</div>
+</section>
+<!-- 'ALL EXERCISES' Section -->
+<section class="px-5">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-[0.08em]">ALL EXERCISES</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">312</span>
+</div>
+<div class="space-y-3">
+<!-- Item 1: Barbell Bench Press -->
+<article class="bg-surface-container-low border border-surface-container-high rounded-[20px] p-4 flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<!-- Anatomy Box -->
+<div class="w-11 h-11 bg-surface-container rounded-xl flex items-center justify-center shrink-0 border border-surface-container-high">
+<svg class="opacity-90" fill="none" height="28" viewbox="0 0 24 30" width="22">
+<!-- Head -->
+<circle cx="12" cy="4" fill="#353534" r="3"></circle>
+<!-- Torso & Shoulders -->
+<path d="M7 8H17L18 14H6L7 8Z" fill="#353534"></path>
+<!-- Chest Highlight (Lime) -->
+<rect fill="#cbf150" height="4" rx="1.5" width="8" x="8" y="9"></rect>
+<!-- Abdomen/Waist -->
+<path d="M8 14H16L15 20H9L8 14Z" fill="#353534"></path>
+<!-- Legs -->
+<path d="M9 20L8 28H10.5L11.5 20H9Z" fill="#353534"></path>
+<path d="M15 20L16 28H13.5L12.5 20H15Z" fill="#353534"></path>
+</svg>
+</div>
+<div>
+<h3 class="font-headline-sm text-[15px] font-bold text-on-surface leading-snug">Barbell Bench Press</h3>
+<div class="flex items-center space-x-2 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-secondary text-[11px] font-semibold tracking-wide">Chest</span>
+<span class="text-on-surface-variant text-[11px] font-medium">Barbell</span>
+</div>
+</div>
+</div>
+<button aria-label="Add exercise" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</button>
+</article>
+<!-- Item 2: Romanian Deadlift -->
+<article class="bg-surface-container-low border border-surface-container-high rounded-[20px] p-4 flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<!-- Anatomy Box -->
+<div class="w-11 h-11 bg-surface-container rounded-xl flex items-center justify-center shrink-0 border border-surface-container-high">
+<svg class="opacity-90" fill="none" height="28" viewbox="0 0 24 30" width="22">
+<circle cx="12" cy="4" fill="#353534" r="3"></circle>
+<path d="M7 8H17L18 14H6L7 8Z" fill="#353534"></path>
+<path d="M8 14H16L15 20H9L8 14Z" fill="#353534"></path>
+<!-- Hamstrings Highlight (Lime) -->
+<path d="M9 20L8 28H10.5L11.5 20H9Z" fill="#cbf150"></path>
+<path d="M15 20L16 28H13.5L12.5 20H15Z" fill="#cbf150"></path>
+</svg>
+</div>
+<div>
+<h3 class="font-headline-sm text-[15px] font-bold text-on-surface leading-snug">Romanian Deadlift</h3>
+<div class="flex items-center space-x-2 mt-1">
+<span class="text-on-surface-variant text-[11px] font-medium">Hamstrings</span>
+<span class="text-on-surface-variant text-[11px] font-medium">Barbell</span>
+</div>
+</div>
+</div>
+<button aria-label="Add exercise" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</button>
+</article>
+<!-- Item 3: Lat Pulldown -->
+<article class="bg-surface-container-low border border-surface-container-high rounded-[20px] p-4 flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<!-- Anatomy Box -->
+<div class="w-11 h-11 bg-surface-container rounded-xl flex items-center justify-center shrink-0 border border-surface-container-high">
+<svg class="opacity-90" fill="none" height="28" viewbox="0 0 24 30" width="22">
+<circle cx="12" cy="4" fill="#353534" r="3"></circle>
+<!-- Lats Highlight (Lime) -->
+<path d="M7 8H17L18 14H6L7 8Z" fill="#cbf150"></path>
+<path d="M8 14H16L15 20H9L8 14Z" fill="#353534"></path>
+<path d="M9 20L8 28H10.5L11.5 20H9Z" fill="#353534"></path>
+<path d="M15 20L16 28H13.5L12.5 20H15Z" fill="#353534"></path>
+</svg>
+</div>
+<div>
+<h3 class="font-headline-sm text-[15px] font-bold text-on-surface leading-snug">Lat Pulldown</h3>
+<div class="flex items-center space-x-2 mt-1">
+<span class="text-on-surface-variant text-[11px] font-medium">Lats</span>
+<span class="text-on-surface-variant text-[11px] font-medium">Cables</span>
+</div>
+</div>
+</div>
+<button aria-label="Add exercise" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</button>
+</article>
+<!-- Item 4: Goblet Squat -->
+<article class="bg-surface-container-low border border-surface-container-high rounded-[20px] p-4 flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<!-- Anatomy Box -->
+<div class="w-11 h-11 bg-surface-container rounded-xl flex items-center justify-center shrink-0 border border-surface-container-high">
+<svg class="opacity-90" fill="none" height="28" viewbox="0 0 24 30" width="22">
+<circle cx="12" cy="4" fill="#353534" r="3"></circle>
+<path d="M7 8H17L18 14H6L7 8Z" fill="#353534"></path>
+<path d="M8 14H16L15 20H9L8 14Z" fill="#353534"></path>
+<!-- Quads Highlight (Lime) -->
+<path d="M9 20L8 24H11.5L11.5 20H9Z" fill="#cbf150"></path>
+<path d="M15 20L16 24H12.5L12.5 20H15Z" fill="#cbf150"></path>
+<path d="M8 24L8 28H10.5L11.5 24H8Z" fill="#353534"></path>
+<path d="M16 24L16 28H13.5L12.5 24H16Z" fill="#353534"></path>
+</svg>
+</div>
+<div>
+<h3 class="font-headline-sm text-[15px] font-bold text-on-surface leading-snug">Goblet Squat</h3>
+<div class="flex items-center space-x-2 mt-1">
+<span class="text-on-surface-variant text-[11px] font-medium">Quads</span>
+<span class="text-on-surface-variant text-[11px] font-medium">Kettlebell</span>
+</div>
+</div>
+</div>
+<button aria-label="Add exercise" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</button>
+</article>
+</div>
+</section>
+</div>
+<!-- Floating Bottom Navigation Bar (Docked Capsule) -->
+<nav class="absolute bottom-5 inset-x-0 mx-auto w-[310px] h-14 bg-primary rounded-full flex items-center justify-around px-3 z-50">
+<!-- Tab 1: Calendar/Home -->
+<button aria-label="Home" class="w-10 h-10 flex items-center justify-center text-surface active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="calendar_today">calendar_today</span>
+</button>
+<!-- Tab 2: Dumbbell (Active: Lime Circle Highlight) -->
+<button aria-label="Exercises" class="w-10 h-10 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center active:scale-95 transition-transform" data-weight="fill" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="fitness_center" style="font-variation-settings: 'FILL' 1;">fitness_center</span>
+</button>
+<!-- Tab 3: Fuel/Cutlery -->
+<button aria-label="Nutrition" class="w-10 h-10 flex items-center justify-center text-surface active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="restaurant">restaurant</span>
+</button>
+<!-- Tab 4: Progress/Chart -->
+<button aria-label="Insights" class="w-10 h-10 flex items-center justify-center text-surface active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="insights">insights</span>
+</button>
+<!-- Tab 5: Profile/User -->
+<button aria-label="Profile" class="w-10 h-10 flex items-center justify-center text-surface active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="person">person</span>
+</button>
+</nav>
+<!-- Bottom iOS Home Indicator -->
+<footer class="w-full pb-2 pt-1 flex justify-center items-center shrink-0 z-50 pointer-events-none">
+<div class="w-[134px] h-[5px] bg-surface-container-highest rounded-full"></div>
+</footer>
+</main>
+</body></html>

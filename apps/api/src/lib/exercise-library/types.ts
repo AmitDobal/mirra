@@ -1,4 +1,4 @@
-import type { ExercisePattern, ExerciseScoring, MuscleId } from "@mirra/contracts";
+import type { ExerciseLevel, ExerciseMovement, ExercisePattern, ExerciseScoring, MuscleId } from "@mirra/contracts";
 
 /** Lifts with their own strength-standard table (AMI-165 owns the numbers). */
 export const ANCHOR_IDS = [
@@ -34,7 +34,15 @@ export type LibraryExercise = {
   scoring: ExerciseScoring;
   bwFactor?: number;
   standard?: ExerciseStandard;
+  /** AMI-200 metadata, attached from `data/exercises/meta-*.ts` (every entry has one; asserted). */
+  movement?: ExerciseMovement;
+  level?: ExerciseLevel;
+  /** One short coaching cue. */
+  cue?: string;
 };
+
+/** [movement, level, cue] per library id. */
+export type ExerciseMeta = readonly [ExerciseMovement, ExerciseLevel, string];
 
 type Extra = { bwFactor?: number; standard?: ExerciseStandard };
 
@@ -74,6 +82,10 @@ const SINGLE_DUMBBELL = new Set(["goblet_squat", "overhead_triceps_extension", "
 /** True when logged load means "per hand" (dumbbell-first load lift, not single-implement). */
 export const isLoadPerHand = (e: Pick<LibraryExercise, "id" | "equipment" | "scoring">): boolean =>
   e.scoring === "load" && e.equipment[0] === "dumbbells" && !SINGLE_DUMBBELL.has(e.id);
+
+/** Bodyweight lift: no external load needed (bodyweight gear or bodyweight scoring). */
+export const isBodyweight = (e: Pick<LibraryExercise, "equipment" | "scoring">): boolean =>
+  e.scoring === "bodyweight" || e.equipment[0] === "bodyweight";
 
 export const anchor = (id: AnchorId): ExerciseStandard => ({ anchor: id });
 export const derived = (parent: AnchorId, ratio: number): ExerciseStandard => ({ parent, ratio });

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=390, height=844, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>S25b — Exercise hub v2 (search-first library)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 390px;
+      min-height: 844px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .label-caps {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="relative bg-[#131313] w-[390px] mx-auto min-h-[844px] pb-32 select-none">
+
+  <!-- Status Bar (9:41) -->
+  <div class="w-full h-11 pt-3 px-6 flex justify-between items-center text-[14px] font-semibold text-[#e5e2e1] z-30">
+    <span>9:41</span>
+    <div class="flex items-center space-x-2">
+      <!-- Signal -->
+      <svg class="w-4 h-3.5 fill-current" viewBox="0 0 17 12">
+        <path d="M1 9h2.5v3H1V9zm4-3h2.5v6H5V6zm4-3h2.5v9H9V3zm4-3h2.5v12H13V0z"/>
+      </svg>
+      <!-- Wifi -->
+      <svg class="w-4 h-3.5 fill-current" viewBox="0 0 16 12">
+        <path d="M8 2.8c2.8 0 5.3 1.1 7.1 2.9l-1.4 1.4C12.3 5.7 10.3 4.8 8 4.8s-4.3.9-5.7 2.3L.9 5.7C2.7 3.9 5.2 2.8 8 2.8zm0 4c1.7 0 3.2.7 4.3 1.8l-1.4 1.4C10.2 9.3 9.2 8.8 8 8.8s-2.2.5-2.9 1.2L3.7 8.6C4.8 7.5 6.3 6.8 8 6.8zm0 4c.8 0 1.5.7 1.5 1.5S8.8 13.8 8 13.8s-1.5-.7-1.5-1.5.7-1.5 1.5-1.5z"/>
+      </svg>
+      <!-- Battery -->
+      <div class="w-6 h-3 border border-[#e5e2e1] rounded-sm p-0.5 flex items-center">
+        <div class="w-full h-full bg-[#e5e2e1] rounded-2xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Container -->
+  <div class="px-5 pt-2">
+
+    <!-- 1. Header row -->
+    <div class="flex items-end justify-between mb-4">
+      <div>
+        <div class="flex items-center space-x-1.5 mb-0.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#cbf150]"></span>
+          <span class="label-caps text-[#cbf150]">EXERCISE</span>
+        </div>
+        <h1 class="font-space text-[28px] leading-[34px] font-bold text-[#e5e2e1] tracking-tight">Exercises</h1>
+      </div>
+      <button class="w-10 h-10 rounded-full bg-[#2a2a2a] border border-[#454936] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform" aria-label="Calendar">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 2. Search field -->
+    <div class="w-full h-[52px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-full px-4 flex items-center space-x-3 mb-3">
+      <svg class="w-5 h-5 text-[#c5c9b0] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+      </svg>
+      <span class="text-[16px] leading-[24px] font-medium text-[#c5c9b0]">Search 300+ exercises</span>
+    </div>
+
+    <!-- 3. Muscle chip row -->
+    <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar -mx-5 px-5 mb-2.5">
+      <button class="h-9 px-4 rounded-full bg-[#cbf150] text-[#161e00] font-space text-[14px] font-semibold flex-shrink-0">All</button>
+      <button class="h-9 px-4 rounded-full bg-[#2a2a2a] text-[#e5e2e1] font-space text-[14px] font-semibold flex-shrink-0">Chest</button>
+      <button class="h-9 px-4 rounded-full bg-[#2a2a2a] text-[#e5e2e1] font-space text-[14px] font-semibold flex-shrink-0">Back</button>
+      <button class="h-9 px-4 rounded-full bg-[#2a2a2a] text-[#e5e2e1] font-space text-[14px] font-semibold flex-shrink-0">Shoulders</button>
+      <button class="h-9 px-4 rounded-full bg-[#2a2a2a] text-[#e5e2e1] font-space text-[14px] font-semibold flex-shrink-0">Arms</button>
+      <button class="h-9 px-4 rounded-full bg-[#2a2a2a] text-[#e5e2e1] font-space text-[14px] font-semibold flex-shrink-0">Legs</button>
+      <button class="h-9 px-4 rounded-full bg-[#2a2a2a] text-[#e5e2e1] font-space text-[14px] font-semibold flex-shrink-0">Core</button>
+    </div>
+
+    <!-- 4. Equipment chip row -->
+    <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar -mx-5 px-5 mb-5">
+      <!-- Barbell -->
+      <button class="h-8 px-3.5 rounded-full bg-[#1c1b1b] border border-[#454936] text-[#c5c9b0] text-[12px] font-semibold flex items-center space-x-1.5 flex-shrink-0">
+        <svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <rect x="5" y="7" width="2" height="10" rx="1" fill="currentColor"/>
+          <rect x="17" y="7" width="2" height="10" rx="1" fill="currentColor"/>
+        </svg>
+        <span>Barbell</span>
+      </button>
+      <!-- Dumbbells -->
+      <button class="h-8 px-3.5 rounded-full bg-[#1c1b1b] border border-[#454936] text-[#c5c9b0] text-[12px] font-semibold flex items-center space-x-1.5 flex-shrink-0">
+        <svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M6 8h2v8H6zM16 8h2v8h-2zM8 12h8" stroke-linecap="round"/>
+          <line x1="4" y1="10" x2="4" y2="14"/>
+          <line x1="20" y1="10" x2="20" y2="14"/>
+        </svg>
+        <span>Dumbbells</span>
+      </button>
+      <!-- Cables -->
+      <button class="h-8 px-3.5 rounded-full bg-[#1c1b1b] border border-[#454936] text-[#c5c9b0] text-[12px] font-semibold flex items-center space-x-1.5 flex-shrink-0">
+        <svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M7 6a5 5 0 0 1 10 0v12a5 5 0 0 1-10 0V6z"/>
+        </svg>
+        <span>Cables</span>
+      </button>
+      <!-- Machine -->
+      <button class="h-8 px-3.5 rounded-full bg-[#1c1b1b] border border-[#454936] text-[#c5c9b0] text-[12px] font-semibold flex items-center space-x-1.5 flex-shrink-0">
+        <svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+        <span>Machine</span>
+      </button>
+      <!-- Bodyweight -->
+      <button class="h-8 px-3.5 rounded-full bg-[#1c1b1b] border border-[#454936] text-[#c5c9b0] text-[12px] font-semibold flex items-center space-x-1.5 flex-shrink-0">
+        <svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="7" r="3"/>
+          <path d="M6 21v-5a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v5"/>
+        </svg>
+        <span>Bodyweight</span>
+      </button>
+    </div>
+
+    <!-- 5. Section row: FOR TODAY -->
+    <div class="flex items-center justify-between mb-3">
+      <span class="label-caps text-[#c5c9b0]">FOR TODAY</span>
+      <span class="font-space text-[12px] leading-[16px] font-semibold text-[#cbf150]">Upper Strength</span>
+    </div>
+
+    <!-- 6. Horizontal row of three tall photo cards (140 x 176, radius 24) -->
+    <div class="flex items-center space-x-3 overflow-x-auto no-scrollbar -mx-5 px-5 mb-6">
+      <!-- Card 1: Bench Press -->
+      <div class="relative w-[140px] h-[176px] rounded-[24px] overflow-hidden flex-shrink-0 border border-[#2a2a2a] bg-[#1c1b1b]">
+        <img src="https://lh3.googleusercontent.com/aida/AEtjO1WSFldhYU-jYwgEcvDcNcZOsyqZWHgMJQdfYVmK8EO2WhMNK0PktIGiPQP0M6YI_D8uQZKZJSbhHvV8sFjl1hkteOYOEplYEEhp8lRlUF13wtUGZuXQe-Kq0Dob3BzcpMtrluXMf3Gw5lRWDyje3IFOAbN0ofLsKAOGQoA25JjEgQJC_0EYao-fbR7vczuDyabG5kXzQTqcm2cKKu_G-jKdmD9c-URW1w6rQ7nSHobrfbisPNoXtNxWx1wG" alt="Bench Press" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0e0e0e] via-[#0e0e0e]/40 to-transparent"></div>
+        <div class="absolute bottom-3 left-3 right-3 flex flex-col items-start space-y-1.5">
+          <span class="font-space text-[14px] leading-[18px] font-semibold text-[#e5e2e1] drop-shadow-sm">Bench Press</span>
+          <span class="h-5 px-2 rounded-full bg-[#cbf150] text-[#161e00] font-space text-[11px] font-bold flex items-center justify-center">4 × 8</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Bent-Over Row -->
+      <div class="relative w-[140px] h-[176px] rounded-[24px] overflow-hidden flex-shrink-0 border border-[#2a2a2a] bg-[#1c1b1b]">
+        <img src="https://lh3.googleusercontent.com/aida/AEtjO1Xq_mgk_Hi8cInw1QeoF7A270D-8gR1OgB_42w5fHOb1OasqnuqMk10KPjUj-6KJzU_pyqSYr6hb286dELOFJwo_tm-z85it8uGRLFWYnI2VotXVFjSqIddCEDi5QnLxQmbvcNeMCi79FBcVGPoZ4obYvcjt6bgtb6Lzl2lZVldwzSM0URS2J0s4rSheXfKp1Ql-EWYz57P29qtscDOWGt6Zb7gXq-r7lv25C92zMe34N2gXWukljo_T_ys" alt="Bent-Over Row" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0e0e0e] via-[#0e0e0e]/40 to-transparent"></div>
+        <div class="absolute bottom-3 left-3 right-3 flex flex-col items-start space-y-1.5">
+          <span class="font-space text-[14px] leading-[18px] font-semibold text-[#e5e2e1] drop-shadow-sm">Bent-Over Row</span>
+          <span class="h-5 px-2 rounded-full bg-[#cbf150] text-[#161e00] font-space text-[11px] font-bold flex items-center justify-center">4 × 8</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Overhead Press (cut off at edge) -->
+      <div class="relative w-[140px] h-[176px] rounded-[24px] overflow-hidden flex-shrink-0 border border-[#2a2a2a] bg-[#1c1b1b]">
+        <img src="https://lh3.googleusercontent.com/aida/AEtjO1UaTe6Cl5v1c3H9PzOo-3nd0WFxG7GL9eY2PbL32b35XUu7AvoLr93LQaWRsJ8LERpX6EP-zQCzqIqQ_y67Nbi8WE2VrlUFrU_Dke4pKX0g7uhdicpHeqBxC4k7N6OgPuBUCbKCsK4px4mSj3aM0HZNHaT4eUrJZXzkUE0HKz8fN6MgW2DbvdMx6tPB1mHvt6-hIu30wZSIc3bKFyGsNHqfPss6hgvbNSErJsQcfatagm78KFOyMgcDcZg7" alt="Overhead Press" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0e0e0e] via-[#0e0e0e]/40 to-transparent"></div>
+        <div class="absolute bottom-3 left-3 right-3 flex flex-col items-start space-y-1.5">
+          <span class="font-space text-[14px] leading-[18px] font-semibold text-[#e5e2e1] drop-shadow-sm">Overhead Press</span>
+          <span class="h-5 px-2 rounded-full bg-[#cbf150] text-[#161e00] font-space text-[11px] font-bold flex items-center justify-center">3 × 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Section row: ALL EXERCISES -->
+    <div class="flex items-center justify-between mb-3">
+      <span class="label-caps text-[#c5c9b0]">ALL EXERCISES</span>
+      <span class="text-[12px] leading-[16px] text-[#c5c9b0] font-medium">312</span>
+    </div>
+
+    <!-- 8. Four result cards (surface-container-low, radius 24, 88pt tall, padding 12, 12pt gaps) -->
+    <div class="space-y-3 mb-3">
+
+      <!-- Item 1: Barbell Bench Press (Chest) -->
+      <div class="w-full h-[88px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <!-- 64x64 Anatomy Thumbnail (Chest: lime) -->
+          <div class="w-16 h-16 rounded-[18px] bg-[#201f1f] flex items-center justify-center flex-shrink-0">
+            <svg class="w-9 h-13" viewBox="0 0 36 52" fill="none">
+              <!-- Head -->
+              <ellipse cx="18" cy="6" rx="3.5" ry="4.5" fill="#353534"/>
+              <rect x="16.5" y="10" width="3" height="2" fill="#353534"/>
+              <!-- Shoulders & Arms -->
+              <rect x="7" y="12" width="3.5" height="14" rx="1.75" fill="#353534"/>
+              <rect x="25.5" y="12" width="3.5" height="14" rx="1.75" fill="#353534"/>
+              <!-- Chest (Primary: lime #cbf150) -->
+              <path d="M12 12.5h12c0 3.5-2.5 5.5-6 5.5s-6-2-6-5.5z" fill="#cbf150"/>
+              <!-- Core -->
+              <rect x="14" y="19" width="8" height="8" rx="1" fill="#353534"/>
+              <!-- Pelvis & Legs -->
+              <rect x="13" y="28" width="4" height="20" rx="2" fill="#353534"/>
+              <rect x="19" y="28" width="4" height="20" rx="2" fill="#353534"/>
+            </svg>
+          </div>
+          <!-- Middle details -->
+          <div class="flex flex-col items-start justify-center">
+            <span class="font-space text-[18px] leading-[22px] font-semibold text-[#e5e2e1] truncate max-w-[175px]">Barbell Bench Press</span>
+            <div class="flex items-center space-x-2 mt-1">
+              <span class="px-2 py-0.5 rounded-full bg-[#50426b] text-[#d1beef] text-[12px] leading-[16px] font-semibold">Chest</span>
+              <div class="flex items-center space-x-1 text-[#c5c9b0] text-[12px] leading-[16px]">
+                <svg class="w-3 h-3 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <rect x="5" y="7" width="2" height="10" rx="1" fill="currentColor"/>
+                  <rect x="17" y="7" width="2" height="10" rx="1" fill="currentColor"/>
+                </svg>
+                <span>Barbell</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Right Action Button -->
+        <button class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#cbf150] active:scale-95 transition-transform flex-shrink-0" aria-label="Add exercise">
+          <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Item 2: Romanian Deadlift (Hamstrings) -->
+      <div class="w-full h-[88px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <!-- 64x64 Anatomy Thumbnail (Hamstrings/Posterior: lime) -->
+          <div class="w-16 h-16 rounded-[18px] bg-[#201f1f] flex items-center justify-center flex-shrink-0">
+            <svg class="w-9 h-13" viewBox="0 0 36 52" fill="none">
+              <!-- Head (back) -->
+              <ellipse cx="18" cy="6" rx="3.5" ry="4.5" fill="#353534"/>
+              <rect x="16.5" y="10" width="3" height="2" fill="#353534"/>
+              <!-- Shoulders & Arms -->
+              <rect x="7" y="12" width="3.5" height="14" rx="1.75" fill="#353534"/>
+              <rect x="25.5" y="12" width="3.5" height="14" rx="1.75" fill="#353534"/>
+              <!-- Upper Back -->
+              <rect x="12" y="12.5" width="12" height="7" rx="1.5" fill="#353534"/>
+              <!-- Glutes -->
+              <rect x="13" y="25" width="10" height="6" rx="2" fill="#353534"/>
+              <!-- Hamstrings (Primary: lime #cbf150) -->
+              <rect x="13" y="32" width="4" height="9" rx="1.5" fill="#cbf150"/>
+              <rect x="19" y="32" width="4" height="9" rx="1.5" fill="#cbf150"/>
+              <!-- Calves -->
+              <rect x="13.5" y="42" width="3" height="7" rx="1" fill="#353534"/>
+              <rect x="19.5" y="42" width="3" height="7" rx="1" fill="#353534"/>
+            </svg>
+          </div>
+          <!-- Middle details -->
+          <div class="flex flex-col items-start justify-center">
+            <span class="font-space text-[18px] leading-[22px] font-semibold text-[#e5e2e1] truncate max-w-[175px]">Romanian Deadlift</span>
+            <div class="flex items-center space-x-2 mt-1">
+              <span class="px-2 py-0.5 rounded-full bg-[#50426b] text-[#d1beef] text-[12px] leading-[16px] font-semibold">Hamstrings</span>
+              <div class="flex items-center space-x-1 text-[#c5c9b0] text-[12px] leading-[16px]">
+                <svg class="w-3 h-3 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <rect x="5" y="7" width="2" height="10" rx="1" fill="currentColor"/>
+                  <rect x="17" y="7" width="2" height="10" rx="1" fill="currentColor"/>
+                </svg>
+                <span>Barbell</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Right Action Button -->
+        <button class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#cbf150] active:scale-95 transition-transform flex-shrink-0" aria-label="Add exercise">
+          <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Item 3: Lat Pulldown (Lats) -->
+      <div class="w-full h-[88px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <!-- 64x64 Anatomy Thumbnail (Lats: lime) -->
+          <div class="w-16 h-16 rounded-[18px] bg-[#201f1f] flex items-center justify-center flex-shrink-0">
+            <svg class="w-9 h-13" viewBox="0 0 36 52" fill="none">
+              <!-- Head (back) -->
+              <ellipse cx="18" cy="6" rx="3.5" ry="4.5" fill="#353534"/>
+              <rect x="16.5" y="10" width="3" height="2" fill="#353534"/>
+              <!-- Shoulders -->
+              <rect x="7" y="12" width="3.5" height="14" rx="1.75" fill="#353534"/>
+              <rect x="25.5" y="12" width="3.5" height="14" rx="1.75" fill="#353534"/>
+              <!-- Lats (Primary: lime #cbf150) -->
+              <path d="M12 14h12l-2 9h-8l-2-9z" fill="#cbf150"/>
+              <!-- Lower back -->
+              <rect x="15" y="24" width="6" height="4" rx="1" fill="#353534"/>
+              <!-- Legs -->
+              <rect x="13" y="29" width="4" height="19" rx="2" fill="#353534"/>
+              <rect x="19" y="29" width="4" height="19" rx="2" fill="#353534"/>
+            </svg>
+          </div>
+          <!-- Middle details -->
+          <div class="flex flex-col items-start justify-center">
+            <span class="font-space text-[18px] leading-[22px] font-semibold text-[#e5e2e1] truncate max-w-[175px]">Lat Pulldown</span>
+            <div class="flex items-center space-x-2 mt-1">
+              <span class="px-2 py-0.5 rounded-full bg-[#50426b] text-[#d1beef] text-[12px] leading-[16px] font-semibold">Lats</span>
+              <div class="flex items-center space-x-1 text-[#c5c9b0] text-[12px] leading-[16px]">
+                <svg class="w-3 h-3 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M7 6a5 5 0 0 1 10 0v12a5 5 0 0 1-10 0V6z"/>
+                </svg>
+                <span>Cables</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Right Action Button -->
+        <button class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#cbf150] active:scale-95 transition-transform flex-shrink-0" aria-label="Add exercise">
+          <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Item 4: Goblet Squat (Quads) -->
+      <div class="w-full h-[88px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <!-- 64x64 Anatomy Thumbnail (Quads: lime) -->
+          <div class="w-16 h-16 rounded-[18px] bg-[#201f1f] flex items-center justify-center flex-shrink-0">
+            <svg class="w-9 h-13" viewBox="0 0 36 52" fill="none">
+              <!-- Head -->
+              <ellipse cx="18" cy="6" rx="3.5" ry="4.5" fill="#353534"/>
+              <rect x="16.5" y="10" width="3" height="2" fill="#353534"/>
+              <!-- Shoulders & Arms -->
+              <rect x="7" y="12" width="3.5" height="14" rx="1.75" fill="#353534"/>
+              <rect x="25.5" y="12" width="3.5" height="14" rx="1.75" fill="#353534"/>
+              <!-- Torso -->
+              <rect x="12" y="13" width="12" height="13" rx="2" fill="#353534"/>
+              <!-- Quads (Primary: lime #cbf150) -->
+              <rect x="13" y="27" width="4.2" height="12" rx="2" fill="#cbf150"/>
+              <rect x="18.8" y="27" width="4.2" height="12" rx="2" fill="#cbf150"/>
+              <!-- Calves -->
+              <rect x="13.5" y="40" width="3" height="8" rx="1" fill="#353534"/>
+              <rect x="19.5" y="40" width="3" height="8" rx="1" fill="#353534"/>
+            </svg>
+          </div>
+          <!-- Middle details -->
+          <div class="flex flex-col items-start justify-center">
+            <span class="font-space text-[18px] leading-[22px] font-semibold text-[#e5e2e1] truncate max-w-[175px]">Goblet Squat</span>
+            <div class="flex items-center space-x-2 mt-1">
+              <span class="px-2 py-0.5 rounded-full bg-[#50426b] text-[#d1beef] text-[12px] leading-[16px] font-semibold">Quads</span>
+              <div class="flex items-center space-x-1 text-[#c5c9b0] text-[12px] leading-[16px]">
+                <!-- Kettlebell icon -->
+                <svg class="w-3 h-3 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M12 6c-3 0-5 2-5 5v5a5 5 0 0 0 10 0v-5c0-3-2-5-5-5z"/>
+                  <path d="M9 6V4a3 3 0 0 1 6 0v2"/>
+                </svg>
+                <span>Kettlebell</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Right Action Button -->
+        <button class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#cbf150] active:scale-95 transition-transform flex-shrink-0" aria-label="Add exercise">
+          <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- 9. One skeleton card under them (same size, #1c1b1b with #2a2a2a placeholders) -->
+    <div class="w-full h-[88px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-3 flex items-center justify-between opacity-70">
+      <div class="flex items-center space-x-3">
+        <!-- 64x64 Placeholder Square -->
+        <div class="w-16 h-16 rounded-[18px] bg-[#2a2a2a] flex-shrink-0 animate-pulse"></div>
+        <!-- Placeholder bars -->
+        <div class="flex flex-col space-y-2">
+          <div class="w-32 h-4 bg-[#2a2a2a] rounded-full animate-pulse"></div>
+          <div class="w-20 h-3 bg-[#2a2a2a] rounded-full animate-pulse"></div>
+        </div>
+      </div>
+      <!-- Right placeholder circle -->
+      <div class="w-10 h-10 rounded-full bg-[#2a2a2a] flex-shrink-0 animate-pulse"></div>
+    </div>
+
+  </div>
+
+  <!-- 10. Floating Tab Pill (white pill, five icons, second inside lime circle matching S25) -->
+  <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+    <div class="h-16 px-4 bg-[#e5e2e1] rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.5)] flex items-center space-x-3">
+      <!-- 1: Today / Calendar -->
+      <button class="w-11 h-11 flex items-center justify-center text-[#131313] hover:opacity-75 transition-opacity" aria-label="Today">
+        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </button>
+
+      <!-- 2: Exercise (Active - inside lime #cbf150 circle) -->
+      <button class="w-11 h-11 rounded-full bg-[#cbf150] flex items-center justify-center text-[#161e00] shadow-sm" aria-label="Exercise">
+        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2.2" viewBox="0 0 24 24">
+          <path d="M6 7h2v10H6zM16 7h2v10h-2zM8 12h8" stroke-linecap="round"/>
+          <line x1="4" y1="9" x2="4" y2="15"/>
+          <line x1="20" y1="9" x2="20" y2="15"/>
+        </svg>
+      </button>
+
+      <!-- 3: Fuel / Nutrition -->
+      <button class="w-11 h-11 flex items-center justify-center text-[#131313] hover:opacity-75 transition-opacity" aria-label="Fuel">
+        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+          <line x1="6" y1="1" x2="6" y2="4"/>
+          <line x1="10" y1="1" x2="10" y2="4"/>
+          <line x1="14" y1="1" x2="14" y2="4"/>
+        </svg>
+      </button>
+
+      <!-- 4: Progress / Metrics -->
+      <button class="w-11 h-11 flex items-center justify-center text-[#131313] hover:opacity-75 transition-opacity" aria-label="Progress">
+        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+      </button>
+
+      <!-- 5: Profile / You -->
+      <button class="w-11 h-11 flex items-center justify-center text-[#131313] hover:opacity-75 transition-opacity" aria-label="Profile">
+        <svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- iOS Home Indicator -->
+  <div class="fixed bottom-1 left-1/2 -translate-x-1/2 w-[134px] h-[5px] bg-[#353534] rounded-full z-50 pointer-events-none"></div>
+
+</body>
+</html>

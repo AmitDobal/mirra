@@ -3,9 +3,12 @@ import { muscleRoleOf } from "@mirra/contracts";
 
 import { EXERCISE_LIBRARY } from "../../data/exercises";
 import { buildLibraryIndex, matchLibrary, type LibraryIndex, type LibraryMatch } from "./match";
-import { isLoadPerHand, type LibraryExercise } from "./types";
+import { buildSearchIndex, type SearchIndex } from "./search";
+import { isBodyweight, isLoadPerHand, type LibraryExercise } from "./types";
 
+export * from "./list";
 export * from "./match";
+export * from "./search";
 export * from "./normalize";
 export * from "./types";
 
@@ -13,6 +16,11 @@ let cached: LibraryIndex | null = null;
 
 /** Built once per isolate. */
 export const libraryIndex = (): LibraryIndex => (cached ??= buildLibraryIndex(EXERCISE_LIBRARY));
+
+let searchCached: SearchIndex | null = null;
+
+/** AMI-200 search index, built once per isolate. */
+export const searchIndex = (): SearchIndex => (searchCached ??= buildSearchIndex(EXERCISE_LIBRARY));
 
 export const libraryEntry = (id: string): LibraryExercise | null => libraryIndex().byId.get(id) ?? null;
 
@@ -49,4 +57,8 @@ export const libraryResponse = (entry: LibraryExercise): LibraryExerciseResponse
   ranked: entry.standard != null,
   loadPerHand: isLoadPerHand(entry),
   source: "library",
+  ...(entry.movement ? { movement: entry.movement } : {}),
+  ...(entry.level ? { level: entry.level } : {}),
+  bodyweight: isBodyweight(entry),
+  ...(entry.cue ? { cue: entry.cue } : {}),
 });

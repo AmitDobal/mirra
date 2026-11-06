@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Log meal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#3c4d00",
+            "tertiary-container": "#ffd9dd",
+            "outline-variant": "#454936",
+            "error": "#ffb4ab",
+            "surface-container-low": "#1c1b1b",
+            "on-primary-container": "#566c00",
+            "on-secondary-container": "#c2b0e0",
+            "on-primary-fixed": "#161e00",
+            "surface-variant": "#353534",
+            "secondary-container": "#50426b",
+            "on-tertiary-fixed": "#400013",
+            "inverse-primary": "#516600",
+            "surface-container-highest": "#353534",
+            "primary-fixed": "#cbf150",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary-container": "#b53354",
+            "secondary": "#d1beef",
+            "on-error-container": "#ffdad6",
+            "on-background": "#e5e2e1",
+            "error-container": "#93000a",
+            "outline": "#8f937c",
+            "primary": "#ffffff",
+            "on-tertiary": "#670024",
+            "on-secondary-fixed-variant": "#4e4068",
+            "tertiary": "#ffffff",
+            "surface-container-high": "#2a2a2a",
+            "surface-container": "#201f1f",
+            "secondary-fixed": "#ebdcff",
+            "on-surface-variant": "#c5c9b0",
+            "primary-container": "#cbf150",
+            "on-secondary-fixed": "#21143a",
+            "tertiary-fixed": "#ffd9dd",
+            "surface-dim": "#131313",
+            "surface-bright": "#393939",
+            "on-primary": "#293500",
+            "primary-fixed-dim": "#b0d434",
+            "on-surface": "#e5e2e1",
+            "surface-tint": "#b0d434",
+            "surface-container-lowest": "#0e0e0e",
+            "on-error": "#690005",
+            "secondary-fixed-dim": "#d1beef",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "on-secondary": "#372950",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "surface": "#131313",
+            "inverse-on-surface": "#313030",
+            "background": "#131313"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.25rem",
+            "space-xl": "1.75rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "display-metric": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Space Grotesk"],
+            "label-lg": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased flex justify-center min-h-screen select-none">
+<!-- Exact 390pt mobile screen frame -->
+<main class="w-[390px] min-w-[390px] max-w-[390px] bg-surface flex flex-col justify-between overflow-x-hidden min-h-screen">
+<div>
+<!-- 1. iOS Status Bar -->
+<header class="w-full pt-3 px-margin flex items-center justify-between">
+<span class="font-headline-sm text-body-md font-bold tracking-tight text-on-surface">9:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[15px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[17px]" data-icon="battery_full">battery_full</span>
+</div>
+</header>
+<!-- 2. Top Bar / Modal Header -->
+<section class="px-margin pt-3 pb-2 flex items-center justify-between">
+<!-- Close Button (40pt circular) -->
+<button aria-label="Close" class="w-10 h-10 rounded-full bg-surface-container-low border border-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-headline-sm" data-icon="close">close</span>
+</button>
+<!-- Title -->
+<h1 class="font-headline-sm text-headline-sm font-bold text-on-surface">Log meal</h1>
+<!-- Save Pill Button -->
+<button class="bg-primary-fixed text-on-primary-fixed rounded-full px-4 py-1.5 font-label-md text-label-md font-bold active:scale-95 transition-transform duration-150" type="button">
+          Save
+        </button>
+</section>
+<!-- Content Container with strict 20pt side margin -->
+<div class="px-margin flex flex-col space-y-4 pt-1">
+<!-- 3. Meal Category Segmented / Filter Row (pills, horizontal rail) -->
+<div class="flex items-center space-x-2 overflow-x-auto no-scrollbar -mx-margin px-margin py-0.5">
+<!-- Breakfast -->
+<button class="flex-shrink-0 flex items-center space-x-1.5 px-3.5 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface-variant active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-base" data-icon="wb_sunny">wb_sunny</span>
+<span class="font-label-md text-label-md font-semibold">Breakfast</span>
+</button>
+<!-- Lunch (ACTIVE) -->
+<button class="flex-shrink-0 flex items-center space-x-1.5 px-3.5 py-2 rounded-full bg-primary-fixed text-on-primary-fixed font-bold active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-base" data-icon="light_mode">light_mode</span>
+<span class="font-label-md text-label-md font-bold">Lunch</span>
+</button>
+<!-- Dinner -->
+<button class="flex-shrink-0 flex items-center space-x-1.5 px-3.5 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface-variant active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-base" data-icon="bedtime">bedtime</span>
+<span class="font-label-md text-label-md font-semibold">Dinner</span>
+</button>
+<!-- Snack -->
+<button class="flex-shrink-0 flex items-center space-x-1.5 px-3.5 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface-variant active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-base" data-icon="nutrition">nutrition</span>
+<span class="font-label-md text-label-md font-semibold">Snack</span>
+</button>
+</div>
+<!-- 4. Input Mode Triplet (3 square-ish tiles in a grid) -->
+<div class="grid grid-cols-3 gap-2.5">
+<!-- Snap (ACTIVE) -->
+<button class="aspect-square flex flex-col items-center justify-center bg-primary-fixed text-on-primary-fixed rounded-2xl active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[28px] mb-1.5" data-icon="photo_camera" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+<span class="font-label-md text-label-md font-bold">Snap</span>
+</button>
+<!-- Photo -->
+<button class="aspect-square flex flex-col items-center justify-center bg-surface-container-low border border-surface-container-high text-on-surface-variant rounded-2xl active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[28px] mb-1.5 text-on-surface" data-icon="image">image</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Photo</span>
+</button>
+<!-- Describe -->
+<button class="aspect-square flex flex-col items-center justify-center bg-surface-container-low border border-surface-container-high text-on-surface-variant rounded-2xl active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[28px] mb-1.5 text-on-surface" data-icon="mic">mic</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Describe</span>
+</button>
+</div>
+<!-- 5. Divider with label: "OR TYPE IT" -->
+<div class="flex items-center space-x-3 py-0.5">
+<div class="flex-1 h-[1px] bg-surface-container-high"></div>
+<span class="font-label-caps text-label-caps text-on-surface-variant/60 tracking-wider">OR TYPE IT</span>
+<div class="flex-1 h-[1px] bg-surface-container-high"></div>
+</div>
+<!-- 6. Meal Name Input -->
+<div class="h-13 bg-surface-container-low border border-surface-container-high rounded-2xl px-4 py-3 flex items-center">
+<input class="w-full bg-transparent border-0 p-0 text-body-md font-body-md text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none" placeholder="Meal name" type="text"/>
+</div>
+<!-- 7. Dual Stepper Grid (KCAL and PROTEIN) -->
+<div class="grid grid-cols-2 gap-2.5">
+<!-- KCAL Card -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-2xl p-3 flex flex-col justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-wider uppercase">KCAL</span>
+<div class="flex items-center justify-between mt-2.5">
+<button aria-label="Decrease KCAL" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-headline-sm" data-icon="remove">remove</span>
+</button>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">520</span>
+<button aria-label="Increase KCAL" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-headline-sm" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- PROTEIN Card -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-2xl p-3 flex flex-col justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-wider uppercase">PROTEIN</span>
+<div class="flex items-center justify-between mt-2.5">
+<button aria-label="Decrease Protein" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-headline-sm" data-icon="remove">remove</span>
+</button>
+<div class="flex items-baseline space-x-0.5">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">32</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">g</span>
+</div>
+<button aria-label="Increase Protein" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-headline-sm" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 8. QUICK ADD Row -->
+<div class="pt-0.5">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider block mb-2">QUICK ADD</span>
+<div class="flex items-center space-x-2 overflow-x-auto no-scrollbar -mx-margin px-margin pb-1">
+<!-- Chip 1 -->
+<button class="flex-shrink-0 flex items-center space-x-2 pl-1.5 pr-3 py-1.5 bg-surface-container-low border border-surface-container-high rounded-full active:scale-95 transition-transform" type="button">
+<div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+<img alt="Thumbnail" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+</div>
+<span class="font-label-md text-label-md font-semibold text-on-surface whitespace-nowrap">Whey +...</span>
+</button>
+<!-- Chip 2 -->
+<button class="flex-shrink-0 flex items-center space-x-2 pl-1.5 pr-3 py-1.5 bg-surface-container-low border border-surface-container-high rounded-full active:scale-95 transition-transform" type="button">
+<div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+<img alt="Thumbnail" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+</div>
+<span class="font-label-md text-label-md font-semibold text-on-surface whitespace-nowrap">2 eggs +1...</span>
+</button>
+<!-- Chip 3 -->
+<button class="flex-shrink-0 flex items-center space-x-2 pl-1.5 pr-3 py-1.5 bg-surface-container-low border border-surface-container-high rounded-full active:scale-95 transition-transform" type="button">
+<div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+<img alt="Thumbnail" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+</div>
+<span class="font-label-md text-label-md font-semibold text-on-surface whitespace-nowrap">Yogurt +1...</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Actions & Inset -->
+<div class="px-margin pb-2 pt-2">
+<!-- 9. Bottom Primary CTA -->
+<button class="w-full h-14 bg-primary-fixed text-on-primary-fixed rounded-full flex items-center justify-center space-x-2 active:scale-[0.98] transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-headline-sm font-bold" data-icon="check">check</span>
+<span class="font-headline-sm text-body-lg font-bold">Save meal</span>
+</button>
+<!-- 10. iOS Home Indicator -->
+<div class="w-32 h-1 bg-surface-variant rounded-full mx-auto mt-4 mb-2"></div>
+</div>
+</main>
+</body></html>

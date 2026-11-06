@@ -19,6 +19,12 @@ type Props = {
   readonly children?: ReactNode;
   /** Volt top as a fraction of window height: 0.22 default, 0.18 with a figure/chart. */
   readonly top?: number;
+  /** Smaller unit after the big number (Stitch s05s `1,460 kcal`). */
+  readonly unit?: string;
+  /** Between Volt and the big line (Stitch s06s figure echo). */
+  readonly figure?: ReactNode;
+  /** `headline` = headline-lg big line (s06s area list); default display-lg. */
+  readonly bigSize?: "display" | "headline";
 };
 
 /**
@@ -27,7 +33,7 @@ type Props = {
  * region. With a screen reader on it waits for a tap. Leaving replaces the route, so Back
  * from the next question skips this screen.
  */
-export const ReflectScreen = ({ id, view, children, top = 0.22 }: Props) => {
+export const ReflectScreen = ({ id, view, children, top = 0.22, unit, figure, bigSize = "display" }: Props) => {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const screenReader = useScreenReader();
@@ -51,13 +57,17 @@ export const ReflectScreen = ({ id, view, children, top = 0.22 }: Props) => {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${view.big}. ${view.line}`}
+      accessibilityLabel={`${view.big}${unit ? ` ${unit}` : ""}. ${view.line}`}
       accessibilityHint={screenReader ? reflectCopy.tapToContinue : undefined}
       onPress={leave}
       style={[styles.root, { paddingTop: Math.max(insets.top, height * top) }]}
     >
       <VoltSlot size="lg" />
-      <Text style={styles.big}>{view.big}</Text>
+      {figure ? <View style={styles.figure}>{figure}</View> : null}
+      <View style={[styles.bigRow, figure ? styles.bigAfterFigure : null]}>
+        <Text style={bigSize === "headline" ? styles.bigHeadline : styles.big}>{view.big}</Text>
+        {unit ? <Text style={styles.unit}>{unit}</Text> : null}
+      </View>
       <Text accessibilityLiveRegion="polite" style={styles.line}>
         {view.line}
       </Text>
@@ -68,8 +78,24 @@ export const ReflectScreen = ({ id, view, children, top = 0.22 }: Props) => {
 
 const styles = StyleSheet.create({
   root: { flex: 1, alignItems: "center", paddingHorizontal: space.margin, backgroundColor: color.background },
+  figure: { marginTop: space.lg + 4, alignItems: "center" },
+  bigRow: { marginTop: space.xl + 12, flexDirection: "row", alignItems: "baseline", justifyContent: "center", gap: 6 },
+  bigAfterFigure: { marginTop: space.lg + 4 },
+  bigHeadline: {
+    textAlign: "center",
+    fontFamily: font.headline,
+    fontSize: type.headlineLg.size,
+    lineHeight: type.headlineLg.line,
+    letterSpacing: type.headlineLg.size * type.headlineLg.tracking,
+    color: color.onSurface,
+  },
+  unit: {
+    fontFamily: font.headlineSemi,
+    fontSize: type.headlineMd.size,
+    lineHeight: type.headlineMd.line,
+    color: color.onSurfaceVariant,
+  },
   big: {
-    marginTop: space.xl + 20,
     textAlign: "center",
     fontFamily: font.display,
     fontSize: type.displayLg.size,

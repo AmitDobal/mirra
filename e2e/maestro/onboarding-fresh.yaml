@@ -21,7 +21,9 @@ name: onboarding-fresh
 - tapOn: "Lose fat"
 
 - assertVisible: "Question 2 of \\d+, You"
-- tapOn: "Months"
+- tapOn:
+    text: "Months"
+    retryTapIfNoChange: false
 
 # R0 rhythm (auto-advances after 2.4 s)
 - extendedWaitUntil:
@@ -36,14 +38,17 @@ name: onboarding-fresh
 - tapOn: "Female"
 
 - assertVisible: "Question 4 of 20, You"
-- tapOn: "Increase age"
+- tapOn: "29"
+- assertVisible: "29 years"
 - tapOn: "Next"
 
 - assertVisible: "Question 5 of 20, You"
 - tapOn: "Next"
 
 - assertVisible: "Question 6 of 20, You"
-- tapOn: "Next"
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: false
 
 # R1 burn: tap anywhere skips
 - extendedWaitUntil:
@@ -66,7 +71,9 @@ name: onboarding-fresh
 - tapOn: "Next"
 
 - assertVisible: "Question 8 of 20, You"
-- tapOn: "Steady"
+- tapOn:
+    text: "Steady, .*"
+    retryTapIfNoChange: false
 
 # R2 target
 - extendedWaitUntil:
@@ -81,7 +88,9 @@ name: onboarding-fresh
 
 - assertVisible: "Question 10 of 20, You"
 - tapOn: "Glutes"
-- tapOn: "Next"
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: false
 
 # R3 look
 - extendedWaitUntil:

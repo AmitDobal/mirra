@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S54 — Nutrition history v3</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#ffd9dd",
+            "surface-container": "#201f1f",
+            "outline": "#8f937c",
+            "surface-bright": "#393939",
+            "outline-variant": "#454936",
+            "surface-container-low": "#1c1b1b",
+            "on-primary": "#293500",
+            "inverse-surface": "#e5e2e1",
+            "on-secondary-fixed-variant": "#4e4068",
+            "on-error-container": "#ffdad6",
+            "on-surface-variant": "#c5c9b0",
+            "on-primary-container": "#566c00",
+            "on-error": "#690005",
+            "surface-container-highest": "#353534",
+            "surface-variant": "#353534",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "secondary-container": "#50426b",
+            "inverse-primary": "#516600",
+            "on-secondary-fixed": "#21143a",
+            "primary-fixed-dim": "#b0d434",
+            "primary-fixed": "#cbf150",
+            "secondary-fixed": "#ebdcff",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "surface-container-lowest": "#0e0e0e",
+            "surface-container-high": "#2a2a2a",
+            "on-primary-fixed-variant": "#3c4d00",
+            "on-tertiary-fixed": "#400013",
+            "on-surface": "#e5e2e1",
+            "on-secondary-container": "#c2b0e0",
+            "error-container": "#93000a",
+            "on-tertiary-container": "#b53354",
+            "inverse-on-surface": "#313030",
+            "primary": "#ffffff",
+            "surface-dim": "#131313",
+            "primary-container": "#cbf150",
+            "error": "#ffb4ab",
+            "tertiary-fixed": "#ffd9dd",
+            "on-tertiary": "#670024",
+            "on-primary-fixed": "#161e00",
+            "background": "#131313",
+            "tertiary": "#ffffff",
+            "secondary-fixed-dim": "#d1beef",
+            "surface-tint": "#b0d434",
+            "on-secondary": "#372950",
+            "on-background": "#e5e2e1",
+            "secondary": "#d1beef",
+            "surface": "#131313"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-xl": "1.75rem",
+            "space-md": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Space Grotesk"],
+            "label-lg": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "label-md": ["Space Grotesk"]
+          },
+          "fontSize": {
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      line-height: 1;
+    }
+    .material-symbols-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Hide scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased flex justify-center items-start min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- iPhone 390x844 Screen Container -->
+<main class="w-[390px] h-[844px] bg-surface relative overflow-hidden flex flex-col justify-between select-none">
+<!-- Top Scrollable Content Canvas -->
+<div class="w-full flex-1 overflow-y-auto no-scrollbar pb-28">
+<!-- iOS Status Bar (44pt) -->
+<div class="w-full h-11 px-7 flex justify-between items-center text-on-surface select-none pt-1">
+<span class="font-headline-sm text-sm font-semibold tracking-tight text-on-surface">9:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[15px] font-bold">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px] font-bold">wifi</span>
+<span class="material-symbols-outlined text-[19px]">battery_full</span>
+</div>
+</div>
+<!-- 1. Top Bar (56pt) -->
+<header class="w-full h-14 px-5 flex items-center justify-between">
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-xl">chevron_left</span>
+</button>
+<h1 class="font-label-lg text-label-lg font-semibold text-on-surface">History</h1>
+<button aria-label="Calendar" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-xl">calendar_today</span>
+</button>
+</header>
+<!-- 2. Segmented Control -->
+<div class="h-11 bg-surface-container-low border border-surface-container-high rounded-full p-1 flex items-center justify-between mx-5 mb-3">
+<button class="px-4 py-2 font-label-md text-label-md font-semibold text-on-surface-variant rounded-full active:scale-95 transition-transform" type="button">Day</button>
+<button class="px-6 py-2 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md font-bold shadow-sm active:scale-95 transition-transform" type="button">Week</button>
+<button class="px-4 py-2 font-label-md text-label-md font-semibold text-on-surface-variant rounded-full active:scale-95 transition-transform" type="button">Month</button>
+</div>
+<!-- 3. Range Row -->
+<div class="flex items-center justify-between mx-5 mb-4">
+<button aria-label="Previous week" class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-lg">chevron_left</span>
+</button>
+<span class="font-label-lg text-label-lg font-semibold text-on-surface tracking-wide">Dec 3 – Dec 9</span>
+<button aria-label="Next week" class="w-8 h-8 rounded-full bg-surface-container-high opacity-40 flex items-center justify-center text-on-surface cursor-default" type="button">
+<span class="material-symbols-outlined text-lg">chevron_right</span>
+</button>
+</div>
+<!-- 4. Chart Card -->
+<section class="bg-surface-container-low rounded-[24px] border border-surface-container-high p-4 mx-5 mb-3">
+<!-- Top stat line -->
+<div>
+<span class="font-label-caps text-[11px] font-bold tracking-[0.08em] text-on-surface-variant uppercase">AVG / DAY</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-metric text-[40px] leading-none font-bold text-on-surface tracking-tight">2,140</span>
+<span class="font-body-md text-body-md text-on-surface-variant">kcal</span>
+<span class="bg-secondary text-on-secondary-fixed text-xs font-bold px-2 py-0.5 rounded-full ml-1">−60</span>
+</div>
+</div>
+<!-- 160pt tall bar chart -->
+<div class="h-[160px] w-full mt-4 flex flex-col justify-end relative">
+<!-- Target dashed line -->
+<div class="absolute w-full top-[32px] flex items-center z-0">
+<div class="flex-1 border-b border-dashed border-outline-variant"></div>
+<span class="font-label-md text-label-md text-on-surface-variant pl-2 shrink-0">2,200</span>
+</div>
+<!-- Vertical Bars Grid -->
+<div class="w-full flex justify-between items-end h-[116px] px-1 z-10">
+<!-- W: 2050 (93%) -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-[26px] h-[98px] bg-primary-fixed rounded-full"></div>
+<span class="font-label-caps text-[11px] font-bold text-on-surface-variant">W</span>
+</div>
+<!-- T: 1980 (90%) -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-[26px] h-[94px] bg-primary-fixed rounded-full"></div>
+<span class="font-label-caps text-[11px] font-bold text-on-surface-variant">T</span>
+</div>
+<!-- F: 2300 (104%) -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-[26px] h-[110px] bg-secondary rounded-full"></div>
+<span class="font-label-caps text-[11px] font-bold text-on-surface-variant">F</span>
+</div>
+<!-- S: 2340 (106%) -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-[26px] h-[112px] bg-secondary rounded-full"></div>
+<span class="font-label-caps text-[11px] font-bold text-on-surface-variant">S</span>
+</div>
+<!-- S: 1840 (83%) -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-[26px] h-[88px] bg-primary-fixed rounded-full"></div>
+<span class="font-label-caps text-[11px] font-bold text-on-surface-variant">S</span>
+</div>
+<!-- M: 2250 (102%) -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-[26px] h-[107px] bg-secondary rounded-full"></div>
+<span class="font-label-caps text-[11px] font-bold text-on-surface-variant">M</span>
+</div>
+<!-- T: 2190 (99%) -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-[26px] h-[104px] bg-primary-fixed rounded-full"></div>
+<span class="font-label-caps text-[11px] font-bold text-on-surface-variant">T</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Three Stat Tiles in a Row -->
+<section class="grid grid-cols-3 gap-3 mx-5 mb-4">
+<!-- Tile 1 -->
+<div class="bg-surface-container-low rounded-[24px] p-3 border border-surface-container-high flex flex-col justify-between">
+<span class="font-label-caps text-[10px] font-bold tracking-[0.08em] text-on-surface-variant uppercase">ON TARGET</span>
+<span class="font-display-metric text-2xl font-bold text-on-surface mt-1">5/7</span>
+<div class="flex items-center gap-1 mt-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+</div>
+</div>
+<!-- Tile 2 -->
+<div class="bg-surface-container-low rounded-[24px] p-3 border border-surface-container-high flex flex-col justify-between">
+<span class="font-label-caps text-[10px] font-bold tracking-[0.08em] text-on-surface-variant uppercase">WORKOUTS</span>
+<div class="flex items-center justify-between mt-1">
+<span class="font-display-metric text-2xl font-bold text-on-surface">4</span>
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[15px]">fitness_center</span>
+</div>
+</div>
+<div class="h-1.5"></div>
+</div>
+<!-- Tile 3 -->
+<div class="bg-surface-container-low rounded-[24px] p-3 border border-surface-container-high flex flex-col justify-between">
+<span class="font-label-caps text-[10px] font-bold tracking-[0.08em] text-on-surface-variant uppercase">PROTEIN</span>
+<span class="font-display-metric text-2xl font-bold text-on-surface mt-1">142</span>
+<span class="font-body-sm text-xs text-on-surface-variant">g avg</span>
+</div>
+</section>
+<!-- 6. Macro Bars Card -->
+<section class="bg-surface-container-low rounded-[24px] border border-surface-container-high p-4 mx-5 mb-4">
+<!-- Row 1: Protein -->
+<div>
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Protein</span>
+<span class="font-headline-sm text-sm font-bold text-on-surface-variant">142 / 175 g</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-primary-fixed rounded-full" style="width: 81%"></div>
+</div>
+</div>
+<!-- Row 2: Carbs -->
+<div class="mt-3">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Carbs</span>
+<span class="font-headline-sm text-sm font-bold text-on-surface-variant">301 / 350 g</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 86%"></div>
+</div>
+</div>
+<!-- Row 3: Fat -->
+<div class="mt-3">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Fat</span>
+<span class="font-headline-sm text-sm font-bold text-on-surface-variant">66 / 70 g</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-on-surface-variant rounded-full" style="width: 94%"></div>
+</div>
+</div>
+</section>
+<!-- 7. Meals Section -->
+<section class="mb-4">
+<div class="flex justify-between items-center mx-5 mb-3">
+<h2 class="font-headline-md text-lg font-bold text-on-surface">Meals</h2>
+<button class="font-label-caps text-[11px] font-bold tracking-[0.08em] text-primary-fixed active:opacity-75 transition-opacity" type="button">ALL →</button>
+</div>
+<!-- Horizontal Rail -->
+<div class="flex gap-3 px-5 overflow-x-auto no-scrollbar">
+<!-- Card 1 -->
+<div class="w-[160px] shrink-0 bg-surface-container-low rounded-[24px] p-3 border border-surface-container-high flex flex-col">
+<img alt="Flank Steak Meal" class="w-11 h-11 rounded-full object-cover border border-surface-container-high mb-2.5" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+<span class="font-headline-sm text-sm font-semibold text-on-surface truncate">Flank Steak</span>
+<span class="font-label-md text-label-md font-semibold text-primary-fixed mt-0.5">620 kcal</span>
+</div>
+<!-- Card 2 -->
+<div class="w-[160px] shrink-0 bg-surface-container-low rounded-[24px] p-3 border border-surface-container-high flex flex-col">
+<img alt="Chicken Rice Meal" class="w-11 h-11 rounded-full object-cover border border-surface-container-high mb-2.5" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+<span class="font-headline-sm text-sm font-semibold text-on-surface truncate">Chicken Rice</span>
+<span class="font-label-md text-label-md font-semibold text-primary-fixed mt-0.5">520 kcal</span>
+</div>
+<!-- Card 3 -->
+<div class="w-[160px] shrink-0 bg-surface-container-low rounded-[24px] p-3 border border-surface-container-high flex flex-col opacity-75">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center mb-2.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-xl">restaurant</span>
+</div>
+<span class="font-headline-sm text-sm font-semibold text-on-surface truncate">Oats &amp; Whey</span>
+<span class="font-label-md text-label-md font-semibold text-primary-fixed mt-0.5">480 kcal</span>
+</div>
+</div>
+</section>
+</div>
+<!-- 8. Floating Tab Bar & Home Indicator Area -->
+<div class="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex flex-col items-center">
+<!-- Signature Floating Pill -->
+<nav aria-label="Bottom Navigation" class="pointer-events-auto w-[300px] h-16 rounded-full bg-[#e5e2e1] shadow-[0px_12px_32px_rgba(0,0,0,0.5)] flex items-center justify-around px-4 mb-4">
+<!-- Home -->
+<button aria-label="Home" class="w-10 h-10 flex items-center justify-center text-[#161e00] active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[24px]">home</span>
+</button>
+<!-- Dumbbell -->
+<button aria-label="Workouts" class="w-10 h-10 flex items-center justify-center text-[#161e00] active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[24px]">fitness_center</span>
+</button>
+<!-- Active Tab: Flame -->
+<button aria-label="Nutrition History" class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed shadow-sm active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined material-symbols-fill text-[26px]">local_fire_department</span>
+</button>
+<!-- Insights / Line Chart -->
+<button aria-label="Analytics" class="w-10 h-10 flex items-center justify-center text-[#161e00] active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[24px]">show_chart</span>
+</button>
+<!-- Profile -->
+<button aria-label="Profile" class="w-10 h-10 flex items-center justify-center text-[#161e00] active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[24px]">person</span>
+</button>
+</nav>
+<!-- iOS Home Indicator -->
+<div class="w-full pb-2 flex justify-center items-center pointer-events-none">
+<div class="w-32 h-1 bg-surface-container-highest rounded-full"></div>
+</div>
+</div>
+</main>
+</body></html>

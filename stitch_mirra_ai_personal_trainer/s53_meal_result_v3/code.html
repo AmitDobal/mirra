@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Meal Analysis</title>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#131313",
+            "on-error-container": "#ffdad6",
+            "outline-variant": "#454936",
+            "surface-container-low": "#1c1b1b",
+            "on-tertiary-fixed": "#400013",
+            "surface-container-highest": "#353534",
+            "on-secondary-fixed-variant": "#4e4068",
+            "surface-variant": "#353534",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "error-container": "#93000a",
+            "primary-fixed-dim": "#b0d434",
+            "inverse-surface": "#e5e2e1",
+            "on-surface-variant": "#c5c9b0",
+            "background": "#131313",
+            "surface-tint": "#b0d434",
+            "primary-container": "#cbf150",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "primary": "#ffffff",
+            "on-primary-fixed": "#161e00",
+            "on-error": "#690005",
+            "on-primary-fixed-variant": "#3c4d00",
+            "on-tertiary-container": "#b53354",
+            "surface-bright": "#393939",
+            "on-surface": "#e5e2e1",
+            "on-secondary-fixed": "#21143a",
+            "tertiary": "#ffffff",
+            "secondary-fixed": "#ebdcff",
+            "on-primary": "#293500",
+            "surface-container-lowest": "#0e0e0e",
+            "inverse-on-surface": "#313030",
+            "on-secondary": "#372950",
+            "tertiary-fixed": "#ffd9dd",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "secondary": "#d1beef",
+            "on-secondary-container": "#c2b0e0",
+            "on-background": "#e5e2e1",
+            "on-tertiary": "#670024",
+            "primary-fixed": "#cbf150",
+            "secondary-container": "#50426b",
+            "tertiary-container": "#ffd9dd",
+            "secondary-fixed-dim": "#d1beef",
+            "outline": "#8f937c",
+            "inverse-primary": "#516600",
+            "surface-container-high": "#2a2a2a",
+            "error": "#ffb4ab",
+            "on-primary-container": "#566c00"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-md": "1rem",
+            "space-xl": "1.75rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.25rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem"
+          },
+          fontFamily: {
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Space Grotesk"],
+            "label-md": ["Space Grotesk"],
+            "label-lg": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"]
+          },
+          fontSize: {
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "52px", letterSpacing: "-0.03em", fontWeight: "700" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "headline-lg": ["28px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "display-metric": ["34px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "label-caps": ["11px", { lineHeight: "14px", letterSpacing: "0.08em", fontWeight: "700" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased flex justify-center items-start min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- iPhone Canvas: Exactly 390px Width -->
+<div class="w-[390px] min-h-[844px] bg-surface flex flex-col relative overflow-x-hidden pb-[108px]">
+<!-- iOS Native Top Status Bar -->
+<div class="w-full h-11 pt-3 px-6 flex justify-between items-center text-on-surface z-30 select-none">
+<span class="font-headline-sm text-body-sm font-semibold tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- 1. Photo Hero Section (260pt tall, bottom corners radius 32) -->
+<div class="w-full h-[260px] relative rounded-b-[32px] overflow-hidden -mt-11">
+<img alt="Chicken rice bowl" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+<!-- Photo Scrim -->
+<div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to top, rgba(19,19,19,0.95) 0%, rgba(19,19,19,0.4) 50%, transparent 100%);"></div>
+<!-- Top Action Controls Row -->
+<div class="absolute top-12 left-0 right-0 px-margin flex items-center justify-between z-20">
+<button aria-label="Close" class="w-10 h-10 rounded-full bg-surface-container-high/80 backdrop-blur-md flex items-center justify-center text-on-surface active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<button aria-label="Retake" class="w-10 h-10 rounded-full bg-surface-container-high/80 backdrop-blur-md flex items-center justify-center text-on-surface active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">refresh</span>
+</button>
+</div>
+<!-- Bottom Overlay Info -->
+<div class="absolute bottom-4 left-0 right-0 px-margin flex items-end justify-between z-20">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Chicken rice bowl</h1>
+<div class="flex items-center gap-1.5 bg-surface-container-high rounded-full px-2.5 py-1 select-none">
+<div class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container-highest"></span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Sure</span>
+</div>
+</div>
+</div>
+<!-- 2. Number Row: Calories & Percentage Dial -->
+<div class="mx-margin mt-4 flex items-center justify-between">
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-[56px] leading-none font-bold text-on-surface">642</span>
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-medium">kcal</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="relative w-[72px] h-[72px] flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 72 72">
+<!-- Background circle track -->
+<circle cx="36" cy="36" fill="transparent" r="30" stroke="#353534" stroke-width="6"></circle>
+<!-- Active 23% indicator arc (circumference ≈ 188.5, 23% ≈ 43.3) -->
+<circle cx="36" cy="36" fill="transparent" r="30" stroke="#cbf150" stroke-dasharray="188.5" stroke-dashoffset="145.2" stroke-linecap="round" stroke-width="6"></circle>
+</svg>
+<span class="absolute font-label-lg text-label-lg text-on-surface font-bold">23%</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase mt-1">OF DAY</span>
+</div>
+</div>
+<!-- 3. Three Macro Stat Tiles -->
+<div class="mx-margin mt-4 grid grid-cols-3 gap-3">
+<!-- Tile 1: Protein -->
+<div class="h-[88px] bg-surface-container-low rounded-[24px] border border-surface-container-high p-3 flex flex-col justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">PROTEIN</span>
+<div class="flex items-baseline gap-0.5 leading-none">
+<span class="font-display-metric text-display-metric text-on-surface">58</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">g</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-fixed rounded-full" style="width: 70%;"></div>
+</div>
+</div>
+<!-- Tile 2: Carbs -->
+<div class="h-[88px] bg-surface-container-low rounded-[24px] border border-surface-container-high p-3 flex flex-col justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">CARBS</span>
+<div class="flex items-baseline gap-0.5 leading-none">
+<span class="font-display-metric text-display-metric text-on-surface">62</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">g</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 60%;"></div>
+</div>
+</div>
+<!-- Tile 3: Fat -->
+<div class="h-[88px] bg-surface-container-low rounded-[24px] border border-surface-container-high p-3 flex flex-col justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">FAT</span>
+<div class="flex items-baseline gap-0.5 leading-none">
+<span class="font-display-metric text-display-metric text-on-surface">18</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">g</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-outline rounded-full" style="width: 35%;"></div>
+</div>
+</div>
+</div>
+<!-- 4. Warning Chip -->
+<div class="mx-margin mt-3 flex">
+<div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-secondary-container text-secondary">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span class="font-label-md text-label-md font-semibold">High sodium</span>
+</div>
+</div>
+<!-- 5. Section Header -->
+<div class="mx-margin mt-5 flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-on-surface">On the plate</h2>
+<button class="font-label-caps text-label-caps text-primary-fixed uppercase tracking-wider hover:opacity-80 transition-opacity" type="button">
+        + ADD
+      </button>
+</div>
+<!-- 6. Ingredient Rows -->
+<div class="mx-margin mt-3 bg-surface-container-low rounded-[24px] border border-surface-container-high overflow-hidden divide-y divide-surface-container-high">
+<!-- Row 1: Grilled Chicken -->
+<div class="h-[60px] px-4 py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Grilled chicken" class="w-full h-full object-cover object-bottom scale-150" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Grilled chicken</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">280 kcal</span>
+</div>
+</div>
+<button class="bg-surface-container-high rounded-full px-3 py-1 flex items-center gap-1.5 active:scale-95 transition-transform" type="button">
+<span class="font-label-md text-label-md text-on-surface">150 g</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">edit</span>
+</button>
+</div>
+<!-- Row 2: Jasmine Rice -->
+<div class="h-[60px] px-4 py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Jasmine rice" class="w-full h-full object-cover object-left scale-150" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Jasmine rice</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">240 kcal</span>
+</div>
+</div>
+<button class="bg-surface-container-high rounded-full px-3 py-1 flex items-center gap-1.5 active:scale-95 transition-transform" type="button">
+<span class="font-label-md text-label-md text-on-surface">180 g</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">edit</span>
+</button>
+</div>
+<!-- Row 3: Avocado -->
+<div class="h-[60px] px-4 py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-high flex-shrink-0">
+<img alt="Avocado" class="w-full h-full object-cover object-right scale-150" src="https://lh3.googleusercontent.com/aida/AEtjO1VWqHnv7DPdMuw3OezEcKMDbBBv3pRhPq-2RROl-lif0mWmUZL_SICiETGCZwzMFo1fYwtX2SMkrdMHzd1AUrvSDP0srFUZAxOoyY0fEESZAsQzi-W_5APucvDZiR_FE-7gw7VYS_6Dk_ZMlffb8tleMOrErH1zE1Qq-GDxp1sxthwC_bmqkD2MDTXOvKBtNzc8wf6mslEHyN1ZsjPX4yBnWUsGDobUCKPu0nUevj5xu2EGkhGP9A7YJ7-8"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Avocado</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">122 kcal</span>
+</div>
+</div>
+<button class="bg-surface-container-high rounded-full px-3 py-1 flex items-center gap-1.5 active:scale-95 transition-transform" type="button">
+<span class="font-label-md text-label-md text-on-surface">75 g</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">edit</span>
+</button>
+</div>
+</div>
+<!-- 7. Sticky Floating Footer Action Bar -->
+<div class="fixed bottom-0 w-[390px] bg-surface/90 backdrop-blur-md pt-3 pb-2 z-40">
+<div class="mx-margin flex items-center gap-3">
+<!-- Fix Button (35%) -->
+<button class="w-[35%] h-14 rounded-full border border-outline-variant bg-surface-container-low font-label-lg text-label-lg text-on-surface flex items-center justify-center active:scale-95 transition-transform" type="button">
+          Fix
+        </button>
+<!-- Save meal Primary Action Button (65%) -->
+<button class="w-[65%] h-14 rounded-full bg-primary-fixed font-label-lg text-label-lg text-on-primary-fixed flex items-center justify-center font-bold active:scale-95 transition-transform" type="button">
+          Save meal
+        </button>
+</div>
+<!-- iOS Home Indicator Bar -->
+<div class="w-full flex justify-center pt-3 pb-1">
+<div class="w-32 h-1 bg-surface-container-highest rounded-full"></div>
+</div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S65 — Plan chat v3 (Volt + visual diff)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      color: #e5e2e1;
+    }
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .label-caps {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] m-0 p-0 text-[#e5e2e1]">
+<!-- Mobile Container: 390 x 844 pt exactly -->
+<div class="w-full max-w-[390px] mx-auto h-[844px] bg-[#131313] relative flex flex-col justify-between overflow-hidden select-none">
+<!-- TOP SECTION: Status bar + Header + Conversation -->
+<div class="flex flex-col w-full">
+<!-- iOS Status Bar (9:41) -->
+<div class="h-11 w-full px-7 pt-3 flex justify-between items-center text-xs font-semibold text-[#e5e2e1] z-10">
+<span class="tracking-tight">9:41</span>
+<div class="flex items-center space-x-2">
+<!-- Cellular -->
+<svg class="w-4 h-3 fill-current" viewbox="0 0 17 12">
+<rect height="4" rx="1" width="3" x="0" y="8"></rect>
+<rect height="6.5" rx="1" width="3" x="4.5" y="5.5"></rect>
+<rect height="9" rx="1" width="3" x="9" y="3"></rect>
+<rect height="11.5" rx="1" width="3" x="13.5" y="0.5"></rect>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-3 fill-current" viewbox="0 0 16 12">
+<path d="M8 9.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM2.8 5.6a7.4 7.4 0 0110.4 0 .8.8 0 001.1-1.1A8.9 8.9 0 001.7 4.5a.8.8 0 001.1 1.1zm2.6 2.6a3.7 3.7 0 015.2 0 .8.8 0 001.1-1.1 5.2 5.2 0 00-7.4 0 .8.8 0 001.1 1.1z"></path>
+</svg>
+<!-- Battery -->
+<div class="w-6 h-3 border border-[#e5e2e1] rounded-[4px] p-0.5 flex items-center">
+<div class="h-full w-full bg-[#e5e2e1] rounded-[1.5px]"></div>
+</div>
+</div>
+</div>
+<!-- Top Bar (56pt) -->
+<div class="h-14 px-5 flex items-center justify-between relative">
+<button class="w-10 h-10 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] focus:outline-none">
+<svg class="w-5 h-5 stroke-[2.2] stroke-current" fill="none" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<span class="font-headline font-semibold text-[14px] leading-[18px] text-[#e5e2e1]">Plan chat</span>
+<div class="w-10 h-10"></div> <!-- Balance spacer -->
+</div>
+<!-- Coach Message 1 (Volt 28pt tall + bubble) -->
+<div class="px-5 mt-2 flex items-start gap-2.5">
+<!-- Volt Vector Avatar: 22.4pt wide x 28pt tall -->
+<div class="relative w-[23px] h-[34px] flex-shrink-0 flex flex-col items-center">
+<!-- Body capsule -->
+<div class="w-[22.4px] h-[28px] bg-[#cbf150] rounded-full relative">
+<!-- Eyes: 2.7px wide x 6.16px tall, 4px apart, 38% down (10.6px) -->
+<div class="absolute top-[10.6px] left-[5px] w-[2.7px] h-[6.2px] bg-[#161e00] rounded-full"></div>
+<div class="absolute top-[10.6px] right-[5px] w-[2.7px] h-[6.2px] bg-[#161e00] rounded-full"></div>
+</div>
+<!-- Shadow -->
+<div class="w-[16px] h-[4px] bg-[#0e0e0e] rounded-full mt-[3px]"></div>
+</div>
+<!-- Speech bubble -->
+<div class="bg-[#2a2a2a] rounded-[20px] rounded-tl-sm px-4 py-2.5 max-w-[270px]">
+<p class="text-[14px] leading-[20px] text-[#e5e2e1]">What should I change?</p>
+</div>
+</div>
+<!-- Quick Ask Chips (wrapping, 36pt chips, #1c1b1b with 1px #2a2a2a) -->
+<div class="px-5 mt-3.5 flex flex-wrap gap-2">
+<!-- Ban: No cables -->
+<div class="h-9 px-3.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center gap-1.5 text-[#e5e2e1]">
+<svg class="w-4 h-4 stroke-[2] stroke-[#c5c9b0]" fill="none" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10" stroke-linecap="round"></circle>
+<path d="m4.9 4.9 14.2 14.2" stroke-linecap="round"></path>
+</svg>
+<span class="font-headline font-semibold text-[12px] leading-[16px]">No cables</span>
+</div>
+<!-- Dumbbell: Dumbbells only -->
+<div class="h-9 px-3.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center gap-1.5 text-[#e5e2e1]">
+<svg class="w-4 h-4 stroke-[2] stroke-[#c5c9b0]" fill="none" viewbox="0 0 24 24">
+<path d="m6.5 6.5 11 11M4 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm16 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM2 7l3 3M19 14l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="font-headline font-semibold text-[12px] leading-[16px]">Dumbbells only</span>
+</div>
+<!-- Timer: Shorter session -->
+<div class="h-9 px-3.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center gap-1.5 text-[#e5e2e1]">
+<svg class="w-4 h-4 stroke-[2] stroke-[#c5c9b0]" fill="none" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9"></circle>
+<polyline points="12 6 12 12 15 15" stroke-linecap="round" stroke-linejoin="round"></polyline>
+</svg>
+<span class="font-headline font-semibold text-[12px] leading-[16px]">Shorter session</span>
+</div>
+<!-- Milk-off: No dairy -->
+<div class="h-9 px-3.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center gap-1.5 text-[#e5e2e1]">
+<svg class="w-4 h-4 stroke-[2] stroke-[#c5c9b0]" fill="none" viewbox="0 0 24 24">
+<path d="M8 2h8M9 2v3m6-3v3m-7 0h8a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke-linecap="round" stroke-linejoin="round"></path>
+<line stroke-linecap="round" x1="4" x2="20" y1="4" y2="20"></line>
+</svg>
+<span class="font-headline font-semibold text-[12px] leading-[16px]">No dairy</span>
+</div>
+<!-- Leaf: Veg dinner -->
+<div class="h-9 px-3.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center gap-1.5 text-[#e5e2e1]">
+<svg class="w-4 h-4 stroke-[2] stroke-[#c5c9b0]" fill="none" viewbox="0 0 24 24">
+<path d="M11 20A7 7 0 0 1 4 13C4 8.5 7.5 5 12 4c4.5 0 8 3.5 8 8 0 5-4.5 8-9 8Z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M12 4v16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="font-headline font-semibold text-[12px] leading-[16px]">Veg dinner</span>
+</div>
+<!-- Heart: Prefer bench -->
+<div class="h-9 px-3.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center gap-1.5 text-[#e5e2e1]">
+<svg class="w-4 h-4 stroke-[2] stroke-[#c5c9b0]" fill="none" viewbox="0 0 24 24">
+<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="font-headline font-semibold text-[12px] leading-[16px]">Prefer bench</span>
+</div>
+</div>
+<!-- User Bubble (right-aligned, lime fill, dark text) -->
+<div class="px-5 mt-4 flex justify-end">
+<div class="bg-[#cbf150] text-[#161e00] rounded-[20px] rounded-tr-sm px-4 py-2.5">
+<p class="font-headline font-semibold text-[14px] leading-[18px]">Shorter session</p>
+</div>
+</div>
+<!-- Coach Row 2: Volt 28pt + Proposal Card -->
+<div class="px-5 mt-3.5 flex items-start gap-2.5">
+<!-- Volt Vector Avatar: 22.4pt wide x 28pt tall -->
+<div class="relative w-[23px] h-[34px] flex-shrink-0 flex flex-col items-center pt-0.5">
+<div class="w-[22.4px] h-[28px] bg-[#cbf150] rounded-full relative">
+<div class="absolute top-[10.6px] left-[5px] w-[2.7px] h-[6.2px] bg-[#161e00] rounded-full"></div>
+<div class="absolute top-[10.6px] right-[5px] w-[2.7px] h-[6.2px] bg-[#161e00] rounded-full"></div>
+</div>
+<div class="w-[16px] h-[4px] bg-[#0e0e0e] rounded-full mt-[3px]"></div>
+</div>
+<!-- Proposal Card (surface-container-low, 1.5pt lime border, radius 24, 16pt padding) -->
+<div class="flex-1 bg-[#1c1b1b] border-[1.5px] border-[#cbf150] rounded-[24px] p-4 flex flex-col">
+<!-- Card Header: Caps lavender with dumbbell icon -->
+<div class="flex items-center gap-1.5 text-[#d1beef]">
+<svg class="w-3.5 h-3.5 stroke-[2] stroke-current" fill="none" viewbox="0 0 24 24">
+<path d="m6.5 6.5 11 11M4 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm16 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM2 7l3 3M19 14l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="label-caps tracking-wider text-[#d1beef]">WORKOUT</span>
+</div>
+<!-- Two mini cards side by side joined by a lime arrow-right -->
+<div class="mt-3 flex items-center justify-between gap-2">
+<!-- Left Card: Before (struck-through 45 min) -->
+<div class="flex-1 bg-[#2a2a2a] rounded-[18px] py-2.5 px-3 flex flex-col items-center justify-center">
+<div class="flex items-baseline gap-1 text-[#8f937c]">
+<span class="font-headline font-bold text-[30px] leading-[34px] line-through text-[#8f937c]">45</span>
+<span class="text-[12px] font-medium leading-[16px] text-[#8f937c]">min</span>
+</div>
+</div>
+<!-- Lime arrow-right -->
+<div class="flex-shrink-0 text-[#cbf150]">
+<svg class="w-5 h-5 stroke-[2.5] stroke-current" fill="none" viewbox="0 0 24 24">
+<path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<!-- Right Card: After (Lime card with dark 30 min) -->
+<div class="flex-1 bg-[#cbf150] rounded-[18px] py-2.5 px-3 flex flex-col items-center justify-center">
+<div class="flex items-baseline gap-1 text-[#161e00]">
+<span class="font-headline font-bold text-[30px] leading-[34px] text-[#161e00]">30</span>
+<span class="text-[12px] font-semibold leading-[16px] text-[#161e00]">min</span>
+</div>
+</div>
+</div>
+<!-- Diff details chips -->
+<div class="mt-3 flex items-center gap-2 flex-wrap">
+<!-- plank removed chip -->
+<div class="h-[28px] px-2.5 rounded-full bg-[#2a2a2a] flex items-center gap-1 text-[#e5e2e1]">
+<svg class="w-3.5 h-3.5 stroke-[2.5] stroke-[#8f937c]" fill="none" viewbox="0 0 24 24">
+<line stroke-linecap="round" x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+<span class="font-headline font-semibold text-[11px] leading-[14px]">Plank</span>
+</div>
+<!-- lavender target chip: Still Feb 18 -->
+<div class="h-[28px] px-2.5 rounded-full bg-[#d1beef] flex items-center gap-1 text-[#21143a]">
+<svg class="w-3.5 h-3.5 stroke-[2.5] stroke-[#21143a]" fill="none" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<circle cx="12" cy="12" r="6"></circle>
+<circle cx="12" cy="12" fill="currentColor" r="2"></circle>
+</svg>
+<span class="font-headline font-bold text-[11px] leading-[14px]">Still Feb 18</span>
+</div>
+</div>
+<!-- Card Actions: Change (40%) + Apply (60%) -->
+<div class="mt-3.5 flex items-center gap-2">
+<!-- Outline Change pill (40%) -->
+<button class="w-[40%] h-11 rounded-full border border-[#454936] bg-[#1c1b1b] text-[#e5e2e1] font-headline font-semibold text-[13px] leading-[18px] flex items-center justify-center focus:outline-none">
+              Change
+            </button>
+<!-- Lime Apply pill with check (60%) -->
+<button class="w-[60%] h-11 rounded-full bg-[#cbf150] text-[#161e00] font-headline font-bold text-[13px] leading-[18px] flex items-center justify-center gap-1.5 focus:outline-none">
+<svg class="w-4 h-4 stroke-[3] stroke-current" fill="none" viewbox="0 0 24 24">
+<polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"></polyline>
+</svg>
+<span>Apply</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM COMPOSER & HOME INDICATOR -->
+<div class="w-full pb-2 px-5 flex flex-col gap-2">
+<!-- Composer bar (56pt) -->
+<div class="h-14 w-full flex items-center gap-2">
+<!-- Pill input field -->
+<div class="flex-1 h-12 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] px-4 flex items-center gap-2">
+<svg class="w-4 h-4 stroke-[2] stroke-[#8f937c]" fill="none" viewbox="0 0 24 24">
+<rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect>
+<path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[13px] leading-[18px] text-[#8f937c] font-normal truncate select-none">Reply after you decide…</span>
+</div>
+<!-- Round 44pt mic button (#2a2a2a) -->
+<button class="w-10 h-10 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] focus:outline-none">
+<svg class="w-5 h-5 stroke-[2] stroke-current" fill="none" viewbox="0 0 24 24">
+<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M19 10v2a7 7 0 0 1-14 0v-2" stroke-linecap="round" stroke-linejoin="round"></path>
+<line stroke-linecap="round" x1="12" x2="12" y1="19" y2="22"></line>
+</svg>
+</button>
+<!-- Round 44pt lime send arrow button -->
+<button class="w-10 h-10 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] focus:outline-none">
+<svg class="w-5 h-5 stroke-[2.5] stroke-current" fill="none" viewbox="0 0 24 24">
+<line stroke-linecap="round" x1="12" x2="12" y1="19" y2="5"></line>
+<polyline points="5 12 12 5 19 12" stroke-linecap="round" stroke-linejoin="round"></polyline>
+</svg>
+</button>
+</div>
+<!-- iOS Home Indicator -->
+<div class="h-5 w-full flex items-center justify-center">
+<div class="w-32 h-1 bg-[#353534] rounded-full"></div>
+</div>
+</div>
+</div>
+</body>
+</html>

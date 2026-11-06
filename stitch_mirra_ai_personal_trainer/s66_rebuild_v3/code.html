@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Rebuild Preview</title>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: {
+              DEFAULT: '#131313',
+              lowest: '#0e0e0e',
+              low: '#1c1b1b',
+              container: '#201f1f',
+              high: '#2a2a2a',
+              highest: '#353534',
+            },
+            outline: {
+              DEFAULT: '#8f937c',
+              variant: '#454936',
+            },
+            'on-surface': {
+              DEFAULT: '#e5e2e1',
+              variant: '#c5c9b0',
+            },
+            kinetic: {
+              lime: '#cbf150',
+              'lime-dark': '#161e00',
+              lavender: '#d1beef',
+              'lavender-dark': '#21143a',
+              'lavender-container': '#50426b',
+              crimson: '#ff6b8a',
+            }
+          },
+          fontFamily: {
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Core Styles -->
+<style data-purpose="base-layout">
+    body {
+      background-color: #0e0e0e;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+    }
+    .mobile-frame {
+      width: 390px;
+      min-height: 844px;
+      background-color: #131313;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body class="bg-[#0e0e0e] text-[#e5e2e1]">
+<!-- Mobile Frame Container (390px wide) -->
+<div class="mobile-frame mx-auto shadow-2xl">
+<!-- BEGIN: StatusBar -->
+<header class="w-full pt-3 px-7 flex justify-between items-center text-xs tracking-tight z-20 select-none text-[#e5e2e1]" data-purpose="status-bar">
+<span class="font-headline font-semibold text-sm">9:41</span>
+<div class="flex items-center gap-1.5">
+<!-- Signal Strength -->
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+<path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L12 22l7.03-4.39C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9zm0 2c3.87 0 7 3.13 7 7 0 1.52-.49 2.93-1.33 4.09L12 19.62l-5.67-3.53C5.49 14.93 5 13.52 5 12c0-3.87 3.13-7 7-7z"></path>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+<path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4zm0 3.5c3.5 0 6.7 1.34 9.12 3.55L12 18.52 2.88 11.05C5.3 8.84 8.5 7.5 12 7.5z"></path>
+</svg>
+<!-- Battery Icon -->
+<div class="w-6 h-3 border border-[#e5e2e1] rounded-sm p-0.5 flex items-center">
+<div class="h-full w-4 bg-[#e5e2e1] rounded-2xs"></div>
+</div>
+</div>
+</header>
+<!-- END: StatusBar -->
+<!-- BEGIN: NavigationHeader -->
+<nav class="w-full px-5 pt-3 pb-4 flex items-center justify-between" data-purpose="top-navigation">
+<!-- Circular Dismiss Button -->
+<button aria-label="Close" class="w-10 h-10 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center text-lg font-light text-[#e5e2e1] active:opacity-75 transition-opacity" type="button">
+        ✕
+      </button>
+<!-- Title -->
+<h1 class="font-headline font-semibold text-base text-[#e5e2e1] tracking-tight -translate-x-5">Rebuild</h1>
+<div class="w-0"></div>
+</nav>
+<!-- END: NavigationHeader -->
+<!-- Scrollable Content -->
+<main class="flex-1 px-5 pb-32 flex flex-col gap-5 overflow-y-auto">
+<!-- BEGIN: HeroCard -->
+<section class="bg-[#cbf150] text-[#161e00] rounded-[24px] p-5 flex flex-col gap-4" data-purpose="rebuild-summary-hero">
+<!-- Badge -->
+<div>
+<span class="inline-block bg-[#161e00] text-[#cbf150] font-headline font-semibold text-[11px] uppercase tracking-wider px-3 py-1 rounded-full">
+            Week Rebuilt
+          </span>
+</div>
+<!-- Headline -->
+<h2 class="font-headline font-bold text-[32px] leading-tight tracking-tight">
+          2 days moved
+        </h2>
+<!-- Week Day Strip Comparison -->
+<div class="mt-2 flex flex-col gap-2.5 font-headline text-xs font-semibold select-none" data-purpose="week-strip-comparison">
+<!-- Day Name Labels -->
+<div class="grid grid-cols-[36px_repeat(7,1fr)] items-center text-center">
+<span></span>
+<span>M</span>
+<span>T</span>
+<span>W</span>
+<span>T</span>
+<span>F</span>
+<span>S</span>
+<span>S</span>
+</div>
+<!-- OLD Row -->
+<div class="grid grid-cols-[36px_repeat(7,1fr)] items-center text-center">
+<span class="text-[10px] uppercase font-bold text-[#161e00]/70 text-left">OLD</span>
+<!-- Mon: Check -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00] text-[#cbf150] flex items-center justify-center text-[11px]">✓</span>
+</div>
+<!-- Tue: Check -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00] text-[#cbf150] flex items-center justify-center text-[11px]">✓</span>
+</div>
+<!-- Wed: Cross (Missed/Changed) -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full border border-[#161e00] text-[#161e00] flex items-center justify-center text-[11px]">✕</span>
+</div>
+<!-- Thu: Inactive -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00]/20"></span>
+</div>
+<!-- Fri: Inactive -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00]/20"></span>
+</div>
+<!-- Sat: Inactive -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00]/20"></span>
+</div>
+<!-- Sun: Inactive -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00]/20"></span>
+</div>
+</div>
+<!-- NEW Row -->
+<div class="grid grid-cols-[36px_repeat(7,1fr)] items-center text-center">
+<!-- Downward Arrow Indicator -->
+<span class="text-sm font-bold text-[#161e00] text-left">↓</span>
+<!-- Mon: Completed -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00] text-[#cbf150] flex items-center justify-center text-[11px]">✓</span>
+</div>
+<!-- Tue: Completed -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00] text-[#cbf150] flex items-center justify-center text-[11px]">✓</span>
+</div>
+<!-- Wed: Rest (Moon) -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full flex items-center justify-center text-[#161e00] text-[12px]">☾</span>
+</div>
+<!-- Thu: Moved Workout (Solid Dark) -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00]"></span>
+</div>
+<!-- Fri: Moved Workout (Solid Dark) -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00]"></span>
+</div>
+<!-- Sat: Scheduled Workout (Solid Dark) -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00]"></span>
+</div>
+<!-- Sun: Inactive Rest -->
+<div class="flex justify-center">
+<span class="w-6 h-6 rounded-full bg-[#161e00]/20"></span>
+</div>
+</div>
+</div>
+</section>
+<!-- END: HeroCard -->
+<!-- BEGIN: MetricTriplet -->
+<section class="grid grid-cols-3 gap-3" data-purpose="metrics-summary">
+<!-- Metric 1: Volume -->
+<div class="bg-[#1c1b1b] rounded-2xl p-3.5 flex flex-col justify-between">
+<span class="text-[11px] font-headline font-semibold text-[#8f937c] tracking-wider uppercase">Volume</span>
+<div class="my-2">
+<span class="font-headline font-bold text-lg text-[#e5e2e1]">100%</span>
+<span class="text-[#cbf150] text-sm ml-0.5">✓</span>
+</div>
+<!-- Lime progress bar -->
+<div class="w-full h-1 bg-[#2a2a2a] rounded-full overflow-hidden">
+<div class="w-full h-full bg-[#cbf150] rounded-full"></div>
+</div>
+</div>
+<!-- Metric 2: KCAL -->
+<div class="bg-[#1c1b1b] rounded-2xl p-3.5 flex flex-col justify-between">
+<span class="text-[11px] font-headline font-semibold text-[#8f937c] tracking-wider uppercase">Kcal</span>
+<div class="my-2">
+<span class="font-headline font-bold text-lg text-[#e5e2e1]">1,840</span>
+</div>
+<!-- Lime progress bar -->
+<div class="w-full h-1 bg-[#2a2a2a] rounded-full overflow-hidden">
+<div class="w-3/4 h-full bg-[#cbf150] rounded-full"></div>
+</div>
+</div>
+<!-- Metric 3: Recovery -->
+<div class="bg-[#1c1b1b] rounded-2xl p-3.5 flex flex-col justify-between">
+<span class="text-[11px] font-headline font-semibold text-[#8f937c] tracking-wider uppercase">Recovery</span>
+<div class="my-2">
+<span class="font-headline font-bold text-lg text-[#e5e2e1]">36h</span>
+</div>
+<!-- Lavender progress bar -->
+<div class="w-full h-1 bg-[#2a2a2a] rounded-full overflow-hidden">
+<div class="w-4/5 h-full bg-[#d1beef] rounded-full"></div>
+</div>
+</div>
+</section>
+<!-- END: MetricTriplet -->
+<!-- BEGIN: SegmentSwitcher -->
+<section class="w-full bg-[#1c1b1b] p-1.5 rounded-full flex items-center" data-purpose="timeline-tab-toggle">
+<button class="w-1/2 py-2 text-center rounded-full bg-[#cbf150] text-[#161e00] font-headline font-semibold text-sm transition-colors" type="button">
+          New
+        </button>
+<button class="w-1/2 py-2 text-center rounded-full text-[#8f937c] font-headline font-semibold text-sm hover:text-[#e5e2e1] transition-colors" type="button">
+          Before
+        </button>
+</section>
+<!-- END: SegmentSwitcher -->
+<!-- BEGIN: ScheduleList -->
+<section class="flex flex-col gap-3" data-purpose="workout-schedule-rows">
+<!-- Row 1: Thu • Push Day -->
+<article class="bg-[#1c1b1b] rounded-[24px] p-3.5 flex items-center justify-between" data-purpose="workout-card">
+<div class="flex items-center gap-3">
+<img alt="Push Day Dumbbell Bench Press" class="w-12 h-12 rounded-full object-cover shrink-0 border border-[#2a2a2a]" src="https://lh3.googleusercontent.com/aida/AEtjO1Ve2TuKXuv588atcsVK7K-1Vf7CQMEBxhLMduDp5bQiP-B6cZx_ksvyFvkwlHc6m_ENron33lJdYzRjAHWF3cN4hmhVud1a7vjS1mJQYMYxUChaoq0wEWdcSCbiK42imD6tq2ZLySapt4vmXr3hd3F9pEFfKyGbZN_P1TSkhibHQLr7UNcfRcuUxDxaEa07AquLINn2kYHdx6axyDxW6dXblRwolCFWlqhlPtAWws58urnN1zcXKZEVBlof"/>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#e5e2e1]">Thu • Push Day</h3>
+<p class="text-xs text-[#8f937c] mt-0.5">45 min</p>
+</div>
+</div>
+<!-- Lavender Moved Badge -->
+<span class="bg-[#50426b] text-[#d1beef] text-[11px] font-headline font-semibold px-3 py-1 rounded-full">
+            Moved
+          </span>
+</article>
+<!-- Row 2: Fri • Pull Day -->
+<article class="bg-[#1c1b1b] rounded-[24px] p-3.5 flex items-center justify-between" data-purpose="workout-card">
+<div class="flex items-center gap-3">
+<img alt="Pull Day" class="w-12 h-12 rounded-full object-cover shrink-0 border border-[#2a2a2a]" src="https://lh3.googleusercontent.com/aida/AEtjO1VdMhFvH4LMqOS972Ms7xZNwkFU1RKjyfWODB7NdkShD3OU68XR-g61ZYP0kH6LO2_FvlvmwMH6Gq-qKhr-nhb3k-XZgQOz80flEFJZ9GUbvBX6xx-2Eb-PDcgsoiuYTTfQbXxNc8fpsRYVsx955FOyiyF_8bpFfsYXuyPkFZDGKVfCE__eDcK40qDOc0lFFT0MsR10ljEE7IoCFPorcaUYvS9lD7diZiNu-SWFFis-NZpz04liBmfhieoM"/>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#e5e2e1]">Fri • Pull Day</h3>
+<p class="text-xs text-[#8f937c] mt-0.5">40 min</p>
+</div>
+</div>
+<!-- Lavender Moved Badge -->
+<span class="bg-[#50426b] text-[#d1beef] text-[11px] font-headline font-semibold px-3 py-1 rounded-full">
+            Moved
+          </span>
+</article>
+<!-- Row 3: Sat • Legs -->
+<article class="bg-[#1c1b1b] rounded-[24px] p-3.5 flex items-center justify-between" data-purpose="workout-card">
+<div class="flex items-center gap-3">
+<img alt="Leg Day Kettlebell Goblet Squat" class="w-12 h-12 rounded-full object-cover shrink-0 border border-[#2a2a2a]" src="https://lh3.googleusercontent.com/aida/AEtjO1VMT0eDTwwOYp1_NiGJtCol5cyi1jFUd86g5dJ6UAUxJMlWcMrm1zcjRNVodZu6ma5L5DrqkGHGyrCrD3FJCUbUmOSpL3lVTFK23AUv-xTdNnnudjGrkRxfFj4Wu5Q4_b6xpp-ko7uc4OISqirhGcFY_KT2p81PLtbQj5C2VbviNesfp-DnTN-vscQ_NjDSibway25K9aSmmcW7no66qRmsrz1sTnPzqts3D5gkW_hgUo3mFq9zQ0VgG0I"/>
+<div>
+<h3 class="font-headline font-bold text-sm text-[#e5e2e1]">Sat • Legs</h3>
+<p class="text-xs text-[#8f937c] mt-0.5">50 min</p>
+</div>
+</div>
+</article>
+</section>
+<!-- END: ScheduleList -->
+</main>
+<!-- BEGIN: BottomActions -->
+<footer class="absolute bottom-0 left-0 right-0 w-full px-5 pb-8 pt-4 bg-[#131313]/95 backdrop-blur-md flex flex-col items-center gap-3 z-30" data-purpose="bottom-cta-container">
+<!-- Primary Action CTA Button -->
+<button class="w-full h-14 bg-[#cbf150] text-[#161e00] font-headline font-bold text-base rounded-full flex items-center justify-center gap-2 active:scale-[0.98] transition-transform" type="button">
+<span>✓</span>
+<span>Apply</span>
+</button>
+<!-- Secondary Text Button -->
+<button class="text-sm font-headline font-semibold text-[#e5e2e1] hover:text-[#cbf150] py-1 transition-colors" type="button">
+        Edit days
+      </button>
+<!-- iOS Home Indicator Bar -->
+<div class="w-32 h-1 bg-[#353534] rounded-full mt-1" data-purpose="home-indicator"></div>
+</footer>
+<!-- END: BottomActions -->
+</div>
+</body></html>

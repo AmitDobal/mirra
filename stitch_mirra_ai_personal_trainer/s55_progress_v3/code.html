@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Progress</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface": "#131313",
+            "on-tertiary-fixed": "#400013",
+            "on-primary-container": "#566c00",
+            "surface-container-low": "#1c1b1b",
+            "surface-tint": "#b0d434",
+            "on-primary-fixed": "#161e00",
+            "secondary-fixed-dim": "#d1beef",
+            "surface-container-highest": "#353534",
+            "inverse-primary": "#516600",
+            "error-container": "#93000a",
+            "background": "#131313",
+            "on-secondary-fixed": "#21143a",
+            "on-tertiary-container": "#b53354",
+            "on-secondary": "#372950",
+            "outline": "#8f937c",
+            "inverse-on-surface": "#313030",
+            "error": "#ffb4ab",
+            "surface-container-lowest": "#0e0e0e",
+            "on-tertiary": "#670024",
+            "on-secondary-container": "#c2b0e0",
+            "secondary-fixed": "#ebdcff",
+            "primary-fixed-dim": "#b0d434",
+            "primary-container": "#cbf150",
+            "secondary-container": "#50426b",
+            "on-error-container": "#ffdad6",
+            "surface-variant": "#353534",
+            "on-error": "#690005",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "tertiary": "#ffffff",
+            "surface-container": "#201f1f",
+            "inverse-surface": "#e5e2e1",
+            "on-primary-fixed-variant": "#3c4d00",
+            "primary-fixed": "#cbf150",
+            "primary": "#ffffff",
+            "tertiary-fixed": "#ffd9dd",
+            "surface-bright": "#393939",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "tertiary-container": "#ffd9dd",
+            "on-primary": "#293500",
+            "outline-variant": "#454936",
+            "surface-container-high": "#2a2a2a",
+            "on-surface": "#e5e2e1",
+            "on-secondary-fixed-variant": "#4e4068",
+            "on-background": "#e5e2e1",
+            "secondary": "#d1beef",
+            "on-surface-variant": "#c5c9b0",
+            "surface-dim": "#131313"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.75rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"]
+          },
+          "fontSize": {
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      background-color: #131313;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      line-height: 1;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface flex justify-center items-start min-h-screen">
+<!-- Mobile Canvas 390pt Portrait -->
+<div class="relative w-[390px] min-h-[844px] bg-surface flex flex-col overflow-hidden pb-32">
+<!-- 1. iOS Status Bar -->
+<header class="w-full pt-3 px-7 flex justify-between items-center z-20 text-on-surface">
+<span class="font-headline-sm text-[15px] font-semibold tracking-tight text-on-surface">9:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[17px]">signal_cellular_4_bar</span>
+<span class="material-symbols-outlined text-[17px]">wifi</span>
+<span class="material-symbols-outlined text-[19px]">battery_full</span>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="flex flex-col px-5 pt-3 gap-5">
+<!-- 2. Header Row -->
+<section class="flex justify-between items-center">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Progress</h1>
+<button aria-label="Add photo" class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">add_a_photo</span>
+</button>
+</section>
+<!-- 3. Photo Hero Card -->
+<section class="relative w-full h-[400px] rounded-[32px] border border-surface-container-high overflow-hidden bg-surface-container-low select-none">
+<!-- Split Photos -->
+<div class="absolute inset-0 flex">
+<div class="w-1/2 h-full overflow-hidden">
+<img alt="Before progress" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida/AEtjO1U_ZmmwVqX1v9c-Xv3RgCPJNaOnzJ_u2XXV0a_iaf22GBd4jUja-0A49bwAOkY8HESXSEtf5Dn7PHlbfMMpCgzrXvLIEeIFmZ6hLygv9zJzoEtpgUZrT6Go0HlccMN7jDDRmvxMFFB9JqzpyhlgEGnltRyAiyXjG_Q9ESkuHyzLsQDfMG082vUB4ZAYaBV-xuC965Ac0Xn1GzY-MfRljrJfeKQ0SWe54vd_dfoi4jQUxlOzv5WRrTt2W9ho"/>
+</div>
+<div class="w-1/2 h-full overflow-hidden">
+<img alt="Current progress" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida/AEtjO1X0-JJF0cU6q6swHRUMSywtskEQiSbCWupLYox1ofLMOiIzWtPLMPGYD3Ldd0o8962RJC4djmBvdbSkvet8E_LfCOPGsynAnp3EaYv2krv-hPIEhZMXZXbs6HBcGPWnBf5dLzYsfc6FuYbHoImnwhglSGYSFsNVKjK63jRG0bbYZ8gZbpzVDHk8RbgwaXLAoYVvRADZPbHWE-JAQeL1XQHh9U5b_fUC0EAZp12jJKm-W2IRB9YbbjnCCYeM"/>
+</div>
+</div>
+<!-- Split Divider & Handle -->
+<div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-primary-fixed flex items-center justify-center pointer-events-none">
+<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed shadow-sm">
+<span class="material-symbols-outlined text-[20px]">code</span>
+</div>
+</div>
+<!-- Top Left Chip: Nov 4 -->
+<div class="absolute top-4 left-4 z-10">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low/80 backdrop-blur-sm border border-surface-container-high text-on-surface font-label-caps text-label-caps uppercase">Nov 4</span>
+</div>
+<!-- Top Right Chip: Dec 9 -->
+<div class="absolute top-4 right-4 z-10">
+<span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-label-caps uppercase">Dec 9</span>
+</div>
+<!-- Bottom Right Chip: Private Lock -->
+<div class="absolute bottom-4 right-4 z-10">
+<div class="w-8 h-8 rounded-full bg-surface-container-high/90 flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[15px]">lock</span>
+</div>
+</div>
+<!-- Bottom Scrim & Compare Pill -->
+<div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-surface via-surface/60 to-transparent flex items-end justify-center pb-4 pointer-events-none">
+<button class="pointer-events-auto h-11 px-6 rounded-full bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg flex items-center gap-1.5 active:scale-95 transition-transform duration-150">
+<span>Compare</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- 4. Twin Stat Tiles Side by Side -->
+<section class="grid grid-cols-2 gap-3 h-[130px]">
+<!-- Left Tile: Weight -->
+<div class="bg-surface-container-low rounded-[24px] border border-surface-container-high p-4 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">WEIGHT</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary text-on-secondary-fixed font-label-caps text-label-caps font-bold">−2.6</span>
+</div>
+<div class="flex items-baseline justify-between">
+<div class="flex items-baseline gap-1">
+<span class="font-display-metric text-[34px] leading-tight text-on-surface">79.4</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">kg</span>
+</div>
+<!-- Lime 5-point sparkline vector -->
+<svg class="w-10 h-4 stroke-primary-fixed fill-none" viewbox="0 0 40 16">
+<polyline points="2,14 10,12 20,8 30,10 38,2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polyline>
+</svg>
+</div>
+<div>
+<button class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-label-caps uppercase active:scale-95 transition-transform duration-150">
+              + Log
+            </button>
+</div>
+</div>
+<!-- Right Tile: Goal -->
+<div class="bg-surface-container-low rounded-[24px] border border-surface-container-high p-4 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">GOAL</span>
+<div class="flex items-center gap-1">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-label-caps font-bold">On track</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between mt-auto mb-1">
+<span class="font-headline-lg text-[22px] leading-tight text-on-surface">Feb 18</span>
+<!-- Lavender mini trajectory wedge vector -->
+<svg class="w-10 h-5" viewbox="0 0 40 20">
+<path d="M2,18 Q20,16 38,4 L38,18 Z" fill="#d1beef" fill-opacity="0.3"></path>
+<path d="M2,18 Q20,16 38,4" fill="none" stroke="#d1beef" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</section>
+<!-- 5. Check-ins Rail -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface">Check-ins</h2>
+<span class="px-2 py-0.5 rounded-full bg-secondary text-on-secondary-fixed font-label-caps text-label-caps font-bold">4</span>
+</div>
+<div class="flex gap-2.5 overflow-x-auto no-scrollbar -mx-5 px-5">
+<!-- Thumbnail Dec 9 -->
+<div class="relative w-[88px] h-[110px] flex-shrink-0 rounded-[16px] border border-surface-container-high overflow-hidden bg-surface-container-low">
+<img alt="Dec 9 check-in" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1U_ZmmwVqX1v9c-Xv3RgCPJNaOnzJ_u2XXV0a_iaf22GBd4jUja-0A49bwAOkY8HESXSEtf5Dn7PHlbfMMpCgzrXvLIEeIFmZ6hLygv9zJzoEtpgUZrT6Go0HlccMN7jDDRmvxMFFB9JqzpyhlgEGnltRyAiyXjG_Q9ESkuHyzLsQDfMG082vUB4ZAYaBV-xuC965Ac0Xn1GzY-MfRljrJfeKQ0SWe54vd_dfoi4jQUxlOzv5WRrTt2W9ho"/>
+<span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-surface-container-low/90 backdrop-blur-sm text-on-surface font-label-caps text-[9px] leading-none uppercase">Dec 9</span>
+</div>
+<!-- Thumbnail Nov 25 -->
+<div class="relative w-[88px] h-[110px] flex-shrink-0 rounded-[16px] border border-surface-container-high overflow-hidden bg-surface-container-low">
+<img alt="Nov 25 check-in" class="w-full h-full object-cover scale-105" src="https://lh3.googleusercontent.com/aida/AEtjO1U_ZmmwVqX1v9c-Xv3RgCPJNaOnzJ_u2XXV0a_iaf22GBd4jUja-0A49bwAOkY8HESXSEtf5Dn7PHlbfMMpCgzrXvLIEeIFmZ6hLygv9zJzoEtpgUZrT6Go0HlccMN7jDDRmvxMFFB9JqzpyhlgEGnltRyAiyXjG_Q9ESkuHyzLsQDfMG082vUB4ZAYaBV-xuC965Ac0Xn1GzY-MfRljrJfeKQ0SWe54vd_dfoi4jQUxlOzv5WRrTt2W9ho"/>
+<span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-surface-container-low/90 backdrop-blur-sm text-on-surface font-label-caps text-[9px] leading-none uppercase">Nov 25</span>
+</div>
+<!-- Thumbnail Nov 11 -->
+<div class="relative w-[88px] h-[110px] flex-shrink-0 rounded-[16px] border border-surface-container-high overflow-hidden bg-surface-container-low">
+<img alt="Nov 11 check-in" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1U_ZmmwVqX1v9c-Xv3RgCPJNaOnzJ_u2XXV0a_iaf22GBd4jUja-0A49bwAOkY8HESXSEtf5Dn7PHlbfMMpCgzrXvLIEeIFmZ6hLygv9zJzoEtpgUZrT6Go0HlccMN7jDDRmvxMFFB9JqzpyhlgEGnltRyAiyXjG_Q9ESkuHyzLsQDfMG082vUB4ZAYaBV-xuC965Ac0Xn1GzY-MfRljrJfeKQ0SWe54vd_dfoi4jQUxlOzv5WRrTt2W9ho"/>
+<span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-surface-container-low/90 backdrop-blur-sm text-on-surface font-label-caps text-[9px] leading-none uppercase">Nov 11</span>
+</div>
+<!-- Thumbnail Nov 4 -->
+<div class="relative w-[88px] h-[110px] flex-shrink-0 rounded-[16px] border border-surface-container-high overflow-hidden bg-surface-container-low">
+<img alt="Nov 4 check-in" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1U_ZmmwVqX1v9c-Xv3RgCPJNaOnzJ_u2XXV0a_iaf22GBd4jUja-0A49bwAOkY8HESXSEtf5Dn7PHlbfMMpCgzrXvLIEeIFmZ6hLygv9zJzoEtpgUZrT6Go0HlccMN7jDDRmvxMFFB9JqzpyhlgEGnltRyAiyXjG_Q9ESkuHyzLsQDfMG082vUB4ZAYaBV-xuC965Ac0Xn1GzY-MfRljrJfeKQ0SWe54vd_dfoi4jQUxlOzv5WRrTt2W9ho"/>
+<span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-surface-container-low/90 backdrop-blur-sm text-on-surface font-label-caps text-[9px] leading-none uppercase">Nov 4</span>
+</div>
+</div>
+</section>
+<!-- 6. Action Row -->
+<section class="h-[72px] rounded-[24px] bg-surface-container-low border border-surface-container-high px-4 flex items-center justify-between active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="flex items-center gap-3.5">
+<div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]">bar_chart</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Calories &amp; training</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Day · Week · Month</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-outline">chevron_right</span>
+</section>
+</main>
+<!-- 7. Floating Tab Bar Capsule & iOS Home Indicator -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center pointer-events-none pb-2">
+<!-- 64pt Floating Capsule -->
+<div class="w-[300px] h-16 rounded-full bg-inverse-surface shadow-[0px_12px_32px_rgba(0,0,0,0.45)] flex items-center justify-around px-3 mb-3 pointer-events-auto">
+<!-- Tab: Home -->
+<button aria-label="Home" class="w-10 h-10 flex items-center justify-center text-on-primary-fixed active:scale-90 transition-transform duration-150">
+<span class="material-symbols-outlined text-[22px]">home</span>
+</button>
+<!-- Tab: Dumbbell -->
+<button aria-label="Workouts" class="w-10 h-10 flex items-center justify-center text-on-primary-fixed active:scale-90 transition-transform duration-150">
+<span class="material-symbols-outlined text-[22px]">fitness_center</span>
+</button>
+<!-- Tab: Flame -->
+<button aria-label="Activity" class="w-10 h-10 flex items-center justify-center text-on-primary-fixed active:scale-90 transition-transform duration-150">
+<span class="material-symbols-outlined text-[22px]">local_fire_department</span>
+</button>
+<!-- Tab: Line-chart (Active) -->
+<button aria-label="Progress" class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed active:scale-90 transition-transform duration-150">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">show_chart</span>
+</button>
+<!-- Tab: Person -->
+<button aria-label="Profile" class="w-10 h-10 flex items-center justify-center text-on-primary-fixed active:scale-90 transition-transform duration-150">
+<span class="material-symbols-outlined text-[22px]">person</span>
+</button>
+</div>
+<!-- iOS Home Indicator -->
+<div class="w-32 h-1 bg-surface-container-highest rounded-full pointer-events-auto"></div>
+</nav>
+</div>
+</body></html>

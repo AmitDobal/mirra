@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, height=844, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S56 — Compare v3</title>
+<!-- Tailwind CSS CDN with forms and container queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Space Grotesk -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style data-purpose="custom-config">
+    body {
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] flex items-center justify-center min-h-screen m-0 p-0 overflow-hidden">
+<!-- BEGIN: AppContainer -->
+<!-- Target viewport: 390px x 844px fixed iOS canvas -->
+<div class="relative w-[390px] h-[844px] bg-[#131313] overflow-hidden flex flex-col justify-between shadow-2xl">
+<!-- BEGIN: TopSection -->
+<div class="w-full flex flex-col z-20">
+<!-- BEGIN: StatusBar -->
+<div class="h-[44pt] w-full px-7 flex items-center justify-between pt-1 select-none" data-purpose="ios-status-bar">
+<!-- Time -->
+<span class="text-[15px] font-semibold tracking-tight text-[#e5e2e1]">9:41</span>
+<!-- Status Icons (Cellular, Wifi, Battery) -->
+<div class="flex items-center space-x-1.5 text-[#e5e2e1]">
+<!-- Cellular signal -->
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+<path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 18.23C2.89 16.49 2 14.35 2 12 2 6.48 6.48 2 12 2s10 4.48 10 10c0 2.35-.89 4.49-2.35 6.23l-.62-.62C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9z" opacity="0.3"></path>
+<path d="M2 20h20v-4H2v4zm16-16v12h4V4h-4zm-6 5v7h4V9h-4zm-6 4v3h4v-3H6z"></path>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+<path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98A16.88 16.88 0 0012 4zm0 3.5c3.55 0 6.78 1.41 9.15 3.7L12 19.34 2.85 11.2A13.43 13.43 0 0112 7.5z"></path>
+</svg>
+<!-- Battery -->
+<div class="w-5 h-2.5 border border-[#e5e2e1] rounded-[3px] p-0.5 flex items-center">
+<div class="h-full w-full bg-[#e5e2e1] rounded-[1px]"></div>
+</div>
+</div>
+</div>
+<!-- END: StatusBar -->
+<!-- BEGIN: TopBar -->
+<header class="h-[56pt] px-5 flex items-center justify-between" data-purpose="navigation-header">
+<!-- Back Button -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Title -->
+<h1 class="text-[14px] font-semibold tracking-wide text-[#e5e2e1]">Compare</h1>
+<!-- Secondary Share Button -->
+<button aria-label="Share" class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform">
+<svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8m-4-6l-4-4m0 0L8 6m4-4v12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</header>
+<!-- END: TopBar -->
+</div>
+<!-- END: TopSection -->
+<!-- BEGIN: PhotoComparisonCard -->
+<!-- 350pt wide, 510pt tall split comparison view with visual center dividing handle -->
+<section class="mx-5 relative h-[510px] rounded-[32px] overflow-hidden border border-[#2a2a2a] bg-[#1c1b1b] flex-shrink-0" data-purpose="photo-comparison-viewport">
+<!-- Split Container: Half and Half comparison -->
+<div class="relative w-full h-full flex">
+<!-- Baseline Image (Nov 4) -->
+<div class="relative w-1/2 h-full overflow-hidden">
+<img alt="Nov 4 baseline physique" class="absolute inset-0 w-[350px] h-full object-cover max-w-none left-0 pointer-events-none" src="https://lh3.googleusercontent.com/aida/AEtjO1U_ZmmwVqX1v9c-Xv3RgCPJNaOnzJ_u2XXV0a_iaf22GBd4jUja-0A49bwAOkY8HESXSEtf5Dn7PHlbfMMpCgzrXvLIEeIFmZ6hLygv9zJzoEtpgUZrT6Go0HlccMN7jDDRmvxMFFB9JqzpyhlgEGnltRyAiyXjG_Q9ESkuHyzLsQDfMG082vUB4ZAYaBV-xuC965Ac0Xn1GzY-MfRljrJfeKQ0SWe54vd_dfoi4jQUxlOzv5WRrTt2W9ho"/>
+<!-- Baseline Date Badge -->
+<div class="absolute top-4 left-4 z-10 px-3 py-1 bg-[#131313]/70 backdrop-blur-md rounded-full border border-white/10">
+<span class="text-[12px] font-semibold text-[#e5e2e1] tracking-wide">Nov 4</span>
+</div>
+</div>
+<!-- Current Image (Dec 9) -->
+<div class="relative w-1/2 h-full overflow-hidden">
+<img alt="Dec 9 physique progress" class="absolute inset-0 w-[350px] h-full object-cover max-w-none -left-[175px] pointer-events-none" src="https://lh3.googleusercontent.com/aida/AEtjO1X0-JJF0cU6q6swHRUMSywtskEQiSbCWupLYox1ofLMOiIzWtPLMPGYD3Ldd0o8962RJC4djmBvdbSkvet8E_LfCOPGsynAnp3EaYv2krv-hPIEhZMXZXbs6HBcGPWnBf5dLzYsfc6FuYbHoImnwhglSGYSFsNVKjK63jRG0bbYZ8gZbpzVDHk8RbgwaXLAoYVvRADZPbHWE-JAQeL1XQHh9U5b_fUC0EAZp12jJKm-W2IRB9YbbjnCCYeM"/>
+<!-- Current Date Badge -->
+<div class="absolute top-4 right-4 z-10 px-3 py-1 bg-[#cbf150] rounded-full">
+<span class="text-[12px] font-bold text-[#161e00] tracking-wide">Dec 9</span>
+</div>
+</div>
+</div>
+<!-- Split Divider Line -->
+<div class="absolute top-0 bottom-0 left-1/2 w-[2px] -ml-[1px] bg-[#cbf150] z-20 pointer-events-none"></div>
+<!-- Centered Draggable Slider Handle -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-[#cbf150] shadow-lg flex items-center justify-center cursor-pointer active:scale-105 transition-transform" data-purpose="slider-handle">
+<svg class="w-5 h-5 text-[#161e00]" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.5 7.5L4 12l4.5 4.5V13h7v3.5l4.5-4.5-4.5-4.5V11H8.5V7.5z"></path>
+</svg>
+</div>
+</section>
+<!-- END: PhotoComparisonCard -->
+<!-- BEGIN: MetricChipsRow -->
+<!-- Centered stats summary row (40pt height chips) -->
+<div class="flex items-center justify-center gap-2 px-5 my-auto" data-purpose="comparison-metrics">
+<!-- Chip 1: Days Elapsed -->
+<div class="h-10 px-3.5 bg-[#2a2a2a] rounded-full flex items-center gap-1.5 border border-white/5">
+<svg class="w-3.5 h-3.5 text-[#c5c9b0]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect>
+<line x1="16" x2="16" y1="2" y2="6"></line>
+<line x1="8" x2="8" y1="2" y2="6"></line>
+<line x1="3" x2="21" y1="10" y2="10"></line>
+</svg>
+<span class="text-[13px] font-semibold text-[#e5e2e1]">35 days</span>
+</div>
+<!-- Chip 2: Weight Delta -->
+<div class="h-10 px-3.5 bg-[#2a2a2a] rounded-full flex items-center gap-1.5 border border-white/5">
+<svg class="w-3.5 h-3.5 text-[#c5c9b0]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 6l3 12h12l3-12H3zm9 0v12m-5-6h10" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[13px] font-semibold text-[#e5e2e1]">−2.6 kg</span>
+</div>
+<!-- Chip 3: Sessions Completed -->
+<div class="h-10 px-3.5 bg-[#2a2a2a] rounded-full flex items-center gap-1.5 border border-white/5">
+<svg class="w-3.5 h-3.5 text-[#ff6b8a]" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.527.82-1.124 2.115-1.545 3.32-.42-1.205-1.018-2.5-1.545-3.32-.208-.322-.477-.65-.822-.88a1 1 0 00-1.45.385C3.784 4.197 3 6.305 3 8.5 3 13.194 6.806 17 11.5 17s8.5-3.806 8.5-8.5c0-2.195-.784-4.303-1.605-5.947z" fill-rule="evenodd"></path>
+</svg>
+<span class="text-[13px] font-semibold text-[#e5e2e1]">12 sessions</span>
+</div>
+</div>
+<!-- END: MetricChipsRow -->
+<!-- BEGIN: StickyFooterSection -->
+<div class="w-full flex flex-col pb-2 z-20">
+<!-- Primary Action CTA Button -->
+<div class="px-5 mb-3" data-purpose="primary-action">
+<button class="w-full h-14 bg-[#cbf150] rounded-full flex items-center justify-center gap-2 active:brightness-95 transition-all shadow-md">
+<span class="text-[16px] font-bold text-[#161e00]">Share</span>
+<svg class="w-5 h-5 text-[#161e00]" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8m-4-6l-4-4m0 0L8 6m4-4v12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- iOS Home Indicator -->
+<div class="w-full flex justify-center py-1" data-purpose="ios-home-indicator">
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full"></div>
+</div>
+</div>
+<!-- END: StickyFooterSection -->
+</div>
+<!-- END: AppContainer -->
+</body></html>

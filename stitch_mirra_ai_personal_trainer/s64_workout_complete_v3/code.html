@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Workout Complete</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #131313;
+      color: #e5e2e1;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] min-h-screen w-[390px] mx-auto select-none flex flex-col justify-between px-5 pt-3 pb-4">
+<!-- Content Section -->
+<div class="w-full flex flex-col">
+<!-- iOS Status Bar -->
+<div class="w-full flex justify-between items-center text-[14px] font-semibold text-[#e5e2e1] pt-1 pb-2 px-1">
+<span class="font-medium tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5">
+<!-- Signal Icon -->
+<svg class="w-4 h-3.5 fill-current text-[#e5e2e1]" viewbox="0 0 16 12">
+<rect height="4" rx="0.5" width="2.5" x="0" y="8"></rect>
+<rect height="6.5" rx="0.5" width="2.5" x="4.5" y="5.5"></rect>
+<rect height="9" rx="0.5" width="2.5" x="9" y="3"></rect>
+<rect height="11.5" rx="0.5" width="2.5" x="13.5" y="0.5"></rect>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-3.5 h-3 fill-current text-[#e5e2e1]" viewbox="0 0 16 12">
+<path d="M8 2.5C10.5 2.5 12.8 3.5 14.5 5.2L16 3.6C13.9 1.4 11.1 0 8 0C4.9 0 2.1 1.4 0 3.6L1.5 5.2C3.2 3.5 5.5 2.5 8 2.5ZM8 6.5C9.6 6.5 11.1 7.2 12.2 8.3L13.7 6.8C12.2 5.3 10.2 4.3 8 4.3C5.8 4.3 3.8 5.3 2.3 6.8L3.8 8.3C4.9 7.2 6.4 6.5 8 6.5ZM8 10.2C8.7 10.2 9.3 10.8 9.3 11.5C9.3 12.2 8.7 12.8 8 12.8C7.3 12.8 6.7 12.2 6.7 11.5C6.7 10.8 7.3 10.2 8 10.2Z"></path>
+</svg>
+<!-- Battery Icon -->
+<div class="w-6 h-3 border border-[#e5e2e1] rounded-[3px] p-0.5 flex items-center">
+<div class="w-full h-full bg-[#e5e2e1] rounded-[1px]"></div>
+</div>
+</div>
+</div>
+<!-- Navigation Row: Circular close button 40x40 -->
+<div class="w-full flex items-center h-10 mt-1">
+<button aria-label="Close" class="w-10 h-10 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] hover:bg-[#2a2a2a] transition-colors">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<line x1="18" x2="6" y1="6" y2="18"></line>
+<line x1="6" x2="18" y1="6" y2="18"></line>
+</svg>
+</button>
+</div>
+<!-- Celebration Badge & Title: 64x64 electric lime + 'Push Day done' 28px Space Grotesk -->
+<div class="w-full flex flex-col items-center mt-2 mb-5">
+<div class="w-16 h-16 rounded-full bg-[#cbf150] flex items-center justify-center">
+<svg class="w-8 h-8 text-[#161e00] stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" viewbox="0 0 24 24">
+<polyline points="20 6 9 17 4 12"></polyline>
+</svg>
+</div>
+<h1 class="font-space text-[28px] leading-[34px] font-bold text-[#e5e2e1] mt-3">
+        Push Day done
+      </h1>
+</div>
+<!-- Stats Row: 3 equal cards, rounded-3xl, bg #1c1b1b -->
+<div class="w-full grid grid-cols-3 gap-2.5 mb-3.5">
+<!-- Tile 1: MIN 48 -->
+<div class="bg-[#1c1b1b] border border-[#2a2a2a] rounded-3xl p-3.5 flex flex-col">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] text-[#c5c9b0] uppercase">MIN</span>
+<span class="font-space text-[28px] leading-[32px] font-bold text-[#e5e2e1] mt-1.5">48</span>
+</div>
+<!-- Tile 2: KG 4,250 -->
+<div class="bg-[#1c1b1b] border border-[#2a2a2a] rounded-3xl p-3.5 flex flex-col">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] text-[#c5c9b0] uppercase">KG</span>
+<span class="font-space text-[28px] leading-[32px] font-bold text-[#e5e2e1] mt-1.5 tracking-tight">4,250</span>
+</div>
+<!-- Tile 3: MOVES 4 -->
+<div class="bg-[#1c1b1b] border border-[#2a2a2a] rounded-3xl p-3.5 flex flex-col">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] text-[#c5c9b0] uppercase">MOVES</span>
+<span class="font-space text-[28px] leading-[32px] font-bold text-[#e5e2e1] mt-1.5">4</span>
+</div>
+</div>
+<!-- 'TIER UP' Card: rounded-3xl, 1px solid #cbf150 border, bg #1c1b1b -->
+<div class="w-full bg-[#1c1b1b] border border-[#cbf150] rounded-3xl p-4 mb-3.5">
+<div class="font-space text-[11px] font-bold tracking-[0.08em] text-[#cbf150] uppercase mb-3">
+        TIER UP
+      </div>
+<div class="grid grid-cols-3 gap-2">
+<!-- Badge 1: Bronze Chest -->
+<div class="flex flex-col items-center">
+<div class="relative w-14 h-14 flex items-center justify-center">
+<svg class="w-14 h-14" viewbox="0 0 56 56">
+<polygon fill="#7a4d2e" points="28,3 52,16 52,40 28,53 4,40 4,16"></polygon>
+<polygon fill="#b9825f" points="28,6 48,17.5 48,38.5 28,49.5 8,38.5 8,17.5"></polygon>
+<polyline fill="none" points="20,30 28,22 36,30" stroke="#2a1708" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></polyline>
+</svg>
+<div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#cbf150] flex items-center justify-center border border-[#1c1b1b]">
+<svg class="w-3 h-3 stroke-[#161e00]" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24">
+<line x1="12" x2="12" y1="19" y2="5"></line>
+<polyline points="5 12 12 5 19 12"></polyline>
+</svg>
+</div>
+</div>
+<span class="font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] mt-2">Chest</span>
+</div>
+<!-- Badge 2: Iron Triceps -->
+<div class="flex flex-col items-center">
+<div class="relative w-14 h-14 flex items-center justify-center">
+<svg class="w-14 h-14" viewbox="0 0 56 56">
+<polygon fill="#5d604e" points="28,3 52,16 52,40 28,53 4,40 4,16"></polygon>
+<polygon fill="#8f937c" points="28,6 48,17.5 48,38.5 28,49.5 8,38.5 8,17.5"></polygon>
+<line stroke="#22251a" stroke-linecap="round" stroke-width="3.5" x1="20" x2="36" y1="28" y2="28"></line>
+</svg>
+<div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#cbf150] flex items-center justify-center border border-[#1c1b1b]">
+<svg class="w-3 h-3 stroke-[#161e00]" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24">
+<line x1="12" x2="12" y1="19" y2="5"></line>
+<polyline points="5 12 12 5 19 12"></polyline>
+</svg>
+</div>
+</div>
+<span class="font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] mt-2">Triceps</span>
+</div>
+<!-- Badge 3: Silver Overall -->
+<div class="flex flex-col items-center">
+<div class="relative w-14 h-14 flex items-center justify-center">
+<svg class="w-14 h-14" viewbox="0 0 56 56">
+<polygon fill="#878b96" points="28,3 52,16 52,40 28,53 4,40 4,16"></polygon>
+<polygon fill="#c5c9d4" points="28,6 48,17.5 48,38.5 28,49.5 8,38.5 8,17.5"></polygon>
+<polyline fill="none" points="20,27 28,20 36,27" stroke="#2e313b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.75"></polyline>
+<polyline fill="none" points="20,35 28,28 36,35" stroke="#2e313b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.75"></polyline>
+</svg>
+<div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#cbf150] flex items-center justify-center border border-[#1c1b1b]">
+<svg class="w-3 h-3 stroke-[#161e00]" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24">
+<line x1="12" x2="12" y1="19" y2="5"></line>
+<polyline points="5 12 12 5 19 12"></polyline>
+</svg>
+</div>
+</div>
+<span class="font-space text-[12px] leading-[16px] font-semibold text-[#e5e2e1] mt-2">Overall</span>
+</div>
+</div>
+</div>
+<!-- 'HOW HARD?' Rating Card: bg #1c1b1b, rounded-3xl, 1px #2a2a2a border -->
+<div class="w-full bg-[#1c1b1b] border border-[#2a2a2a] rounded-3xl p-4 mb-3.5">
+<!-- Top Row -->
+<div class="flex justify-between items-center mb-3">
+<span class="font-space text-[11px] font-bold tracking-[0.08em] text-[#c5c9b0] uppercase">HOW HARD?</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-space text-[24px] leading-[28px] font-bold text-[#e5e2e1]">7</span>
+<span class="font-space text-[12px] font-semibold text-[#d1beef]">Hard</span>
+</div>
+</div>
+<!-- Rating Blocks (10 segments) -->
+<div class="flex items-center justify-between gap-1.5 h-10 px-0.5">
+<!-- 1 to 6 in muted lime / lime-tinted -->
+<div class="flex-1 h-8 rounded-lg bg-[#8a9c40]/30"></div>
+<div class="flex-1 h-8 rounded-lg bg-[#8a9c40]/30"></div>
+<div class="flex-1 h-8 rounded-lg bg-[#8a9c40]/30"></div>
+<div class="flex-1 h-8 rounded-lg bg-[#cbf150]/60"></div>
+<div class="flex-1 h-8 rounded-lg bg-[#cbf150]/80"></div>
+<div class="flex-1 h-8 rounded-lg bg-[#cbf150]"></div>
+<!-- 7 in active lavender with bold pill styling -->
+<div class="flex-1 h-10 rounded-lg bg-[#d1beef] ring-2 ring-[#e5e2e1] z-10"></div>
+<!-- 8 to 10 in inactive dark #2a2a2a -->
+<div class="flex-1 h-8 rounded-lg bg-[#2a2a2a]"></div>
+<div class="flex-1 h-8 rounded-lg bg-[#2a2a2a]"></div>
+<div class="flex-1 h-8 rounded-lg bg-[#2a2a2a]"></div>
+</div>
+<!-- Labels '1' and '10' below -->
+<div class="flex justify-between items-center mt-1 px-1 text-[11px] font-space text-[#8f937c]">
+<span>1</span>
+<span>10</span>
+</div>
+</div>
+<!-- Info Chips Row: rounded-full chips on #1c1b1b surface with 1px #2a2a2a border -->
+<div class="w-full flex items-center gap-2 mb-4">
+<!-- Chip 1: Moon icon + 36h recovery -->
+<div class="h-8 px-3.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center gap-1.5 text-[12px] font-space font-semibold text-[#e5e2e1]">
+<svg class="w-3.5 h-3.5 stroke-current text-[#d1beef]" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+</svg>
+<span>36h recovery</span>
+</div>
+<!-- Chip 2: Calendar icon + Pull • Fri -->
+<div class="h-8 px-3.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center gap-1.5 text-[12px] font-space font-semibold text-[#e5e2e1]">
+<svg class="w-3.5 h-3.5 stroke-current text-[#cbf150]" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect>
+<line x1="16" x2="16" y1="2" y2="6"></line>
+<line x1="8" x2="8" y1="2" y2="6"></line>
+<line x1="3" x2="21" y1="10" y2="10"></line>
+</svg>
+<span>Pull • Fri</span>
+</div>
+</div>
+</div>
+<!-- Primary Bottom Action & iOS Home Indicator -->
+<div class="w-full flex flex-col items-center mt-1">
+<!-- CTA Button 'Done' -->
+<button class="w-full h-14 rounded-full bg-[#cbf150] text-[#161e00] font-space text-[15px] font-bold flex items-center justify-center active:scale-[0.99] transition-transform">
+      Done
+    </button>
+<!-- iOS Home Indicator (134x5px in #353534) -->
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full mt-4"></div>
+</div>
+</body></html>

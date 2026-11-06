@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Check-in Result</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'sans': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'space': ['"Space Grotesk"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body class="w-full max-w-[390px] mx-auto min-h-screen bg-[#131313] text-[#e5e2e1] px-5 py-3 flex flex-col justify-between selection:bg-[#cbf150] selection:text-[#161e00]">
+<!-- Top Section -->
+<div class="w-full flex flex-col">
+<!-- 1. iOS Top Status Bar -->
+<div class="w-full flex justify-between items-center text-xs font-semibold text-[#e5e2e1] h-6 mb-3 select-none">
+<span class="font-space font-medium tracking-tight text-[13px]">9:41</span>
+<div class="flex items-center space-x-1.5">
+<!-- Cellular Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24">
+<path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.1.1.23.15.35.15.13 0 .26-.05.35-.15l1.9-1.9C8.38 19.34 10.11 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15.5c-1.48 0-2.85-.47-3.99-1.26l6.75-6.75c.79 1.14 1.24 2.51 1.24 4.01 0 2.21-1.79 4-4 4z"></path>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24">
+<path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98A16.88 16.88 0 0 0 12 4zm0 3.2c3.7 0 7.07 1.4 9.61 3.73L12 19.35 2.39 10.93C4.93 8.6 8.3 7.2 12 7.2z"></path>
+</svg>
+<!-- Battery Icon -->
+<div class="w-5 h-2.5 border border-current rounded-[3px] p-[1px] flex items-center">
+<div class="h-full w-full bg-current rounded-[1px]"></div>
+</div>
+</div>
+</div>
+<!-- 2. Close Button -->
+<div class="w-full flex justify-end items-center mb-5">
+<button aria-label="Close" class="w-10 h-10 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] active:scale-95 transition-transform">
+<svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- 3. Volt Chat Bubble -->
+<div class="flex items-center gap-3 mb-4">
+<!-- Volt Face Avatar -->
+<div class="w-12 h-14 rounded-full bg-[#cbf150] flex items-center justify-center gap-1.5 flex-shrink-0">
+<div class="w-1.5 h-3 bg-black rounded-full"></div>
+<div class="w-1.5 h-3 bg-black rounded-full"></div>
+</div>
+<!-- Speech Bubble -->
+<div class="bg-[#201f1f] text-[#e5e2e1] font-space font-bold text-lg px-5 py-3.5 rounded-2xl rounded-tl-sm flex items-center">
+        Lighter today.
+      </div>
+</div>
+<!-- 4. Check-in Summary Chips Row -->
+<div class="flex items-center gap-2 mb-5">
+<!-- Battery chip: 4/5 -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] text-[#c5c9b0] text-xs font-space font-medium">
+<svg class="w-3.5 h-3.5 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<rect height="10" rx="2" width="16" x="2" y="7"></rect>
+<path d="M22 11v2"></path>
+</svg>
+<span>4/5</span>
+</div>
+<!-- Moon chip: Great -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] text-[#c5c9b0] text-xs font-space font-medium">
+<svg class="w-3 h-3 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+</svg>
+<span>Great</span>
+</div>
+<!-- Dot indicator chip: Legs sore -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] text-[#c5c9b0] text-xs font-space font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-[#d1beef]"></span>
+<span>Legs sore</span>
+</div>
+</div>
+<!-- 5. Workout Adjustment Card -->
+<div class="w-full bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-5 mb-3 flex flex-col gap-4">
+<!-- Row with 48x48 thumbnail & title -->
+<div class="flex items-center gap-3.5">
+<img alt="Push Day" class="w-12 h-12 rounded-xl object-cover border border-[#2a2a2a] flex-shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrD6OCigAANlMARAWNwuwQCR_YWxzQ_3P60N1p5L16IIC-CgozJwIX2m98co_y2nhYvBDEgRqOcEYpPblBxdqOmq-e7vWvd_e2VyzA0aTCyDEOtujbKIEK3-TzrNe4l0FZrYahfwUqnJDGwuj_55UmS16s_L_XRlY7QVgOy3edGPwUG881hPsoQtNELVv3ZLueD7oHxSmegU2E1PV4svr_gqzft_7OOA2sbqbepw2eHOSGYFNpPCrpXveZyZ"/>
+<span class="font-space font-bold text-[#e5e2e1] text-base">Push Day</span>
+</div>
+<!-- Time Change Strip -->
+<div class="w-full flex items-center justify-between gap-2.5">
+<!-- Left: 45 min -->
+<div class="flex-1 bg-[#201f1f] text-[#8f937c] rounded-xl px-4 py-2.5 flex items-center justify-center gap-1">
+<span class="font-space font-bold text-xl line-through">45</span>
+<span class="font-space text-sm">min</span>
+</div>
+<!-- Arrow -->
+<span class="text-[#8f937c] font-space text-base select-none px-1">→</span>
+<!-- Right: 30 min -->
+<div class="flex-1 bg-[#cbf150] text-[#161e00] rounded-2xl px-5 py-2.5 flex items-center justify-center gap-1">
+<span class="font-space font-bold text-2xl">30</span>
+<span class="font-space font-bold text-sm">min</span>
+</div>
+</div>
+</div>
+<!-- 6. Mode Pills Row -->
+<div class="w-full flex items-center gap-2 mb-3">
+<!-- Active: Lighter -->
+<button class="flex-1 bg-[#cbf150] text-[#161e00] font-bold rounded-full px-5 py-2.5 text-center font-space text-sm active:scale-95 transition-transform">
+        Lighter
+      </button>
+<!-- Inactive: Keep plan -->
+<button class="flex-1 bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] rounded-full px-4 py-2.5 text-center font-space text-sm active:scale-95 transition-transform">
+        Keep plan
+      </button>
+<!-- Inactive: 20 min -->
+<button class="flex-1 bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] rounded-full px-4 py-2.5 text-center font-space text-sm active:scale-95 transition-transform">
+        20 min
+      </button>
+</div>
+<!-- 7. Dual Metric Cards -->
+<div class="w-full flex gap-3 mb-4">
+<!-- Card 1: VOLUME -->
+<div class="bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-4 flex-1 flex flex-col justify-between">
+<div>
+<span class="block text-[#c5c9b0] text-[10px] tracking-widest font-bold font-space uppercase">VOLUME</span>
+<span class="block text-[#e5e2e1] font-space font-bold text-3xl mt-1">92%</span>
+</div>
+<div class="w-full bg-[#2a2a2a] h-1.5 rounded-full overflow-hidden mt-3">
+<div class="h-full bg-[#cbf150] rounded-full" style="width: 92%;"></div>
+</div>
+</div>
+<!-- Card 2: FATIGUE -->
+<div class="bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-4 flex-1 flex flex-col justify-between">
+<div>
+<span class="block text-[#c5c9b0] text-[10px] tracking-widest font-bold font-space uppercase">FATIGUE</span>
+<span class="block text-[#e5e2e1] font-space font-bold text-3xl mt-1">−18%</span>
+</div>
+<div class="w-full bg-[#2a2a2a] h-1.5 rounded-full overflow-hidden mt-3">
+<div class="h-full bg-[#d1beef] rounded-full" style="width: 18%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- 8. Bottom Actions & Home Indicator -->
+<div class="w-full flex flex-col mt-auto pt-2 pb-1">
+<!-- Primary CTA -->
+<button class="w-full h-14 bg-[#cbf150] text-[#161e00] font-space font-bold text-base rounded-full flex items-center justify-center active:scale-[0.99] transition-transform">
+      Looks good
+    </button>
+<!-- Secondary Row -->
+<div class="flex justify-between items-center text-xs mt-3 px-2">
+<button class="text-[#c5c9b0] hover:text-[#e5e2e1] transition-colors">
+        Keep original
+      </button>
+<button class="text-[#cbf150] font-bold hover:underline transition-all">
+        Week preview →
+      </button>
+</div>
+<!-- iOS Home Indicator -->
+<div class="w-32 h-1 bg-[#353534] rounded-full mx-auto mt-4"></div>
+</div>
+</body></html>

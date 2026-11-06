@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Live Workout v3</title>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-card': '#1c1b1b',
+            'border-subtle': '#2a2a2a',
+            'lime-accent': '#cbf150',
+            'lime-dark': '#161e00',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            'lavender': '#d1beef',
+          },
+          fontFamily: {
+            heading: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Core Styles -->
+<style data-purpose="base-styling">
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+    }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface flex justify-center">
+<!-- BEGIN: PhoneContainer -->
+<!-- Exactly 390px wide mobile viewport container -->
+<div class="w-[390px] min-h-screen bg-surface flex flex-col justify-between select-none relative overflow-hidden pb-3">
+<!-- Top Area Wrapper -->
+<div class="flex flex-col">
+<!-- BEGIN: StatusBar -->
+<header class="w-full pt-3 px-7 flex justify-between items-center text-xs tracking-tight" data-purpose="ios-status-bar">
+<span class="font-semibold text-[15px] tracking-tight">9:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<!-- Cellular Icon -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 17 12">
+<rect height="3.5" rx="0.5" width="2.5" x="0" y="8.5"></rect>
+<rect height="6" rx="0.5" width="2.5" x="4" y="6"></rect>
+<rect height="8.5" rx="0.5" width="2.5" x="8" y="3.5"></rect>
+<rect height="11.5" rx="0.5" width="2.5" x="12" y="0.5"></rect>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 2.8c2.4 0 4.6.9 6.2 2.4l1.4-1.4C13.8 2 11 1 8 1 5 1 2.2 2 .4 3.8l1.4 1.4C3.4 3.7 5.6 2.8 8 2.8zm0 4.4c1.3 0 2.5.5 3.4 1.4l1.4-1.4C11.6 6 9.9 5.3 8 5.3s-3.6.7-4.8 1.9l1.4 1.4C5.5 7.7 6.7 7.2 8 7.2zm0 4.4c.8 0 1.5-.7 1.5-1.5s-.7-1.5-1.5-1.5-1.5.7-1.5 1.5.7 1.5 1.5 1.5z"></path>
+</svg>
+<!-- Battery Icon -->
+<div class="w-5 h-2.5 border border-on-surface rounded-[3px] p-[1px] flex items-center relative">
+<div class="h-full w-full bg-on-surface rounded-[1px]"></div>
+<div class="absolute -right-1 top-[2.5px] w-0.5 h-1.5 bg-on-surface rounded-r-sm"></div>
+</div>
+</div>
+</header>
+<!-- END: StatusBar -->
+<!-- BEGIN: ControlHeader -->
+<section class="px-5 pt-3 pb-2 flex items-center justify-between" data-purpose="top-navigation-and-progress">
+<!-- Close Button -->
+<button aria-label="Close workout" class="w-10 h-10 rounded-full bg-surface-card border border-border-subtle flex items-center justify-center text-on-surface active:scale-95 transition-transform" type="button">
+<svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Segmented Progress Indicator (5 bars: 2 lime, 3 dark) -->
+<div class="flex items-center space-x-1.5" data-purpose="workout-progress-bars">
+<div class="w-5 h-1 rounded-full bg-lime-accent"></div>
+<div class="w-5 h-1 rounded-full bg-lime-accent"></div>
+<div class="w-5 h-1 rounded-full bg-border-subtle"></div>
+<div class="w-5 h-1 rounded-full bg-border-subtle"></div>
+<div class="w-5 h-1 rounded-full bg-border-subtle"></div>
+</div>
+<!-- Pause Button -->
+<button aria-label="Pause workout" class="w-10 h-10 rounded-full bg-surface-card border border-border-subtle flex items-center justify-center text-on-surface active:scale-95 transition-transform" type="button">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+<path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"></path>
+</svg>
+</button>
+</section>
+<!-- END: ControlHeader -->
+<!-- BEGIN: StatusPills -->
+<!-- Workout Time & Calorie Counter -->
+<section class="px-5 pt-2 flex items-center space-x-2" data-purpose="workout-status-pills">
+<!-- Elapsed Time Pill -->
+<div class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-surface-card border border-border-subtle text-xs font-medium text-on-surface">
+<svg class="w-3.5 h-3.5 stroke-current stroke-2 text-on-surface-variant" fill="none" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9"></circle>
+<path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="font-space">06:12</span>
+</div>
+<!-- Calories Pill -->
+<div class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-surface-card border border-border-subtle text-xs font-medium text-on-surface">
+<svg class="w-3.5 h-3.5 fill-red-400" viewbox="0 0 24 24">
+<path d="M12 2c-.6 2.5-2.5 4.5-4 6.5C6.4 10.7 5 13.2 5 16c0 3.9 3.1 7 7 7s7-3.1 7-7c0-4.1-3.3-7.5-5.5-10.5-.4-.6-.9-1.3-1.5-2.5zm0 17.5c-2.5 0-4.5-2-4.5-4.5 0-1.8 1-3.2 2-4.6.8-1 1.6-2 2-3.1.5 1.1 1.2 2.1 2 3.1 1 1.4 2 2.8 2 4.6 0 2.5-2 4.5-4.5 4.5z"></path>
+</svg>
+<span class="font-space">42 kcal</span>
+</div>
+</section>
+<!-- END: StatusPills -->
+<!-- BEGIN: ExerciseCard -->
+<!-- Current Exercise Summary -->
+<section class="px-5 pt-3" data-purpose="current-exercise">
+<div class="bg-surface-card border border-border-subtle rounded-3xl p-3.5 flex items-center space-x-3.5">
+<!-- Exercise Thumbnail -->
+<div class="w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 bg-neutral-900 border border-border-subtle">
+<img alt="Male athlete executing goblet squat with kettlebell" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VMT0eDTwwOYp1_NiGJtCol5cyi1jFUd86g5dJ6UAUxJMlWcMrm1zcjRNVodZu6ma5L5DrqkGHGyrCrD3FJCUbUmOSpL3lVTFK23AUv-xTdNnnudjGrkRxfFj4Wu5Q4_b6xpp-ko7uc4OISqirhGcFY_KT2p81PLtbQj5C2VbviNesfp-DnTN-vscQ_NjDSibway25K9aSmmcW7no66qRmsrz1sTnPzqts3D5gkW_hgUo3mFq9zQ0VgG0I"/>
+</div>
+<!-- Exercise Details -->
+<div class="flex flex-col justify-center">
+<h2 class="font-heading font-bold text-base text-on-surface leading-tight">Goblet squat</h2>
+<p class="font-heading font-medium text-xs text-lime-accent mt-1">8–12 reps</p>
+</div>
+</div>
+</section>
+<!-- END: ExerciseCard -->
+<!-- BEGIN: RestTimerSection -->
+<!-- Circular Rest Countdown Timer -->
+<section class="flex flex-col items-center justify-center pt-5 pb-2" data-purpose="rest-countdown-ring">
+<div class="relative w-44 h-44 flex items-center justify-center">
+<!-- SVG Circular Track -->
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 160 160">
+<!-- Background Inactive Track -->
+<circle cx="80" cy="80" fill="none" r="68" stroke="#222222" stroke-width="9"></circle>
+<!-- Active Segment (Electric Lime) -->
+<circle cx="80" cy="80" fill="none" r="68" stroke="#cbf150" stroke-dasharray="427.26" stroke-dashoffset="135" stroke-linecap="round" stroke-width="9"></circle>
+</svg>
+<!-- Inside Timer Text -->
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-heading font-bold text-4xl text-on-surface tracking-tight">01:28</span>
+<span class="font-heading font-semibold text-[11px] tracking-widest text-on-surface-variant uppercase mt-1">REST</span>
+</div>
+</div>
+</section>
+<!-- END: RestTimerSection -->
+<!-- BEGIN: SetSelector -->
+<!-- Set Pills: 1 Completed, 2 Active, 3 and 4 Upcoming -->
+<section class="px-5 pt-1 pb-3 flex justify-center items-center space-x-3" data-purpose="set-indicator-bubbles">
+<!-- Set 1: Completed -->
+<div class="w-10 h-10 rounded-full bg-lime-accent text-lime-dark flex items-center justify-center font-heading font-bold text-base">
+          ✓
+        </div>
+<!-- Set 2: Current / Active -->
+<div class="w-10 h-10 rounded-full bg-surface border border-lime-accent text-on-surface flex items-center justify-center font-heading font-semibold text-sm">
+          2
+        </div>
+<!-- Set 3: Next -->
+<div class="w-10 h-10 rounded-full bg-surface-card border border-border-subtle text-on-surface-variant flex items-center justify-center font-heading font-medium text-sm">
+          3
+        </div>
+<!-- Set 4: Upcoming -->
+<div class="w-10 h-10 rounded-full bg-surface-card border border-border-subtle text-on-surface-variant flex items-center justify-center font-heading font-medium text-sm">
+          4
+        </div>
+</section>
+<!-- END: SetSelector -->
+<!-- BEGIN: StepperInputs -->
+<!-- Side-by-side Weight and Reps Adjustment Cards -->
+<section class="px-5 grid grid-cols-2 gap-3" data-purpose="metrics-steppers">
+<!-- Weight Stepper Card -->
+<div class="bg-surface-card border border-border-subtle rounded-3xl p-3 flex flex-col items-center">
+<span class="text-[10px] font-heading font-bold tracking-wider text-on-surface-variant uppercase mb-1">KG</span>
+<div class="flex items-center justify-between w-full px-1">
+<button aria-label="Decrease weight" class="w-9 h-9 rounded-full bg-surface border border-border-subtle flex items-center justify-center text-lg font-bold text-on-surface active:scale-90 transition-transform leading-none" type="button">
+              −
+            </button>
+<span class="font-heading font-bold text-2xl text-on-surface tracking-tight px-1">24</span>
+<button aria-label="Increase weight" class="w-9 h-9 rounded-full bg-surface border border-border-subtle flex items-center justify-center text-lg font-bold text-on-surface active:scale-90 transition-transform leading-none" type="button">
+              +
+            </button>
+</div>
+</div>
+<!-- Reps Stepper Card -->
+<div class="bg-surface-card border border-border-subtle rounded-3xl p-3 flex flex-col items-center">
+<span class="text-[10px] font-heading font-bold tracking-wider text-on-surface-variant uppercase mb-1">REPS</span>
+<div class="flex items-center justify-between w-full px-1">
+<button aria-label="Decrease reps" class="w-9 h-9 rounded-full bg-surface border border-border-subtle flex items-center justify-center text-lg font-bold text-on-surface active:scale-90 transition-transform leading-none" type="button">
+              −
+            </button>
+<span class="font-heading font-bold text-2xl text-on-surface tracking-tight px-1">10</span>
+<button aria-label="Increase reps" class="w-9 h-9 rounded-full bg-surface border border-border-subtle flex items-center justify-center text-lg font-bold text-on-surface active:scale-90 transition-transform leading-none" type="button">
+              +
+            </button>
+</div>
+</div>
+</section>
+<!-- END: StepperInputs -->
+</div>
+<!-- Bottom Controls & Navigation Wrapper -->
+<footer class="flex flex-col pt-3" data-purpose="footer-controls">
+<!-- BEGIN: PrimaryAction -->
+<!-- Main Log Set Pill Button -->
+<div class="px-5">
+<button class="w-full h-14 bg-lime-accent text-lime-dark rounded-full font-heading font-bold text-base flex items-center justify-center space-x-2 active:opacity-90 transition-opacity" type="button">
+<span>✓</span>
+<span>Log set 2</span>
+</button>
+</div>
+<!-- END: PrimaryAction -->
+<!-- BEGIN: QuickUtilities -->
+<!-- Bottom Utility Actions: Swap, Skip, Finish -->
+<nav class="px-8 pt-3 pb-1 flex justify-between items-center text-on-surface-variant text-[11px] font-medium" data-purpose="workout-quick-utilities">
+<!-- Swap Utility -->
+<button class="flex flex-col items-center space-y-1 hover:text-on-surface transition-colors" type="button">
+<svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Swap</span>
+</button>
+<!-- Skip Utility -->
+<button class="flex flex-col items-center space-y-1 hover:text-on-surface transition-colors" type="button">
+<svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M13 5l7 7-7 7M5 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Skip</span>
+</button>
+<!-- Finish Utility -->
+<button class="flex flex-col items-center space-y-1 hover:text-on-surface transition-colors" type="button">
+<svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M3 21v-4m0 0V5a2 2 0 012-2h11l-2 5 2 5H5v7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Finish</span>
+</button>
+</nav>
+<!-- END: QuickUtilities -->
+<!-- BEGIN: iOSHomeIndicator -->
+<div class="w-full flex justify-center pt-2 pb-1" data-purpose="ios-home-indicator">
+<div class="w-32 h-1 bg-neutral-600 rounded-full"></div>
+</div>
+<!-- END: iOSHomeIndicator -->
+</footer>
+</div>
+<!-- END: PhoneContainer -->
+</body></html>

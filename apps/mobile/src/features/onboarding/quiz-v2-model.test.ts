@@ -7,7 +7,6 @@ import {
   displayWeight,
   focusMuscles,
   formatWeight,
-  goalClipFor,
   isQuizStep,
   quizHeaderFor,
   recoveryAsChip,
@@ -46,12 +45,6 @@ test("persona totals: strength 1–2y = 18 (baseline at 9, TRAINING), consistent
   const t = quizHeaderFor("trainer", teen);
   assert.deepEqual([t?.index, t?.total, t?.section], [14, 14, "plan"]);
   assert.deepEqual(t?.sections.map((x) => x.done), [6, 4, 4]);
-});
-
-test("goal clip per goal, default build muscle", () => {
-  assert.equal(goalClipFor("performance"), "goal-strength");
-  assert.equal(goalClipFor("consistent"), "goal-consistency");
-  assert.equal(goalClipFor(null), "goal-build-muscle");
 });
 
 test("target layout: hold hides pace + skip, mixed uses poster, minors lose aggressive", () => {

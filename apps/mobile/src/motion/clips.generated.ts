@@ -3,14 +3,6 @@
 import type { color } from "../theme/tokens";
 
 export type MotionClipId =
-  | "splash-sting"
-  | "welcome-hero"
-  | "goal-lose-fat"
-  | "goal-build-muscle"
-  | "goal-recomp"
-  | "goal-strength"
-  | "goal-consistency"
-  | "generating-blueprint"
   | "tier-sweep"
   | "volt-splash"
   | "volt-welcome"
@@ -36,110 +28,6 @@ export interface MotionClipMeta {
 }
 
 export const MOTION_CLIPS: Record<MotionClipId, MotionClipMeta> = {
-  "splash-sting": {
-    id: "splash-sting",
-    source: require("../../assets/motion/splash-sting.mp4"),
-    poster: require("../../assets/motion/splash-sting.poster.webp"),
-    w: 720,
-    h: 720,
-    durationMs: 1800,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 37406,
-    posterBytes: 2802,
-  },
-  "welcome-hero": {
-    id: "welcome-hero",
-    source: require("../../assets/motion/welcome-hero.mp4"),
-    poster: require("../../assets/motion/welcome-hero.poster.webp"),
-    w: 720,
-    h: 576,
-    durationMs: 6000,
-    loop: true,
-    bgToken: "surfaceContainerLow",
-    posterAt: "first",
-    bytes: 385457,
-    posterBytes: 17946,
-  },
-  "goal-lose-fat": {
-    id: "goal-lose-fat",
-    source: require("../../assets/motion/goal-lose-fat.mp4"),
-    poster: require("../../assets/motion/goal-lose-fat.poster.webp"),
-    w: 720,
-    h: 336,
-    durationMs: 4000,
-    loop: true,
-    bgToken: "surfaceContainerLow",
-    posterAt: "first",
-    bytes: 40922,
-    posterBytes: 2572,
-  },
-  "goal-build-muscle": {
-    id: "goal-build-muscle",
-    source: require("../../assets/motion/goal-build-muscle.mp4"),
-    poster: require("../../assets/motion/goal-build-muscle.poster.webp"),
-    w: 720,
-    h: 336,
-    durationMs: 4000,
-    loop: true,
-    bgToken: "surfaceContainerLow",
-    posterAt: "first",
-    bytes: 39104,
-    posterBytes: 2450,
-  },
-  "goal-recomp": {
-    id: "goal-recomp",
-    source: require("../../assets/motion/goal-recomp.mp4"),
-    poster: require("../../assets/motion/goal-recomp.poster.webp"),
-    w: 720,
-    h: 336,
-    durationMs: 4000,
-    loop: true,
-    bgToken: "surfaceContainerLow",
-    posterAt: "first",
-    bytes: 130561,
-    posterBytes: 2472,
-  },
-  "goal-strength": {
-    id: "goal-strength",
-    source: require("../../assets/motion/goal-strength.mp4"),
-    poster: require("../../assets/motion/goal-strength.poster.webp"),
-    w: 720,
-    h: 336,
-    durationMs: 4000,
-    loop: true,
-    bgToken: "surfaceContainerLow",
-    posterAt: "first",
-    bytes: 49159,
-    posterBytes: 2304,
-  },
-  "goal-consistency": {
-    id: "goal-consistency",
-    source: require("../../assets/motion/goal-consistency.mp4"),
-    poster: require("../../assets/motion/goal-consistency.poster.webp"),
-    w: 720,
-    h: 336,
-    durationMs: 4000,
-    loop: true,
-    bgToken: "surfaceContainerLow",
-    posterAt: "first",
-    bytes: 72568,
-    posterBytes: 3650,
-  },
-  "generating-blueprint": {
-    id: "generating-blueprint",
-    source: require("../../assets/motion/generating-blueprint.mp4"),
-    poster: require("../../assets/motion/generating-blueprint.poster.webp"),
-    w: 720,
-    h: 720,
-    durationMs: 6000,
-    loop: true,
-    bgToken: "surfaceContainerLow",
-    posterAt: "first",
-    bytes: 160813,
-    posterBytes: 2510,
-  },
   "tier-sweep": {
     id: "tier-sweep",
     source: require("../../assets/motion/tier-sweep.mp4"),
@@ -208,5 +96,3 @@ export const MOTION_CLIPS: Record<MotionClipId, MotionClipMeta> = {
 };
 
 export const MOTION_CLIP_IDS = Object.keys(MOTION_CLIPS) as MotionClipId[];
-
-export const GOAL_TILE_CLIP_IDS = ["goal-lose-fat", "goal-build-muscle", "goal-recomp", "goal-strength", "goal-consistency"] as const satisfies readonly MotionClipId[];

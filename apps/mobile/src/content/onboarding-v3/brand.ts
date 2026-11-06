@@ -14,11 +14,30 @@ export const brandCopy = {
   auth: { bubble: "Save your plan?", buttons: ["Continue with Apple", "Continue with Google"] },
 } as const satisfies Record<string, ScreenCopy>;
 
-/** S11c live status (2–3 words) per goal, rotated under "Building your week". */
-export const generatingStatus: Record<GoalId, readonly string[]> = {
+/**
+ * S11c live status (2–3 words) per goal, one per real job phase under "Building your week":
+ * profile save, job queued, job running (ready keeps the last line).
+ */
+export const generatingStatus: Record<GoalId, readonly [string, string, string]> = {
   lose_fat: ["Setting your deficit", "Protecting muscle", "Matching cuisine"],
   build_muscle: ["Planning your surplus", "Stacking volume", "Matching cuisine"],
   recomp: ["Balancing fuel", "Shaping volume", "Matching cuisine"],
   performance: ["Loading main lifts", "Pacing progression", "Matching cuisine"],
   consistent: ["Placing your days", "Keeping it short", "Matching cuisine"],
 };
+
+/** Not counted by the word rule: a11y labels, card chrome, legal line (arch §0). */
+export const brandChrome = {
+  splash: { a11y: "Mirra" },
+  generating: { progressLabel: "Plan progress" },
+  auth: {
+    back: "Go back",
+    planEyebrow: "YOUR PLAN",
+    planFallback: "Your plan",
+    planDays: (n: number) => `${n} ${n === 1 ? "day" : "days"}`,
+    legalLead: "By continuing you agree to ",
+    terms: "Terms",
+    legalMid: " and ",
+    privacy: "Privacy",
+  },
+} as const;

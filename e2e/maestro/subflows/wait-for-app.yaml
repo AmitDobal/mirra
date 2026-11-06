@@ -3,7 +3,7 @@
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:
-    visible: "I already have an account|SDK version: .*|Continue"
+    visible: "I have an account|SDK version: .*|Continue"
     timeout: 300000
 - waitForAnimationToEnd
 - runFlow:
@@ -17,5 +17,5 @@ appId: ${APP_ID}
     commands:
       - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "I already have an account"
+    visible: "I have an account"
     timeout: 120000

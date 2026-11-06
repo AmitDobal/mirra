@@ -38,6 +38,8 @@ export type MotionClipProps = {
   readonly playing?: boolean;
   /** Once-clips: fires once per mount at the end (or 600 ms into a poster-only clip). */
   readonly onEnd?: () => void;
+  /** Video mode: the first decoded frame is on screen (playback really started). */
+  readonly onFirstFrame?: () => void;
   readonly contentFit?: VideoContentFit;
   /** Slot colour token the clip was rendered on (hides YUV edges). */
   readonly bg?: ClipBg;
@@ -82,6 +84,7 @@ export const MotionClip = ({
   loop = true,
   playing = true,
   onEnd,
+  onFirstFrame,
   contentFit = "cover",
   bg = "surfaceContainerLow",
   style,
@@ -99,6 +102,8 @@ export const MotionClip = ({
   const posterStyle = useAnimatedStyle(() => ({ opacity: posterOpacity.value }));
   const onEndRef = useRef(onEnd);
   onEndRef.current = onEnd;
+  const onFirstFrameRef = useRef(onFirstFrame);
+  onFirstFrameRef.current = onFirstFrame;
   const ended = useRef(false);
   // One end per mount, whichever path (video playToEnd or poster hold) gets there first.
   const fireEnd = useCallback(() => {
@@ -129,6 +134,7 @@ export const MotionClip = ({
     // A queued first-frame event can land after a switch to poster mode; ignore it.
     if (modeRef.current !== "video") return;
     posterOpacity.value = withTiming(0, { duration: POSTER_FADE_MS });
+    onFirstFrameRef.current?.();
   }, [posterOpacity]);
   const handleFail = useCallback(() => setFailed(true), []);
 

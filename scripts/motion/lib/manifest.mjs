@@ -63,9 +63,9 @@ ${entries}
 };
 
 export const MOTION_CLIP_IDS = Object.keys(MOTION_CLIPS) as MotionClipId[];
-
+${goalIds.length ? `
 export const GOAL_TILE_CLIP_IDS = [${goalIds.join(", ")}] as const satisfies readonly MotionClipId[];
-${voltGoalIds.length ? `
+` : ""}${voltGoalIds.length ? `
 /** Volt goal reactions (S03), same goal order as GOAL_TILE_CLIP_IDS. Spec: motion/volt/volt-spec.json. */
 export const VOLT_GOAL_CLIP_IDS = [${voltGoalIds.join(", ")}] as const satisfies readonly MotionClipId[];
 ` : ""}`;

@@ -9,8 +9,21 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ASSETS = join(HERE, "../../assets/motion");
 const GENERATED = join(HERE, "clips.generated.ts");
 
-/** Clip ids required by docs/03-engineering/onboarding-v2-motion.md §3 / §4.3. */
+/**
+ * Clip ids still shipped. v2 brand clips (splash-sting, welcome-hero, goal-*,
+ * generating-blueprint) were retired by AMI-197; tier-sweep stays for S38 (arch v2 §3).
+ */
 const DOC_IDS = [
+  "tier-sweep",
+  // Volt brand clips (docs/03-engineering/onboarding-v3-volt.md §4.5, §5). Every other
+  // Volt state is the live <Volt> component.
+  "volt-splash",
+  "volt-welcome",
+  "volt-think",
+  "volt-celebrate",
+];
+/** v2 clips retired by AMI-197: no asset on disk, no require in the bundle. */
+const RETIRED_IDS = [
   "splash-sting",
   "welcome-hero",
   "goal-lose-fat",
@@ -19,14 +32,6 @@ const DOC_IDS = [
   "goal-strength",
   "goal-consistency",
   "generating-blueprint",
-  "tier-sweep",
-  // Volt brand clips (docs/03-engineering/onboarding-v3-volt.md §4.5, §5). Every other
-  // Volt state is the live <Volt> component; goal-* and the v2 brand clips stay until
-  // AMI-197 / AMI-191 remove their last import.
-  "volt-splash",
-  "volt-welcome",
-  "volt-think",
-  "volt-celebrate",
 ];
 /** Arch v3 §4.5: the four Volt brand clips together stay under 820 KB (clips + posters). */
 const VOLT_BUDGET = 820 * 1024;
@@ -102,5 +107,13 @@ test("clips.generated.ts has a literal require for every mp4 and poster", () => 
     assert.ok(generated.includes(`| "${id}"`), `${id} missing from MotionClipId`);
     assert.ok(generated.includes(`require("../../assets/motion/${id}.mp4")`), `${id} mp4 require`);
     assert.ok(generated.includes(`require("../../assets/motion/${id}.poster.webp")`), `${id} poster require`);
+  }
+});
+
+test("retired v2 clips are gone from disk and from the bundle", () => {
+  for (const id of RETIRED_IDS) {
+    assert.ok(!existsSync(join(ASSETS, `${id}.mp4`)), `${id}.mp4 still shipped`);
+    assert.ok(!existsSync(join(ASSETS, `${id}.poster.webp`)), `${id} poster still shipped`);
+    assert.ok(!generated.includes(`"${id}"`), `${id} still in clips.generated.ts`);
   }
 });

@@ -8,9 +8,9 @@ appId: ${APP_ID}
 name: onboarding-fresh
 ---
 - runFlow: subflows/wait-for-app.yaml
-- assertVisible: "Continue →"
+- assertVisible: "Let's go"
 - takeScreenshot: 01-welcome
-- tapOn: "Continue →"
+- tapOn: "Let's go"
 
 # ── YOU ────────────────────────────────────────────────────────────────
 # The total is only final once sex is known (cycle is female-only): 19 until "Female", then 20.

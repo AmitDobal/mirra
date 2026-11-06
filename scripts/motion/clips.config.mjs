@@ -15,19 +15,6 @@ const SLOT = {
   card: { bgToken: "surfaceContainerLow", cssToken: "surface-container-low" },
 };
 
-const goal = (goalId, crf) => ({
-  id: `goal-${goalId}`,
-  project: "goal-tiles",
-  variables: { goal: goalId },
-  w: 720,
-  h: 336,
-  seconds: 4,
-  loop: true,
-  crf,
-  budgetKB: 160,
-  ...SLOT.card,
-});
-
 // Volt brand clips (docs/03-engineering/onboarding-v3-volt.md §4.5, §5): 720 px,
 // on the screen canvas (`surface`). Volt is drawn from motion/volt/volt-spec.json.
 // Every other Volt state (idle, cheer, nudge, goal flavors) is live in the app;
@@ -45,16 +32,10 @@ const volt = (id, h, seconds, loop, budgetKB, crf = 18) => ({
   ...SLOT.canvas,
 });
 
+// Retired with onboarding v3 (AMI-197): splash-sting, welcome-hero, goal-*, generating-blueprint.
+// Their HyperFrames sources stay under motion/ for reference; they are not rendered or shipped.
 /** @type {Array<{id:string,project:string,variables?:Record<string,string>,w:number,h:number,seconds:number,loop:boolean,crf:number,budgetKB:number,bgToken:string,cssToken:string}>} */
 export const CLIPS = [
-  { id: "splash-sting", project: "splash-sting", w: 720, h: 720, seconds: 1.8, loop: false, crf: 16, budgetKB: 150, ...SLOT.canvas },
-  { id: "welcome-hero", project: "welcome-hero", w: 720, h: 576, seconds: 6, loop: true, crf: 27, budgetKB: 450, ...SLOT.card },
-  goal("lose-fat", 18),
-  goal("build-muscle", 18),
-  goal("recomp", 18),
-  goal("strength", 18),
-  goal("consistency", 18),
-  { id: "generating-blueprint", project: "generating-blueprint", w: 720, h: 720, seconds: 6, loop: true, crf: 18, budgetKB: 400, ...SLOT.card },
   { id: "tier-sweep", project: "tier-sweep", w: 720, h: 528, seconds: 1.5, loop: false, crf: 16, budgetKB: 180, ...SLOT.card },
   volt("volt-splash", 720, 2.2, false, 120),
   volt("volt-welcome", 624, 4, true, 300),

@@ -6,7 +6,7 @@ import {
   keepMonotonic,
   phaseFrom,
   progressFor,
-  statusIndex,
+  statusForPhase,
   type GenPhase,
   type GenProgress,
 } from "./generating-progress";
@@ -14,17 +14,16 @@ import {
 const TICK_MS = 250;
 
 /**
- * S11b live state: step/percent from this run's plan job (plan-store) + `ready`, and the
- * rotating status line. A job left over from an earlier run is ignored.
+ * S11c live state: step/percent from this run's plan job (plan-store) + `ready`, and the
+ * status line index for that phase. A job left over from an earlier run is ignored.
  */
-export const useGeneratingProgress = (ready: boolean, lineCount: number) => {
+export const useGeneratingProgress = (ready: boolean) => {
   const initialJobId = useRef(usePlanStore.getState().jobId);
   const jobId = usePlanStore((s) => s.jobId);
   const jobStatus = usePlanStore((s) => s.job?.status ?? null);
   const ownStatus = jobId !== null && jobId !== initialJobId.current ? jobStatus : null;
   const phase: GenPhase = phaseFrom(ownStatus, ready);
 
-  const startedAt = useRef(Date.now());
   const phaseAt = useRef({ phase, at: Date.now() });
   if (phaseAt.current.phase !== phase) phaseAt.current = { phase, at: Date.now() };
 
@@ -42,6 +41,6 @@ export const useGeneratingProgress = (ready: boolean, lineCount: number) => {
   return {
     phase,
     progress: last.current,
-    lineIndex: statusIndex(now - startedAt.current, lineCount),
+    lineIndex: statusForPhase(phase),
   };
 };

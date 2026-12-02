@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { s16LiveWorkoutHud, s19LogMeal } from "../../../assets/stitch";
+import { s16LiveWorkoutHud, s18Fuel } from "../../../assets/stitch";
 import { sx } from "@/theme/sx";
 import { StatTile } from "@/ui/visual";
 import { focusLabel } from "./focus-label";
@@ -40,7 +40,7 @@ export const TwinTargetCards = ({
       <StatTile
         label="Fuel target"
         chip={proteinTarget ? { label: `${proteinTarget}g protein`, tone: "lilac" } : undefined}
-        photo={s19LogMeal.mealFlankSteak}
+        photo={s18Fuel.mealProteinOats}
         value={fuelTarget ? fuelTarget.toLocaleString() : "—"}
         unit="kcal target"
         pct={fuelPct}

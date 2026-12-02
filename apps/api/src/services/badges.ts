@@ -8,7 +8,7 @@ import {
   nextRankIdForBest,
   parseStreakGteRule,
 } from "../lib/kinetic-ranks";
-import { createNotification } from "./notifications";
+import { createNotification, type NewNotification } from "./notifications";
 
 type DefRow = typeof badgeDefinitions.$inferSelect;
 
@@ -48,6 +48,28 @@ const loadBestStreak = async (db: AppDB, userId: string): Promise<number> => {
   return row?.best ?? 0;
 };
 
+/**
+ * User-facing rank names (PM decision D1): the `rank_volt` tier shows as **Surge** so it never
+ * clashes with Volt the coach. Ids and the `badge_definitions.title` column stay unchanged.
+ */
+export const RANK_DISPLAY_TITLE: Readonly<Record<string, string>> = {
+  rank_volt: "Surge",
+};
+
+export const rankDisplayTitle = (def: Pick<BadgeDefinition, "id" | "title">): string =>
+  RANK_DISPLAY_TITLE[def.id] ?? def.title;
+
+/** Rank unlock alert (title ≤5 words, body ≤10; see `scripts/assert-alert-copy.ts`). */
+export const rankUnlockAlert = (def: Pick<BadgeDefinition, "id" | "title" | "thresholdDays">): NewNotification => {
+  const name = rankDisplayTitle(def);
+  return {
+    kind: "badge_unlock",
+    title: `${name} unlocked`,
+    body: `${def.thresholdDays}-day best streak. New rank earned.`,
+    payload: { chip: name, route: "/kinetic-rank", label: "View rank" },
+  };
+};
+
 /** Award kinetic ranks when `bestStreak` crosses thresholds. Idempotent insert-ignore. */
 export const awardKineticBadges = async (
   db: AppDB,
@@ -67,12 +89,7 @@ export const awardKineticBadges = async (
       .values({ userId, badgeId: def.id, unlockedAt: now, metaJson: null })
       .onConflictDoNothing();
     existing.add(def.id);
-    await createNotification(db, userId, {
-      kind: "badge_unlock",
-      title: `${def.title} unlocked`,
-      body: `You hit a ${def.thresholdDays}-day best streak. Kinetic rank ${def.title} is yours.`,
-      payload: { chip: def.title, route: "/kinetic-rank", label: "View rank" },
-    });
+    await createNotification(db, userId, rankUnlockAlert(def));
   }
 };
 

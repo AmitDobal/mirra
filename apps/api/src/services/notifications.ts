@@ -86,10 +86,17 @@ export const createNotification = async (
   return toItem(row);
 };
 
-const WELCOME: NewNotification = {
+/**
+ * Server alert copy caps (visual-first r4 §3, AMI-212): title ≤5 words, body ≤10 words.
+ * `scripts/assert-alert-copy.ts` checks every template against these.
+ */
+export const ALERT_TITLE_MAX_WORDS = 5;
+export const ALERT_BODY_MAX_WORDS = 10;
+
+export const WELCOME: NewNotification = {
   kind: "system",
-  title: "Mirra Alerts are on",
-  body: "Streak and session nudges land here. Push notifications come later; these stay in Mirra.",
+  title: "Alerts are on",
+  body: "Streak and session nudges land here.",
 };
 
 /** Partial update; first transition to enabled drops a welcome row so the inbox is never empty. */

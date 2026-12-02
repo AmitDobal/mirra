@@ -1,6 +1,8 @@
-import { MirraApiError } from "@/lib/api";
-
-export type SnapFailKind = "permission" | "credits" | "network" | "unreadable" | "generic";
+/**
+ * Scan failure copy (r4 §3.4 / §4.4: titles ≤5 words, bodies ≤8). Pure: no RN or API-client
+ * imports, so it runs under `tsx --test`. API errors are matched by shape (`status`), not class.
+ */
+export type SnapFailKind = "permission" | "credits" | "network" | "unreadable" | "timeout" | "generic";
 
 export type SnapFailure = {
   readonly kind: SnapFailKind;
@@ -8,43 +10,71 @@ export type SnapFailure = {
   readonly body: string;
 };
 
-export const permissionFailure = (): SnapFailure => ({
-  kind: "permission",
-  title: "Camera access is off",
-  body: "Allow camera or photos in Settings to snap a meal, or describe it instead.",
-});
+export const FAILURES: Readonly<Record<SnapFailKind | "empty", SnapFailure>> = {
+  permission: { kind: "permission", title: "Camera access is off", body: "Allow camera or photos in Settings." },
+  credits: { kind: "credits", title: "AI scans used up", body: "Log it manually. It still counts." },
+  network: { kind: "network", title: "No connection", body: "Check your signal and try again." },
+  unreadable: { kind: "unreadable", title: "Couldn't read that photo", body: "Try a closer, brighter shot." },
+  empty: { kind: "unreadable", title: "No food found", body: "Try a closer shot, or describe it." },
+  timeout: { kind: "timeout", title: "Scan took too long", body: "Try again, or describe it." },
+  generic: { kind: "generic", title: "Scan didn't finish", body: "Try again, describe it, or log it." },
+};
+
+export const permissionFailure = (): SnapFailure => FAILURES.permission;
+export const emptyFailure = (): SnapFailure => FAILURES.empty;
+
+/** Thrown by `withTimeout` when the estimate does not answer in time. */
+export class SnapTimeoutError extends Error {
+  constructor() {
+    super("snap estimate timed out");
+    this.name = "SnapTimeoutError";
+  }
+}
+
+/** Vision + upload can be slow on cellular; past this the user gets the timeout fail view. */
+export const SCAN_TIMEOUT_MS = 45_000;
+
+/** Reject with `SnapTimeoutError` if `p` has not settled within `ms`. */
+export const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const id = setTimeout(() => reject(new SnapTimeoutError()), ms);
+    p.then(
+      (v) => {
+        clearTimeout(id);
+        resolve(v);
+      },
+      (e: unknown) => {
+        clearTimeout(id);
+        reject(e);
+      },
+    );
+  });
 
 /** RN / Expo fetch failures arrive as plain Errors with these messages. */
 const NETWORK_RE = /network|fetch failed|could not connect|offline|timed out|internet/i;
 
+const statusOf = (err: unknown): number | null => {
+  if (!(err instanceof Error)) return null;
+  const s = (err as { status?: unknown }).status;
+  return typeof s === "number" ? s : null;
+};
+
 /** Map any estimate/upload error to user copy. No raw server text. */
 export const toSnapFailure = (err: unknown): SnapFailure => {
-  if (err instanceof MirraApiError) {
-    if (err.status === 402 || err.status === 429) {
-      return {
-        kind: "credits",
-        title: "AI estimates are used up",
-        body: "You've reached this month's meal scan limit. Log the meal manually and it still counts.",
-      };
-    }
-    if (err.status === 400 || err.status === 413) {
-      return {
-        kind: "unreadable",
-        title: "Couldn't read that photo",
-        body: "Try a brighter, closer shot of the plate, or describe the meal instead.",
-      };
-    }
-  }
+  if (err instanceof SnapTimeoutError) return FAILURES.timeout;
+  const status = statusOf(err);
+  if (status === 402 || status === 429) return FAILURES.credits;
+  if (status === 400 || status === 413 || status === 422) return FAILURES.unreadable;
+  if (status === 408 || status === 504) return FAILURES.timeout;
+  if (status !== null) return FAILURES.generic;
   if (err instanceof TypeError || (err instanceof Error && NETWORK_RE.test(err.message))) {
-    return {
-      kind: "network",
-      title: "No connection",
-      body: "Mirra couldn't reach the server. Check your signal and try again.",
-    };
+    return FAILURES.network;
   }
-  return {
-    kind: "generic",
-    title: "Analysis didn't finish",
-    body: "Something went wrong reading this meal. Try again, describe it, or log it manually.",
-  };
+  return FAILURES.generic;
 };
+
+/** Which fail-view buttons apply (labels unchanged from r3). */
+export const failActions = (kind: SnapFailKind) => ({
+  retry: kind !== "credits" && kind !== "permission",
+  describe: kind !== "credits",
+});

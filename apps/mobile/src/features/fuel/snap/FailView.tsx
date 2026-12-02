@@ -1,20 +1,21 @@
-import { CameraOff, CloudOff, ScanSearch, TriangleAlert } from "lucide-react-native";
-import { MotiView } from "moti";
+import { CameraOff, CloudOff, ScanSearch, Timer, TriangleAlert } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CapsLabel } from "@/ui/CapsLabel";
+import { sx } from "@/theme/sx";
+import { color } from "@/theme/tokens";
 import { LimeCta } from "@/ui/LimeCta";
-import { color, font, radius, space } from "@/theme/tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 
-import type { SnapFailure } from "./snap-errors";
-import { spring } from "./motion";
+import { failActions, type SnapFailure } from "./snap-errors";
 
 const ICONS = {
   permission: CameraOff,
   credits: TriangleAlert,
   network: CloudOff,
   unreadable: ScanSearch,
+  timeout: Timer,
   generic: TriangleAlert,
 } as const;
 
@@ -26,71 +27,40 @@ type Props = {
   readonly onClose: () => void;
 };
 
-/** Estimate failed: say why, offer retry / describe / manual log. */
+/** Scan failed: icon, ≤5-word title, ≤8-word body, then retry / describe / manual / close (r3 buttons). */
 export const FailView = ({ failure, onRetry, onDescribe, onManual, onClose }: Props) => {
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
   const Icon = ICONS[failure.kind];
-  const canRetry = failure.kind !== "credits" && failure.kind !== "permission";
-  const canDescribe = failure.kind !== "credits";
+  const can = failActions(failure.kind);
 
   return (
-    <View
-      style={[
-        styles.root,
-        { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg },
-      ]}
+    <Animated.View
+      entering={reduced ? undefined : FadeIn.duration(200)}
+      style={[styles.root, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 20 }]}
     >
       <View style={styles.body}>
-        <MotiView
-          from={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={spring({ damping: 14 })}
-          style={styles.iconWrap}
-        >
+        <View style={sx("mb-2 h-[72px] w-[72px] items-center justify-center rounded-full bg-error-container/40")}>
           <Icon size={30} color={color.error} />
-        </MotiView>
-        <CapsLabel tone="alert">Mirra Vision</CapsLabel>
-        <Text style={styles.title}>{failure.title}</Text>
-        <Text style={styles.text}>{failure.body}</Text>
+        </View>
+        <Text accessibilityRole="header" style={sx("text-center font-headline-md text-headline-md text-on-surface")}>
+          {failure.title}
+        </Text>
+        <Text style={sx("text-center font-body-md text-body-md text-on-surface-variant")}>{failure.body}</Text>
       </View>
       <View style={styles.actions}>
-        {canRetry ? <LimeCta label="Try again" onPress={onRetry} /> : null}
-        {canDescribe ? (
-          <LimeCta label="Describe instead" variant="dark" onPress={onDescribe} />
-        ) : null}
+        {can.retry ? <LimeCta label="Try again" onPress={onRetry} /> : null}
+        {can.describe ? <LimeCta label="Describe instead" variant="dark" onPress={onDescribe} /> : null}
         <LimeCta label="Log manually" variant="ghost" onPress={onManual} />
         <LimeCta label="Close" variant="ghost" onPress={onClose} style={styles.close} />
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: color.surface,
-    paddingHorizontal: space.margin,
-    justifyContent: "space-between",
-  },
-  body: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.sm },
-  iconWrap: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: `${color.errorContainer}66`,
-    marginBottom: space.sm,
-  },
-  title: { fontFamily: font.headline, fontSize: 24, textAlign: "center", color: color.onSurface },
-  text: {
-    maxWidth: 300,
-    textAlign: "center",
-    fontFamily: font.body,
-    fontSize: 14,
-    lineHeight: 20,
-    color: color.onSurfaceVariant,
-  },
-  actions: { gap: space.sm },
+  root: { flex: 1, backgroundColor: color.surface, paddingHorizontal: 20, justifyContent: "space-between" },
+  body: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+  actions: { gap: 8 },
   close: { height: 44 },
 });

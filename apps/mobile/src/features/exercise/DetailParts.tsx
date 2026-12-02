@@ -1,202 +1,169 @@
-import { Zap } from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { Play, Plus } from "lucide-react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { color, font, radius } from "@/theme/tokens";
+import { EXERCISE_DETAIL as T } from "@/content/exercise-detail";
+import { color, font, radius, space, type } from "@/theme/tokens";
+import { InfoButton, PressCard } from "@/ui/visual";
 
-import type { CatalogEntry } from "./catalog";
-import type { MuscleBar } from "./exercise-muscles";
+import type { Metric } from "./detail-model";
 
-type PrescriptionProps = {
-  readonly sets: number;
-  readonly reps: string;
-  readonly loadKg: number | null;
-  readonly restSec: number;
-  /** Load shown in the user's unit ("175" / "LB TARGET"). */
-  readonly unit: "kg" | "lb";
-};
-
-const KG_PER_LB = 0.45359237;
-
-/** S36 prescription card: sets / reps / target load / rest in four columns. */
-export const PrescriptionCard = ({ sets, reps, loadKg, restSec, unit }: PrescriptionProps) => {
-  const load = loadKg ? Math.round(unit === "kg" ? loadKg : loadKg / KG_PER_LB) : null;
-  const metrics = [
-    { value: String(sets), label: "Sets" },
-    { value: reps, label: "Reps" },
-    { value: load ? String(load) : "—", label: `${unit} target` },
-    { value: `${restSec}s`, label: "Rest" },
-  ];
-  return (
-    <View style={styles.metrics}>
-      {metrics.map((m, i) => (
-        <View key={m.label} style={[styles.metric, i > 0 ? styles.metricDivider : null]}>
-          <Text style={styles.metricValue} numberOfLines={1} adjustsFontSizeToFit>
-            {m.value}
-          </Text>
-          <Text style={styles.metricLabel} numberOfLines={1}>
-            {m.label.toUpperCase()}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-};
-
-/** S26 coach form cue box. */
-export const CoachCue = ({ cue }: { readonly cue: string }) => (
-  <View style={styles.cue}>
-    <View style={styles.cueIcon}>
-      <Zap size={16} color={color.secondary} />
-    </View>
-    <View style={styles.flex1}>
-      <View style={styles.cueHead}>
-        <Text style={styles.cueLabel}>COACH FORM CUE</Text>
-        <Text style={styles.cueSource}>Mirra</Text>
-      </View>
-      <Text style={styles.cueText}>{cue}</Text>
-    </View>
-  </View>
-);
-
-/** S36 "Execution protocol": numbered how-to steps. */
-export const StepsList = ({ steps }: { readonly steps: CatalogEntry["steps"] }) => (
-  <View style={styles.section}>
-    <Text style={styles.sectionTitle}>Execution protocol</Text>
-    {steps.map((step, i) => (
-      <View key={step.title} style={styles.step}>
-        <View style={styles.stepNum}>
-          <Text style={styles.stepNumText}>{i + 1}</Text>
-        </View>
-        <View style={styles.stepCopy}>
-          <Text style={styles.stepTitle}>{step.title}</Text>
-          <Text style={styles.stepBody}>{step.body}</Text>
-        </View>
+/** s62 prescription strip: four big numbers, caps labels, hairline dividers. */
+export const PrescriptionStrip = ({ metrics }: { readonly metrics: readonly Metric[] }) => (
+  <View style={styles.strip} accessible accessibilityLabel={metrics.map((m) => `${m.value} ${m.label}`).join(", ")}>
+    {metrics.map((m, i) => (
+      <View key={m.label} style={[styles.metric, i > 0 ? styles.divider : null]}>
+        <Text style={styles.metricValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          {m.value}
+        </Text>
+        <Text style={styles.metricLabel} numberOfLines={1}>
+          {m.label.toUpperCase()}
+        </Text>
       </View>
     ))}
   </View>
 );
 
-/** S26 target musculature bars (first bar lime, rest lavender). */
-export const MuscleBars = ({ muscles }: { readonly muscles: readonly MuscleBar[] }) => {
-  if (muscles.length === 0) return null;
+type HowToProps = {
+  /** ≤6-word lines from `howToSteps`. Empty hides the section. */
+  readonly steps: readonly string[];
+  /** Coach form cue, behind the `(i)` next to the title. */
+  readonly cue: string;
+};
+
+/** s62 "How to": title (+ cue `(i)`) over a horizontal rail of numbered step cards. */
+export const HowToRail = ({ steps, cue }: HowToProps) => {
+  if (steps.length === 0) return null;
   return (
-    <View style={styles.card}>
-      <View style={styles.cardHead}>
-        <Text style={styles.cardLabel}>Target musculature</Text>
-        <Text style={styles.primaryFocus}>PRIMARY FOCUS</Text>
+    <View style={styles.section}>
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitle} accessibilityRole="header">
+          {T.howTo}
+        </Text>
+        {cue ? <InfoButton text={cue} accessibilityLabel={T.cueLabel} /> : null}
       </View>
-      {muscles.map((m, i) => (
-        <View key={m.name} style={styles.bar}>
-          <View style={styles.barHead}>
-            <Text style={styles.barName} numberOfLines={1}>
-              {m.name}
-            </Text>
-            <Text style={[styles.barPct, { color: i === 0 ? color.primaryFixed : color.secondary }]}>
-              {m.pct}%
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.rail}
+        contentContainerStyle={styles.railContent}
+      >
+        {steps.map((s, i) => (
+          <View key={`${i}-${s}`} style={styles.step} accessible accessibilityLabel={`Step ${i + 1}: ${s}`}>
+            <View style={styles.stepNum}>
+              <Text style={styles.stepNumText}>{i + 1}</Text>
+            </View>
+            <Text style={styles.stepText} numberOfLines={3}>
+              {s}
             </Text>
           </View>
-          <View style={styles.track}>
-            <View
-              style={[
-                styles.fill,
-                { width: `${m.pct}%`, backgroundColor: i === 0 ? color.primaryFixed : color.secondary },
-              ]}
-            />
-          </View>
-        </View>
-      ))}
+        ))}
+      </ScrollView>
     </View>
   );
 };
 
+type DockProps = {
+  /** In-session lift: Swap + Start lift. Library lift: Add to session. */
+  readonly inSession: boolean;
+  readonly onSwap: () => void;
+  readonly onStart: () => void;
+  readonly onAdd: () => void;
+};
+
+/** s62 sticky dock row: outline `Swap` (30%) + lime `Start lift` (70%), or one lime add pill. */
+export const DetailDock = ({ inSession, onSwap, onStart, onAdd }: DockProps) =>
+  inSession ? (
+    <View style={styles.dockRow}>
+      <PressCard accessibilityLabel={T.swap} onPress={onSwap} outerStyle={styles.swapOuter} style={[styles.btn, styles.swap]}>
+        <Text style={[styles.btnText, styles.swapText]}>{T.swap}</Text>
+      </PressCard>
+      <PressCard accessibilityLabel={T.startLift} onPress={onStart} outerStyle={styles.startOuter} style={[styles.btn, styles.lime]}>
+        <Play size={20} color={color.onPrimaryFixed} fill={color.onPrimaryFixed} />
+        <Text style={styles.btnText}>{T.startLift}</Text>
+      </PressCard>
+    </View>
+  ) : (
+    <View style={styles.dockRow}>
+      <PressCard accessibilityLabel={T.addToSession} onPress={onAdd} outerStyle={styles.flex1} style={[styles.btn, styles.lime]}>
+        <Plus size={20} color={color.onPrimaryFixed} />
+        <Text style={styles.btnText}>{T.addToSession}</Text>
+      </PressCard>
+    </View>
+  );
+
+const card = {
+  borderRadius: radius.md,
+  borderWidth: 1,
+  borderColor: color.surfaceContainerHigh,
+  backgroundColor: color.surfaceContainerLow,
+} as const;
+
 const styles = StyleSheet.create({
   flex1: { flex: 1 },
-  card: {
-    gap: 12,
-    padding: 16,
-    borderRadius: radius.DEFAULT,
-    borderWidth: 1,
-    borderColor: color.outlineVariant,
-    backgroundColor: color.surfaceContainerLow,
+  strip: { ...card, height: 96, flexDirection: "row", alignItems: "center", paddingVertical: space.sm },
+  metric: { flex: 1, height: "100%", alignItems: "center", justifyContent: "center", paddingHorizontal: space.xs },
+  divider: { borderLeftWidth: 1, borderLeftColor: color.surfaceContainerHigh },
+  metricValue: {
+    fontFamily: font.display,
+    fontSize: 34,
+    lineHeight: 38,
+    letterSpacing: type.displayMetric.tracking * 34,
+    color: color.onSurface,
   },
-  cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardLabel: { flexShrink: 1, fontFamily: font.label, fontSize: 10, letterSpacing: 0.6, color: color.onSurfaceVariant, textTransform: "uppercase" },
-  metrics: {
-    flexDirection: "row",
-    padding: 16,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  metric: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  metricDivider: { borderLeftWidth: 1, borderLeftColor: color.surfaceContainerHigh },
-  metricValue: { fontFamily: font.headline, fontSize: 24, lineHeight: 28, color: color.onSurface },
   metricLabel: {
-    marginTop: 4,
     fontFamily: font.labelBold,
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 0.8,
-    color: color.onSurfaceVariant,
+    fontSize: type.labelCaps.size,
+    lineHeight: type.labelCaps.line,
+    letterSpacing: type.labelCaps.tracking * type.labelCaps.size,
+    color: color.outline,
   },
-  cue: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 14,
-    borderRadius: radius.DEFAULT,
-    borderWidth: 1,
-    borderColor: color.secondaryContainer,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  cueIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.secondaryContainer,
-  },
-  cueHead: { flexDirection: "row", justifyContent: "space-between", marginBottom: 2 },
-  cueLabel: { fontFamily: font.labelBold, fontSize: 10, letterSpacing: 0.8, color: color.secondary },
-  cueSource: { fontFamily: font.label, fontSize: 10, color: color.onSurfaceVariant },
-  cueText: { fontFamily: font.bodyMedium, fontSize: 13, lineHeight: 19, color: color.onSurface },
-  section: { gap: 10 },
+  section: { gap: 12 },
+  sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    textTransform: "uppercase",
-    color: color.onSurfaceVariant,
+    fontFamily: font.headlineSemi,
+    fontSize: type.headlineMd.size,
+    lineHeight: type.headlineMd.line,
+    letterSpacing: type.headlineMd.tracking * type.headlineMd.size,
+    color: color.onSurface,
   },
-  step: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 14,
-    padding: 16,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
+  rail: { marginHorizontal: -space.margin },
+  railContent: { gap: 12, paddingHorizontal: space.margin },
+  step: { ...card, width: 180, height: 110, padding: space.md, justifyContent: "space-between" },
   stepNum: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: color.primaryFixed,
   },
-  stepNumText: { fontFamily: font.headline, fontSize: 12, color: color.onSurface },
-  stepCopy: { flex: 1, gap: 4 },
-  stepTitle: { fontFamily: font.headlineSemi, fontSize: 14, lineHeight: 20, color: color.onSurface },
-  stepBody: { fontFamily: font.body, fontSize: 12, lineHeight: 18, color: color.onSurfaceVariant },
-  primaryFocus: { fontFamily: font.labelBold, fontSize: 10, color: color.primaryFixed },
-  bar: { gap: 5 },
-  barHead: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  barName: { flex: 1, fontFamily: font.bodyMedium, fontSize: 12, color: color.onSurface },
-  barPct: { fontFamily: font.labelBold, fontSize: 11 },
-  track: { height: 4, borderRadius: 2, overflow: "hidden", backgroundColor: color.surfaceContainerHighest },
-  fill: { height: 4, borderRadius: 2 },
+  stepNumText: { fontFamily: font.labelBold, fontSize: type.labelLg.size, color: color.onPrimaryFixed },
+  stepText: { fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: 18, color: color.onSurface },
+  dockRow: { flexDirection: "row", gap: 12 },
+  swapOuter: { flex: 3 },
+  startOuter: { flex: 7 },
+  btn: {
+    height: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.sm,
+    borderRadius: radius.full,
+  },
+  swap: { borderWidth: 1.5, borderColor: color.surfaceContainerHigh, backgroundColor: color.surfaceContainerLowest },
+  lime: {
+    backgroundColor: color.primaryFixed,
+    shadowColor: color.primaryFixed,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+  },
+  btnText: {
+    fontFamily: font.labelBold,
+    fontSize: type.labelLg.size,
+    lineHeight: type.labelLg.line,
+    letterSpacing: type.labelLg.tracking * type.labelLg.size,
+    color: color.onPrimaryFixed,
+  },
+  swapText: { color: color.onSurface },
 });

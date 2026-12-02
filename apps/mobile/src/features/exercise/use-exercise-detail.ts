@@ -11,8 +11,10 @@ import { loadPlanExerciseMeta, type PlanExerciseMeta } from "./plan-meta";
 export type StrengthState =
   | { readonly status: "loading" }
   | { readonly status: "ready"; readonly data: ExerciseStrength }
-  /** No canonical id (unresolved lift) or the request failed: show the unranked card. */
-  | { readonly status: "none" };
+  /** No canonical id (unresolved lift): show the unranked row. */
+  | { readonly status: "none" }
+  /** Request failed (offline, server down): hide the tier row rather than claim "unranked". */
+  | { readonly status: "error" };
 
 export type ExerciseDetailData = {
   readonly canonicalId: string | null;
@@ -60,7 +62,7 @@ export const useExerciseDetail = (
       .then((data) => alive && setStrength({ status: "ready", data }))
       .catch((err: unknown) => {
         logger.warn("exercise.strength.failed", { message: errorMessage(err) });
-        if (alive) setStrength({ status: "none" });
+        if (alive) setStrength({ status: "error" });
       });
     return () => {
       alive = false;

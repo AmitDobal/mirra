@@ -26,7 +26,7 @@ name: smoke-core
     timeout: 30000
 - tapOn: "Open Barbell Bench Press"
 - extendedWaitUntil:
-    visible: "MUSCLES WORKED"
+    visible: "Add to session|Start lift"
     timeout: 20000
 - takeScreenshot: 02-exercise-detail
 - tapOn: "Back"

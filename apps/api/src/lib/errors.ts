@@ -19,6 +19,8 @@ export type ApiErrorCode =
   | "draft_gone"
   /** PUT /v1/onboarding over a completed profile without `reset: true` (409). */
   | "already_onboarded"
+  /** AMI-216: the admin console suspended this account (users.banned). */
+  | "account_suspended"
   | "internal";
 
 export class ApiError extends Error {
@@ -58,3 +60,7 @@ export const validationError = (message: string) =>
 
 export const badRequest = (message: string) =>
   new ApiError("validation_error", message, 400);
+
+/** AMI-216: admin-suspended account (`users.banned`). */
+export const accountSuspended = () =>
+  new ApiError("account_suspended", "This account is suspended. Contact support.", 403);

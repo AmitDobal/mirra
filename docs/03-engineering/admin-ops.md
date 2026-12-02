@@ -24,11 +24,17 @@ mirra-admin  ──service binding MIRRA_API (entrypoint AdminOps)──▶  mir
 
 | Method | Token `act` | Roles | Effect |
 | --- | --- | --- | --- |
-| `health()` | none | any | `{ signing, creditsMode, production, methods }` |
+| `health()` | none | any | `{ signing, creditsMode, production, subscriptionSync, methods }` |
 | `adjustCredits({ userId, delta, reason })` | `adjustCredits` | owner ±500, support ±100 per op | `ai_credit_periods.admin_bonus` + ledger row kind `admin`, current UTC month |
 | `resetOnboarding({ userId, reason })` | `resetOnboarding` | owner, support | `profiles.onboarding_completed_at = null` |
 | `setSuspended({ userId, suspended, reason })` | `suspendUser` / `unsuspendUser` | owner, support | `users.banned`; suspend deletes sessions |
 | `deleteAccount({ userId, confirmUserId, reason })` | `deleteAccount` | owner | same service as `DELETE /v1/me` |
+| `resyncSubscription({ userId, reason })` | `resyncSubscription` | owner, support | AMI-219: `SubscriptionReconciler` port pull (RevenueCat REST) → `entitlements` + `payment_events` row `RECONCILE`. Refuses `not_configured` (no `REVENUECAT_SECRET_API_KEY`) or `upstream_error` (RevenueCat down); neither writes |
+
+Subscription and sign-in reads (status, product, expiry, auto-renew, environment, last 10 `payment_events`,
+`unknown_user` events, linked `accounts` providers, Apple relay email, whether an Apple refresh token is
+stored) are done by the console straight from D1 (`apps/admin/src/server/services/billing.ts`). Token
+values are never selected, only `refresh_token IS NOT NULL`.
 
 Bounds live in `src/lib/admin-ops/policy.ts` (the console mirrors them for display only):
 admin credits per user per month <= 1000, never below 0 (removals take back admin credits only).
@@ -49,4 +55,5 @@ admin credits per user per month <= 1000, never below 0 (removals take back admi
 2. `wrangler secret put ADMIN_RPC_SIGNING_SECRET` on `mirra-api` and the same value on `mirra-admin`.
 3. Deploy `mirra-api` before `mirra-admin` (the binding needs the entrypoint).
 
-Tests: `npm run test:admin-ops -w @mirra/api` (offline, in-memory D1).
+Tests: `npm run test:admin-ops -w @mirra/api` (offline, in-memory D1; `assert-admin-ops.ts` +
+`assert-admin-ops-subscription.ts`).

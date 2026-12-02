@@ -15,6 +15,7 @@ import { secretUsable } from "../lib/admin-ops/actor-token";
 import { resolveCreditsMode } from "../lib/ai-credits";
 import { getObjectStore } from "../lib/object-store";
 import { isProductionEnv } from "../lib/runtime-env";
+import { getSubscriptionReconciler } from "../lib/subscription-reconciler";
 import {
   deleteAccount,
   resetOnboarding,
@@ -25,16 +26,19 @@ import {
 } from "../services/admin-ops/account";
 import type { AdminOpsDeps, OpsError } from "../services/admin-ops/common";
 import { adjustCredits, type AdjustCreditsResult } from "../services/admin-ops/credits";
+import { resyncSubscriptionOp, type ResyncSubscriptionResult } from "../services/admin-ops/subscription";
 
 export type AdminOpsHealth = {
   ok: true;
   signing: boolean;
   creditsMode: string;
   production: boolean;
+  /** AMI-219: false = REVENUECAT_SECRET_API_KEY unset; `resyncSubscription` refuses with `not_configured`. */
+  subscriptionSync: boolean;
   methods: string[];
 };
 
-const METHODS = ["health", "adjustCredits", "resetOnboarding", "setSuspended", "deleteAccount"];
+const METHODS = ["health", "adjustCredits", "resetOnboarding", "setSuspended", "deleteAccount", "resyncSubscription"];
 
 /** A thrown service never reaches the console raw (SQL / stack text): generic message + log id. */
 const neverThrow = async <T extends { ok: boolean }>(method: string, fn: () => Promise<T>): Promise<T | OpsError> => {
@@ -52,7 +56,13 @@ const neverThrow = async <T extends { ok: boolean }>(method: string, fn: () => P
 
 export class AdminOps extends WorkerEntrypoint<MirraEnv> {
   #deps(): AdminOpsDeps {
-    return { db: createDb(this.env.DB), env: this.env, store: getObjectStore(this.env), now: () => Date.now() };
+    return {
+      db: createDb(this.env.DB),
+      env: this.env,
+      store: getObjectStore(this.env),
+      reconciler: getSubscriptionReconciler(this.env),
+      now: () => Date.now(),
+    };
   }
 
   /** Read-only, unsigned: lets the console show whether writes can work. */
@@ -62,6 +72,7 @@ export class AdminOps extends WorkerEntrypoint<MirraEnv> {
       signing: secretUsable(this.env.ADMIN_RPC_SIGNING_SECRET),
       creditsMode: resolveCreditsMode(this.env),
       production: isProductionEnv(this.env),
+      subscriptionSync: getSubscriptionReconciler(this.env).configured,
       methods: METHODS,
     };
   }
@@ -83,5 +94,10 @@ export class AdminOps extends WorkerEntrypoint<MirraEnv> {
   /** Owner only. Same hard delete as `DELETE /v1/me`. */
   async deleteAccount(input: { userId: string; confirmUserId: string; reason: string; actor: string }): Promise<DeleteAccountResult> {
     return neverThrow("deleteAccount", () => deleteAccount(this.#deps(), input));
+  }
+
+  /** AMI-219. Pull RevenueCat's subscriber into `entitlements` (owner + support, no step-up). */
+  async resyncSubscription(input: { userId: string; reason: string; actor: string }): Promise<ResyncSubscriptionResult> {
+    return neverThrow("resyncSubscription", () => resyncSubscriptionOp(this.#deps(), input));
   }
 }

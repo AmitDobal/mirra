@@ -7,8 +7,10 @@ import { GOAL_COPY } from "./goal";
 import { MEAL_RESULT_COPY, MEAL_SCAN_COPY } from "./meal-snap";
 import { DETAILS_COPY, YOU_COPY } from "./profile";
 import { HISTORY_COPY } from "./history";
+import { PLAN_CHAT_COPY } from "./plan-chat";
 import { COMPARE_COPY, PROGRESS_COPY } from "./progress";
 import { RANK_COPY } from "./rank";
+import { REBUILD_COPY } from "./rebuild";
 import { MUSCLE_DETAIL_COPY, STRENGTH_MAP_COPY, TIER_LADDER_COPY } from "./strength";
 import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScreenId } from "./visual-budget";
 import { COMPLETE_COPY, LIVE_COPY } from "./workout-copy";
@@ -38,6 +40,8 @@ const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
   checkInResult: CHECKIN_RESULT_COPY,
   you: YOU_COPY,
   personalDetails: DETAILS_COPY,
+  planChat: PLAN_CHAT_COPY,
+  rebuild: REBUILD_COPY,
 };
 
 test("visualWords ignores numbers, units and symbols", () => {

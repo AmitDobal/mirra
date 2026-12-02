@@ -3,10 +3,12 @@ import { test } from "node:test";
 
 import type { CurrentPlan, PlanDay } from "../../lib/api/types.ts";
 import {
-  changeSummary,
-  originalRows,
+  movedCount,
   rebuildMetrics,
-  rebuildRows,
+  rebuildTiles,
+  scheduleRows,
+  weekDates,
+  weekStrip,
   weekdayOf,
   windowDays,
 } from "./rebuild-view.ts";
@@ -64,42 +66,13 @@ test("weekdayOf reads the calendar date, not the device timezone", () => {
   assert.equal(weekdayOf("bad"), "");
 });
 
-test("TODAY tag sits on today's date, not the first plan day (QA: 11-02 tagged TODAY on 11-04)", () => {
-  const rows = rebuildRows(after, before, TODAY);
-  assert.equal(rows[0]?.date, "2026-11-04");
-  assert.equal(rows[0]?.tag, "Today");
-  assert.equal(rows.filter((r) => r.tag === "Today").length, 1);
+test("windowDays: upcoming days, falls back to the first days when all are past", () => {
   assert.deepEqual(
-    rows.map((r) => r.tag),
-    ["Today", "Day 2", "Rest", "Day 4"],
+    windowDays(after, TODAY).map((d) => d.date),
+    ["2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"],
   );
-});
-
-test("rows compare against the current plan for the same date", () => {
-  const rows = rebuildRows(after, before, TODAY);
-  assert.equal(rows[1]?.changed, true);
-  assert.equal(rows[1]?.note, "Was Rest day");
-  assert.equal(rows[0]?.note, "Was Lower");
-});
-
-test("whole plan in the past: falls back to the first days, no TODAY tag", () => {
-  const rows = rebuildRows(after, before, "2026-12-01");
-  assert.equal(rows[0]?.date, "2026-11-02");
-  assert.equal(rows.some((r) => r.isToday), false);
+  assert.equal(windowDays(after, "2026-12-01")[0]?.date, "2026-11-02");
   assert.equal(windowDays(null, TODAY).length, 0);
-});
-
-test("original rows use the same dates and mark moved slots", () => {
-  const rows = originalRows(before, after, TODAY);
-  assert.deepEqual(
-    rows.map((r) => [r.weekday, r.title, r.changed]),
-    [
-      ["WED", "Lower", true],
-      ["THU", "Rest day", true],
-      ["FRI", "Full", true],
-      ["SAT", "Rest day", true],
-    ],
-  );
 });
 
 test("metrics: volume match, kcal delta, shortest recovery gap", () => {
@@ -110,8 +83,74 @@ test("metrics: volume match, kcal delta, shortest recovery gap", () => {
   assert.equal(m.recoveryHours, 48);
 });
 
-test("change summary names what moved", () => {
-  const rows = rebuildRows(after, before, TODAY);
-  assert.equal(changeSummary(rows), "Today becomes a rest day and Lower lands on Thu. Plus 2 more changes.");
-  assert.equal(changeSummary(rebuildRows(before, before, TODAY)), "Your remaining days already fit. Nothing needs to move.");
+test("weekDates: Monday → Sunday of today's week, across a month edge", () => {
+  assert.deepEqual(weekDates(TODAY), [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-08",
+  ]);
+  assert.equal(weekDates("2026-11-08")[0], "2026-11-02");
+  assert.deepEqual(weekDates("2026-12-02").slice(0, 2), ["2026-11-30", "2026-12-01"]);
+});
+
+test("s66 strips: past lift done, moved lift ✕, lift turned rest = moon, upcoming lift = session", () => {
+  const strip = weekStrip(before, after, TODAY);
+  assert.deepEqual(
+    strip.map((d) => [d.old, d.next]),
+    [
+      ["done", "free"],
+      ["free", "done"],
+      ["moved", "rest"],
+      ["free", "session"],
+      ["moved", "rest"],
+      ["free", "session"],
+      ["free", "free"],
+    ],
+  );
+  assert.equal(strip.filter((d) => d.isToday).length, 1);
+  assert.equal(strip[2]?.isToday, true);
+});
+
+test("strips with no rebuild (same plan) never show moves; empty plans are all free", () => {
+  assert.ok(weekStrip(before, before, TODAY).every((d) => d.old !== "moved" && d.next !== "rest"));
+  assert.ok(weekStrip(null, null, TODAY).every((d) => d.old === "free" && d.next === "free"));
+});
+
+test("moved count = upcoming dates whose slot changed", () => {
+  assert.equal(movedCount(after, before, TODAY), 4);
+  assert.equal(movedCount(before, before, TODAY), 0);
+  assert.equal(movedCount(null, before, TODAY), 0);
+});
+
+test("schedule rows: lifts with Moved chip, changed rest days kept, unchanged rest dropped", () => {
+  const rows = scheduleRows(after, before, TODAY);
+  assert.deepEqual(
+    rows.map((r) => [r.day, r.rest ? "rest" : r.title, r.minutes, r.moved]),
+    [
+      ["Wed", "rest", null, true],
+      ["Thu", "Lower", 45, true],
+      ["Fri", "rest", null, true],
+      ["Sat", "Full", 45, true],
+    ],
+  );
+  const same = scheduleRows(before, before, TODAY);
+  assert.deepEqual(
+    same.map((r) => [r.day, r.moved]),
+    [
+      ["Wed", false],
+      ["Fri", false],
+    ],
+  );
+  assert.deepEqual(scheduleRows(null, before, TODAY), []);
+});
+
+test("tiles: volume %, kcal bar vs before, recovery bar vs 48 h; unknowns stay safe", () => {
+  const t = rebuildTiles(rebuildMetrics(after, before, TODAY));
+  assert.deepEqual(t, { volumePct: 111, kcal: 2750, kcalPct: 95, recoveryHours: 48, recoveryPct: 100 });
+  const empty = rebuildTiles({ sets: 0, volumeMatchPct: null, kcal: null, kcalDelta: null, recoveryHours: null });
+  assert.deepEqual(empty, { volumePct: 100, kcal: null, kcalPct: 100, recoveryHours: null, recoveryPct: 0 });
 });

@@ -1,30 +1,5 @@
 import type { CurrentPlan, PlanDay } from "@/lib/api/types";
 
-/** S21 rebuilt-schedule row (after plan), with the before slot for the same date. */
-export type RebuildRow = {
-  readonly date: string;
-  /** "THU" (from the plan date, not the device clock). */
-  readonly weekday: string;
-  /** "Today" | "Day 2" | "Rest". */
-  readonly tag: string;
-  readonly isToday: boolean;
-  readonly isRest: boolean;
-  readonly title: string;
-  readonly minutes: number | null;
-  /** Sub-line: what changed vs the current plan, else the session focus. */
-  readonly note: string | null;
-  readonly changed: boolean;
-};
-
-/** S21 "Original Schedule" row (current plan) for the same dates. */
-export type OriginalRow = {
-  readonly date: string;
-  readonly weekday: string;
-  readonly title: string;
-  readonly minutes: number | null;
-  readonly changed: boolean;
-};
-
 export type RebuildMetrics = {
   readonly sets: number;
   /** after sets / before sets, 0–100+; null when there is no before plan. */
@@ -49,7 +24,6 @@ const dayNumber = (iso: string): number => {
   return Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1) / 86_400_000;
 };
 
-const isRestDay = (d: PlanDay | undefined): boolean => !d?.workout;
 const titleOf = (d: PlanDay | undefined): string =>
   d?.workout?.title ?? (d?.label && d.label !== "rest" ? d.label : "Rest day");
 const slotKey = (d: PlanDay | undefined): string =>
@@ -63,53 +37,6 @@ export const windowDays = (plan: CurrentPlan | null, today: string, limit = 4): 
   if (!plan) return [];
   const upcoming = plan.days.filter((d) => d.date >= today);
   return (upcoming.length > 0 ? upcoming : plan.days).slice(0, limit);
-};
-
-export const rebuildRows = (
-  after: CurrentPlan | null,
-  before: CurrentPlan | null,
-  today: string,
-  limit = 4,
-): readonly RebuildRow[] =>
-  windowDays(after, today, limit).map((d, i) => {
-    const prev = before?.days.find((b) => b.date === d.date);
-    const changed = before != null && slotKey(prev) !== slotKey(d);
-    const isToday = d.date === today;
-    const rest = isRestDay(d);
-    return {
-      date: d.date,
-      weekday: weekdayOf(d.date),
-      tag: isToday ? "Today" : rest ? "Rest" : `Day ${i + 1}`,
-      isToday,
-      isRest: rest,
-      title: titleOf(d),
-      minutes: d.workout?.durationMin ?? null,
-      note: changed ? `Was ${titleOf(prev)}` : (d.workout?.focus ?? (rest ? "Recovery day" : null)),
-      changed,
-    };
-  });
-
-export const originalRows = (
-  before: CurrentPlan | null,
-  after: CurrentPlan | null,
-  today: string,
-  limit = 4,
-): readonly OriginalRow[] => {
-  const dates = windowDays(after ?? before, today, limit).map((d) => d.date);
-  return dates.flatMap((date) => {
-    const d = before?.days.find((b) => b.date === date);
-    if (!d) return [];
-    const next = after?.days.find((a) => a.date === date);
-    return [
-      {
-        date,
-        weekday: weekdayOf(date),
-        title: titleOf(d),
-        minutes: d.workout?.durationMin ?? null,
-        changed: after != null && slotKey(next) !== slotKey(d),
-      },
-    ];
-  });
 };
 
 const totalSets = (plan: CurrentPlan): number =>
@@ -147,15 +74,121 @@ export const rebuildMetrics = (
   };
 };
 
-/** One or two plain sentences for the coach insight card. */
-export const changeSummary = (rows: readonly RebuildRow[]): string => {
-  const moved = rows.filter((r) => r.changed);
-  if (moved.length === 0) return "Your remaining days already fit. Nothing needs to move.";
-  const lines = moved.slice(0, 2).map((r) => {
-    const day = r.isToday ? "today" : r.weekday.charAt(0) + r.weekday.slice(1).toLowerCase();
-    return r.isRest ? `${day} becomes a rest day` : `${r.title} lands on ${day}`;
+// ── s66 v3: week strips, moved count, photo rows, tiles ───────────────────────────────
+
+/** One dot of the s66 week strip. */
+export type DotKind = "done" | "moved" | "rest" | "session" | "free";
+
+export type StripDay = {
+  readonly date: string;
+  /** 0 = Monday … 6 = Sunday. */
+  readonly index: number;
+  readonly old: DotKind;
+  readonly next: DotKind;
+  readonly isToday: boolean;
+};
+
+const isoOf = (dayNum: number): string => new Date(dayNum * 86_400_000).toISOString().slice(0, 10);
+
+/** Monday → Sunday dates of the week holding `today` (calendar math, timezone-free). */
+export const weekDates = (today: string): readonly string[] => {
+  const n = dayNumber(today);
+  const monday = n - ((new Date(n * 86_400_000).getUTCDay() + 6) % 7);
+  return Array.from({ length: 7 }, (_, i) => isoOf(monday + i));
+};
+
+/**
+ * s66 strips. Old row: past lift = done, a lift that moved away = moved (✕), else free.
+ * New row: past lift = done, upcoming lift = session, a lift turned rest = rest (moon).
+ */
+export const weekStrip = (
+  before: CurrentPlan | null,
+  after: CurrentPlan | null,
+  today: string,
+): readonly StripDay[] =>
+  weekDates(today).map((date, index) => {
+    const b = before?.days.find((d) => d.date === date);
+    const a = after?.days.find((d) => d.date === date);
+    const past = date < today;
+    const changed = before != null && a != null && slotKey(b) !== slotKey(a);
+    const old: DotKind = b?.workout ? (past ? "done" : changed ? "moved" : "free") : "free";
+    const now = a ?? b;
+    const next: DotKind = past
+      ? now?.workout
+        ? "done"
+        : "free"
+      : a?.workout
+        ? "session"
+        : changed && b?.workout
+          ? "rest"
+          : "free";
+    return { date, index, old, next, isToday: date === today };
   });
-  const first = lines.join(" and ");
-  const extra = moved.length > 2 ? ` Plus ${moved.length - 2} more change${moved.length > 3 ? "s" : ""}.` : "";
-  return `${first.charAt(0).toUpperCase()}${first.slice(1)}.${extra}`;
+
+/** Upcoming dates whose slot changed (the hero's `2 days moved`). */
+export const movedCount = (after: CurrentPlan | null, before: CurrentPlan | null, today: string): number =>
+  !after || !before
+    ? 0
+    : after.days.filter((d) => d.date >= today && slotKey(before.days.find((b) => b.date === d.date)) !== slotKey(d))
+        .length;
+
+/** s66 photo row: `Thu • Push Day`, minutes, `Moved` chip. Rest rows only when they changed. */
+export type ScheduleRow = {
+  readonly date: string;
+  /** "Thu". */
+  readonly day: string;
+  readonly title: string;
+  readonly minutes: number | null;
+  readonly rest: boolean;
+  readonly moved: boolean;
+};
+
+const shortDay = (iso: string): string => {
+  const w = weekdayOf(iso);
+  return w ? `${w.charAt(0)}${w.slice(1).toLowerCase()}` : "";
+};
+
+/** Rows of `plan` from today on, compared with `other` for the `Moved` chip. */
+export const scheduleRows = (
+  plan: CurrentPlan | null,
+  other: CurrentPlan | null,
+  today: string,
+  limit = 7,
+): readonly ScheduleRow[] =>
+  windowDays(plan, today, limit).flatMap((d) => {
+    const moved = other != null && slotKey(other.days.find((o) => o.date === d.date)) !== slotKey(d);
+    if (!d.workout && !moved) return [];
+    return [
+      {
+        date: d.date,
+        day: shortDay(d.date),
+        title: d.workout ? titleOf(d) : "",
+        minutes: d.workout?.durationMin ?? null,
+        rest: !d.workout,
+        moved,
+      },
+    ];
+  });
+
+export type RebuildTiles = {
+  readonly volumePct: number;
+  readonly kcal: number | null;
+  /** Bar = after kcal vs before kcal (100 when equal or unknown). */
+  readonly kcalPct: number;
+  readonly recoveryHours: number | null;
+  /** Bar = gap vs a 48 h full recovery. */
+  readonly recoveryPct: number;
+};
+
+const RECOVERY_FULL_H = 48;
+
+export const rebuildTiles = (m: RebuildMetrics): RebuildTiles => {
+  const beforeKcal = m.kcal != null && m.kcalDelta != null ? m.kcal - m.kcalDelta : null;
+  return {
+    volumePct: m.volumeMatchPct ?? 100,
+    kcal: m.kcal,
+    kcalPct: m.kcal != null && beforeKcal ? Math.min(100, Math.round((m.kcal / beforeKcal) * 100)) : 100,
+    recoveryHours: m.recoveryHours,
+    recoveryPct: m.recoveryHours != null ? Math.min(100, Math.round((m.recoveryHours / RECOVERY_FULL_H) * 100)) : 0,
+  };
 };

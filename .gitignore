@@ -72,3 +72,8 @@ apps/api/.dev.vars
 e2e/artifacts/
 e2e/.state/
 e2e/.cache/
+
+# Local tool and research output (never commit)
+.claude/
+graphify-out/
+docs/01-research/assets/onboarding-r3/

@@ -1,155 +1,93 @@
 import {
-  AudioLines,
   Camera,
   Dumbbell,
   MessageSquare,
-  RefreshCw,
+  Mic,
+  RefreshCcw,
   type LucideIcon,
 } from "lucide-react-native";
-import { MotiView, type MotiTransition } from "moti";
 import { StyleSheet, Text, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
-import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
+import { color, font } from "@/theme/tokens";
 
-type Tone = "lime" | "lavender";
+type Benefit = (typeof onboardingCopy.paywall.benefits)[number];
 
-const ICONS: Record<string, LucideIcon> = {
-  aiTrainer: AudioLines,
-  exerciseHub: Dumbbell,
-  mealCamera: Camera,
-  chatTrainer: MessageSquare,
-  reshuffle: RefreshCw,
+const ICONS: Record<Benefit["id"], LucideIcon> = {
+  aiTrainer: Mic,
+  workouts: Dumbbell,
+  mealSnap: Camera,
+  coachChat: MessageSquare,
+  rebuilds: RefreshCcw,
 };
 
-const FADE: MotiTransition = {
-  type: "timing",
-  duration: 420,
-} as MotiTransition;
+const TILE = "flex-row items-center rounded-[24px] border border-surface-container-high bg-surface-container-low";
 
-const PULSE: MotiTransition = {
-  type: "timing",
-  duration: 1400,
-  loop: true,
-  repeatReverse: true,
-} as MotiTransition;
+const IconDot = ({ id }: { readonly id: Benefit["id"] }) => {
+  const Icon = ICONS[id];
+  return (
+    <View style={sx("h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container")}>
+      <Icon color={color.primaryFixed} size={16} strokeWidth={2} />
+    </View>
+  );
+};
 
-const iconWrap = (tone: Tone) =>
-  tone === "lime"
-    ? {
-        backgroundColor: "rgba(203,241,80,0.15)",
-        borderColor: "rgba(203,241,80,0.4)",
-        icon: color.primaryFixed,
-      }
-    : {
-        backgroundColor: "rgba(209,190,239,0.15)",
-        borderColor: "rgba(209,190,239,0.4)",
-        icon: color.secondary,
-      };
-
-const chipWrap = (tone: Tone) =>
-  tone === "lime"
-    ? {
-        backgroundColor: "rgba(203,241,80,0.15)",
-        borderColor: "rgba(203,241,80,0.3)",
-        text: color.primaryFixed,
-      }
-    : {
-        backgroundColor: "rgba(80,66,107,0.3)",
-        borderColor: "rgba(209,190,239,0.2)",
-        text: color.secondary,
-      };
-
-/** S13c highlight rows — icon circles, copy, trailing chips. */
-export const PaywallFeatureList = () => (
-  <View style={sx("gap-space-sm")} accessibilityLabel="Feature Highlights">
-    {onboardingCopy.paywall.benefits.map((b, i) => {
-      const Icon = ICONS[b.id] ?? AudioLines;
-      const iconTone = iconWrap(b.iconTone);
-      const chip = chipWrap(b.chipTone);
-      return (
-        <MotiView
-          key={b.id}
-          from={{ opacity: 0, translateY: 8 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={{ ...FADE, delay: 80 * i } as MotiTransition}
-          style={styles.row}
-        >
-          <View style={sx("min-w-0 flex-1 flex-row items-center gap-3.5")}>
-            <MotiView
-              from={{ opacity: 0.65 }}
-              animate={{ opacity: 1 }}
-              transition={{ ...PULSE, delay: 120 * i } as MotiTransition}
-              style={[
-                styles.iconCircle,
-                {
-                  backgroundColor: iconTone.backgroundColor,
-                  borderColor: iconTone.borderColor,
-                },
-              ]}
-            >
-              <Icon color={iconTone.icon} size={20} strokeWidth={2} />
-            </MotiView>
-            <View style={sx("min-w-0 flex-1")}>
-              <Text style={sx("font-label text-label-lg text-primary")} numberOfLines={1}>
-                {b.title}
-              </Text>
-              <Text
-                style={sx("mt-0.5 font-body text-body-sm text-on-surface-variant")}
-                numberOfLines={1}
-              >
-                {b.sub}
-              </Text>
-            </View>
-          </View>
-          <View
-            style={[
-              styles.chip,
-              { backgroundColor: chip.backgroundColor, borderColor: chip.borderColor },
-            ]}
-          >
-            <Text
-              style={[
-                sx("font-label-bold text-[10px] uppercase"),
-                { color: chip.text },
-              ]}
-            >
-              {b.chip}
-            </Text>
-          </View>
-        </MotiView>
-      );
-    })}
+/** 2×2 tile: icon dot, bold title, lime number line (s72 64 pt, radius 24). */
+const Tile = ({ b }: { readonly b: Benefit }) => (
+  <View
+    accessible
+    accessibilityLabel={`${b.title}, ${b.chip}`}
+    style={sx(`${TILE} h-[64px] min-w-0 flex-1 gap-[10px] px-3`)}
+  >
+    <IconDot id={b.id} />
+    <View style={sx("min-w-0 flex-1")}>
+      <Text numberOfLines={1} style={[sx("text-on-surface"), styles.title]}>
+        {b.title}
+      </Text>
+      <Text numberOfLines={1} style={[sx("mt-[2px] text-primary-fixed"), styles.chip]}>
+        {b.chip}
+      </Text>
+    </View>
   </View>
 );
 
+/** S72 benefits: four tiles in a 2×2 grid + one full-width tile with a `Zero guilt` pill. */
+export const PaywallFeatureList = () => {
+  const [a, b, c, d, wide] = onboardingCopy.paywall.benefits;
+  return (
+    <View style={sx("gap-2")}>
+      <View style={sx("flex-row gap-2")}>
+        <Tile b={a} />
+        <Tile b={b} />
+      </View>
+      <View style={sx("flex-row gap-2")}>
+        <Tile b={c} />
+        <Tile b={d} />
+      </View>
+      <View
+        accessible
+        accessibilityLabel={`${wide.title}, ${wide.chip}`}
+        style={sx(`${TILE} h-[58px] justify-between px-[14px]`)}
+      >
+        <View style={sx("min-w-0 flex-1 flex-row items-center gap-[10px]")}>
+          <IconDot id={wide.id} />
+          <Text numberOfLines={1} style={[sx("flex-1 text-on-surface"), styles.wideTitle]}>
+            {wide.title}
+          </Text>
+        </View>
+        <View style={sx("rounded-full border border-surface-container-high bg-surface-container px-[10px] py-1")}>
+          <Text style={[sx("text-primary-fixed"), styles.pill]}>{wide.chip}</Text>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+// Stitch type: 13/11 tile lines, 14 wide title, 12 pill (Space Grotesk bold / semibold).
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 14,
-    padding: 14,
-    borderRadius: 16,
-    backgroundColor: color.surface,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
-  },
-  iconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  chip: {
-    flexShrink: 0,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
+  title: { fontFamily: font.headline, fontSize: 13, lineHeight: 16 },
+  chip: { fontFamily: font.label, fontSize: 11, lineHeight: 14, letterSpacing: 0.28 },
+  wideTitle: { fontFamily: font.headline, fontSize: 14, lineHeight: 18 },
+  pill: { fontFamily: font.label, fontSize: 12, lineHeight: 16 },
 });

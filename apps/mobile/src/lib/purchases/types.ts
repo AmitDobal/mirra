@@ -24,6 +24,18 @@ export type PurchasablePackage = {
   readonly packageType?: string;
   /** Store-localized per-month price (annual plans), e.g. "$6.67". */
   readonly pricePerMonthString?: string;
+  /** Store price as a number in the local currency (AMI-214 discount math). */
+  readonly price?: number;
+  /** Store introductory offer; price 0 = free trial (AMI-214 trial copy). */
+  readonly introOffer?: IntroOffer;
+};
+
+/** RevenueCat `introPrice` subset. periodUnit: DAY | WEEK | MONTH | YEAR. */
+export type IntroOffer = {
+  readonly price: number;
+  readonly periodUnit: string;
+  readonly periodNumberOfUnits: number;
+  readonly cycles: number;
 };
 
 export type Offering = {

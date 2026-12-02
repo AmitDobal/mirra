@@ -1,74 +1,11 @@
+import { paywallV3Copy } from "./paywall-copy";
 import { storeCopy } from "./store-copy";
 
-/** S13 paywall + S14 auth copy (split from `onboarding.ts` to keep files ≤300 lines). */
+/** S72 paywall (AMI-214, v3 strings in `paywall-copy.ts`) + S14 auth copy (split from `onboarding.ts` to keep files ≤300 lines). */
 export const checkoutCopy = {
   paywall: {
-    title: "Unlock your adaptive week",
-    badge: "Mirra Pro",
-    liveBadge: "Live AI",
-    subtitle:
-      "AI coach, workouts, meals, and chat — rebuilt when life shifts.",
-    benefits: [
-      {
-        id: "aiTrainer" as const,
-        title: "AI Trainer",
-        sub: "Pick a persona voice that coaches you daily",
-        chip: "6 Voices",
-        iconTone: "lime" as const,
-        chipTone: "lavender" as const,
-      },
-      {
-        id: "exerciseHub" as const,
-        title: "Exercise Hub",
-        sub: "Your AI week sessions + library + 1-tap swaps",
-        chip: "180+ Moves",
-        iconTone: "lavender" as const,
-        chipTone: "lime" as const,
-      },
-      {
-        id: "mealCamera" as const,
-        title: "Meal Tracker + Camera",
-        sub: "Snap food, get macros instantly",
-        chip: "Sub-second",
-        iconTone: "lime" as const,
-        chipTone: "lavender" as const,
-      },
-      {
-        id: "chatTrainer" as const,
-        title: "Chat with Trainer",
-        sub: "Ask form, recovery, plan questions anytime",
-        chip: "24/7",
-        iconTone: "lavender" as const,
-        chipTone: "lime" as const,
-      },
-      {
-        id: "reshuffle" as const,
-        title: "Reshuffle Anytime",
-        sub: "Miss a day? Mirra rebuilds the week with zero guilt",
-        chip: "Zero Guilt",
-        iconTone: "lime" as const,
-        chipTone: "lime" as const,
-      },
-    ],
-    annual: "Annual",
-    annualPrice: "$79.99",
-    annualUnit: "/ year",
-    annualPerMo: "7 days free, then $79.99/yr. · $6.67 / mo",
-    /** AMI-218: note built from the App Store price when RevenueCat offerings load. */
-    annualNoteStore: "7 days free, then {price}/yr.",
-    perMonthSuffix: " · {perMonth} / mo",
-    best: "Best value · 58% off",
-    monthly: "Monthly",
-    monthlyPrice: "$12.99",
-    monthlyUnit: "/ month",
-    monthlyNote: "Flexible monthly billing",
-    trial: "Start 7-day free trial",
-    restore: "Restore Purchases",
-    restoreShort: "Restore",
-    termsLink: "Terms",
-    privacyLink: "Privacy Policy",
+    ...paywallV3Copy,
     legal: storeCopy.legal,
-    closeLabel: "Close paywall",
     restoreNoneTitle: "No purchases found",
     restoreNoneBody: storeCopy.restoreNoneBody,
     restoreErrorTitle: "Couldn't restore purchases",

@@ -6,6 +6,7 @@ import { createDb } from "../db";
 import { mediaObjects, preferences, profiles } from "../db/schema";
 import type { MirraEnv } from "../env";
 import { ApiError } from "../lib/errors";
+import { v2Columns } from "../lib/onboarding-v2";
 import { parseBody } from "../lib/validate";
 import type { AuthVars } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
@@ -75,6 +76,8 @@ onboardingRoutes.put("/v1/onboarding", requireAuth, async (c) => {
     );
   }
   const mirrorMediaId = await resolveMirrorMediaId(db, userId, body.profile.mirrorMediaId);
+  // AMI-188: v2 fields only when sent (old clients leave the columns as they are).
+  const v2 = v2Columns(body.preferences, body.profile.sex);
 
   await db
     .insert(profiles)
@@ -126,6 +129,7 @@ onboardingRoutes.put("/v1/onboarding", requireAuth, async (c) => {
       physiqueTarget: body.preferences.physiqueTarget ?? null,
       lifestyleNotes: body.preferences.lifestyleNotes?.trim() || null,
       trainingLocation: body.preferences.trainingLocation ?? "gym",
+      ...v2,
       updatedAt: now,
     })
     .onConflictDoUpdate({
@@ -144,6 +148,7 @@ onboardingRoutes.put("/v1/onboarding", requireAuth, async (c) => {
         physiqueTarget: body.preferences.physiqueTarget ?? null,
         lifestyleNotes: body.preferences.lifestyleNotes?.trim() || null,
         trainingLocation: body.preferences.trainingLocation ?? "gym",
+        ...v2,
         updatedAt: now,
       },
     });

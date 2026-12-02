@@ -43,5 +43,13 @@ export const preferences = sqliteTable("preferences", {
   trainingLocation: text("training_location").notNull().default("gym"),
   /** Meals planned per day (1-4); null = default four slots. */
   mealsPerDay: integer("meals_per_day"),
+  /** Onboarding v2 (AMI-188, 0022). Null = never answered (old clients). JSON FocusArea[] (max 3). */
+  focusAreasJson: text("focus_areas_json"),
+  /** 1 = female user asked the coach to flex intensity around her cycle. Only the flag; nothing tracked. */
+  cycleAware: integer("cycle_aware", { mode: "boolean" }),
+  /** JSON StrengthBaselineEntry[] (S06c); drives starting loads, never strength tiers. */
+  strengthBaselineJson: text("strength_baseline_json"),
+  /** Which flow table produced the answers, e.g. "onb-v2". */
+  flowVersion: text("flow_version"),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
 });

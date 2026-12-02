@@ -1,4 +1,6 @@
 /** Client DTO shapes aligned with docs/03-engineering/api.md — refine via contracts later. */
+import type { OnboardingPreferences } from "@mirra/contracts";
+
 import type { ExerciseMuscle } from "./exercise-library";
 
 export type ApiErrorBody = {
@@ -45,7 +47,7 @@ export type OnboardingPutBody = {
       | "strong"
       | null;
     readonly lifestyleNotes?: string | null;
-  };
+  } & Pick<OnboardingPreferences, "focusAreas" | "cycleAware" | "strengthBaseline" | "flowVersion">; // AMI-186 v2
   /** AMI-177: required to replace a completed onboarding (quiz re-run this session). */
   readonly reset?: boolean;
   /** S43 hold-to-commit (AMI-180); `null` = "Not now". */

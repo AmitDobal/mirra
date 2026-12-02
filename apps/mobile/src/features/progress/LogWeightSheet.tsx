@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { sx } from "@/theme/sx";
 import { color } from "@/theme/tokens";
@@ -42,16 +42,15 @@ export const LogWeightSheet = ({ visible, saving, initialKg, onClose, onSubmit }
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss log weight"
-        onPress={onClose}
-        style={sx("flex-1 justify-end bg-black/40")}
-      >
+      {/* Backdrop beside the sheet, not around it: an accessible parent hides the sheet from VoiceOver. */}
+      <View style={sx("flex-1 justify-end")}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}
-        >
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss log weight"
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+        />
+        <View style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}>
           <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>Log weight</Text>
           <Text style={sx("mt-1 font-body text-body-sm text-on-surface-variant")}>
             Your plan uses your latest weight.
@@ -77,8 +76,8 @@ export const LogWeightSheet = ({ visible, saving, initialKg, onClose, onSubmit }
             onPress={handleSave}
             style={sx(`mt-space-md ${saving ? "opacity-40" : ""}`)}
           />
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };

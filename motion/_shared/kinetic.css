@@ -1,0 +1,33 @@
+/*
+ * Kinetic Performance tokens for HyperFrames clips.
+ * Source: stitch_mirra_ai_personal_trainer/kinetic_performance/DESIGN.md.
+ * This is the ONLY file under motion/ allowed to contain hex colours
+ * (scripts/motion/render.mjs fails the build otherwise). Compositions use
+ * var(--token) in CSS and window.Kinetic (tokens.js) in canvas code.
+ */
+:root {
+  --surface: #131313;
+  --surface-container-lowest: #0e0e0e;
+  --surface-container-low: #1c1b1b;
+  --surface-container: #201f1f;
+  --surface-container-high: #2a2a2a;
+  --surface-container-highest: #353534;
+  --on-surface: #e5e2e1;
+  --on-surface-variant: #c5c9b0;
+  --outline-variant: #454936;
+  --primary: #ffffff;
+  --primary-fixed: #cbf150;
+  --primary-fixed-dim: #b0d434;
+  --on-primary-fixed: #161e00;
+  --secondary: #d1beef;
+  --secondary-fixed: #ebdcff;
+  --transparent: rgba(0, 0, 0, 0);
+  /* Contact-shadow ink for the Volt character (DESIGN.md Level 3 anchor shadow is rgba(0,0,0,0.45)). */
+  --shadow-ink: #000000;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}

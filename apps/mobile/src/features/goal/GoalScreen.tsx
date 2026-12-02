@@ -14,15 +14,16 @@ import { color, font, radius, space, type } from "@/theme/tokens";
 import { ScreenScroll } from "@/ui/ScreenScroll";
 
 import { goalStore } from "./goal-store";
-import { GoalActions, GoalMilestones, GoalStayOnTrack } from "./GoalLists";
+import { badgesV3, chartInfoText, goalHeroV3, ringsV3, statTilesV3 } from "./goal-v3";
+import { AdherenceRings, FOOTER_SPACE, GoalFooter, MilestoneRail } from "./GoalLists";
 import { GoalChartCard, GoalHero, GoalStats, GoalTopBar } from "./GoalSections";
 import { useGoalView } from "./use-goal-view";
 
 const c = goalCopy.screen;
 
 /**
- * S44 Goal timeline: hero ETA + status, chart (actual trend vs estimate band), stats,
- * milestones, "Stay on track", Log weight, Edit goal, restart in the overflow.
+ * S57 Goal v3 (AMI-206, was S44): lime hero (date + % ring), chart with `(i)`, Start / Now /
+ * To go, milestone badges, 28-day rings, sticky Log weight. Edit goal + restart live in ⋯.
  * Data: `goal-store` (SWR + ETag); every goal input invalidates it, so numbers refresh in place.
  */
 export const GoalScreen = () => {
@@ -49,31 +50,36 @@ export const GoalScreen = () => {
     if (await logWeight(kg)) setWeightOpen(false);
   };
 
-  const onEdit = () => {
-    if (view.showSetGoal) {
-      setEditing("goalWeightKg");
-      return;
-    }
-    Alert.alert(c.editGoal, undefined, [
-      { text: profileCopy.rows.goalWeightKg, onPress: () => setEditing("goalWeightKg") },
-      { text: profileCopy.rows.pace, onPress: () => setEditing("pace") },
-      { text: c.cancel, style: "cancel" },
-    ]);
-  };
-
   const doRestart = async () => {
     const out = await goalStore.getState().restart();
     if (out === "rate_limited") Alert.alert(c.restart, c.restartLimited);
     else if (out === "error") Alert.alert(c.restart, c.restartFailed);
   };
 
-  const onMore = () =>
+  const askRestart = () =>
     Alert.alert(c.restartTitle, c.restartBody, [
       { text: c.cancel, style: "cancel" },
       { text: c.restartConfirm, onPress: () => void doRestart() },
     ]);
 
+  const onMore = () => {
+    const editRows = view.showSetGoal
+      ? [{ text: c.setGoal, onPress: () => setEditing("goalWeightKg") }]
+      : [
+          { text: profileCopy.rows.goalWeightKg, onPress: () => setEditing("goalWeightKg") },
+          { text: profileCopy.rows.pace, onPress: () => setEditing("pace") },
+        ];
+    Alert.alert(goalCopy.v3.menuTitle, undefined, [
+      ...editRows,
+      { text: c.restart, onPress: askRestart },
+      { text: c.cancel, style: "cancel" },
+    ]);
+  };
+
   const hasPlan = view.layout !== "empty";
+  const tiles = statTilesV3(data, view);
+  const badges = badgesV3(data, view);
+  const rings = ringsV3(data?.adherence);
   return (
     <View style={styles.root}>
       <ScreenScroll dockPad={false} refreshing={refreshing} onRefresh={onRefresh}>
@@ -82,20 +88,17 @@ export const GoalScreen = () => {
         {!data && status === "error" ? <GoalMessage title={c.errorTitle} action={c.retry} onAction={() => void refresh()} /> : null}
         {data && !hasPlan ? <GoalMessage title={c.emptyTitle} body={c.emptyBody} /> : null}
         {hasPlan ? (
-          <>
-            <GoalHero view={view} />
-            {view.chart ? <GoalChartCard chart={view.chart} /> : null}
-            {view.stats ? <GoalStats stats={view.stats} /> : null}
-            {view.milestones.length ? <GoalMilestones rows={view.milestones} /> : null}
-            <GoalStayOnTrack rows={view.adherence} action={view.action} />
-            <GoalActions
-              onLogWeight={() => setWeightOpen(true)}
-              onEdit={onEdit}
-              editLabel={view.showSetGoal ? c.setGoal : c.editGoal}
-            />
-          </>
+          <View style={styles.stack}>
+            <GoalHero hero={goalHeroV3(data, view)} status={view.status} />
+            {view.chart ? <GoalChartCard chart={view.chart} info={chartInfoText(view)} /> : null}
+            {tiles ? <GoalStats tiles={tiles} /> : null}
+            {badges.length ? <MilestoneRail badges={badges} /> : null}
+            <AdherenceRings rings={rings} />
+            <View style={{ height: FOOTER_SPACE }} />
+          </View>
         ) : null}
       </ScreenScroll>
+      {hasPlan ? <GoalFooter onLogWeight={() => setWeightOpen(true)} /> : null}
       <LogWeightSheet
         visible={weightOpen}
         saving={weightSaving}
@@ -117,9 +120,9 @@ export const GoalScreen = () => {
 
 const GoalSkeleton = () => (
   <View accessible accessibilityLabel={goalCopy.card.loading} style={styles.skeleton}>
-    <View style={[styles.block, { height: 96 }]} />
-    <View style={[styles.block, { height: 260 }]} />
-    <View style={[styles.block, { height: 88 }]} />
+    <View style={[styles.block, styles.heroBlock]} />
+    <View style={[styles.block, { height: 200 }]} />
+    <View style={[styles.block, { height: 110 }]} />
   </View>
 );
 
@@ -139,13 +142,15 @@ const GoalMessage = ({ title, body, action, onAction }: MessageProps) => (
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.surface },
-  skeleton: { marginTop: space.md, gap: space.lg },
+  stack: { gap: space.md },
+  skeleton: { marginTop: space.md, gap: space.md },
   block: {
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: color.surfaceContainerHigh,
     backgroundColor: color.surfaceContainerLow,
   },
+  heroBlock: { height: 190, borderRadius: radius.lg },
   message: { marginTop: space.xl, gap: space.sm },
   messageTitle: {
     fontFamily: font.label,

@@ -1,76 +1,90 @@
-import { router } from "expo-router";
-import { Text, TextInput, View } from "react-native";
+import { Briefcase, Footprints, Moon, MoonStar, Pill, Plane, Sunrise, type LucideIcon } from "lucide-react-native";
+import { StyleSheet, TextInput } from "react-native";
 
-import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  QuizHint,
-  useOnboardingStore,
-} from "@/features/onboarding";
-import { color } from "@/theme/tokens";
-import { Button } from "@/ui";
-import { sx } from "@/theme/sx";
+import { lifestylePhrase, QUIZ_NEXT, trainingCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { setNoteTyped, splitNotes, toggleNotePhrase } from "@/features/onboarding/v3/training/chip-notes";
+import { PickChips } from "@/features/onboarding/v3/training/PickChips";
+import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
+import { color, font, radius, type } from "@/theme/tokens";
 
-const MAX = 2000;
+type LifestyleId = keyof typeof trainingCopy.lifestyle.options;
 
-/** Free-text routine / likes — optional coach context. */
+const ICONS: Record<LifestyleId, LucideIcon> = {
+  desk: Briefcase,
+  feet: Footprints,
+  nights: Moon,
+  travel: Plane,
+  early: Sunrise,
+  owl: MoonStar,
+  injury: Pill,
+};
+
+const IDS = Object.keys(trainingCopy.lifestyle.options) as LifestyleId[];
+const PHRASES = IDS.map((id) => lifestylePhrase(trainingCopy.lifestyle.options[id]));
+const phraseOf = (id: LifestyleId) => lifestylePhrase(trainingCopy.lifestyle.options[id]);
+/** Contract cap for `lifestyleNotes` (onboarding body) minus room for the chip phrases. */
+const TYPED_MAX = 2000 - PHRASES.join(" ").length - 1;
+
+/**
+ * S09d — Anything about your days: 7 icon chips (each adds exactly its phrase to
+ * `lifestyleNotes`) + "Or type it…" (the typed part only; chips never overwrite it).
+ * Optional: Skip clears it.
+ */
 const LifestyleScreen = () => {
-  const c = onboardingCopy.lifestyle;
-  const lifestyleNotes = useOnboardingStore((s) => s.lifestyleNotes);
-  const setLifestyleNotes = useOnboardingStore((s) => s.setLifestyleNotes);
-
-  const goNext = () => router.push("/(onboarding)/diet");
+  const c = trainingCopy.lifestyle;
+  const flow = useFlowStep("lifestyle");
+  const notes = useOnboardingStore((s) => s.lifestyleNotes);
+  const setNotes = useOnboardingStore((s) => s.setLifestyleNotes);
+  const { picked, typed } = splitNotes(notes, PHRASES);
+  useQuizVolt({ answered: notes.trim().length > 0 });
 
   const handleSkip = () => {
-    setLifestyleNotes("");
-    goNext();
+    setNotes("");
+    flow.next();
   };
 
-  const handleContinue = () => goNext();
-
   return (
-    <OnboardingShell
-      header={<ProgressHeader step={8} onBack={() => router.back()} />}
-      footer={
-        <>
-          <Button label={c.continue} onPress={handleContinue} />
-          <Button label={c.skip} variant="ghost" onPress={handleSkip} />
-        </>
-      }
+    <QuizScreen
+      bubble={c.bubble}
+      cta={{ label: QUIZ_NEXT, onPress: flow.next }}
+      secondary={{ label: c.buttons[1], onPress: handleSkip }}
     >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
+      <PickChips
+        height={40}
+        items={IDS.map((id) => ({ id, label: c.options[id], Icon: ICONS[id] }))}
+        isSelected={(id) => picked.includes(phraseOf(id))}
+        onToggle={(id) => setNotes(toggleNotePhrase(notes, phraseOf(id), PHRASES))}
+      />
       <TextInput
-        accessibilityLabel={c.title}
-        multiline
-        textAlignVertical="top"
-        maxLength={MAX}
+        accessibilityLabel={c.placeholder}
+        maxLength={TYPED_MAX}
         placeholder={c.placeholder}
         placeholderTextColor={color.outline}
-        value={lifestyleNotes}
-        onChangeText={setLifestyleNotes}
-        style={sx(
-          "mt-space-lg min-h-[160px] rounded-2xl bg-surface-container-high p-space-md font-body text-body-md text-on-surface",
-        )}
+        value={typed}
+        onChangeText={(text) => setNotes(setNoteTyped(notes, PHRASES, text))}
+        returnKeyType="done"
+        style={styles.input}
       />
-      <View style={sx("mt-space-sm flex-row justify-between")}>
-        <Text style={sx("font-body text-body-sm text-on-surface-variant")}>
-          {lifestyleNotes.trim().length > 0 ? "Context saved" : "Optional"}
-        </Text>
-        <Text style={sx("font-label text-label-md text-on-surface-variant")}>
-          {lifestyleNotes.length}/{MAX}
-        </Text>
-      </View>
-      <QuizHint>{c.helper}</QuizHint>
-    </OnboardingShell>
+    </QuizScreen>
   );
 };
+
+const styles = StyleSheet.create({
+  input: {
+    marginTop: 20,
+    height: 56,
+    paddingHorizontal: 20,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: color.surfaceContainerHigh,
+    backgroundColor: color.surfaceContainerLow,
+    fontFamily: font.body,
+    fontSize: type.bodyMd.size,
+    color: color.onSurface,
+  },
+});
 
 export default LifestyleScreen;

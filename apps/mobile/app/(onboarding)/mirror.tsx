@@ -1,250 +1,68 @@
-import * as ImagePicker from "expo-image-picker";
-import { router } from "expo-router";
-import { Camera, Lock } from "lucide-react-native";
-import { useState } from "react";
-import { Alert, Image, Pressable, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  useOnboardingStore,
-} from "@/features/onboarding";
-import { uploadMirrorSelfie } from "@/features/onboarding/services/upload-mirror";
-import { color } from "@/theme/tokens";
-import { Button, Card } from "@/ui";
-import { sx } from "@/theme/sx";
+import { planCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { MirrorCard } from "@/features/onboarding/v3/plan/MirrorCard";
+import { useMirrorCapture } from "@/features/onboarding/v3/plan/use-mirror-capture";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
+import { color, font, radius, space, type } from "@/theme/tokens";
 
-/** S10 — Optional mirror selfie (camera / library). */
+/**
+ * S10c — Optional mirror selfie (adults only). Camera / library capture and the R2 upload
+ * are unchanged (`useMirrorCapture`); copy is cut to Volt's question. Volt cheers on capture.
+ */
 const MirrorScreen = () => {
   const c = onboardingCopy.mirror;
-  const mirrorUri = useOnboardingStore((s) => s.mirrorUri);
-  const setMirrorSkipped = useOnboardingStore((s) => s.setMirrorSkipped);
-  const setMirrorUri = useOnboardingStore((s) => s.setMirrorUri);
-  const [busy, setBusy] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadFailed, setUploadFailed] = useState(false);
+  const v3 = planCopy.mirror;
+  const flow = useFlowStep("mirror");
+  const hasPhoto = useOnboardingStore((s) => s.mirrorUri !== null);
+  const react = useQuizVolt({ answered: hasPhoto });
+  const m = useMirrorCapture({ onDone: () => flow.next(), onCaptured: () => react("cheer") });
 
-  const goNext = (skipped: boolean) => {
-    setMirrorSkipped(skipped);
-    if (skipped) setMirrorUri(null);
-    router.push("/(onboarding)/generating");
-  };
-
-  const saveUri = (uri: string) => {
-    setMirrorUri(uri);
-    setMirrorSkipped(false);
-    setUploadFailed(false);
-  };
-
-  const pickFromLibrary = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      Alert.alert(
-        "Photos needed",
-        "Allow photo library access to pick a mirror selfie.",
-      );
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      quality: 0.8,
-      allowsEditing: true,
-      aspect: [3, 4],
-    });
-    if (!result.canceled && result.assets[0]?.uri) {
-      saveUri(result.assets[0].uri);
-    }
-  };
-
-  const handleCapture = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const cam = await ImagePicker.requestCameraPermissionsAsync();
-      if (cam.granted) {
-        const result = await ImagePicker.launchCameraAsync({
-          mediaTypes: ["images"],
-          quality: 0.8,
-          allowsEditing: true,
-          aspect: [3, 4],
-          cameraType: ImagePicker.CameraType.front,
-        });
-        if (!result.canceled && result.assets[0]?.uri) {
-          saveUri(result.assets[0].uri);
-          return;
-        }
-        // User closed the camera: stay on this screen, no alert (AMI-177).
-        return;
-      }
-
-      Alert.alert(
-        "Camera unavailable",
-        "Allow camera access in Settings, or use a photo from your library instead.",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Choose photo",
-            onPress: () => {
-              void pickFromLibrary();
-            },
-          },
-        ],
-      );
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "Could not open camera";
-      Alert.alert("Camera", message, [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Choose photo",
-          onPress: () => {
-            void pickFromLibrary();
-          },
-        },
-      ]);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  /** Upload to R2 via media API; on failure stay here with retry / continue-anyway. */
-  const handleUploadAndContinue = async () => {
-    if (uploading) return;
-    setUploading(true);
-    setUploadFailed(false);
-    const ok = await uploadMirrorSelfie();
-    setUploading(false);
-    if (ok) goNext(false);
-    else setUploadFailed(true);
-  };
-
-  const handleContinue = () => {
-    if (mirrorUri) void handleUploadAndContinue();
-    else void handleCapture();
-  };
-
-  const locked = busy || uploading;
+  const primaryLabel = m.uploading ? c.uploading : m.uploadFailed ? c.retryUpload : m.mirrorUri ? c.continue : v3.buttons[0];
+  const secondary = m.uploadFailed
+    ? { label: c.continueAnyway, onPress: m.continueAnyway }
+    : m.mirrorUri
+      ? { label: c.retake, onPress: m.capture }
+      : { label: v3.buttons[1], onPress: m.skip };
 
   return (
-    <OnboardingShell
-      header={<ProgressHeader step={12} onBack={() => router.back()} />}
-      footer={
-        <>
-          <Button
-            label={
-              uploading
-                ? c.uploading
-                : uploadFailed
-                  ? c.retryUpload
-                  : mirrorUri
-                    ? c.continue
-                    : c.capture
-            }
-            disabled={locked}
-            onPress={handleContinue}
-          />
-          {uploadFailed ? (
-            <Button
-              label={c.continueAnyway}
-              variant="outline"
-              disabled={locked}
-              onPress={() => goNext(false)}
-            />
-          ) : mirrorUri ? (
-            <Button
-              label={c.retake}
-              variant="outline"
-              disabled={locked}
-              onPress={() => {
-                void handleCapture();
-              }}
-            />
-          ) : (
-            <Button
-              label={c.skip}
-              variant="outline"
-              disabled={locked}
-              onPress={() => goNext(true)}
-            />
-          )}
-        </>
-      }
+    <QuizScreen
+      bubble={v3.bubble}
+      cta={{ label: primaryLabel, disabled: m.locked, onPress: m.primary }}
+      secondary={{ ...secondary, disabled: m.locked }}
     >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-      {uploadFailed ? (
-        <View
-          accessibilityRole="alert"
-          style={sx(
-            "mt-space-md rounded-lg border border-error bg-surface-container-low p-space-md",
-          )}
-        >
-          <Text style={sx("font-label-bold text-label-lg text-error")}>
-            {c.uploadFailedTitle}
-          </Text>
-          <Text
-            style={sx("mt-space-xs font-body text-body-sm text-on-surface-variant")}
-          >
-            {c.uploadFailedBody}
-          </Text>
+      {m.uploadFailed ? (
+        <View accessibilityRole="alert" style={styles.alert}>
+          <Text style={styles.alertTitle}>{c.uploadFailedTitle}</Text>
+          <Text style={styles.alertBody}>{c.uploadFailedBody}</Text>
         </View>
       ) : null}
-      <View style={sx("mt-space-lg min-h-[300px] flex-1 items-center justify-center")}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={mirrorUri ? "Retake mirror selfie" : "Open camera"}
-        onPress={() => {
-          void handleCapture();
-        }}
-        style={sx("w-full items-center")}
-      >
-        <Card
-          tone="lowest"
-          style={sx(
-            "w-full max-w-[280px] aspect-[3/4] max-h-[340px] items-center justify-center self-center overflow-hidden border border-outline-variant",
-          )}
-        >
-          {mirrorUri ? (
-            <Image
-              source={{ uri: mirrorUri }}
-              accessibilityLabel="Mirror selfie preview"
-              style={{ width: "100%", height: "100%" }}
-              resizeMode="cover"
-            />
-          ) : (
-            <View style={sx("items-center justify-center px-space-lg")}>
-              <Camera color={color.onSurfaceVariant} size={48} />
-              <Text
-                style={sx(
-                  "mt-space-sm text-center font-body text-body-sm text-on-surface-variant",
-                )}
-              >
-                {c.tapHint}
-              </Text>
-              <View
-                style={sx(
-                  "mt-space-md flex-row items-center justify-center gap-space-xs",
-                )}
-              >
-                <Lock color={color.outline} size={14} />
-                <Text style={sx("text-center font-body text-body-sm text-outline")}>
-                  {c.privacy}
-                </Text>
-              </View>
-            </View>
-          )}
-        </Card>
-      </Pressable>
-      </View>
-    </OnboardingShell>
+      <MirrorCard uri={m.mirrorUri} privateLabel={v3.helpers[0]} disabled={m.locked} onPress={m.capture} />
+    </QuizScreen>
   );
 };
+
+const styles = StyleSheet.create({
+  alert: {
+    marginBottom: space.md,
+    padding: space.md,
+    borderRadius: radius.DEFAULT,
+    borderWidth: 1,
+    borderColor: color.error,
+    backgroundColor: color.surfaceContainerLow,
+  },
+  alertTitle: { fontFamily: font.labelBold, fontSize: type.labelLg.size, color: color.error },
+  alertBody: {
+    marginTop: space.xs,
+    fontFamily: font.body,
+    fontSize: type.bodySm.size,
+    lineHeight: type.bodySm.line,
+    color: color.onSurfaceVariant,
+  },
+});
 
 export default MirrorScreen;

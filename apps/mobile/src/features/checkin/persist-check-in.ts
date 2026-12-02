@@ -1,3 +1,4 @@
+import { CHECKIN } from "@/content/checkin";
 import { localTodayIso } from "@/lib/datetime";
 import { submitCheckIn } from "@/db";
 import { useFuelStore } from "@/features/fuel/fuel-store";
@@ -10,17 +11,17 @@ import { invalidateGoal } from "@/features/goal/goal-store";
 
 export const todayIso = localTodayIso;
 
-export const SYNC_FAILED_NOTICE =
-  "Check-in failed to sync — not saved. Check your connection and try again.";
+export const SYNC_FAILED_NOTICE = CHECKIN.failed;
 
 /**
  * Save locally, then to the API (source of truth for Today).
- * Resolves `true` only when the server accepted it; never claims "saved" otherwise.
+ * Resolves the saved `localDate` only when the server accepted it (`null` otherwise), so
+ * callers never claim "saved" offline and pin follow-up changes to that day.
  */
 export const persistCheckIn = async (
   status: CheckInStatus,
   note: string,
-): Promise<boolean> => {
+): Promise<string | null> => {
   const localDate = todayIso();
   let checkInId: string | null = null;
 
@@ -42,7 +43,7 @@ export const persistCheckIn = async (
       status: err instanceof MirraApiError ? err.status : undefined,
       code: err instanceof MirraApiError ? err.code : undefined,
     });
-    return false;
+    return null;
   }
 
   useCoachStore.setState({ lastCheckInId: checkInId, checkedInDate: localDate });
@@ -53,5 +54,5 @@ export const persistCheckIn = async (
   // Today may not be loaded yet (deep link): wait so the result diffs against the real workout.
   const refresh = useTodayStore.getState().hydrate().catch(() => undefined);
   if (!useTodayStore.getState().workout) await refresh;
-  return true;
+  return localDate;
 };

@@ -1,126 +1,34 @@
-import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { daysPicked, QUIZ_NEXT, trainingCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { DayCircles } from "@/features/onboarding/v3/training/DayCircles";
+import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
 
-import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  useOnboardingStore,
-  type SessionMinutes,
-} from "@/features/onboarding";
-import { Button, Chip } from "@/ui";
-import { sx } from "@/theme/sx";
-
-/** S08 — Training days + session length. */
+/**
+ * S08c — Which days (route `schedule` kept): 7 day circles prefilled by the flow defaults,
+ * count pill under them. Volt nods on each day tick.
+ */
 const ScheduleScreen = () => {
-  const c = onboardingCopy.schedule;
+  const c = trainingCopy.days;
+  const flow = useFlowStep("schedule");
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
-  const sessionMinutes = useOnboardingStore((s) => s.sessionMinutes);
   const toggleTrainingDay = useOnboardingStore((s) => s.toggleTrainingDay);
-  const setSessionMinutes = useOnboardingStore((s) => s.setSessionMinutes);
-
-  const selectedCount = trainingDays.filter(Boolean).length;
-  const weeklyMins = selectedCount * sessionMinutes;
+  const count = trainingDays.filter(Boolean).length;
+  const react = useQuizVolt({ answered: count > 0 });
 
   return (
-    <OnboardingShell
-      header={<ProgressHeader step={7} onBack={() => router.back()} />}
-      footer={
-        <Button
-          label={c.continue}
-          disabled={selectedCount === 0}
-          onPress={() => router.push("/(onboarding)/lifestyle")}
-        />
-      }
-    >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-
-      <View style={sx("mt-space-lg flex-row items-center justify-between")}>
-        <Text style={sx("font-label text-label-md text-on-surface-variant")}>
-          {c.trainingDays}
-        </Text>
-        <Text style={sx("font-label-bold text-label-md text-primary-fixed")}>
-          {c.daysSelected(selectedCount)}
-        </Text>
-      </View>
-
-      <View style={sx("mt-space-sm flex-row justify-between")}>
-        {c.dayLetters.map((letter, index) => {
-          const selected = trainingDays[index];
-          return (
-            <Pressable
-              key={`${letter}-${index}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Day ${letter}`}
-              accessibilityState={{ selected }}
-              onPress={() => toggleTrainingDay(index)}
-              style={sx(
-                `h-12 w-12 items-center justify-center rounded-full ${
-                  selected
-                    ? "bg-primary-container"
-                    : "bg-surface-container-high"
-                }`,
-              )}
-            >
-              <Text
-                style={sx(
-                  `font-label text-label-lg ${
-                    selected ? "text-on-primary-fixed" : "text-on-surface"
-                  }`,
-                )}
-              >
-                {letter}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {selectedCount > 0 ? (
-        <Text style={sx("mt-space-sm font-body text-body-sm text-secondary")}>
-          {c.recovery}
-        </Text>
-      ) : null}
-
-      <Text
-        style={sx(
-          "mt-space-xl font-label text-label-md text-on-surface-variant",
-        )}
-      >
-        {c.sessionLength}
-      </Text>
-      <View style={sx("mt-space-sm flex-row flex-wrap gap-space-sm")}>
-        {c.minutes.map((mins) => (
-          <Chip
-            key={mins}
-            label={`${mins} ${c.minSuffix}`}
-            selected={sessionMinutes === mins}
-            onPress={() => setSessionMinutes(mins as SessionMinutes)}
-          />
-        ))}
-      </View>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sessionNote}
-      </Text>
-      {selectedCount > 0 ? (
-        <View
-          style={sx(
-            "mt-space-md self-start rounded-full bg-secondary-container px-space-md py-space-xs",
-          )}
-        >
-          <Text style={sx("font-label-bold text-label-md text-on-secondary-container")}>
-            {c.targetOutput(weeklyMins)}
-          </Text>
-        </View>
-      ) : null}
-    </OnboardingShell>
+    <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, disabled: count === 0, onPress: flow.next }}>
+      <DayCircles
+        letters={Object.values(c.options)}
+        days={trainingDays}
+        countLabel={count > 0 ? daysPicked(count) : null}
+        onToggle={(i) => {
+          toggleTrainingDay(i);
+          react("cheer");
+        }}
+      />
+    </QuizScreen>
   );
 };
 

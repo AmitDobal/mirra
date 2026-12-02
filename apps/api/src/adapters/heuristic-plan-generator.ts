@@ -1,5 +1,7 @@
 import { addDays } from "../lib/dates";
 import { parseJson } from "../lib/json";
+import { applyStartingLoads, startingLoadsFromPrefs, strengthTemplates } from "../lib/plan-baseline";
+import { applyFocusBias, maxExercisesFor } from "../lib/plan-focus";
 import { trainDaysOf } from "../lib/plan-train-days";
 import {
   ageRecoveryHint,
@@ -25,6 +27,10 @@ type Prefs = {
   physiqueTarget?: string | null;
   lifestyleNotes?: string | null;
   variant?: "recommended" | "alternate";
+  /** AMI-188, present only when set. */
+  focusAreas?: string[];
+  startingLoads?: unknown;
+  units?: string;
 };
 
 type Profile = {
@@ -133,7 +139,10 @@ export const heuristicPlanGenerator: PlanGenerator = {
     const chosen = trainDaysOf(input);
     const trainDays = new Set(chosen.length > 0 ? chosen : [1, 3, 5]);
     const minutes = prefs.sessionMinutes ?? 45;
-    const rotation = rotationFor(prefs);
+    // AMI-188: a strength baseline gets upper/lower days built on the main lifts.
+    const loads = startingLoadsFromPrefs(prefs.startingLoads);
+    const strength = loads.length > 0 ? strengthTemplates(prefs.equipment) : null;
+    const rotation = strength ? UPPER_LOWER : rotationFor(prefs);
     const summary = macroTargets(profile, prefs, input.context?.profile.goalKcalHint);
     const workouts: GeneratedWorkout[] = [];
     const days: GeneratedDay[] = [];
@@ -155,7 +164,7 @@ export const heuristicPlanGenerator: PlanGenerator = {
         focus: key,
         calorieEst: Math.round(minutes * 7),
         exercises: scaleVolume(
-          fitToEquipment(TEMPLATES[key] ?? TEMPLATES.full!, prefs.equipment),
+          fitToEquipment(strength?.[key] ?? TEMPLATES[key] ?? TEMPLATES.full!, prefs.equipment),
           { experience: prefs.experience, ageYears: profile.ageYears, minutes },
         ),
       });
@@ -163,6 +172,10 @@ export const heuristicPlanGenerator: PlanGenerator = {
       liftCount += 1;
     }
 
-    return { summary, days, workouts };
+    const focused = applyFocusBias(workouts, prefs.focusAreas, {
+      ageYears: profile.ageYears,
+      maxExercises: maxExercisesFor(minutes),
+    });
+    return { summary, days, workouts: applyStartingLoads(focused, loads, { units: prefs.units, equipment: prefs.equipment }) };
   },
 };

@@ -1,0 +1,25 @@
+# AMI-215 visual sweep on the seeded user (e2e/scripts/seed.mjs). One screenshot per r4 screen,
+# named "NN-<VISUAL_BUDGET key>" so scripts/copy/word-audit.mjs can match each to its budget.
+# The runner writes "<shot>.labels.json" (visible a11y labels) next to every screenshot.
+appId: ${APP_ID}
+name: smoke-visual
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "I have an account"
+- tapOn: "Day-test only: Dev Tester.*"
+- runFlow:
+    when:
+      visible: "Dismiss alerts prompt"
+    commands:
+      - tapOn: "Dismiss alerts prompt"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 60000
+- takeScreenshot: 01-today
+
+- runFlow: subflows/visual-today.yaml
+- runFlow: subflows/visual-fuel.yaml
+- runFlow: subflows/visual-progress.yaml
+- runFlow: subflows/visual-you.yaml
+- runFlow: subflows/visual-checkin.yaml
+- runFlow: subflows/visual-paywall.yaml

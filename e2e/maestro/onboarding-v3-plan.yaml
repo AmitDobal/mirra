@@ -1,0 +1,119 @@
+# Persona B. Onboarding v3 TRAINING + PLAN (AMI-196): Get stronger / male / 1-2 years = 18 questions
+# (YOU 8, TRAINING 5, PLAN 5). Covers the strength baseline (one lift on screen), no cycle
+# step, session auto-advance, R4 "days x min", lifestyle chip + typed text, exclusive
+# "Anything" diet, avoid chips the diet guard reads (pork, beef) + Other text, R5 echo,
+# cuisine icon tiles, trainer cards, mirror Skip. Un-onboarded user (fresh run id).
+appId: ${APP_ID}
+name: onboarding-v3-plan
+---
+- runFlow: subflows/wait-for-app.yaml
+- assertVisible: "Let's go"
+- tapOn: "Let's go"
+
+# ── YOU (8) ───────────────────────────────────────────────────────────
+- assertVisible: "Question 1 of \\d+, You"
+- tapOn: "Get stronger"
+- assertVisible: "Question 2 of \\d+, You"
+- tapOn: "1–2 years"
+- extendedWaitUntil:
+    visible: "Question 3 of \\d+, You"
+    timeout: 8000
+- tapOn: "Male"
+- assertVisible: "Question 4 of 18, You"
+- tapOn: "Next"
+- assertVisible: "Question 5 of 18, You"
+- tapOn: "Next"
+- assertVisible: "Question 6 of 18, You"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Question 7 of 18, You"
+    timeout: 8000
+- tapOn: "Skip"
+- assertVisible: "Question 8 of 18, You"
+- tapOn: "Skip"
+
+# ── TRAINING (5) ──────────────────────────────────────────────────────
+- extendedWaitUntil:
+    visible: "Question 9 of 18, Training"
+    timeout: 8000
+- assertVisible: "Know a recent lift\\?"
+- takeScreenshot: 01-baseline
+- tapOn: "Squat"
+- tapOn: "Increase weight"
+- tapOn: "Increase reps"
+- takeScreenshot: 02-baseline-squat
+- tapOn: "Next"
+
+- assertVisible: "Question 10 of 18, Training"
+- takeScreenshot: 03-equipment
+- tapOn: "Barbell"
+- tapOn: "Next"
+
+- assertVisible: "Question 11 of 18, Training"
+- takeScreenshot: 04-days
+- tapOn: "Next"
+
+- assertVisible: "Question 12 of 18, Training"
+- takeScreenshot: 05-session
+# Give-backs last 2.4 s: skip the runner's 1.2 s re-tap watch so the wait below catches R4.
+- tapOn:
+    text: "60 min"
+    retryTapIfNoChange: false
+
+# R4 week: days x 60
+- extendedWaitUntil:
+    visible: ".*workouts, 60 min each\\..*"
+    timeout: 8000
+- takeScreenshot: 06-reflect-week
+
+- extendedWaitUntil:
+    visible: "Question 13 of 18, Training"
+    timeout: 8000
+- tapOn: "Night shifts"
+- tapOn: "Or type it…"
+- inputText: "Bad knee"
+- hideKeyboard
+- takeScreenshot: 07-lifestyle
+- tapOn: "Next"
+
+# No cycle step for male: straight to PLAN.
+# ── PLAN (5) ──────────────────────────────────────────────────────────
+- assertVisible: "Question 14 of 18, Plan"
+- tapOn: "Anything"
+- tapOn: "High protein"
+- takeScreenshot: 08-diet
+- tapOn: "Next"
+
+- assertVisible: "Question 15 of 18, Plan"
+- tapOn: "Pork"
+- tapOn: "Beef"
+- takeScreenshot: 09-avoid
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: false
+
+# R5 fuel echoes diet + avoid
+- extendedWaitUntil:
+    visible: "High protein\\. No pork, beef\\. Noted\\..*"
+    timeout: 8000
+- takeScreenshot: 10-reflect-fuel
+
+- extendedWaitUntil:
+    visible: "Question 16 of 18, Plan"
+    timeout: 8000
+- tapOn: "Mediterranean"
+- tapOn: "Japanese"
+- takeScreenshot: 11-cuisine
+- tapOn: "Next"
+
+- assertVisible: "Question 17 of 18, Plan"
+- tapOn: "Spark.*"
+- takeScreenshot: 12-trainer
+- tapOn: "Next"
+
+- assertVisible: "Question 18 of 18, Plan"
+- assertVisible: "Snap a starting photo\\?"
+- takeScreenshot: 13-mirror
+- tapOn: "Skip"
+
+- runFlow: subflows/commit-tail.yaml

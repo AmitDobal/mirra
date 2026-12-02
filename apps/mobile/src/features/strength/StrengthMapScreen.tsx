@@ -13,17 +13,19 @@ import { color, font, space } from "@/theme/tokens";
 import { ScreenScroll } from "@/ui/ScreenScroll";
 
 import { MuscleDetailSheet } from "./MuscleDetailSheet";
-import { MuscleGroupList } from "./MuscleGroupList";
+import { MuscleGrid } from "./MuscleGrid";
 import { OverallCard } from "./OverallCard";
 import { StrengthSkeleton } from "./StrengthSkeleton";
 import { useStrength } from "./strength-store";
-import { StrengthTopBar } from "./StrengthTopBar";
-import { groupRows, muscleForGroup, overallView, pickMuscle, tierSteps } from "./strength-view";
+import { StairsIcon, StrengthTopBar, TopBarButton } from "./StrengthTopBar";
+import { anatomySex, groupRows, muscleForGroup, overallView, pickMuscle, tierSteps } from "./strength-view";
 
-/** S34 figure stage height (pt). */
-const FIGURE_HEIGHT = 360;
+/** s58 figure stage (pt): the body is the hero, larger than S34's 360. */
+const FIGURE_HEIGHT = 400;
 
-/** S34 Strength map: overall badge, Front/Back tier anatomy, muscle groups; tap → S35 sheet. */
+const openLadder = () => router.push("/strength-ladder");
+
+/** s58 Strength map: overall badge in a ring, Front/Back tier anatomy, 2×3 badge grid; tap → s59 sheet. */
 export const StrengthMapScreen = () => {
   const insets = useSafeAreaInsets();
   const sex = useProfileSex();
@@ -60,7 +62,14 @@ export const StrengthMapScreen = () => {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StrengthTopBar title={strengthCopy.headerTitle} />
+      <StrengthTopBar
+        title={strengthCopy.headerTitle}
+        right={
+          <TopBarButton label={strengthCopy.ladderA11y} onPress={openLadder}>
+            <StairsIcon />
+          </TopBarButton>
+        }
+      />
       {!data && status === "error" ? (
         <View style={styles.error}>
           <Text style={styles.errorText}>{strengthCopy.errorTitle}</Text>
@@ -73,21 +82,19 @@ export const StrengthMapScreen = () => {
       ) : (
         <ScreenScroll refreshing={refreshing} onRefresh={onRefresh} dockPad={false} insetTop={false} style={styles.scroll}>
           <View style={styles.top}>
-            <OverallCard view={overallView(data)} onAddWeight={() => setWeightOpen(true)} />
+            <OverallCard view={overallView(data)} onOpenLadder={openLadder} onAddWeight={() => setWeightOpen(true)} />
           </View>
           <AnatomyPair
             layout="toggle"
-            sex={sex === "female" ? "female" : "male"}
+            sex={anatomySex(sex)}
             mode={mode}
             height={FIGURE_HEIGHT}
             onPressMuscle={onPressMuscle}
             style={styles.anatomy}
           />
-          <MuscleGroupList
-            rows={groupRows(data)}
-            onPressGroup={onPressGroup}
-            onAllTiers={() => router.push("/strength-ladder")}
-          />
+          <View style={styles.grid}>
+            <MuscleGrid rows={groupRows(data)} onPressGroup={onPressGroup} />
+          </View>
         </ScreenScroll>
       )}
       <MuscleDetailSheet muscleId={openId} standing={standing} onClose={() => setOpenId(null)} />
@@ -105,9 +112,10 @@ export const StrengthMapScreen = () => {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.background },
   scroll: { backgroundColor: color.background },
-  top: { marginTop: -space.lg },
-  anatomy: { marginTop: space.lg },
+  top: { marginTop: -space.lg + space.sm },
+  anatomy: { marginTop: space.md },
+  grid: { marginTop: space.md },
   error: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.sm, paddingHorizontal: space.margin },
   errorText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onSurfaceVariant },
-  retry: { fontFamily: font.bodySemi, fontSize: 14, lineHeight: 20, color: color.primaryContainer },
+  retry: { fontFamily: font.bodySemi, fontSize: 14, lineHeight: 20, color: color.primaryFixed },
 });

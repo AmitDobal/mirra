@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S09r — Give-back: your fuel</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500&amp;family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] min-h-screen flex justify-center items-start">
+<!-- 390pt Mobile Frame -->
+<div class="w-[390px] h-[844px] max-w-[390px] relative bg-[#131313] overflow-hidden flex flex-col justify-between select-none">
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full h-11 pt-3 px-7 flex justify-between items-center z-20">
+<span class="text-sm font-semibold tracking-tight text-[#e5e2e1]">9:41</span>
+<div class="flex items-center space-x-2 text-[#e5e2e1]">
+<!-- Cellular Signal -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 17 12">
+<path d="M1 9h2v3H1V9zm4-3h2v6H5V6zm4-3h2v9H9V3zm4-3h2v12h-2V0z"></path>
+</svg>
+<!-- Wi-Fi -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 9.6a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2zm-4.8-3.2a6.78 6.78 0 019.6 0l1.1-1.1a8.38 8.38 0 00-11.8 0l1.1 1.1zm-2.4-2.4a10.18 10.18 0 0114.4 0l1.1-1.1a11.78 11.78 0 00-16.6 0l1.1 1.1z"></path>
+</svg>
+<!-- Battery -->
+<div class="w-6 h-3 border border-[#e5e2e1] rounded-sm p-0.5 flex items-center">
+<div class="h-full w-full bg-[#e5e2e1] rounded-2xs"></div>
+</div>
+</div>
+</div>
+<!-- Center Reflection Spot (Top at 24% of screen height = 202.56px) -->
+<div class="absolute top-[202.56px] left-0 right-0 flex flex-col items-center">
+<!-- Volt Character Body (96pt wide × 120pt tall, cheer floating 6pt higher) -->
+<div class="relative w-[96px] h-[120px] bg-[#cbf150] rounded-full flex justify-center">
+<!-- cheer state eyes: upward arcs ^ ^ (3pt round-capped #161e00 strokes, 18% of 96pt = ~17.3pt apart, 38% down = 45.6pt down) -->
+<svg class="absolute top-[41px] w-[50px] h-[14px]" fill="none" viewbox="0 0 50 14" xmlns="http://www.w3.org/2000/svg">
+<!-- Left arc center at x=16.35 -->
+<path d="M 10 11 C 12.5 3, 20.2 3, 22.7 11" fill="none" stroke="#161e00" stroke-linecap="round" stroke-width="3"></path>
+<!-- Right arc center at x=33.65 (separated by 17.3px) -->
+<path d="M 27.3 11 C 29.8 3, 37.5 3, 40 11" fill="none" stroke="#161e00" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+</div>
+<!-- Volt Shadow: 70% of body width = 67.2px wide, 6pt tall, flat #0e0e0e ellipse -->
+<!-- Placed 6pt higher float -> 6pt base + 6pt float = 12pt gap below Volt body -->
+<div class="mt-[12px] w-[67.2px] h-[6px] bg-[#0e0e0e] rounded-full"></div>
+<!-- Text Content: exactly 40pt below Volt's shadow -->
+<div class="mt-[40px] flex flex-col items-center text-center px-6">
+<!-- display-metric 38/42 700 on-surface: High protein -->
+<h1 class="font-headline text-[38px] leading-[42px] font-bold text-[#e5e2e1] m-0 tracking-[-0.02em]">
+          High protein
+        </h1>
+<!-- 8pt below, centred, body-lg on-surface-variant: No peanuts. Noted. -->
+<p class="mt-[8px] text-[16px] leading-[24px] font-medium text-[#c5c9b0] m-0">
+          No peanuts. Noted.
+        </p>
+</div>
+</div>
+<!-- iOS Home Indicator (#353534, 134x5px pill) -->
+<div class="w-full pb-2 flex justify-center z-20">
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full"></div>
+</div>
+</div>
+</body></html>

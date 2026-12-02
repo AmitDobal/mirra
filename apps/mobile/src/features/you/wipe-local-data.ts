@@ -1,5 +1,9 @@
+import * as SecureStore from "expo-secure-store";
+
 import { getLocalUserId, LOCAL_USER_ID, wipeUserRows } from "@/db";
+import { useAlertsStore } from "@/features/alerts/alerts-store";
 import { clearVoiceCuePrefs } from "@/features/coach/voice-cue-prefs";
+import { clearRecentSearches } from "@/features/exercise/use-recent-searches";
 import { useCoachStore, usePlanChatStore } from "@/features/coach";
 import { useChefStore } from "@/features/fuel/chef-store";
 import { useFuelStore } from "@/features/fuel";
@@ -9,6 +13,9 @@ import { useHistoryStore } from "@/features/history";
 import { useOnboardingStore } from "@/features/onboarding";
 import { clearQuizWalked } from "@/features/onboarding/services/submit-guard";
 import { useProgressStore, useWeightStore } from "@/features/progress";
+import { useBadgeStore } from "@/features/rank/badge-store";
+import { useStrengthStore } from "@/features/strength";
+import { useStreakStore } from "@/features/today/streak-store";
 import { useAttendanceStore } from "@/features/today/attendance-store";
 import { useTodayStore } from "@/features/today";
 import { usePersonaStore } from "@/features/trainer";
@@ -20,6 +27,8 @@ import { useCreditsStore } from "@/stores/credits-store";
 import { useEntitlementStore } from "@/stores/entitlement-store";
 import { useMeStore } from "@/stores/me-store";
 import { usePlanStore } from "@/stores/plan-store";
+
+import { clearDeviceKeys } from "./device-keys";
 
 type Resettable = {
   readonly setState: (state: never, replace: true) => void;
@@ -44,17 +53,30 @@ const DATA_STORES: readonly Resettable[] = [
   usePersonaStore,
   useAttendanceStore,
   goalStore,
+  // You tab tiles + alerts (AMI-213): another account must never see these after a switch.
+  useBadgeStore,
+  useStrengthStore,
+  useStreakStore,
+  useAlertsStore,
 ] as unknown as readonly Resettable[];
 
-const resetStores = (): void => {
+/** Restore every user-data store to its initial state (sign-out and delete). */
+export const resetUserStores = (): void => {
   for (const store of DATA_STORES) {
     store.setState(store.getInitialState() as never, true);
   }
 };
 
+/** Drop per-user SecureStore flags (AMI-207 seen levels). Never throws. */
+export const clearUserDeviceKeys = (): Promise<void> =>
+  clearDeviceKeys(
+    (key) => SecureStore.deleteItemAsync(key),
+    (key, err) => logger.warn("account.device_key_clear_failed", { key, message: errorMessage(err) }),
+  );
+
 /**
  * Erase everything Mirra stored on this device for the current user:
- * SQLite rows, in-memory stores, cached /me + credits, SecureStore session.
+ * SQLite rows, in-memory stores, cached /me + credits, device flags, SecureStore session.
  * SQLite is wiped BEFORE `clearSession` (which would re-home rows to the fallback id).
  */
 export const wipeLocalUserData = async (): Promise<void> => {
@@ -76,8 +98,10 @@ export const wipeLocalUserData = async (): Promise<void> => {
     useMeStore.getState().clear(),
     useCreditsStore.getState().clear(),
     clearVoiceCuePrefs(),
+    clearRecentSearches(),
+    clearUserDeviceKeys(),
   ]);
-  resetStores();
+  resetUserStores();
   clearQuizWalked();
   await clearSession();
 };

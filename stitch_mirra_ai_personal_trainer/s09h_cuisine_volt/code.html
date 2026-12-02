@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S09h — Cuisines</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "tertiary-fixed-dim": "#ffb2bd",
+            "on-primary": "#293500",
+            "on-secondary": "#372950",
+            "on-primary-fixed": "#161e00",
+            "background": "#131313",
+            "on-secondary-fixed": "#21143a",
+            "outline": "#8f937c",
+            "tertiary": "#ffffff",
+            "primary-container": "#cbf150",
+            "surface-dim": "#131313",
+            "outline-variant": "#454936",
+            "secondary-fixed": "#ebdcff",
+            "on-primary-fixed-variant": "#3c4d00",
+            "on-tertiary": "#670024",
+            "on-surface": "#e5e2e1",
+            "tertiary-container": "#ffd9dd",
+            "error": "#ffb4ab",
+            "surface": "#131313",
+            "secondary-container": "#50426b",
+            "inverse-on-surface": "#313030",
+            "primary": "#ffffff",
+            "on-error": "#690005",
+            "surface-container-lowest": "#0e0e0e",
+            "tertiary-fixed": "#ffd9dd",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-container": "#c2b0e0",
+            "surface-bright": "#393939",
+            "on-error-container": "#ffdad6",
+            "error-container": "#93000a",
+            "inverse-surface": "#e5e2e1",
+            "on-background": "#e5e2e1",
+            "secondary": "#d1beef",
+            "primary-fixed-dim": "#b0d434",
+            "secondary-fixed-dim": "#d1beef",
+            "surface-variant": "#353534",
+            "surface-container": "#201f1f",
+            "on-primary-container": "#566c00",
+            "surface-tint": "#b0d434",
+            "on-tertiary-container": "#b53354",
+            "inverse-primary": "#516600",
+            "primary-fixed": "#cbf150",
+            "on-secondary-fixed-variant": "#4e4068",
+            "on-tertiary-fixed": "#400013",
+            "surface-container-highest": "#353534",
+            "surface-container-low": "#1c1b1b",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "on-surface-variant": "#c5c9b0"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xl": "1.75rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.25rem",
+            "space-md": "1rem"
+          },
+          fontFamily: {
+            "headline-sm": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-caps": ["Space Grotesk"],
+            "label-md": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"]
+          },
+          fontSize: {
+            "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "52px", letterSpacing: "-0.03em", fontWeight: "700" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "label-caps": ["11px", { lineHeight: "14px", letterSpacing: "0.08em", fontWeight: "700" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "display-metric": ["38px", { lineHeight: "42px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-lg": ["28px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-block;
+    }
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased m-0 p-0 flex justify-center selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Mobile Canvas: 390px fixed width -->
+<main class="w-[390px] min-h-[844px] h-[844px] bg-surface flex flex-col justify-between relative overflow-hidden select-none">
+<!-- Top Block: Status Bar & Quiz Header -->
+<div class="w-full shrink-0">
+<!-- iOS Status Bar (44pt) -->
+<div class="w-full h-11 px-7 flex items-center justify-between">
+<span class="font-headline-sm text-body-md font-semibold text-on-surface tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined !text-[14px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined !text-[14px]">wifi</span>
+<span class="material-symbols-outlined !text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- Quiz Header v3 (48pt row, 8pt below status bar) -->
+<div class="w-full px-5 pt-2">
+<div class="w-full h-12 flex items-center gap-3">
+<!-- Back button: 40pt round, fill #2a2a2a -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center shrink-0 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-on-surface !text-[20px]">chevron_left</span>
+</button>
+<!-- 3-Segment Progress Bar -->
+<div class="flex-1 flex flex-col justify-center">
+<div class="w-full flex items-center gap-1 h-1.5">
+<!-- Segment 1: 50% width, 100% lime -->
+<div class="h-1.5 rounded-full bg-primary-fixed w-[50%]"></div>
+<!-- Segment 2: 25% width, 100% lime -->
+<div class="h-1.5 rounded-full bg-primary-fixed w-[25%]"></div>
+<!-- Segment 3: 25% width, 60% lime / 40% surface-variant -->
+<div class="h-1.5 rounded-full bg-surface-variant w-[25%] overflow-hidden flex">
+<div class="h-full bg-primary-fixed w-[60%] rounded-l-full"></div>
+</div>
+</div>
+<!-- Labels under segments: 6pt gap -->
+<div class="w-full flex items-center pt-1.5">
+<div class="w-[50%]">
+<span class="font-label-caps text-label-caps text-outline">YOU</span>
+</div>
+<div class="w-[25%]">
+<span class="font-label-caps text-label-caps text-outline">TRAINING</span>
+</div>
+<div class="w-[25%]">
+<span class="font-label-caps text-label-caps text-primary-fixed">PLAN</span>
+</div>
+</div>
+</div>
+<!-- Counter 18/20 -->
+<span class="font-label-md text-label-md text-on-surface-variant shrink-0">18/20</span>
+</div>
+</div>
+<!-- Volt Row: 20pt below header -->
+<div class="w-full px-5 pt-5 flex items-center gap-3">
+<!-- Volt Idle Entity: 48pt wide x 60pt tall -->
+<div class="relative w-12 h-[60pt] shrink-0 flex flex-col items-center">
+<!-- Capsule Body -->
+<div class="w-12 h-[60pt] bg-primary-fixed rounded-full relative overflow-hidden">
+<!-- Capsule Eyes: 12% width (5.76px -> 6px), 22% height (13.2px -> 13px), 18% width apart (8.6px -> 9px), 38% down (22.8px -> 23px) -->
+<div class="absolute top-[23px] left-0 right-0 flex justify-center gap-[9px]">
+<div class="w-[6px] h-[13px] bg-on-primary-fixed rounded-full"></div>
+<div class="w-[6px] h-[13px] bg-on-primary-fixed rounded-full"></div>
+</div>
+</div>
+<!-- Flat Shadow: 6pt below -->
+<div class="w-9 h-1.5 bg-surface-container-lowest rounded-full mt-1.5"></div>
+</div>
+<!-- Speech Bubble: fill #2a2a2a, radius 20, 14pt vertical / 16pt horizontal -->
+<div class="relative bg-surface-container-high rounded-[20px] py-3.5 px-4 flex-1">
+<!-- Triangular tail pointing to Volt's eyes -->
+<div class="absolute -left-2 top-1/2 -translate-y-1/2 w-0 h-0 border-y-[6px] border-y-transparent border-r-[8px] border-r-surface-container-high"></div>
+<span class="font-headline-sm text-headline-sm text-on-surface">What food do you love?</span>
+</div>
+</div>
+<!-- Answers Grid: 24pt below Volt row, 2-column grid, 10pt gutter, 64pt tall per tile -->
+<div class="w-full px-5 pt-6 grid grid-cols-2 gap-2.5">
+<!-- Tile 1: Mediterranean (SELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-high border-2 border-primary-fixed px-3 flex items-center justify-between relative cursor-pointer active:scale-95 transition-transform">
+<div class="flex items-center gap-2.5 min-w-0 pr-4">
+<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary-fixed !text-[18px]">eco</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Mediterranean</span>
+</div>
+<div class="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-fixed !text-[14px] font-bold">check</span>
+</div>
+</div>
+<!-- Tile 2: American (UNSELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-low border border-surface-container-high px-3 flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant !text-[18px]">lunch_dining</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">American</span>
+</div>
+<!-- Tile 3: Mexican (SELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-high border-2 border-primary-fixed px-3 flex items-center justify-between relative cursor-pointer active:scale-95 transition-transform">
+<div class="flex items-center gap-2.5 min-w-0 pr-4">
+<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary-fixed !text-[18px]">nutrition</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Mexican</span>
+</div>
+<div class="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-fixed !text-[14px] font-bold">check</span>
+</div>
+</div>
+<!-- Tile 4: Chinese (UNSELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-low border border-surface-container-high px-3 flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant !text-[18px]">ramen_dining</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Chinese</span>
+</div>
+<!-- Tile 5: Japanese (SELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-high border-2 border-primary-fixed px-3 flex items-center justify-between relative cursor-pointer active:scale-95 transition-transform">
+<div class="flex items-center gap-2.5 min-w-0 pr-4">
+<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary-fixed !text-[18px]">set_meal</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Japanese</span>
+</div>
+<div class="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-fixed !text-[14px] font-bold">check</span>
+</div>
+</div>
+<!-- Tile 6: Thai (UNSELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-low border border-surface-container-high px-3 flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant !text-[18px]">soup_kitchen</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Thai</span>
+</div>
+<!-- Tile 7: Korean (UNSELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-low border border-surface-container-high px-3 flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant !text-[18px]">local_fire_department</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Korean</span>
+</div>
+<!-- Tile 8: Indian (UNSELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-low border border-surface-container-high px-3 flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant !text-[18px]">skillet</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Indian</span>
+</div>
+<!-- Tile 9: Mideast (UNSELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-low border border-surface-container-high px-3 flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant !text-[18px]">grain</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Mideast</span>
+</div>
+<!-- Tile 10: Other (UNSELECTED) -->
+<div class="h-16 rounded-[24px] bg-surface-container-low border border-surface-container-high px-3 flex items-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant !text-[18px]">add</span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Other</span>
+</div>
+</div>
+</div>
+<!-- Sticky Footer & iOS Home Indicator -->
+<div class="w-full px-5 pb-2 shrink-0">
+<!-- Primary Action: Full-width lime pill 56pt -->
+<button class="w-full h-14 rounded-full bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center active:scale-[0.97] transition-transform">
+        Next
+      </button>
+<!-- iOS Home Indicator: 34pt safe area at bottom, bar fill #353534 -->
+<div class="w-full h-[34px] flex items-center justify-center">
+<div class="w-[134px] h-[5px] rounded-full bg-surface-variant"></div>
+</div>
+</div>
+</main>
+</body></html>

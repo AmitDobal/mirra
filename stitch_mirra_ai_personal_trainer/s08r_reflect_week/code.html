@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S08r — Give-back: your training week</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] w-full h-full relative flex flex-col items-center justify-between select-none">
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full h-11 px-7 pt-3 flex justify-between items-center text-[14px] font-semibold tracking-tight text-[#e5e2e1] z-20">
+<span>9:41</span>
+<div class="flex items-center space-x-2 text-[#e5e2e1]">
+<!-- Cellular Signal -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 17 12">
+<path d="M1 9h2v3H1V9zm4-3h2v6H5V6zm4-3h2v9H9V3zm4-3h2v12h-2V0z"></path>
+</svg>
+<!-- Wi-Fi -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 9.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm-4.95-3.35a7 7 0 019.9 0l-1.4 1.4a5 5 0 00-7.1 0l-1.4-1.4zm-2.83-2.83a11 11 0 0115.56 0l-1.41 1.41a9 9 0 00-12.74 0L.22 3.32z"></path>
+</svg>
+<!-- Battery -->
+<svg class="w-6 h-3 fill-current" viewbox="0 0 25 12">
+<rect fill="none" height="11" rx="2.5" stroke="currentColor" stroke-width="1" width="21" x="0.5" y="0.5"></rect>
+<rect height="8" rx="1.5" width="16" x="2" y="2"></rect>
+<path d="M23 4v4a1.5 1.5 0 001.5-1.5v-1A1.5 1.5 0 0023 4z"></path>
+</svg>
+</div>
+</div>
+<!-- Main Content Centered at 22% from top -->
+<div class="absolute top-[22%] left-0 right-0 flex flex-col items-center justify-center">
+<!-- Volt Mascot Container (96w x 120h) floating 6px above ground shadow -->
+<div class="relative w-[96px] h-[120px] mb-[6px]">
+<!-- Body: Lime vertical capsule 96px wide x 120px tall (border-radius: 9999px) -->
+<div class="w-[96px] h-[120px] rounded-full bg-[#cbf150] relative overflow-hidden">
+<!-- Cheer Eyes: Two upward arcs shaped like ^ ^ (3px round-capped #161e00 strokes) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewbox="0 0 96 120">
+<!-- Left Eye Arc -->
+<path d="M 28 48 Q 33.5 41 39 48" fill="none" stroke="#161e00" stroke-linecap="round" stroke-width="3"></path>
+<!-- Right Eye Arc -->
+<path d="M 57 48 Q 62.5 41 68 48" fill="none" stroke="#161e00" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+</div>
+</div>
+<!-- Shadow: flat #0e0e0e ground ellipse shadow (70% width = ~67px, 6px tall) -->
+<div class="w-[67px] h-[6px] rounded-full bg-[#0e0e0e]"></div>
+<!-- 40px below Volt's shadow, baseline-aligned centered: 180 min a week -->
+<div class="mt-[40px] flex items-baseline justify-center space-x-2">
+<span class="font-space text-[48px] leading-[52px] font-bold text-[#e5e2e1]">180</span>
+<span class="font-space text-[22px] leading-[28px] font-semibold text-[#c5c9b0]">min a week</span>
+</div>
+<!-- 8px below, centered: 4 workouts, 45 min each. -->
+<p class="mt-[8px] text-[16px] leading-[24px] font-medium text-[#c5c9b0] text-center">
+      4 workouts, 45 min each.
+    </p>
+<!-- 24px below, centered horizontal row: seven 28x8px pills with 6px gap -->
+<div class="mt-[24px] flex items-center justify-center space-x-[6px]">
+<!-- Pill 1 (Lime) -->
+<div class="w-[28px] h-[8px] rounded-full bg-[#cbf150]"></div>
+<!-- Pill 2 (Inactive #353534) -->
+<div class="w-[28px] h-[8px] rounded-full bg-[#353534]"></div>
+<!-- Pill 3 (Lime) -->
+<div class="w-[28px] h-[8px] rounded-full bg-[#cbf150]"></div>
+<!-- Pill 4 (Inactive #353534) -->
+<div class="w-[28px] h-[8px] rounded-full bg-[#353534]"></div>
+<!-- Pill 5 (Lime) -->
+<div class="w-[28px] h-[8px] rounded-full bg-[#cbf150]"></div>
+<!-- Pill 6 (Lime) -->
+<div class="w-[28px] h-[8px] rounded-full bg-[#cbf150]"></div>
+<!-- Pill 7 (Inactive #353534) -->
+<div class="w-[28px] h-[8px] rounded-full bg-[#353534]"></div>
+</div>
+</div>
+<!-- iOS Home Indicator at bottom (134x5px rounded pill, #353534, centered 8px above bottom) -->
+<div class="w-full pb-2 flex justify-center z-20 pointer-events-none">
+<div class="w-[134px] h-[5px] rounded-full bg-[#353534]"></div>
+</div>
+</body></html>

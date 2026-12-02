@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { AppDB } from "../db";
 import type { MirraEnv } from "../env";
+import { CYCLE_COACH_LINE } from "../lib/onboarding-v2";
 import { maxOutputTokensFor, openAiModelFor } from "../lib/ai/feature-config";
 import { canSpend } from "../services/ai-budget";
 import { logAiUsage } from "../lib/ai-usage";
@@ -13,7 +14,7 @@ import type {
 } from "../ports/coach-advisor";
 import { goalDatesOk, goalRulesBlock, guardGoalCopy } from "../services/goal-copy";
 import { chatCompletion } from "./openai-client";
-import { heuristicCoachAdvisor } from "./heuristic-coach-advisor";
+import { CYCLE_ASK, heuristicCoachAdvisor } from "./heuristic-coach-advisor";
 
 const AdviseSchema = z.object({
   message: z.string().min(1).max(800),
@@ -49,8 +50,19 @@ const coachGoal = (g: NonNullable<CoachAdviseInput["goal"]>) => ({
   nextMilestone: g.nextMilestone ? { label: g.nextMilestone.label, date: null } : null,
 });
 
-export const coachSystemPrompt = (input: CoachAdviseInput): string =>
-  [SYSTEM, personaPromptBlock(input.persona), ...(input.goal ? [GOAL_SYSTEM] : [])].join("\n");
+/** AMI-188: only when the user turned the cycle flag on. No medical claims, nothing tracked. */
+const CYCLE_SYSTEM = `CYCLE: ${CYCLE_COACH_LINE} Make the last sentence a short question about how she feels today and offer to adjust intensity to it. Never mention her cycle, dates, symptoms or hormones, and make no medical claims.`;
+
+/** The coach never names a phase or makes a medical claim; such copy falls back to heuristic. */
+const CYCLE_WORDS = /\b(cycle|period|phase|ovulat\w*|luteal|follicular|menstru\w*|pms|hormon\w*)\b/i;
+
+export const coachSystemPrompt =(input: CoachAdviseInput): string =>
+  [
+    SYSTEM,
+    personaPromptBlock(input.persona),
+    ...(input.goal ? [GOAL_SYSTEM] : []),
+    ...(input.cycleAware ? [CYCLE_SYSTEM] : []),
+  ].join("\n");
 
 export const coachUserPayload = (input: CoachAdviseInput): string =>
   JSON.stringify({
@@ -107,7 +119,14 @@ export const createOpenAiCoachAdvisor = (
         console.warn("[openai-coach] date not from the goal estimate; heuristic fallback");
         return heuristicCoachAdvisor.advise(input);
       }
-      return { ...parsed.data, source: "openai" };
+      if (input.cycleAware && CYCLE_WORDS.test(copy)) {
+        console.warn("[openai-coach] cycle wording; heuristic fallback");
+        return heuristicCoachAdvisor.advise(input);
+      }
+      // AMI-188: with the flag on the reply always asks how she feels.
+      const message =
+        input.cycleAware && !parsed.data.message.includes("?") ? `${parsed.data.message} ${CYCLE_ASK}` : parsed.data.message;
+      return { ...parsed.data, message, source: "openai" };
     } catch (err) {
       console.warn(
         "[openai-coach] error; heuristic fallback",

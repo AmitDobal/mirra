@@ -45,7 +45,13 @@ export type CuisineId =
   | "thai"
   | "other";
 
+import type { FocusArea, StrengthBaselineEntry, StrengthBaselineLift } from "@mirra/contracts";
+
 import type { TrainerPersonaId } from "@/content/trainer-personas";
+
+export type FocusAreaId = FocusArea;
+export type BaselineLiftId = StrengthBaselineLift;
+export type StrengthBaselineRow = StrengthBaselineEntry;
 
 export type { TrainerPersonaId };
 
@@ -120,7 +126,7 @@ export type OnboardingPlanOption = OnboardingWeekPlan & {
 export type OnboardingAnswers = {
   goal: GoalId | null;
   experience: ExperienceId | null;
-  /** Null until body-stats; Continue disabled until female|male|prefer_not. */
+  /** Null until the sex step; it cannot advance until female|male|prefer_not. */
   sex: SexId | null;
   age: number;
   heightCm: number;
@@ -159,4 +165,13 @@ export type OnboardingAnswers = {
   selectedPlanKey: PlanOptionKey;
   /** S43 hold-to-commit (AMI-180). `null` = not yet / "Not now". */
   commitment: { committedAt: number } | null;
+  /** AMI-186: optional body focus (max 3), shown with physique. */
+  focusAreas: FocusAreaId[];
+  /** AMI-186: female-only lifestyle toggle; normalize drops it for other sexes. */
+  cycleAware: boolean;
+  /** AMI-186: S06c lifts; `null` = "Not sure yet" / step hidden. */
+  strengthBaseline: StrengthBaselineRow[] | null;
 };
+
+/** Fields the user set by hand; defaults never overwrite these (AMI-186 §2.6). */
+export type TouchedAnswers = Partial<Record<keyof OnboardingAnswers, true>>;

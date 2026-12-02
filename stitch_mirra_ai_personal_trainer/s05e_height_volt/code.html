@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S05e — Height (Volt)</title>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-lowest': '#0e0e0e',
+            'surface-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-high': '#2a2a2a',
+            'surface-highest': '#353534',
+            outline: '#8f937c',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            lime: '#cbf150',
+            'on-lime': '#161e00',
+            lavender: '#d1beef',
+            'on-lavender': '#21143a',
+          },
+          fontFamily: {
+            grotesk: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+<!-- BEGIN: Custom Styles -->
+<style data-purpose="base-layout">
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 390px;
+      min-height: 844px;
+      height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+  </style>
+<style data-purpose="speech-bubble-tail">
+    /* Small triangular speech bubble tail pointing to Volt's eye height */
+    .speech-tail::before {
+      content: '';
+      position: absolute;
+      top: 22px;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 8px solid #2a2a2a;
+    }
+  </style>
+<!-- END: Custom Styles -->
+</head>
+<body class="flex flex-col justify-between mx-auto relative bg-surface w-[390px] h-[844px] overflow-hidden select-none">
+<!-- BEGIN: MainContentArea -->
+<div class="flex flex-col w-full">
+<!-- BEGIN: iOSStatusBar -->
+<header class="w-full h-11 pt-3 px-7 flex items-center justify-between z-20" data-purpose="ios-status-bar">
+<!-- Time -->
+<span class="text-[15px] font-semibold tracking-tight text-on-surface font-sans">9:41</span>
+<!-- Status Icons -->
+<div class="flex items-center space-x-1.5 text-on-surface">
+<!-- Cellular Signal Icon -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 17 11">
+<rect height="3" rx="0.5" width="2.5" x="0" y="8"></rect>
+<rect height="5.5" rx="0.5" width="2.5" x="4.5" y="5.5"></rect>
+<rect height="8" rx="0.5" width="2.5" x="9" y="3"></rect>
+<rect height="10.5" rx="0.5" width="2.5" x="13.5" y="0.5"></rect>
+</svg>
+<!-- Wi-Fi Icon -->
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 9.8a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2zm-4.7-3.4a6.6 6.6 0 019.4 0 .9.9 0 001.3-1.3 8.4 8.4 0 00-12 0 .9.9 0 001.3 1.3zm-2.8-2.8a10.6 10.6 0 0115 0 .9.9 0 101.3-1.3 12.4 12.4 0 00-17.6 0 .9.9 0 101.3 1.3z"></path>
+</svg>
+<!-- Battery Icon -->
+<div class="w-[22px] h-[11px] rounded-[3px] border border-on-surface p-[1px] flex items-center relative">
+<div class="h-full w-full bg-on-surface rounded-[1.5px]"></div>
+<div class="absolute -right-[3px] top-[3px] w-[2px] h-[3.5px] bg-on-surface rounded-r-[1px]"></div>
+</div>
+</div>
+</header>
+<!-- END: iOSStatusBar -->
+<!-- BEGIN: QuizHeader -->
+<section class="mt-2 px-5 h-12 flex flex-col justify-center" data-purpose="quiz-header">
+<div class="flex items-center justify-between">
+<!-- Back Button -->
+<button aria-label="Go Back" class="w-10 h-10 rounded-full bg-surface-high flex items-center justify-center text-on-surface shrink-0 active:scale-95 transition-transform" type="button">
+<svg class="w-5 h-5 stroke-current stroke-2 fill-none" stroke-linecap="round" stroke-linejoin="round" viewbox="0 0 24 24">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- Multi-segment Progress Bar Container -->
+<div class="flex-1 mx-3 flex flex-col">
+<!-- Track & Segments -->
+<div class="flex items-center gap-1 w-full h-1.5">
+<!-- Segment 1 (50% of total bar width): 50% filled with lime -->
+<div class="basis-1/2 h-1.5 bg-surface-highest rounded-full overflow-hidden flex">
+<div class="w-1/2 h-full bg-lime rounded-full"></div>
+</div>
+<!-- Segment 2 (25% of total bar width): 0% filled -->
+<div class="basis-1/4 h-1.5 bg-surface-highest rounded-full overflow-hidden flex">
+<div class="w-0 h-full bg-lime rounded-full"></div>
+</div>
+<!-- Segment 3 (25% of total bar width): 0% filled -->
+<div class="basis-1/4 h-1.5 bg-surface-highest rounded-full overflow-hidden flex">
+<div class="w-0 h-full bg-lime rounded-full"></div>
+</div>
+</div>
+<!-- Section Indicator Labels -->
+<div class="flex items-center gap-1 w-full mt-1.5 font-grotesk text-[11px] font-bold tracking-[0.08em]">
+<span class="basis-1/2 text-left text-lime">YOU</span>
+<span class="basis-1/4 text-left text-outline">TRAINING</span>
+<span class="basis-1/4 text-left text-outline">PLAN</span>
+</div>
+</div>
+<!-- Step Counter -->
+<span class="font-grotesk font-semibold text-xs text-on-surface-variant shrink-0" data-purpose="step-counter">5/20</span>
+</div>
+</section>
+<!-- END: QuizHeader -->
+<!-- BEGIN: VoltRow -->
+<section class="mt-5 px-5 flex items-start" data-purpose="volt-row">
+<!-- Volt Character -->
+<div class="flex flex-col items-center shrink-0 w-12" data-purpose="volt-character">
+<!-- Volt Body -->
+<div class="w-12 h-[60px] bg-lime rounded-full relative flex items-center justify-center">
+<!-- Left Eye -->
+<div class="absolute w-[5.76px] h-[13.2px] bg-on-lime rounded-full top-[22.8px] left-[15.36px] -translate-y-1/2"></div>
+<!-- Right Eye -->
+<div class="absolute w-[5.76px] h-[13.2px] bg-on-lime rounded-full top-[22.8px] left-[26.88px] -translate-y-1/2"></div>
+</div>
+<!-- Flat Ground Shadow -->
+<div class="w-[33.6px] h-1.5 bg-surface-lowest rounded-full mt-1.5"></div>
+</div>
+<!-- Speech Bubble -->
+<div class="ml-3 relative bg-surface-high rounded-[20px] py-3.5 px-4 speech-tail flex-1" data-purpose="speech-bubble">
+<h1 class="font-grotesk font-semibold text-[18px] leading-6 text-on-surface">
+          How tall are you?
+        </h1>
+</div>
+</section>
+<!-- END: VoltRow -->
+<!-- BEGIN: AnswerSection -->
+<section class="mt-8 flex flex-col items-center w-full" data-purpose="answer-section">
+<!-- Unit Segmented Toggle (ft / cm) -->
+<div class="w-[140px] h-10 bg-surface-low border border-surface-high rounded-full p-[3px] flex items-center justify-between" data-purpose="unit-toggle">
+<!-- ft Option (Active) -->
+<button class="flex-1 h-full bg-on-surface text-surface font-grotesk font-bold text-sm rounded-full flex items-center justify-center" type="button">
+          ft
+        </button>
+<!-- cm Option (Inactive) -->
+<button class="flex-1 h-full text-on-surface-variant font-grotesk font-semibold text-sm rounded-full flex items-center justify-center" type="button">
+          cm
+        </button>
+</div>
+<!-- Height Display -->
+<div class="mt-8 text-center" data-purpose="height-display">
+<span class="font-grotesk font-bold text-5xl leading-none text-on-surface tracking-tight">5′ 6″</span>
+</div>
+<!-- Ruler Picker Container -->
+<div class="mt-6 mx-5 w-[350px] h-24 bg-surface-low border border-surface-high rounded-3xl relative overflow-hidden flex items-center justify-center" data-purpose="height-ruler">
+<!-- Ruler Markings & Values -->
+<div class="w-full h-full flex items-center justify-between px-3 relative" data-purpose="ruler-ticks">
+<!-- 5' 3" -->
+<div class="flex flex-col items-center">
+<span class="font-grotesk text-[11px] text-outline font-medium mb-1">5′ 3″</span>
+<div class="w-0.5 h-10 bg-outline-variant rounded-full"></div>
+</div>
+<!-- Minor ticks -->
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<!-- 5' 4" -->
+<div class="flex flex-col items-center">
+<span class="font-grotesk text-[11px] text-outline font-medium mb-1">5′ 4″</span>
+<div class="w-0.5 h-10 bg-outline-variant rounded-full"></div>
+</div>
+<!-- Minor ticks -->
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<!-- 5' 5" -->
+<div class="flex flex-col items-center">
+<span class="font-grotesk text-[11px] text-outline font-medium mb-1">5′ 5″</span>
+<div class="w-0.5 h-10 bg-outline-variant rounded-full"></div>
+</div>
+<!-- Minor ticks -->
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<!-- 5' 6" Center Marker Reference -->
+<div class="flex flex-col items-center opacity-0 pointer-events-none">
+<span class="font-grotesk text-[11px] mb-1">5′ 6″</span>
+<div class="w-0.5 h-10"></div>
+</div>
+<!-- Minor ticks -->
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<!-- 5' 7" -->
+<div class="flex flex-col items-center">
+<span class="font-grotesk text-[11px] text-outline font-medium mb-1">5′ 7″</span>
+<div class="w-0.5 h-10 bg-outline-variant rounded-full"></div>
+</div>
+<!-- Minor ticks -->
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<!-- 5' 8" -->
+<div class="flex flex-col items-center">
+<span class="font-grotesk text-[11px] text-outline font-medium mb-1">5′ 8″</span>
+<div class="w-0.5 h-10 bg-outline-variant rounded-full"></div>
+</div>
+<!-- Minor ticks -->
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<div class="w-0.5 h-4 bg-outline-variant/60 rounded-full mt-4"></div>
+<!-- 5' 9" -->
+<div class="flex flex-col items-center">
+<span class="font-grotesk text-[11px] text-outline font-medium mb-1">5′ 9″</span>
+<div class="w-0.5 h-10 bg-outline-variant rounded-full"></div>
+</div>
+</div>
+<!-- Center Indicator Pin & Marker -->
+<div class="absolute inset-y-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none z-10" data-purpose="center-indicator">
+<!-- Downward Lime Triangle Pointer -->
+<div class="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[5px] border-t-lime mt-1"></div>
+<!-- Highlighted Center Text Value -->
+<span class="font-grotesk text-[11px] font-bold text-lime mt-0.5">5′ 6″</span>
+<!-- Vertical Full-Length Lime Line -->
+<div class="w-[3px] flex-1 bg-lime rounded-full mt-1 mb-2"></div>
+</div>
+</div>
+</section>
+<!-- END: AnswerSection -->
+</div>
+<!-- END: MainContentArea -->
+<!-- BEGIN: BottomActionsArea -->
+<footer class="w-full flex flex-col items-center pb-2 z-20" data-purpose="screen-footer">
+<!-- Next Button -->
+<div class="w-full px-5 mb-4">
+<button class="w-full h-14 bg-lime hover:bg-[#d6f56b] active:scale-[0.99] transition-all rounded-full flex items-center justify-center font-grotesk font-bold text-base text-on-lime" type="button">
+        Next
+      </button>
+</div>
+<!-- iOS Home Indicator -->
+<div class="w-[134px] h-[5px] bg-surface-highest rounded-full mb-1" data-purpose="home-indicator"></div>
+</footer>
+<!-- END: BottomActionsArea -->
+</body></html>

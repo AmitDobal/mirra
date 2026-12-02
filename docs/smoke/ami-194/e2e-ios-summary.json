@@ -1,0 +1,12 @@
+{
+  "platform": "ios",
+  "driver": "native",
+  "runId": "e2e-ios-mw3d2jfg",
+  "results": [
+    {
+      "flow": "onboarding-fresh",
+      "ok": true,
+      "ms": 88606
+    }
+  ]
+}

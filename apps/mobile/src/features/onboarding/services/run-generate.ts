@@ -33,6 +33,8 @@ const pollJob = async (jobId: string): Promise<PlanJobResponse> => {
   let last: PlanJobResponse = { status: "queued" };
   for (let i = 0; i < POLL_MAX; i++) {
     last = await getPlanJob(jobId);
+    // S11b progress reads queued → running from here (AMI-190).
+    usePlanStore.getState().setJob(jobId, last);
     if (jobDone(last.status) || last.status === "failed") return last;
     await sleep(POLL_MS);
   }
@@ -86,6 +88,9 @@ const tryApiGenerate = async (
   // 409 already_onboarded (no reset) → throws → local fallback; never overwrites.
   await putOnboarding(body);
   const key = `onb-${Date.now()}`;
+  // S11b progress (AMI-190): the generate request is in flight → step 2, keyed by the
+  // idempotency key until the server returns the real job id.
+  usePlanStore.getState().setJob(key, { status: "queued" });
   const { jobId } = await generatePlan(key);
   usePlanStore.getState().setJob(jobId, { status: "queued" });
   const job = await pollJob(jobId);

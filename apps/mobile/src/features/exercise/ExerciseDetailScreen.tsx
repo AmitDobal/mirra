@@ -1,38 +1,55 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeftRight, ArrowRight } from "lucide-react-native";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useMemo } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ScrimGradient } from "@/features/checkin/ScrimGradient";
+import { EXERCISE_DETAIL as T } from "@/content/exercise-detail";
 import { useTodayStore } from "@/features/today/today-store";
 import { useLoadUnit } from "@/features/workout/use-load-units";
 import { useWorkoutStore } from "@/features/workout/workout-store";
-import { color, font, space } from "@/theme/tokens";
+import { color, font, space, type } from "@/theme/tokens";
 import { LimeCta } from "@/ui/LimeCta";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
+
+import type { PlanExercise } from "@/lib/api";
 
 import {
   entryForPlanExercise,
   findCatalogById,
   findCatalogByName,
   heroSource,
+  type CatalogEntry,
 } from "./catalog";
-import { DetailHead, DetailHero } from "./DetailHero";
-import { CoachCue, MuscleBars, PrescriptionCard, StepsList } from "./DetailParts";
+import { howToSteps, prescription } from "./detail-model";
+import { DetailHero } from "./DetailHero";
+import { DetailDock, HowToRail, PrescriptionStrip } from "./DetailParts";
 import { ExerciseAnatomySection } from "./ExerciseAnatomySection";
 import { ExerciseTierCard } from "./ExerciseTierCard";
 import { primaryMuscleLabel } from "./exercise-muscles";
 import { useExerciseDetail } from "./use-exercise-detail";
 import { useExerciseSheet } from "./use-exercise-sheet";
+import { useLibraryEntry } from "./use-library-entry";
 import { useNotice } from "./use-notice";
 
+const norm = (s: string) => s.trim().toLowerCase();
+
+/** Plan row is this lift: same canonical id, same seeded catalog entry, or same name. */
+const sameLift = (e: PlanExercise, entry: CatalogEntry): boolean =>
+  (entry.canonicalId != null && e.canonicalId === entry.canonicalId) ||
+  findCatalogByName(e.name)?.id === entry.id ||
+  norm(e.name) === norm(entry.name);
+
 /**
- * S36 Exercise detail (anatomy v2): hero, tags, prescription, muscles worked
- * (front + back anatomy), your tier, execution protocol, cue, muscle bars, Swap / Add bar.
+ * s62 Exercise detail v3 (AMI-208): photo hero with name + chips, four-number prescription,
+ * anatomy with % legend, tier row, `How to` step rail (cue behind `(i)`), Swap / Start lift
+ * (in session) or Add to session (library). Motion: press only (spec §5).
  */
 export const ExerciseDetailScreen = () => {
-  const { exerciseId, catalogId } = useLocalSearchParams<{
+  const { exerciseId, catalogId, libraryId } = useLocalSearchParams<{
     exerciseId?: string;
     catalogId?: string;
+    libraryId?: string;
   }>();
   const insets = useSafeAreaInsets();
   const workout = useTodayStore((s) => s.workout);
@@ -40,6 +57,8 @@ export const ExerciseDetailScreen = () => {
   const { notice, show } = useNotice();
   const { openSwap, addEntry, sheet } = useExerciseSheet(workout, show);
   const profileUnit = useLoadUnit();
+  const lib = useLibraryEntry(libraryId);
+  const reduced = useReducedMotion();
 
   const exercises = workout?.exercises ?? [];
   const fromId = exerciseId ? exercises.find((e) => e.id === exerciseId) : undefined;
@@ -47,16 +66,26 @@ export const ExerciseDetailScreen = () => {
     ? entryForPlanExercise(fromId)
     : catalogId
       ? findCatalogById(catalogId)
-      : undefined;
-  const inSession =
-    fromId ?? (entry ? exercises.find((e) => findCatalogByName(e.name)?.id === entry.id) : undefined);
+      : lib.status === "ready"
+        ? lib.entry
+        : undefined;
+  const inSession = fromId ?? (entry ? exercises.find((e) => sameLift(e, entry)) : undefined);
   const { muscles, strength } = useExerciseDetail(inSession, entry);
+  const steps = useMemo(() => (entry ? howToSteps(entry.steps) : []), [entry]);
+
+  if (!entry && lib.status === "loading") {
+    return (
+      <View accessibilityLabel={T.loading} style={[styles.root, styles.missing, { paddingTop: insets.top + space.lg }]}>
+        <ActivityIndicator color={color.primaryFixed} />
+      </View>
+    );
+  }
 
   if (!entry) {
     return (
       <View style={[styles.root, styles.missing, { paddingTop: insets.top + space.lg }]}>
-        <Text style={styles.missingTitle}>Exercise not found</Text>
-        <LimeCta label="Back" onPress={() => router.back()} style={styles.missingBtn} />
+        <Text style={styles.missingTitle}>{T.notFound}</Text>
+        <LimeCta label={T.back} onPress={() => router.back()} style={styles.missingBtn} />
       </View>
     );
   }
@@ -66,76 +95,51 @@ export const ExerciseDetailScreen = () => {
     void openExercise(workout, inSession.id).then(() => router.push("/workout/live"));
   };
 
-  const unit =
-    strength.status === "ready" ? (strength.data.units === "imperial" ? "lb" : "kg") : profileUnit;
+  const ready = strength.status === "ready" ? strength.data : null;
+  const unit = ready ? (ready.units === "imperial" ? "lb" : "kg") : profileUnit;
   const isCustom = entry.level === "Custom";
   const muscleChip = primaryMuscleLabel(muscles.focus) ?? (isCustom ? null : entry.muscle);
-  const chips = [
-    ...(muscleChip ? [muscleChip] : []),
-    ...(isCustom ? [] : [entry.equipment, entry.level]),
-  ];
+  const chips = [...(muscleChip ? [muscleChip] : []), ...(isCustom ? [] : [entry.equipment, entry.level])];
+  const metrics = prescription({
+    sets: inSession?.targetSets ?? entry.sets,
+    reps: inSession?.targetReps ?? entry.reps,
+    targetKg: inSession?.targetLoadKg,
+    bestKg: ready?.bestSet?.weightKg,
+    restSec: inSession?.restSec ?? entry.restSec,
+    unit,
+    bodyweight: entry.equipment === "Bodyweight",
+  });
 
   return (
     <View style={styles.root}>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}
-        showsVerticalScrollIndicator={false}
-      >
-        <DetailHero source={heroSource(entry)} name={entry.name} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 112 + insets.bottom }} showsVerticalScrollIndicator={false}>
+        <DetailHero source={heroSource(entry)} name={entry.name} chips={chips} />
         <View style={styles.body}>
-          <DetailHead
-            eyebrow={inSession ? "Primary movement" : "Library movement"}
-            name={entry.name}
-            chips={chips}
-          />
-          <PrescriptionCard
-            sets={inSession?.targetSets ?? entry.sets}
-            reps={inSession?.targetReps ?? entry.reps}
-            loadKg={inSession?.targetLoadKg ?? null}
-            restSec={inSession?.restSec ?? entry.restSec}
-            unit={unit}
-          />
-          <ExerciseAnatomySection muscles={muscles.focus} />
+          <PrescriptionStrip metrics={metrics} />
+          <ExerciseAnatomySection muscles={muscles} />
           <ExerciseTierCard strength={strength} />
-          <StepsList steps={entry.steps} />
-          <CoachCue cue={inSession?.cue?.trim() || entry.cue} />
-          <MuscleBars muscles={muscles.bars} />
+          <HowToRail steps={steps} cue={inSession?.cue?.trim() || entry.cue.trim()} />
         </View>
       </ScrollView>
 
-      <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
-        <ScrimGradient id="exercise-detail-dock" variant="dock" />
+      <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
+        <View style={styles.dockFill} />
         {notice ? (
-          <Text accessibilityLiveRegion="polite" style={styles.notice}>
+          <Animated.Text
+            key={notice}
+            entering={reduced ? undefined : FadeIn.duration(200)}
+            accessibilityLiveRegion="polite"
+            style={styles.notice}
+          >
             {notice}
-          </Text>
+          </Animated.Text>
         ) : null}
-        <View style={styles.barRow}>
-          {inSession ? (
-            <>
-              <LimeCta
-                label="Swap"
-                variant="dark"
-                onPress={() => openSwap(inSession)}
-                style={styles.swapBtn}
-                icon={<ArrowLeftRight size={16} color={color.onSurface} />}
-              />
-              <LimeCta
-                label="Start lift"
-                onPress={handleStartLift}
-                style={styles.flex1}
-                icon={<ArrowRight size={16} color={color.onPrimaryFixed} />}
-              />
-            </>
-          ) : (
-            <LimeCta
-              label="Add to session"
-              onPress={() => void addEntry(entry)}
-              style={styles.flex1}
-              icon={<ArrowRight size={16} color={color.onPrimaryFixed} />}
-            />
-          )}
-        </View>
+        <DetailDock
+          inSession={inSession != null}
+          onSwap={() => inSession && openSwap(inSession)}
+          onStart={handleStartLift}
+          onAdd={() => void addEntry(entry)}
+        />
       </View>
       {sheet}
     </View>
@@ -143,22 +147,33 @@ export const ExerciseDetailScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  flex1: { flex: 1 },
-  root: { flex: 1, backgroundColor: color.surface },
-  body: { paddingHorizontal: space.margin, paddingTop: space.lg, gap: space.lg },
+  root: { flex: 1, backgroundColor: color.background },
+  body: { paddingHorizontal: space.margin, paddingTop: space.lg + space.xs, gap: space.lg + space.xs },
   missing: { alignItems: "center", justifyContent: "center", gap: space.md },
-  missingTitle: { fontFamily: font.headline, fontSize: 28, lineHeight: 34, color: color.onSurface },
+  missingTitle: {
+    fontFamily: font.headline,
+    fontSize: type.headlineLg.size,
+    lineHeight: type.headlineLg.line,
+    color: color.onSurface,
+  },
   missingBtn: { alignSelf: "stretch", marginHorizontal: space.margin },
-  bar: {
+  dock: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: space.lg,
+    paddingTop: 12,
     paddingHorizontal: space.margin,
-    gap: 8,
+    gap: space.sm,
+    borderTopWidth: 1,
+    borderTopColor: color.surfaceContainerHigh,
   },
-  notice: { textAlign: "center", fontFamily: font.bodyMedium, fontSize: 12, color: color.primaryFixed },
-  barRow: { flexDirection: "row", gap: 12 },
-  swapBtn: { paddingHorizontal: space.lg },
+  dockFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.background, opacity: 0.9 },
+  notice: {
+    textAlign: "center",
+    fontFamily: font.bodyMedium,
+    fontSize: type.bodySm.size,
+    lineHeight: type.bodySm.line,
+    color: color.primaryFixed,
+  },
 });

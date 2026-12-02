@@ -70,6 +70,10 @@ export const historyWindow = (range: HistoryRange, anchor: string): HistoryWindo
   return { from, to, dates };
 };
 
+/** Next is allowed only while the next window starts on or before today (never browse the future). */
+export const canShiftForward = (range: HistoryRange, anchor: string, today: string): boolean =>
+  historyWindow(range, anchor).to < today;
+
 /** Move the anchor one window back (-1) or forward (+1). */
 export const shiftAnchor = (range: HistoryRange, anchor: string, dir: -1 | 1): string => {
   if (range === "day") return addDays(anchor, dir);
@@ -103,14 +107,6 @@ export const windowLabel = (range: HistoryRange, w: HistoryWindow): string => {
     });
   }
   return `${fmtMonthDay(w.from)} – ${fmtMonthDay(w.to)}`;
-};
-
-/** Weekday letter + day number, e.g. `M 13`. */
-export const dayTick = (iso: string, range: HistoryRange): string => {
-  const d = new Date(`${iso}T00:00:00.000Z`);
-  if (range === "month") return String(d.getUTCDate());
-  const letter = d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }).slice(0, 1);
-  return `${letter} ${d.getUTCDate()}`;
 };
 
 const emptyDay = (date: string): HistoryDay => ({
@@ -187,7 +183,8 @@ const latestTarget = (days: readonly HistoryDay[]): number | null => {
   return null;
 };
 
-const onTarget = (d: HistoryDay): boolean =>
+/** Logged and within ±10% of that day's target. */
+export const onTarget = (d: HistoryDay): boolean =>
   d.logged && d.kcalTarget !== null && d.kcalIn >= d.kcalTarget * 0.9 && d.kcalIn <= d.kcalTarget * 1.1;
 
 export const computeKpis = (days: readonly HistoryDay[], workouts: WorkoutSummary | null): HistoryKpis => {
@@ -219,18 +216,6 @@ export const macroAverages = (days: readonly HistoryDay[]): MacroAverages => {
 };
 
 export const fmtKcal = (n: number | null): string => (n === null ? NA : n.toLocaleString("en-US"));
-
-export const fmtMinutes = (n: number): string => {
-  if (n <= 0) return NA;
-  if (n < 60) return `${n}m`;
-  const h = Math.floor(n / 60);
-  const m = n % 60;
-  return m ? `${h}h ${m}m` : `${h}h`;
-};
-
-/** Over target when intake exceeds that day's target (bar turns lavender). */
-export const isOver = (d: HistoryDay): boolean =>
-  d.kcalTarget !== null && d.kcalIn > d.kcalTarget;
 
 export const hasAnyData = (days: readonly HistoryDay[]): boolean =>
   days.some((d) => d.logged || d.workoutMinutes > 0);

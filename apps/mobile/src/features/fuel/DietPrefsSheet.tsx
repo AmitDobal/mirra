@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { CUISINE_OPTIONS } from "@/content/cuisines";
 import { getMyFoodPrefs, patchFoodPrefs, type FoodPrefs } from "@/lib/api";
@@ -85,16 +85,15 @@ export const DietPrefsSheet = ({ visible, onClose, onSaved }: Props) => {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss food prefs"
-        onPress={onClose}
-        style={sx("flex-1 justify-end bg-black/40")}
-      >
+      {/* Backdrop beside the sheet, not around it: an accessible parent hides the sheet from VoiceOver. */}
+      <View style={sx("flex-1 justify-end")}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}
-        >
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss food prefs"
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+        />
+        <View style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}>
           <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>Food prefs</Text>
           <Text style={sx("mt-1 font-body text-body-sm text-on-surface-variant")}>
             Meal plans only use foods that fit.
@@ -116,7 +115,7 @@ export const DietPrefsSheet = ({ visible, onClose, onSaved }: Props) => {
                 ))}
               </View>
 
-              <CapsLabel style={sx("mb-space-xs mt-space-md")}>Cuisines (pick at least one)</CapsLabel>
+              <CapsLabel style={sx("mb-space-xs mt-space-md")}>Cuisines · pick 1+</CapsLabel>
               <View style={sx("flex-row flex-wrap gap-space-sm")}>
                 {CUISINE_OPTIONS.map((o) => (
                   <Chip
@@ -128,7 +127,7 @@ export const DietPrefsSheet = ({ visible, onClose, onSaved }: Props) => {
                 ))}
               </View>
 
-              <CapsLabel style={sx("mb-space-xs mt-space-md")}>Avoid (optional)</CapsLabel>
+              <CapsLabel style={sx("mb-space-xs mt-space-md")}>Avoid</CapsLabel>
               <View style={sx("flex-row flex-wrap gap-space-sm")}>
                 {AVOID_OPTIONS.map((word) => (
                   <Chip
@@ -149,8 +148,8 @@ export const DietPrefsSheet = ({ visible, onClose, onSaved }: Props) => {
             onPress={() => void handleSave()}
             style={sx(`mt-space-md ${canSave ? "" : "opacity-40"}`)}
           />
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };

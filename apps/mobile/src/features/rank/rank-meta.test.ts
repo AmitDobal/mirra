@@ -7,7 +7,10 @@ import {
   earnedRankId,
   ladderRows,
   rankChipModel,
+  rankScreenView,
   rankShareMessage,
+  rankTitle,
+  titleForRank,
   unlockedSet,
 } from "./rank-meta.ts";
 
@@ -70,5 +73,65 @@ test("share message: earned rank, streak and days to the next tier", () => {
   assert.equal(
     rankShareMessage({ currentTitle: null, streak: 0, bestStreak: 0, next: null }),
     "Kinetic Rank: climbing to Spark\n0-day check-in streak (best 0) on Mirra.",
+  );
+});
+
+test("D1: the volt tier displays as Surge; id and server title unchanged", () => {
+  const volt = DEFS.find((d) => d.id === "rank_volt");
+  assert.equal(volt?.title, "Volt");
+  assert.equal(rankTitle(volt ?? DEFS[0]!), "Surge");
+  assert.equal(titleForRank(DEFS, "rank_volt"), "Surge");
+  assert.equal(titleForRank(DEFS, "rank_forge"), "Forge");
+  const four = ["rank_spark", "rank_ember", "rank_forge", "rank_volt"];
+  assert.deepEqual(rankChipModel(response(four, 61)), { label: "Surge", locked: false, icon: "volt" });
+  assert.deepEqual(rankScreenView(DEFS, new Set(four), 61).nodes.map((n) => n.title), ["Spark", "Ember", "Forge", "Surge", "Apex"]);
+});
+
+test("s61 new user: Unranked, chip toward Spark, all nodes locked, Spark perk", () => {
+  const v = rankScreenView(DEFS, new Set(), 3);
+  assert.equal(v.title, "Unranked");
+  assert.equal(v.chip, "3/7 to Spark");
+  assert.equal(v.ringPct, 43);
+  assert.ok(v.nodes.every((n) => n.state === "locked"));
+  assert.equal(v.perk?.line, "Spark chip on Today");
+  assert.equal(v.earnedLevel, 0);
+});
+
+test("s61 mid ladder: earned check, current ring, next tier chip on the current streak", () => {
+  const v = rankScreenView(DEFS, new Set(["rank_spark", "rank_ember"]), 12);
+  assert.equal(v.title, "Ember");
+  assert.equal(v.chip, "12/30 to Forge");
+  assert.equal(v.ringPct, 40);
+  assert.deepEqual(v.nodes.map((n) => n.state), ["done", "current", "locked", "locked", "locked"]);
+  assert.match(v.perk?.blurb ?? "", /Forge/);
+  assert.equal(v.earnedLevel, 2);
+});
+
+test("s61 streak past the threshold while the award lags: chip and ring clamp", () => {
+  const v = rankScreenView(DEFS, new Set(["rank_spark"]), 20);
+  assert.equal(v.chip, "14/14 to Ember");
+  assert.equal(v.ringPct, 100);
+});
+
+test("s61 top tier reached: Apex current, Top rank, full ring, Apex perk", () => {
+  const v = rankScreenView(DEFS, new Set(ALL), 150);
+  assert.equal(v.title, "Apex");
+  assert.equal(v.chip, "Top rank");
+  assert.equal(v.ringPct, 100);
+  assert.deepEqual(v.nodes.map((n) => n.state), ["done", "done", "done", "done", "current"]);
+  assert.equal(v.perk?.line, "Apex badge");
+});
+
+test("s61 no definitions (empty server ladder): no nodes, no perk, no throw", () => {
+  const v = rankScreenView([], new Set(), 5);
+  assert.equal(v.nodes.length, 0);
+  assert.equal(v.perk, null);
+  assert.equal(v.chip, "Top rank");
+});
+
+test("share without photo: text-only message uses the Surge display title", () => {
+  assert.equal(
+    rankShareMessage({ currentTitle: "Forge", streak: 40, bestStreak: 40, next: { title: "Surge", thresholdDays: 60 } }),
+    "Kinetic Rank: Forge\n40-day check-in streak (best 40) on Mirra.\n20 days to Surge.",
   );
 });

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=624" />
+    <link rel="stylesheet" href="assets/_shared/kinetic.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* volt-welcome (S02e): 350 pt wide slot at 720/350 px per pt, on --surface.
+         Loop, 4 s: Volt idle (breathe + glance + blink) while seven day pills light
+         one by one and reset. Frame 0 = Stitch s02e: Volt lg (body 120 pt) with its
+         top 56 pt below the slot top; seven 28x8 pt pills, 6 pt apart, 24 pt below
+         Volt's shadow, first three lime. Volt: motion/volt/volt-spec.json. */
+      html,
+      body {
+        width: 720px;
+        height: 624px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--surface);
+      }
+      #volt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 720px;
+        height: 624px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="4"
+      data-width="720"
+      data-height="624"
+    >
+      <canvas id="volt" class="clip" width="720" height="624" data-start="0" data-duration="4" data-track-index="0"></canvas>
+    </div>
+    <script src="assets/_shared/tokens.js"></script>
+    <script src="assets/_shared/volt-spec.js"></script>
+    <script src="assets/_shared/volt-draw.js"></script>
+    <script src="assets/_shared/volt-rig.js"></script>
+    <script>
+      const PT = 720 / 350;
+      const G = window.VoltSpec.geometry;
+      const scale = (120 * PT) / G.body.h;
+      const voltTop = 56 * PT;
+      const base = voltTop + 120 * PT;
+      const place = { scale, x: 360 - G.body.cx * scale, y: base - G.body.baseY * scale };
+      const canvas = document.getElementById("volt");
+      const ctx = canvas.getContext("2d");
+      const STATE = "idle";
+      const drawVolt = window.VoltRig.mount(canvas, STATE, place);
+      const D = window.VoltRig.duration(STATE); // 4 s, same period as the pills
+
+      // Pills: every term is a ramp pair that cancels by t = D, so t = D equals t = 0.
+      const K = window.Kinetic;
+      const OFF = K.rgb("surface-container-highest");
+      const ON = K.rgb("primary-fixed");
+      const PILL = { w: 28 * PT, h: 8 * PT, gap: 6 * PT, top: base + 36 * PT };
+      const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+      const ramp = (t, a, d) => smooth((t - a) / d);
+      const bump = (t, a, d) => Math.sin(Math.PI * Math.min(1, Math.max(0, (t - a) / d)));
+      function pill(i, t) {
+        const off = ramp(t, 2.5 + i * 0.06, 0.22); // all seven dim together, left to right
+        if (i < 3) {
+          const on = 3.1 + i * 0.22; // the first three relight so the loop restarts at frame 0
+          return { level: 1 - off + ramp(t, on, 0.24), pop: bump(t, on, 0.3) };
+        }
+        const on = 0.5 + (i - 3) * 0.3;
+        return { level: ramp(t, on, 0.24) - off, pop: bump(t, on, 0.3) };
+      }
+      function drawPills(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const row = 7 * PILL.w + 6 * PILL.gap;
+        for (let i = 0; i < 7; i++) {
+          const { level, pop } = pill(i, t);
+          const c = OFF.map((v, k) => v + (ON[k] - v) * level);
+          const s = 1 + 0.12 * pop;
+          const w = PILL.w * s, h = PILL.h * s;
+          const cx = 360 - row / 2 + i * (PILL.w + PILL.gap) + PILL.w / 2;
+          const cy = PILL.top + PILL.h / 2;
+          ctx.fillStyle = K.rgba(c, 1);
+          ctx.beginPath();
+          ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2);
+          ctx.fill();
+        }
+      }
+      function frame(t) {
+        const u = ((t % D) + D) % D;
+        drawVolt(u);
+        drawPills(u);
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => frame(clock.t) }, 0);
+      window.__timelines["main"] = tl;
+      frame(0);
+      tl.seek(0);
+    </script>
+  </body>
+</html>

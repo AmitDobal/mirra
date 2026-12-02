@@ -32,6 +32,8 @@ export const color = {
   primaryFixedDim: "#b0d434",
   onPrimaryFixed: "#161e00",
   onPrimaryFixedVariant: "#3c4d00",
+  /** Pure-black ink for soft floor shadows (motion/_shared/kinetic.css `--shadow-ink`, Volt). */
+  shadowInk: "#000000",
   secondary: "#d1beef",
   onSecondary: "#372950",
   secondaryContainer: "#50426b",
@@ -77,6 +79,20 @@ export const color = {
     eliteBevel: "#8e76b5",
     legendary: "#cbf150",
     legendaryBevel: "#8cb01e",
+  },
+  /**
+   * Anatomy figure (DESIGN.md `anatomy-*`, AMI-201). Same hexes as Stitch S34/S36,
+   * tuned for dark surfaces: passive muscles drop the 55% opacity and seams use
+   * `outline` instead of `surface-container-lowest`, so the silhouette clears 3:1
+   * on background and surface-container cards.
+   */
+  anatomy: {
+    /** Untargeted / unranked muscle. Same hex as `surface-container-highest`, full opacity. */
+    passive: "#353534",
+    /** Non-muscle art (head, hands, knees, feet). Same hex as `surface-container-high`. */
+    base: "#2a2a2a",
+    /** Silhouette + muscle seams. Same hex as `outline`. */
+    stroke: "#8f937c",
   },
 } as const;
 

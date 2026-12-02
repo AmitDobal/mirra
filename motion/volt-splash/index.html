@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=720" />
+    <link rel="stylesheet" href="assets/_shared/kinetic.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* volt-splash (S01c): 300x300 pt slot at 2.4 px/pt, borderless on --surface.
+         The lime energy line ignites, MIRRA rises under it, the line curls into Volt.
+         End frame = Stitch s01c: Volt idle lg (body 120 pt tall) + wordmark
+         (headline-lg 28/34 700, 0.06em) 28 pt below Volt's shadow, block centred.
+         Last 0.25 s equals idle t=0. Volt: motion/volt/volt-spec.json. */
+      @font-face {
+        font-family: "Space Grotesk";
+        font-weight: 700;
+        font-style: normal;
+        src: url("assets/fonts/SpaceGrotesk-700-latin.woff2") format("woff2");
+      }
+      html,
+      body {
+        width: 720px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--surface);
+        overflow: hidden;
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #volt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 720px;
+        height: 720px;
+      }
+      #lockup {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 511px;
+        height: 82px;
+        display: flex;
+        justify-content: center;
+      }
+      #wordmark {
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 700;
+        font-size: 67.2px;
+        line-height: 82px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--on-surface);
+        white-space: nowrap;
+        /* tracking trails the last glyph; pull it back so the word is optically centred */
+        margin-right: -0.06em;
+      }
+      #wordmark span {
+        display: inline-block;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="2.2"
+      data-width="720"
+      data-height="720"
+    >
+      <div id="stage" class="clip" data-start="0" data-duration="2.2" data-track-index="0">
+        <canvas id="volt" width="720" height="720"></canvas>
+        <div id="lockup">
+          <h1 id="wordmark"><span>M</span><span>I</span><span>R</span><span>R</span><span>A</span></h1>
+        </div>
+      </div>
+    </div>
+    <script src="assets/_shared/tokens.js"></script>
+    <script src="assets/_shared/volt-spec.js"></script>
+    <script src="assets/_shared/volt-draw.js"></script>
+    <script src="assets/_shared/volt-rig.js"></script>
+    <script>
+      // Volt lg: body 56 u = 120 pt = 288 px, base 415 px, centred.
+      const S = window.VoltSpec.geometry;
+      const scale = 288 / S.body.h;
+      const place = { scale, x: 360 - S.body.cx * scale, y: 415 - S.body.baseY * scale };
+      const STATE = "form";
+      const draw = window.VoltRig.mount(document.getElementById("volt"), STATE, place);
+      const D = window.VoltRig.duration(STATE);
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+
+      // wordmark rises out from under the ignited line: blur-in per letter, converging tracking
+      gsap.utils.toArray("#wordmark span").forEach((el, i) => {
+        tl.fromTo(
+          el,
+          { opacity: 0, y: 30, x: (i - 2) * 14, filter: "blur(10px)" },
+          { opacity: 1, y: 0, x: 0, filter: "blur(0px)", duration: 0.62, ease: "expo.out" },
+          0.34 + i * 0.05,
+        );
+      });
+
+      window.__timelines["main"] = tl;
+      draw(0);
+      tl.seek(0);
+    </script>
+  </body>
+</html>

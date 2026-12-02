@@ -1,13 +1,13 @@
 import { router } from "expo-router";
 import { ArrowRight } from "lucide-react-native";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import type { PlanExercise } from "@/lib/api";
 import { sx } from "@/theme/sx";
 import { color } from "@/theme/tokens";
 import { CapsLabel } from "@/ui/CapsLabel";
+import { RailCard } from "@/ui/visual";
 import { exercisePhoto } from "./exercise-photo";
-import { pressFeedback } from "./press-style";
 
 export const EXERCISE_TAB = "/(tabs)/exercise";
 
@@ -45,32 +45,16 @@ export const ExerciseTeaserRow = ({ exercises, onLongPressExercise }: Props) => 
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {exercises.slice(0, MAX_CARDS).map((e, i) => (
-          <Pressable
+          <RailCard
             key={e.id}
-            accessibilityRole="button"
+            photo={exercisePhoto(e.name, i)}
+            title={e.name}
+            sub={detail(e)}
+            caption={e.cue ?? `${e.targetSets}×${e.targetReps}`}
             accessibilityLabel={`${e.name}. Open Exercise tab`}
             onPress={open}
             onLongPress={onLongPressExercise ? () => onLongPressExercise(e) : undefined}
-            style={({ pressed }) => [
-              sx("w-[200px] gap-space-sm rounded-lg bg-surface-container-low p-space-sm"),
-              pressFeedback(pressed),
-            ]}
-          >
-            <View style={sx("flex-row items-center gap-space-sm")}>
-              <Image source={exercisePhoto(e.name, i)} style={styles.thumb} resizeMode="cover" />
-              <View style={sx("min-w-0 flex-1")}>
-                <Text style={sx("font-body-semi text-body-md text-on-surface")} numberOfLines={1}>
-                  {e.name}
-                </Text>
-                <Text style={sx("font-label-bold text-label-md text-primary-fixed")} numberOfLines={1}>
-                  {detail(e)}
-                </Text>
-              </View>
-            </View>
-            <Text style={sx("font-body text-body-sm text-on-surface-variant")} numberOfLines={1}>
-              {e.cue ?? `${e.targetSets}×${e.targetReps}`}
-            </Text>
-          </Pressable>
+          />
         ))}
       </ScrollView>
     </View>
@@ -79,5 +63,4 @@ export const ExerciseTeaserRow = ({ exercises, onLongPressExercise }: Props) => 
 
 const styles = StyleSheet.create({
   row: { gap: 12, paddingRight: 4 },
-  thumb: { width: 40, height: 40, borderRadius: 20 },
 });

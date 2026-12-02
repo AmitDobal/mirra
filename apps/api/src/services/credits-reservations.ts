@@ -82,7 +82,7 @@ export const reserveCredits = async (
   const d1 = raw(db);
 
   const guard = enforce
-    ? `AND MIN(p.granted + p.bonus, ?9) - p.spent - p.reserved >= ?5
+    ? `AND MIN(p.granted + p.bonus, ?9) + p.admin_bonus - p.spent - p.reserved >= ?5
        AND (SELECT COALESCE(SUM(estimated_micros), 0) FROM ai_usage_daily WHERE user_id = ?2 AND day >= ?10) < ?11
        AND (SELECT COUNT(*) FROM ai_credit_reservations
             WHERE user_id = ?2 AND period = ?3 AND feature = ?4 AND status IN ('open','settled')) < ?12`

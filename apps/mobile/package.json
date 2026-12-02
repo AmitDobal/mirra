@@ -11,7 +11,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "update:day-test": "CI=1 EXPO_PUBLIC_API_BASE_URL=https://mirra-api.amit-dobalwork.workers.dev EXPO_PUBLIC_MIRRA_USER_ID=day-test-1 EXPO_PUBLIC_ALLOW_DEV_AUTH=true eas-cli update --branch day-test --environment preview --platform ios --non-interactive",
+    "update:day-test": "CI=1 MIRRA_EXPO_GO=1 EXPO_PUBLIC_API_BASE_URL=https://mirra-api.amit-dobalwork.workers.dev EXPO_PUBLIC_MIRRA_USER_ID=day-test-1 EXPO_PUBLIC_ALLOW_DEV_AUTH=true eas-cli update --branch day-test --environment preview --platform ios --non-interactive",
     "postinstall": "node ./scripts/patch-css-interop.mjs"
   },
   "dependencies": {
@@ -23,6 +23,7 @@
     "@react-native/metro-config": "^0.88.1",
     "better-auth": "^1.7.14",
     "expo": "~58.0.21",
+    "expo-apple-authentication": "~58.0.3",
     "expo-audio": "~58.0.10",
     "expo-auth-session": "~58.0.16",
     "expo-constants": "~58.0.14",
@@ -40,6 +41,7 @@
     "expo-status-bar": "~58.0.4",
     "expo-system-ui": "~58.0.7",
     "expo-updates": "~58.0.19",
+    "expo-video": "~58.0.13",
     "expo-web-browser": "~58.0.7",
     "lucide-react-native": "^0.544.0",
     "moti": "^0.30.0",
@@ -48,6 +50,7 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "3.3.0",
+    "react-native-purchases": "^12.1.0",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "5.10.1",
     "react-native-screens": "4.30.1",

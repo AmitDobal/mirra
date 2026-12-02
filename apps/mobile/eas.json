@@ -11,13 +11,21 @@
     },
     "preview": {
       "distribution": "internal",
-      "channel": "preview"
+      "channel": "preview",
+      "environment": "preview"
     },
     "production": {
-      "channel": "production"
+      "channel": "production",
+      "environment": "production",
+      "autoIncrement": true
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "SET_ME_ASC_APP_ID",
+        "appleTeamId": "SET_ME_APPLE_TEAM_ID"
+      }
+    }
   }
 }

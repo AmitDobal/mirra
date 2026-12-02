@@ -57,7 +57,9 @@ cd apps/mobile
 # EAS preview via `eas env:set` AND export them in this shell so Metro inlines
 # static process.env.EXPO_PUBLIC_* (dynamic process.env[key] stays empty).
 # Always npm install at repo root first (EAS fails without node_modules / expo-router).
+# MIRRA_EXPO_GO=1 keeps the exposdk runtime Expo Go needs (store builds use appVersion, AMI-221).
 set -a && . ./.env && set +a
+MIRRA_EXPO_GO=1 \
 EXPO_PUBLIC_API_BASE_URL=https://mirra-api.amit-dobalwork.workers.dev \
 EXPO_PUBLIC_MIRRA_USER_ID=day-test-1 \
 EXPO_PUBLIC_ALLOW_DEV_AUTH=true \

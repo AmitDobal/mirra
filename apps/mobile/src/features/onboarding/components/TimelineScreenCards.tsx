@@ -1,83 +1,92 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { goalCopy } from "@/content/goal";
+import { AnimatedGoalChart } from "@/features/goal/chart/AnimatedGoalChart";
 import { GoalChart } from "@/features/goal/chart/GoalChart";
 import { color, font, radius, space, type } from "@/theme/tokens";
 import { CapsLabel } from "@/ui";
 
-import type { TimelineMilestoneRow, TimelineRow, TimelineView } from "../timeline-view";
+import { ROW_REVEAL, rowRevealDelays } from "../reveal-motion";
+import type { TimelineV3 } from "../timeline-mode";
+import type { TimelineMilestoneRow, TimelineView } from "../timeline-view";
+import { RevealRise } from "./RevealRise";
 
 const c = goalCopy.onboarding;
 
-/** S43 chart card: title + pace, onboarding `GoalChart`, three stat columns. */
-export const TimelineChartCard = ({ view }: { readonly view: TimelineView }) => (
-  <View style={[styles.card, styles.chartCard]}>
-    <View style={styles.between}>
-      <CapsLabel>{c.chartTitle}</CapsLabel>
-      <Text style={styles.pace}>{view.paceLine}</Text>
+/** S43c path card (lose / build): 220 pt, the projection draws in (reduced motion: final). */
+export const TimelinePathCard = ({ t, reducedMotion }: { readonly t: TimelineV3; readonly reducedMotion: boolean }) =>
+  t.view.chart && t.ends ? (
+    <View style={[styles.card, styles.pathCard]}>
+      <AnimatedGoalChart
+        data={t.view.chart.data}
+        etaWeeks={t.view.chart.etaWeeks}
+        startLabel={t.ends.start}
+        endLabel={t.ends.end}
+        height={180}
+        reducedMotion={reducedMotion}
+        accessibilityLabel={t.view.chart.a11y}
+      />
     </View>
-    {view.chart ? (
-      <View style={styles.chart}>
-        <GoalChart
-          data={view.chart.data}
-          variant="onboarding"
-          etaWeeks={view.chart.etaWeeks}
-          accessibilityLabel={view.chart.a11y}
-        />
+  ) : null;
+
+/** S43b recomp hold card: title + band, plain `GoalChart`, three stat columns; rises in. */
+export const TimelineChartCard = ({ view, reducedMotion }: { readonly view: TimelineView; readonly reducedMotion: boolean }) => (
+  <RevealRise delay={rowRevealDelays(reducedMotion, 1)?.[0]} durationMs={ROW_REVEAL.ms} rise={ROW_REVEAL.rise}>
+    <View style={[styles.card, styles.chartCard]}>
+      <View style={styles.between}>
+        <CapsLabel>{c.chartTitle}</CapsLabel>
+        <Text style={styles.pace}>{view.paceLine}</Text>
       </View>
-    ) : null}
-    <View style={styles.stats}>
-      {view.stats.map((s, i) => (
-        <View key={s.label} style={[styles.stat, i > 0 && styles.statDivider]}>
-          <CapsLabel>{s.label}</CapsLabel>
-          <Text style={styles.statValue}>{s.value}</Text>
+      {view.chart ? (
+        <View style={styles.chart}>
+          <GoalChart
+            data={view.chart.data}
+            variant="onboarding"
+            etaWeeks={view.chart.etaWeeks}
+            accessibilityLabel={view.chart.a11y}
+          />
         </View>
-      ))}
-    </View>
-  </View>
-);
-
-/** S43 milestones: hollow lavender dots joined by a hairline, lime dot for the goal. */
-export const TimelineMilestones = ({ rows }: { readonly rows: readonly TimelineMilestoneRow[] }) => (
-  <View style={styles.section}>
-    <CapsLabel>{c.milestonesTitle}</CapsLabel>
-    <View style={[styles.card, styles.listCard]}>
-      {rows.length > 1 ? <View style={styles.connector} /> : null}
-      {rows.map((m, i) => (
-        <View key={m.id} style={[styles.row, i > 0 && styles.rowDivider]}>
-          <View style={styles.rowLeft}>
-            <View style={[styles.dot, m.final ? styles.dotFinal : styles.dotOpen]} />
-            <View style={styles.shrink}>
-              <Text style={styles.rowTitle}>{m.title}</Text>
-              {m.detail ? <Text style={styles.rowDetail}>{m.detail}</Text> : null}
-            </View>
+      ) : null}
+      <View style={styles.stats}>
+        {view.stats.map((s, i) => (
+          <View key={s.label} style={[styles.stat, i > 0 && styles.statDivider]}>
+            <CapsLabel>{s.label}</CapsLabel>
+            <Text style={styles.statValue}>{s.value}</Text>
           </View>
-          {m.date ? <Text style={styles.rowDate}>{m.date}</Text> : null}
-        </View>
-      ))}
+        ))}
+      </View>
     </View>
-  </View>
+  </RevealRise>
 );
 
-/** S43 "What you picked" summary + right-aligned lime "Edit answers". */
-export const TimelinePicked = ({ rows, onEdit }: { readonly rows: readonly TimelineRow[]; readonly onEdit: () => void }) => (
-  <View style={styles.section}>
-    <CapsLabel>{c.pickedTitle}</CapsLabel>
-    <View style={[styles.card, styles.listCard]}>
-      {rows.map((r, i) => (
-        <View key={r.label} style={[styles.row, i > 0 && styles.rowDivider]}>
-          <Text style={styles.rowTitle}>{r.label}</Text>
-          <Text numberOfLines={1} style={[styles.pickedValue, styles.shrink]}>
-            {r.value}
-          </Text>
-        </View>
-      ))}
+type MilestonesProps = { readonly rows: readonly TimelineMilestoneRow[]; readonly reducedMotion: boolean };
+
+/** S43b milestones: hollow lavender dots joined by a hairline, lime dot last; rows stagger in. */
+export const TimelineMilestones = ({ rows, reducedMotion }: MilestonesProps) => {
+  const delays = rowRevealDelays(reducedMotion, rows.length);
+  return (
+    <View style={styles.section}>
+      <CapsLabel>{c.milestonesTitle}</CapsLabel>
+      <View style={[styles.card, styles.listCard]}>
+        {rows.length > 1 ? <View style={styles.connector} /> : null}
+        {rows.map((m, i) => (
+          <RevealRise key={m.id} delay={delays?.[i]} durationMs={ROW_REVEAL.ms} rise={ROW_REVEAL.rise}>
+            <View style={[styles.row, i > 0 && styles.rowDivider]}>
+              <View style={styles.rowLeft}>
+                <View style={[styles.dot, m.final ? styles.dotFinal : styles.dotOpen]} />
+                <View style={styles.shrink}>
+                  <Text style={styles.rowTitle}>{m.title}</Text>
+                  {m.detail ? <Text style={styles.rowDetail}>{m.detail}</Text> : null}
+                </View>
+              </View>
+              {m.date ? <Text style={styles.rowDate}>{m.date}</Text> : null}
+            </View>
+          </RevealRise>
+        ))}
+      </View>
     </View>
-    <Pressable accessibilityRole="button" onPress={onEdit} hitSlop={8} style={styles.edit}>
-      <Text style={styles.editText}>{c.editAnswers}</Text>
-    </Pressable>
-  </View>
-);
+  );
+};
 
 const body = { fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: type.bodyMd.line } as const;
 const label12 = { fontFamily: font.label, fontSize: type.bodySm.size, lineHeight: type.bodySm.line } as const;
@@ -89,7 +98,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.surfaceContainerHigh,
   },
-  chartCard: { marginTop: space.xl, padding: space.md },
+  pathCard: { marginTop: space.lg, height: 220, padding: space.lg, justifyContent: "center" },
+  chartCard: { marginTop: space.lg, padding: space.md },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
   pace: { ...label12, color: color.secondary },
   chart: { marginTop: 12 },
@@ -110,7 +120,7 @@ const styles = StyleSheet.create({
     lineHeight: type.headlineSm.line,
     color: color.onSurface,
   },
-  section: { marginTop: space.xl },
+  section: { marginTop: space.lg },
   listCard: { marginTop: 12, paddingHorizontal: space.md, paddingVertical: space.xs },
   connector: {
     position: "absolute",
@@ -130,7 +140,4 @@ const styles = StyleSheet.create({
   rowTitle: { ...body, color: color.onSurface },
   rowDetail: { fontFamily: font.body, fontSize: type.bodySm.size, lineHeight: type.bodySm.line, color: color.onSurfaceVariant },
   rowDate: { ...label12, color: color.onSurface },
-  pickedValue: { ...body, color: color.onSurfaceVariant, textAlign: "right" },
-  edit: { alignSelf: "flex-end", marginTop: 10 },
-  editText: { ...label12, color: color.primaryContainer },
 });

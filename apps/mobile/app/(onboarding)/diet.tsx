@@ -1,70 +1,51 @@
-import { router } from "expo-router";
-import { Text, TextInput, View } from "react-native";
+import { EggFried, Leaf, MilkOff, Moon, Sprout, Utensils, WheatOff, type LucideIcon } from "lucide-react-native";
 
-import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  useOnboardingStore,
-} from "@/features/onboarding";
-import { color } from "@/theme/tokens";
-import { Button, Chip } from "@/ui";
-import { sx } from "@/theme/sx";
+import { QUIZ_NEXT, planCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore, type DietId } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { toggleDietPick } from "@/features/onboarding/v3/plan/plan-model";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { TileGrid } from "@/features/onboarding/v3/training/TileGrid";
+import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
 
-/** S09 — Diet prefs + avoid field. */
+const ICONS: Record<DietId, LucideIcon> = {
+  no_preference: Utensils,
+  high_protein: EggFried,
+  vegetarian: Leaf,
+  vegan: Sprout,
+  halal: Moon,
+  dairy_free: MilkOff,
+  gluten_free: WheatOff,
+};
+
+const IDS = Object.keys(planCopy.diet.options) as DietId[];
+
+/**
+ * S09f — How you eat: 7 icon tiles, multi-pick (`no_preference` shows as "Anything" and is
+ * exclusive: it never rides along with a real diet, which drives meal safety server-side).
+ */
 const DietScreen = () => {
-  const c = onboardingCopy.diet;
+  const c = planCopy.diet;
+  const flow = useFlowStep("diet");
   const diet = useOnboardingStore((s) => s.diet);
-  const foodsToAvoid = useOnboardingStore((s) => s.foodsToAvoid);
   const toggleDiet = useOnboardingStore((s) => s.toggleDiet);
-  const setFoodsToAvoid = useOnboardingStore((s) => s.setFoodsToAvoid);
+  useQuizVolt({ answered: diet.length > 0 });
+
+  // Apply the exclusive rule through the store's own toggle (every id that changes).
+  const toggle = (id: DietId) => {
+    const next = toggleDietPick(diet, id);
+    for (const d of IDS) if (diet.includes(d) !== next.includes(d)) toggleDiet(d);
+  };
 
   return (
-    <OnboardingShell
-      header={<ProgressHeader step={9} onBack={() => router.back()} />}
-      footer={
-        <Button
-          label={c.continue}
-          disabled={diet.length === 0}
-          onPress={() => router.push("/(onboarding)/cuisine")}
-        />
-      }
-    >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-      <View style={sx("mt-space-lg flex-row flex-wrap gap-space-sm")}>
-        {c.options.map((opt) => (
-          <Chip
-            key={opt.id}
-            label={opt.label}
-            selected={diet.includes(opt.id)}
-            showCheck
-            onPress={() => toggleDiet(opt.id)}
-          />
-        ))}
-      </View>
-      <Text
-        style={sx("mt-space-xl font-label text-label-md text-on-surface-variant")}
-      >
-        {c.avoid}
-      </Text>
-      <TextInput
-        accessibilityLabel={c.avoid}
-        placeholder={c.avoidPlaceholder}
-        placeholderTextColor={color.outline}
-        value={foodsToAvoid}
-        onChangeText={setFoodsToAvoid}
-        style={sx(
-          "mt-space-sm min-h-touch rounded-DEFAULT bg-surface-container-high px-space-md font-body text-body-lg text-on-surface",
-        )}
+    <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, disabled: diet.length === 0, onPress: flow.next }}>
+      <TileGrid
+        face="headline"
+        items={IDS.map((id) => ({ id, label: c.options[id], Icon: ICONS[id] }))}
+        isSelected={(id) => diet.includes(id)}
+        onToggle={toggle}
       />
-    </OnboardingShell>
+    </QuizScreen>
   );
 };
 

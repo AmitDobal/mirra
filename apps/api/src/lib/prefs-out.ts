@@ -6,6 +6,7 @@ import {
 
 import type { preferences } from "../db/schema";
 import { parseJson } from "./json";
+import { v2Out } from "./onboarding-v2";
 
 type PrefsRow = typeof preferences.$inferSelect;
 
@@ -32,4 +33,5 @@ export const toPreferencesOut = (prefs: PrefsRow): OnboardingPreferences => ({
   lifestyleNotes: prefs.lifestyleNotes ?? null,
   trainingLocation: toTrainingLocation(prefs.trainingLocation),
   mealsPerDay: prefs.mealsPerDay ?? null,
+  ...v2Out(prefs),
 });

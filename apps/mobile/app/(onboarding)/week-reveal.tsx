@@ -1,80 +1,41 @@
-import { useEffect, useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { ChevronLeft } from "lucide-react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  useOnboardingImagery,
-  useOnboardingStore,
-} from "@/features/onboarding";
-import {
-  WeekRevealDayStrip,
-  WeekRevealHero,
-  WeekRevealMealTeaser,
-  WeekRevealWorkoutCard,
-  splitTitleFromWorkouts,
-} from "@/features/onboarding/components/WeekRevealParts";
-import {
-  WeekRevealFooter,
-  WeekRevealPaceLine,
-} from "@/features/onboarding/components/WeekRevealFooter";
-import { weekRevealPaceLine } from "@/features/onboarding/goal-preview";
-import { useGoalPreview } from "@/features/onboarding/use-goal-preview";
+import { brandCopy } from "@/content/onboarding-v3/brand";
+import { goalCopy } from "@/content/goal";
+import { OnboardingShell, useOnboardingStore } from "@/features/onboarding";
+import { VoltSpot } from "@/features/onboarding/components/VoltSpot";
+import { WeekRevealDays } from "@/features/onboarding/components/WeekRevealDays";
+import { WeekRevealFooter } from "@/features/onboarding/components/WeekRevealFooter";
+import { WeekRevealPlan } from "@/features/onboarding/components/WeekRevealPlan";
+import { WEEK_REVEAL, weekRevealPlan } from "@/features/onboarding/reveal-motion";
 import { loadWeekPlanFromDb } from "@/features/onboarding/services/plan-persist";
-import {
-  dayTag,
-  fromApiPlan,
-  goalLabel,
-} from "@/features/onboarding/services/week-reveal-map";
+import { fromApiPlan } from "@/features/onboarding/services/week-reveal-map";
 import type { OnboardingWeekPlan } from "@/features/onboarding/types";
+import { buildWeekRevealView } from "@/features/onboarding/week-reveal-view";
+import { VoltBubble, volt } from "@/features/volt";
 import { getCurrentPlan } from "@/lib/api";
+import { success } from "@/lib/haptics";
 import { usePlanStore } from "@/stores/plan-store";
-import { sx } from "@/theme/sx";
+import { color, radius, space } from "@/theme/tokens";
+import { useReducedMotion } from "@/ui/motion";
 
-const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"] as const;
-
-/** S12 — Stitch week reveal + expandable exercises. */
+/**
+ * S12c week reveal with Volt (AMI-191, arch onboarding-v3-volt §6): Volt cheers in the quiz
+ * spot with "Your week is ready.", the day pills fill in 40 ms apart, the hero + two workout
+ * rows rise in, one `success()` haptic on arrival. Reduced motion: static, haptic kept.
+ */
 const WeekRevealScreen = () => {
-  const c = onboardingCopy.weekReveal;
-  const { weekRevealWorkouts: WORKOUT_IMGS } = useOnboardingImagery();
-  const goal = useOnboardingStore((s) => s.goal);
+  const reduced = useReducedMotion();
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
-  const diet = useOnboardingStore((s) => s.diet);
-  const cuisines = useOnboardingStore((s) => s.cuisines);
-  const cuisineOther = useOnboardingStore((s) => s.cuisineOther);
-  const foodsToAvoid = useOnboardingStore((s) => s.foodsToAvoid);
   const storePlan = useOnboardingStore((s) => s.weekPlan);
   const planStore = usePlanStore((s) => s.plan);
   const setPlan = usePlanStore((s) => s.setPlan);
   const [extra, setExtra] = useState<OnboardingWeekPlan | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const { source, projection } = useGoalPreview();
-  const paceLine = useMemo(
-    () => weekRevealPaceLine(projection, source.weightUnit),
-    [projection, source.weightUnit],
-  );
-
-  const dietLabels = useMemo(() => {
-    const out: string[] = [];
-    for (const id of diet) {
-      const label = onboardingCopy.diet.options.find((o) => o.id === id)?.label;
-      if (label) out.push(label);
-    }
-    return out;
-  }, [diet]);
-  const cuisineLabels = useMemo(() => {
-    const out: string[] = [];
-    for (const id of cuisines) {
-      if (id === "other" && cuisineOther.trim()) {
-        out.push(cuisineOther.trim());
-        continue;
-      }
-      const label = onboardingCopy.cuisine.options.find((o) => o.id === id)?.label;
-      if (label) out.push(label);
-    }
-    return out;
-  }, [cuisines, cuisineOther]);
-  const avoidLabel = foodsToAvoid.trim() || null;
+  const [cheer, setCheer] = useState(0);
+  const arrived = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -96,162 +57,72 @@ const WeekRevealScreen = () => {
     };
   }, [setPlan]);
 
-  const fromStore: OnboardingWeekPlan | null = planStore
-    ? fromApiPlan(planStore)
-    : null;
-  const plan = storePlan ?? fromStore ?? extra;
-
-  const dayStats = useMemo(() => {
-    const days = plan?.days ?? [];
-    if (!days.length) {
-      const lifts = trainingDays.filter(Boolean).length;
-      return {
-        workouts: lifts || 3,
-        rest: Math.max(0, 7 - lifts - 1),
-        recovery: lifts ? 1 : 0,
-      };
-    }
-    let workouts = 0;
-    let rest = 0;
-    let recovery = 0;
-    for (const d of days) {
-      const lift = d.kind === "lift" || Boolean(d.workout);
-      if (lift) workouts += 1;
-      else if (d.kind === "fuel") recovery += 1;
-      else rest += 1;
-    }
-    return { workouts, rest, recovery };
-  }, [plan?.days, trainingDays]);
-
-  const kcal = plan?.summary?.kcalTarget;
-  const splitTitle = splitTitleFromWorkouts(
-    plan?.workouts ?? [],
-    c.heroSplit,
+  // Own in-row Volt (cheer on arrival); the layout's persistent Volt stays hidden here.
+  useFocusEffect(
+    useCallback(() => {
+      volt.setSlot("hidden");
+      setCheer((n) => n + 1);
+      if (!arrived.current) {
+        arrived.current = true;
+        success();
+      }
+    }, []),
   );
-  const readinessPct = Math.round((dayStats.workouts / 7) * 100);
-  const outcome = plan?.summary?.outcomeLine;
 
-  const strip =
-    plan?.days.length === 7
-      ? plan.days.map((d, i) => {
-          const lift = d.kind === "lift" || Boolean(d.workout);
-          return {
-            letter: DAY_LETTERS[i]!,
-            num: Number(d.date.slice(-2)) || i + 1,
-            tag: dayTag(d.kind, Boolean(d.workout)),
-            lift,
-          };
-        })
-      : c.days.map((d, i) => ({
-          letter: d.letter,
-          num: 16 + i,
-          tag: d.tag,
-          lift: d.tag === "Lift",
-        }));
+  const plan = storePlan ?? (planStore ? fromApiPlan(planStore) : null) ?? extra;
+  const view = useMemo(() => buildWeekRevealView(plan, trainingDays), [plan, trainingDays]);
+  // Freeze the stagger to the first paint so a late plan load does not replay it.
+  const motion = useMemo(() => weekRevealPlan(reduced), [reduced]);
 
-  const workouts = plan?.workouts.length
-    ? plan.workouts.map((w, i) => {
-        const day = plan.days.find((d) => d.workout?.id === w.id);
-        const dayNum = day ? day.dayIndex + 1 : i + 1;
-        const focusRaw = w.focus?.trim() || "";
-        const fromTitle = w.title
-          .replace(/\s+(day|workout|strength|session)$/i, "")
-          .trim();
-        const dayFocus =
-          focusRaw && focusRaw.toLowerCase() !== "session"
-            ? focusRaw
-            : fromTitle || "Session";
-        const focusTag =
-          focusRaw && focusRaw.toLowerCase() !== "session"
-            ? focusRaw
-            : fromTitle.split(/\s+/).slice(0, 2).join(" ") || "Training";
-        return {
-          id: w.id,
-          name: w.title,
-          mins: `${w.durationMin} min`,
-          focusTag,
-          exerciseCount: w.exercises.length,
-          dayLabel: `Day ${String(dayNum).padStart(2, "0")} · ${dayFocus.toUpperCase()}`,
-          exercises: w.exercises,
-        };
-      })
-    : c.workouts.map((w, i) => ({
-        id: `fallback-${i}`,
-        name: w.name,
-        mins: w.mins,
-        focusTag: w.meta.split("·")[0]?.trim() || "Session",
-        exerciseCount: Number.parseInt(w.meta, 10) || 0,
-        dayLabel: `Day ${String(i + 1).padStart(2, "0")}`,
-        exercises: [] as {
-          name: string;
-          targetSets: number;
-          targetReps: string;
-        }[],
-      }));
+  const header = (
+    <View style={styles.top}>
+      {router.canGoBack() ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={goalCopy.screen.back}
+          onPress={() => router.back()}
+          style={styles.back}
+        >
+          <ChevronLeft size={20} color={color.onSurface} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
 
   return (
-    <OnboardingShell
-      footer={<WeekRevealFooter />}
-    >
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>{c.title}</Text>
-      <Text style={[sx("font-body text-body-md text-on-surface-variant"), { marginTop: 2 }]}>
-        {goalLabel(goal)} · {dayStats.workouts} days / week
-      </Text>
-
-      <View style={sx("mt-space-lg")}>
-        <WeekRevealHero
-          title={splitTitle}
-          kcal={kcal}
-          fallbackKcal={c.kcal}
-          workoutCount={dayStats.workouts}
-          restCount={dayStats.rest}
-          recoveryCount={dayStats.recovery}
-          readinessPct={readinessPct}
+    <OnboardingShell header={header} footer={<WeekRevealFooter />}>
+      <View style={styles.voltRow}>
+        <VoltSpot state="cheer" trigger={cheer} celebrate={null} reducedMotion={reduced} />
+        <VoltBubble text={brandCopy.weekReveal.bubble} inset={false} style={styles.bubble} />
+      </View>
+      <View style={styles.plan}>
+        <WeekRevealDays days={view.days} delays={motion?.days ?? null} durationMs={WEEK_REVEAL.dayMs} />
+        <WeekRevealPlan
+          hero={view.hero}
+          rows={view.rows}
+          delays={motion?.cards ?? null}
+          durationMs={WEEK_REVEAL.cardMs}
+          rise={WEEK_REVEAL.rise}
         />
       </View>
-
-      <View style={sx("mt-space-lg")}>
-        <WeekRevealDayStrip days={strip} />
-      </View>
-
-      <View style={sx("mt-space-lg mb-space-sm flex-row items-center justify-between")}>
-        <Text style={sx("font-label text-label-lg uppercase text-on-surface")}>
-          Target Routine
-        </Text>
-        <Text style={sx("font-label text-label-md text-secondary")}>
-          {workouts.length} of {dayStats.workouts || workouts.length} planned
-        </Text>
-      </View>
-      <Text style={sx("mb-space-sm font-body text-body-sm text-on-surface-variant")}>
-        Tap a session to see exercises
-      </Text>
-      <View style={{ gap: 14 }}>
-        {workouts.map((w, i) => (
-          <WeekRevealWorkoutCard
-            key={w.id}
-            name={w.name}
-            mins={w.mins}
-            focusTag={w.focusTag}
-            exerciseCount={w.exerciseCount}
-            dayLabel={w.dayLabel}
-            image={WORKOUT_IMGS[i % WORKOUT_IMGS.length]!}
-            exercises={w.exercises}
-            featured={i === 0}
-            expanded={openId === w.id}
-            onToggle={() => setOpenId((cur) => (cur === w.id ? null : w.id))}
-          />
-        ))}
-      </View>
-
-      <WeekRevealPaceLine pace={paceLine} outcome={outcome} />
-
-      <WeekRevealMealTeaser
-        dietLabels={dietLabels}
-        cuisineLabels={cuisineLabels}
-        avoidLabel={avoidLabel}
-      />
     </OnboardingShell>
   );
 };
+
+const styles = StyleSheet.create({
+  top: { height: 48, flexDirection: "row", alignItems: "center" },
+  back: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    backgroundColor: color.surfaceContainerHigh,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  voltRow: { marginTop: space.lg, flexDirection: "row", alignItems: "flex-start" },
+  // s12c: the bubble spans to the right margin.
+  bubble: { flex: 1, marginLeft: 12, marginRight: 0 },
+  plan: { marginTop: space.lg + 4 },
+});
 
 export default WeekRevealScreen;

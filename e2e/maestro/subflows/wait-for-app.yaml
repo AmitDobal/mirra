@@ -1,0 +1,21 @@
+# Waits for the Mirra JS bundle to load inside Expo Go (first bundle can take minutes)
+# and dismisses Expo Go's own first-run developer-menu sheet if it shows.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "I have an account|SDK version: .*|Continue"
+    timeout: 300000
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "This is the developer menu.*"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "SDK version: .*"
+    commands:
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible: "I have an account"
+    timeout: 120000

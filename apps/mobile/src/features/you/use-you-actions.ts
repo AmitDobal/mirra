@@ -6,6 +6,7 @@ import { useOnboardingStore } from "@/features/onboarding";
 import { creditsPool, type CreditsSnapshot } from "@/lib/api/credits";
 import { clearSession, requireSignedInUser, setPostAuthIntent } from "@/lib/auth";
 import { authClient } from "@/lib/auth/auth-client";
+import { links } from "@/lib/config/links";
 import { ANDROID_PACKAGE, manageSubscriptionUrl } from "@/lib/purchases/pro-access";
 import { useCreditsStore } from "@/stores/credits-store";
 import { useMeStore } from "@/stores/me-store";
@@ -14,16 +15,14 @@ import { isProNow } from "@/stores/pro-access";
 
 import { openAiLimitSheet } from "./AiLimitSheet";
 import { formatCreditsRefreshed } from "./training-location";
-
-const PRIVACY_URL = "https://adtechservices.in/privacy";
-const TERMS_URL = "https://adtechservices.in/terms";
+import { clearUserDeviceKeys, resetUserStores } from "./wipe-local-data";
 
 const openUrl = async (url: string) => {
   if (await Linking.canOpenURL(url)) await Linking.openURL(url);
   else Alert.alert("Link", url);
 };
 
-/** You-tab account actions (unchanged from S24): subscription, legal links, credits, sign out. */
+/** You-tab account actions (S24 behaviour): subscription, legal links, credits, sign out. */
 export const useYouActions = (opts: {
   credits: CreditsSnapshot | null;
   creditsFetchedAt: number;
@@ -78,9 +77,12 @@ export const useYouActions = (opts: {
       }
       await clearMe();
       await clearCredits();
+      await clearUserDeviceKeys();
       await clearSession();
       resetOnboarding();
       clearPlan();
+      // Account switch (AMI-213): the next user must not see this user's rank, strength or alerts.
+      resetUserStores();
       router.replace("/(onboarding)/welcome");
     })();
   };
@@ -89,7 +91,7 @@ export const useYouActions = (opts: {
     manageSub,
     creditsPress,
     signOut,
-    openPrivacy: () => void openUrl(PRIVACY_URL),
-    openTerms: () => void openUrl(TERMS_URL),
+    openPrivacy: () => void openUrl(links.privacyUrl),
+    openTerms: () => void openUrl(links.termsUrl),
   };
 };

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S57 — Goal v3 (Mirra AI)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#50426b",
+            "outline-variant": "#454936",
+            "on-error": "#690005",
+            "on-tertiary": "#670024",
+            "secondary": "#d1beef",
+            "background": "#131313",
+            "surface-bright": "#393939",
+            "secondary-fixed-dim": "#d1beef",
+            "error-container": "#93000a",
+            "on-secondary-container": "#c2b0e0",
+            "on-surface-variant": "#c5c9b0",
+            "surface-tint": "#b0d434",
+            "on-surface": "#e5e2e1",
+            "primary-fixed": "#cbf150",
+            "primary": "#ffffff",
+            "on-tertiary-fixed": "#400013",
+            "on-secondary": "#372950",
+            "on-error-container": "#ffdad6",
+            "on-background": "#e5e2e1",
+            "surface-container-highest": "#353534",
+            "surface-container-high": "#2a2a2a",
+            "outline": "#8f937c",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "on-primary": "#293500",
+            "on-primary-container": "#566c00",
+            "error": "#ffb4ab",
+            "tertiary": "#ffffff",
+            "primary-fixed-dim": "#b0d434",
+            "primary-container": "#cbf150",
+            "tertiary-fixed": "#ffd9dd",
+            "surface-dim": "#131313",
+            "surface-container-low": "#1c1b1b",
+            "on-secondary-fixed": "#21143a",
+            "surface-variant": "#353534",
+            "surface": "#131313",
+            "on-tertiary-container": "#b53354",
+            "on-primary-fixed-variant": "#3c4d00",
+            "inverse-primary": "#516600",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "surface-container-lowest": "#0e0e0e",
+            "inverse-surface": "#e5e2e1",
+            "tertiary-container": "#ffd9dd",
+            "on-primary-fixed": "#161e00",
+            "surface-container": "#201f1f",
+            "secondary-fixed": "#ebdcff",
+            "inverse-on-surface": "#313030",
+            "on-secondary-fixed-variant": "#4e4068"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.25rem",
+            "margin": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-xl": "1.75rem",
+            "gutter": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "display-metric": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "label-md": ["Space Grotesk"],
+            "label-lg": ["Space Grotesk"]
+          },
+          "fontSize": {
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Hide scrollbars for clean athletic presentation */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased flex justify-center items-start min-h-screen select-none">
+<!-- 390px Mobile Canvas Container -->
+<main class="w-[390px] h-[844px] max-w-[390px] max-h-[844px] bg-surface relative flex flex-col overflow-hidden text-on-surface">
+<!-- 0. Native iOS Status Bar -->
+<header class="w-full h-11 px-6 pt-3 flex justify-between items-center shrink-0 z-30 bg-surface">
+<span class="font-display-metric text-body-md text-on-surface font-semibold tracking-tight">9:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</header>
+<!-- 1. Top Bar (56pt) -->
+<nav class="w-full h-[56px] px-5 flex items-center justify-between shrink-0 z-20 bg-surface">
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">chevron_left</span>
+</button>
+<h1 class="font-label-lg text-label-lg text-on-surface tracking-tight font-semibold">Goal</h1>
+<button aria-label="More Options" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</nav>
+<!-- Scrollable Athletic Content Rail (6rem bottom room for fixed button) -->
+<div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-28 space-y-4">
+<!-- 2. Lime Hero Card (190pt, fill #cbf150, radius 32, padding 20pt) -->
+<section class="w-full h-[190px] bg-primary-fixed rounded-[32px] p-5 flex items-center justify-between shrink-0">
+<!-- Left Side: Metric & Timeline -->
+<div class="flex flex-col justify-between h-full">
+<div>
+<div class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#161e00]">
+<span class="font-label-caps text-label-caps text-primary-fixed tracking-wider">75 KG GOAL</span>
+</div>
+<div class="font-display-lg text-display-lg text-[#161e00] mt-1.5 tracking-tight font-bold">Feb 18</div>
+<div class="font-body-md text-body-md text-[#161e00] font-medium">Feb 11 – Mar 6</div>
+</div>
+<div>
+<div class="inline-flex items-center px-3 py-1 rounded-full bg-[#161e00]">
+<span class="font-label-md text-label-md text-primary-fixed font-bold">On track</span>
+</div>
+</div>
+</div>
+<!-- Right Side: SVG Progress Ring (120pt) -->
+<div class="w-[120px] h-[120px] relative flex items-center justify-center shrink-0">
+<svg class="w-[120px] h-[120px] -rotate-90 transform" viewbox="0 0 120 120">
+<!-- Unfilled track at 15% opacity -->
+<circle cx="60" cy="60" fill="none" r="48" stroke="#161e00" stroke-opacity="0.15" stroke-width="11"></circle>
+<!-- Active 47% Arc (Circumference ~301.59, 47% is 141.75) -->
+<circle cx="60" cy="60" fill="none" r="48" stroke="#161e00" stroke-dasharray="301.59" stroke-dashoffset="159.84" stroke-linecap="round" stroke-width="11"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="font-display-metric text-display-metric text-[#161e00] font-bold">47%</span>
+</div>
+</div>
+</section>
+<!-- 3. Chart Card (surface-container-low #1c1b1b, radius 24, 16pt padding, 200pt tall) -->
+<section class="w-full h-[200px] bg-surface-container-low rounded-[24px] border border-surface-container-high p-4 flex flex-col justify-between shrink-0">
+<div class="w-full flex-1 relative">
+<!-- Labels & Grid Canvas -->
+<div class="absolute top-0 left-0 text-left">
+<span class="font-label-md text-label-md text-on-surface-variant font-bold">82</span>
+</div>
+<div class="absolute bottom-4 left-0 text-left">
+<span class="font-label-md text-label-md text-on-surface-variant font-bold">75</span>
+</div>
+<!-- SVG Chart Area (offset left by 24px for y-axis) -->
+<svg class="w-full h-full" fill="none" preserveaspectratio="none" viewbox="0 0 318 128">
+<!-- 1pt dashed goal line at 75 (y=112) -->
+<line stroke="#454936" stroke-dasharray="3 3" stroke-width="1" x1="28" x2="318" y1="112" y2="112"></line>
+<!-- Soft Lavender Prediction Wedge (fill #d1beef at 0.16) from Dec 9 (x=110, y=56) to Feb 18 (x=245, y=112) -->
+<polygon fill="#d1beef" fill-opacity="0.16" points="110,56 245,96 260,112 245,112"></polygon>
+<!-- 2.5pt Solid Lime Line (Nov 4: x=36, y=16 to Dec 9: x=110, y=56) -->
+<polyline points="36,16 60,26 84,40 110,56" stroke="#cbf150" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></polyline>
+<!-- Weigh-in dots (4pt) in on-surface-variant #c5c9b0 -->
+<circle cx="36" cy="16" fill="#c5c9b0" r="2.5"></circle>
+<circle cx="60" cy="26" fill="#c5c9b0" r="2.5"></circle>
+<circle cx="84" cy="40" fill="#c5c9b0" r="2.5"></circle>
+<circle cx="110" cy="56" fill="#cbf150" r="3" stroke="#1c1b1b" stroke-width="1"></circle>
+<!-- 2pt dashed Lavender expected line ending at Feb 18 (75) -->
+<line stroke="#d1beef" stroke-dasharray="4 3" stroke-linecap="round" stroke-width="2" x1="110" x2="245" y1="56" y2="112"></line>
+<circle cx="245" cy="112" fill="#d1beef" r="3.5"></circle>
+</svg>
+</div>
+<!-- Month Labels Bottom Rail -->
+<div class="w-full flex justify-between items-center pl-7 pr-3 pt-1">
+<span class="font-label-md text-label-md text-on-surface-variant font-bold">NOV</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-bold">DEC</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-bold">JAN</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-bold">FEB</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-bold">MAR</span>
+</div>
+</section>
+<!-- 4. Three Stat Tiles in a row -->
+<section class="grid grid-cols-3 gap-2.5 w-full">
+<!-- Tile 1: START -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-[24px] p-4 flex flex-col justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant">START</span>
+<div class="mt-1">
+<span class="font-display-metric text-display-metric text-on-surface font-bold tracking-tight">82</span>
+<span class="font-label-md text-label-md text-on-surface-variant ml-0.5">kg</span>
+</div>
+</div>
+<!-- Tile 2: NOW -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-[24px] p-4 flex flex-col justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant">NOW</span>
+<div class="mt-1">
+<span class="font-display-metric text-display-metric text-primary-fixed font-bold tracking-tight">79.6</span>
+<span class="font-label-md text-label-md text-on-surface-variant ml-0.5">kg</span>
+</div>
+</div>
+<!-- Tile 3: TO GO -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-[24px] p-4 flex flex-col justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant">TO GO</span>
+<div class="mt-1">
+<span class="font-display-metric text-display-metric text-on-surface font-bold tracking-tight">4.6</span>
+<span class="font-label-md text-label-md text-on-surface-variant ml-0.5">kg</span>
+</div>
+</div>
+</section>
+<!-- 5. Milestones Section -->
+<section class="space-y-3 pt-1">
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Milestones</h2>
+<!-- Horizontal Scrollable Rail of 4 Milestone Cards -->
+<div class="flex space-x-2.5 overflow-x-auto no-scrollbar -mx-5 px-5">
+<!-- Card 1 -->
+<div class="w-[120px] shrink-0 bg-surface-container-low border border-surface-container-high rounded-[24px] p-3 flex flex-col justify-between h-[104px]">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center text-primary-fixed">
+<span class="material-symbols-outlined text-[18px] font-bold">check</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">Squat</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Nov 12</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="w-[120px] shrink-0 bg-surface-container-low border border-surface-container-high rounded-[24px] p-3 flex flex-col justify-between h-[104px]">
+<div class="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-[#21143a]">
+<span class="material-symbols-outlined text-[16px] fill">flag</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">78 kg</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Dec 22</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="w-[120px] shrink-0 bg-surface-container-low border border-surface-container-high rounded-[24px] p-3 flex flex-col justify-between h-[104px]">
+<div class="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-[#21143a]">
+<span class="material-symbols-outlined text-[16px] fill">flag</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">77 kg</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Jan 12</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="w-[120px] shrink-0 bg-surface-container-low border border-surface-container-high rounded-[24px] p-3 flex flex-col justify-between h-[104px]">
+<div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center text-[#161e00]">
+<span class="material-symbols-outlined text-[18px]">sports_score</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-primary-fixed font-bold leading-tight">75 kg</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Feb 18</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. This Week Section -->
+<section class="space-y-3 pt-1">
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">This week</h2>
+<div class="flex space-x-2.5 w-full">
+<!-- Tile 1: SESSIONS -->
+<div class="flex-1 bg-surface-container-low border border-surface-container-high rounded-[24px] p-3.5 flex flex-col items-center text-center">
+<div class="w-[64px] h-[64px] relative flex items-center justify-center">
+<svg class="w-[64px] h-[64px] -rotate-90 transform" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="none" r="26" stroke="#353534" stroke-width="5"></circle>
+<!-- 2/4 = 50% of 163.36 = 81.68 -->
+<circle cx="32" cy="32" fill="none" r="26" stroke="#cbf150" stroke-dasharray="163.36" stroke-dashoffset="81.68" stroke-linecap="round" stroke-width="5"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="font-display-metric text-[15px] leading-none text-on-surface font-bold">2/4</span>
+</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant mt-2.5">SESSIONS</span>
+</div>
+<!-- Tile 2: CHECK-INS -->
+<div class="flex-1 bg-surface-container-low border border-surface-container-high rounded-[24px] p-3.5 flex flex-col items-center text-center">
+<div class="w-[64px] h-[64px] relative flex items-center justify-center">
+<svg class="w-[64px] h-[64px] -rotate-90 transform" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="none" r="26" stroke="#353534" stroke-width="5"></circle>
+<!-- 3/7 = 43% of 163.36 = offset 93.11 -->
+<circle cx="32" cy="32" fill="none" r="26" stroke="#d1beef" stroke-dasharray="163.36" stroke-dashoffset="93.11" stroke-linecap="round" stroke-width="5"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="font-display-metric text-[15px] leading-none text-on-surface font-bold">3/7</span>
+</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant mt-2.5">CHECK-INS</span>
+</div>
+<!-- Tile 3: FUEL -->
+<div class="flex-1 bg-surface-container-low border border-surface-container-high rounded-[24px] p-3.5 flex flex-col items-center text-center">
+<div class="w-[64px] h-[64px] relative flex items-center justify-center">
+<svg class="w-[64px] h-[64px] -rotate-90 transform" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="none" r="26" stroke="#353534" stroke-width="5"></circle>
+<!-- 5/7 = 71% of 163.36 = offset 47.37 -->
+<circle cx="32" cy="32" fill="none" r="26" stroke="#cbf150" stroke-dasharray="163.36" stroke-dashoffset="47.37" stroke-linecap="round" stroke-width="5"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="font-display-metric text-[15px] leading-none text-on-surface font-bold">5/7</span>
+</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant mt-2.5">FUEL</span>
+</div>
+</div>
+</section>
+</div>
+<!-- 7. Sticky Footer Actions (Scanned scrim gradient overlay) -->
+<footer class="absolute bottom-0 left-0 right-0 w-full px-5 pt-4 pb-7 bg-gradient-to-t from-[#131313] via-[#131313] to-transparent z-40 flex flex-col items-center space-y-2 pointer-events-auto">
+<!-- Full Width Lime Pill Button (56pt) -->
+<button class="w-full h-[56px] rounded-full bg-primary-fixed text-[#161e00] flex items-center justify-center space-x-2 active:scale-[0.97] transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px] font-bold">scale</span>
+<span class="font-label-lg text-label-lg font-bold">Log weight</span>
+</button>
+<!-- Disclaimer Caption -->
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center">
+        Estimate. Not medical advice.
+      </p>
+<!-- iOS Home Indicator -->
+<div class="w-[134px] h-[5px] bg-[#e5e2e1] opacity-30 rounded-full mt-1.5 shrink-0"></div>
+</footer>
+</main>
+</body></html>

@@ -26,6 +26,18 @@ export type MirraEnv = {
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   /**
+   * Sign in with Apple (AMI-217). All four required to enable Apple; else the
+   * provider is off and `/api/auth/providers` reports `apple: false`.
+   * APPLE_CLIENT_ID = Services ID (web audience); native tokens use the bundle id.
+   */
+  APPLE_CLIENT_ID?: string;
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
+  /** Contents of the `.p8` Sign in with Apple key (PEM, `\n` escapes allowed). */
+  APPLE_PRIVATE_KEY?: string;
+  /** iOS bundle id (native `aud`). Default `ai.mirra.app`. */
+  APPLE_APP_BUNDLE_ID?: string;
+  /**
    * AI backend: `openai` | `heuristic` | `anthropic` | `workers-ai`.
    * Empty = auto (OpenAI key → openai, else heuristic). See integrations.md.
    */
@@ -66,6 +78,22 @@ export type MirraEnv = {
   /** Monthly provider-cost ceilings in USD micros (1_000_000 = $1). Defaults: free $0.50, pro $6. */
   AI_USD_CAP_FREE_MICROS?: string;
   AI_USD_CAP_PRO_MICROS?: string;
+  /**
+   * AMI-216: shared HMAC secret for AdminOps RPC (>= 32 chars). Same value on Worker `mirra-admin`.
+   * `wrangler secret put ADMIN_RPC_SIGNING_SECRET`. Unset = every admin write is refused.
+   */
+  ADMIN_RPC_SIGNING_SECRET?: string;
   /** `true` lets referral redemptions award bonus credits. Default off (stub). */
   REFERRAL_TOPUP_ENABLED?: string;
+  /**
+   * AMI-218: shared secret RevenueCat sends as `Authorization: Bearer <secret>` on webhooks.
+   * `wrangler secret put REVENUECAT_WEBHOOK_SECRET`. Unset = webhook rejects everything (401).
+   */
+  REVENUECAT_WEBHOOK_SECRET?: string;
+  /** RevenueCat secret REST key (`sk_…`) for reconcile / re-sync. Unset = stub reconciler. */
+  REVENUECAT_SECRET_API_KEY?: string;
+  /** Entitlement identifier in RevenueCat. Default `pro`. */
+  REVENUECAT_ENTITLEMENT_ID?: string;
+  /** `true` = drop SANDBOX webhook events. Default off: App Review buys with sandbox accounts on prod. */
+  REVENUECAT_IGNORE_SANDBOX?: string;
 };

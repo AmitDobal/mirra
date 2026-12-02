@@ -8,6 +8,7 @@ import type { MirraEnv } from "../env";
 import { CREDIT_COSTS } from "../lib/ai-credits";
 import type { AiFeature } from "../lib/ai-quotas";
 import { notFound } from "../lib/errors";
+import { isDevUserHeaderAllowed } from "../lib/runtime-env";
 import { parseBody } from "../lib/validate";
 import type { AuthVars } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
@@ -22,7 +23,8 @@ import { withAiCredits } from "../services/credits-gate";
 export const creditsDevRoutes = new Hono<{ Bindings: MirraEnv; Variables: AuthVars }>();
 
 creditsDevRoutes.use("/v1/credits/dev/*", async (c, next) => {
-  if (c.env.ALLOW_DEV_USER_HEADER !== "true") throw notFound();
+  // AMI-218: fail closed in production even if ALLOW_DEV_USER_HEADER was left on (dev Pro grant).
+  if (!isDevUserHeaderAllowed(c.env)) throw notFound();
   await next();
 });
 

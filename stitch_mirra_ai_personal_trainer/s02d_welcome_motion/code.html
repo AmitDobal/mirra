@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S02d — Welcome with motion hero</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            lime: {
+              DEFAULT: '#cbf150',
+              text: '#161e00',
+            },
+            lavender: {
+              DEFAULT: '#d1beef',
+              text: '#21143a',
+            }
+          },
+          fontFamily: {
+            space: ['"Space Grotesk"', 'sans-serif'],
+            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Space Grotesk', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-[#131313] text-[#e5e2e1] font-['Space_Grotesk'] flex flex-col justify-between p-6 pt-3 pb-8 select-none box-border">
+<!-- Top Content Area -->
+<div class="w-full flex flex-col">
+<!-- iOS Status Bar (9:41) -->
+<div class="w-full h-[44px] flex items-center justify-between text-on-surface text-[14px] font-semibold pt-[6px] pb-[4px]">
+<span class="font-jakarta tracking-tight pl-0.5 font-semibold text-[15px]">9:41</span>
+<div class="flex items-center gap-[6px] pr-0.5">
+<!-- Cellular Icon -->
+<svg class="w-[17px] h-[11px] fill-current" viewbox="0 0 17 11">
+<rect height="3" rx="0.8" width="3" x="0" y="8"></rect>
+<rect height="5.5" rx="0.8" width="3" x="4.5" y="5.5"></rect>
+<rect height="8" rx="0.8" width="3" x="9" y="3"></rect>
+<rect height="10.5" rx="0.8" width="3" x="13.5" y="0.5"></rect>
+</svg>
+<!-- Wifi Icon -->
+<svg class="w-[15px] h-[11px] fill-current" viewbox="0 0 16 12">
+<path d="M8 12a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6zm5.3-5.3A7.5 7.5 0 0 0 2.7 6.7l1.3 1.3a5.6 5.6 0 0 1 8 0l1.3-1.3zm2.7-2.7a11.3 11.3 0 0 0-16 0l1.3 1.3a9.4 9.4 0 0 1 13.4 0l1.3-1.3z"></path>
+</svg>
+<!-- Battery Icon -->
+<div class="w-[22px] h-[11px] border border-current rounded-[3px] p-[1px] flex items-center">
+<div class="w-[16px] h-full bg-current rounded-[1.5px]"></div>
+</div>
+</div>
+</div>
+<!-- 1. Lime Pill: AI Coach -->
+<div class="mt-[20px] flex items-center">
+<div class="h-[28px] px-[12px] bg-[#cbf150] rounded-full flex items-center gap-[6px]">
+<!-- Bolt icon -->
+<svg class="w-[13px] h-[13px] fill-[#161e00]" viewbox="0 0 24 24">
+<path d="M7 2v11h3v9l7-12h-4l4-8z"></path>
+</svg>
+<span class="font-space text-[11px] font-bold tracking-[0.08em] uppercase text-[#161e00] leading-none">AI COACH</span>
+</div>
+</div>
+<!-- 2. Display Title -->
+<h1 class="mt-[16px] font-space text-[28px] leading-[34px] font-bold text-on-surface">
+      Mirror in.<br/>Week out.
+    </h1>
+<!-- 3. Subheading -->
+<p class="mt-[8px] font-jakarta text-[14px] leading-[20px] text-on-surface-variant font-normal">
+      Snap once. Get workouts + fuel. Miss a day — we rebuild before you quit.
+    </p>
+<!-- 4. Hero motion placeholder card -->
+<div class="mt-[20px] w-full h-[224px] bg-[#1c1b1b]/50 rounded-2xl border border-dashed border-[#393939] flex items-center justify-center">
+<span class="font-mono text-xs tracking-widest text-[#777] uppercase font-bold">
+        MOTION · WELCOME-HERO
+      </span>
+</div>
+<!-- 5. Lavender 3-step feature card -->
+<div class="mt-[20px] w-full bg-[#d1beef] rounded-2xl p-4 text-[#131313] space-y-2">
+<!-- Row 01 -->
+<div class="h-[44px] w-full bg-[#21143a]/[0.08] rounded-[16px] px-[12px] flex items-center justify-between">
+<div class="flex items-center gap-[10px]">
+<span class="inline-flex items-center justify-center px-[8px] h-[24px] bg-[#21143a] text-white font-space text-[12px] leading-[16px] font-semibold rounded-full">01</span>
+<span class="font-space text-[18px] leading-[24px] font-semibold text-[#21143a]">Plan</span>
+</div>
+<span class="font-jakarta text-[12px] leading-[16px] text-[#21143a]/70 font-medium">7-Day Biometrics</span>
+</div>
+<!-- Row 02 -->
+<div class="h-[44px] w-full bg-[#21143a]/[0.08] rounded-[16px] px-[12px] flex items-center justify-between">
+<div class="flex items-center gap-[10px]">
+<span class="inline-flex items-center justify-center px-[8px] h-[24px] bg-[#21143a] text-white font-space text-[12px] leading-[16px] font-semibold rounded-full">02</span>
+<span class="font-space text-[18px] leading-[24px] font-semibold text-[#21143a]">Check-in</span>
+</div>
+<span class="font-jakarta text-[12px] leading-[16px] text-[#21143a]/70 font-medium">Visual Form Scan</span>
+</div>
+<!-- Row 03 -->
+<div class="h-[44px] w-full bg-[#21143a]/[0.08] rounded-[16px] px-[12px] flex items-center justify-between">
+<div class="flex items-center gap-[10px]">
+<span class="inline-flex items-center justify-center px-[8px] h-[24px] bg-[#21143a] text-white font-space text-[12px] leading-[16px] font-semibold rounded-full">03</span>
+<span class="font-space text-[18px] leading-[24px] font-semibold text-[#21143a]">Rebuild</span>
+</div>
+<span class="font-jakarta text-[12px] leading-[16px] text-[#21143a]/70 font-medium">Zero Guilt Shift</span>
+</div>
+</div>
+<!-- 6. Social proof row -->
+<div class="mt-[16px] w-full flex items-center justify-between px-1">
+<span class="font-jakarta text-[12px] leading-[16px] text-on-surface-variant font-medium">
+        Over 14,200 weeks rebuilt
+      </span>
+<div class="flex items-center gap-[5px]">
+<!-- Lime star icon -->
+<svg class="w-[14px] h-[14px] fill-[#cbf150]" viewbox="0 0 24 24">
+<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
+</svg>
+<span class="font-space text-[12px] leading-[16px] font-semibold text-on-surface">4.9/5</span>
+</div>
+</div>
+</div>
+<!-- Bottom CTA & Actions Area -->
+<div class="w-full mt-6 flex flex-col items-center">
+<!-- Primary Continue Button -->
+<button class="w-full rounded-full bg-[#cbf150] text-[#131313] font-bold py-4 flex items-center justify-center gap-2 transition-transform active:scale-[0.98]" type="button">
+<span class="font-space text-[16px] font-bold text-[#161e00]">Continue</span>
+<span class="text-[#161e00] font-bold text-[18px] leading-none">→</span>
+</button>
+<!-- Secondary Link Button -->
+<button class="mt-3 w-full h-[40px] flex items-center justify-center transition-colors active:opacity-75" type="button">
+<span class="font-space text-sm text-[#8e8e8e] hover:text-white transition-colors">I already have an account</span>
+</button>
+<!-- iOS Home Indicator -->
+<div class="mt-3 w-[134px] h-[5px] bg-[#e5e2e1]/30 rounded-full mx-auto"></div>
+</div>
+</body></html>

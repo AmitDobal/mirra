@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=720" />
+    <link rel="stylesheet" href="assets/_shared/kinetic.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* volt-think (S11c): 300x300 pt slot at 2.4 px/pt, on --surface.
+         Loop, 3 s: Volt think (tilt, eyes up, three lavender dots) while day blocks
+         drop in and stack, then clear. Frame 0 = Stitch s11c: Volt lg (body 120 pt),
+         seven 20x20 pt blocks (radius 6, 6 pt apart) 20 pt below Volt's shadow,
+         first four lime. Volt: motion/volt/volt-spec.json. */
+      html,
+      body {
+        width: 720px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--surface);
+      }
+      #volt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 720px;
+        height: 720px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="3"
+      data-width="720"
+      data-height="720"
+    >
+      <canvas id="volt" class="clip" width="720" height="720" data-start="0" data-duration="3" data-track-index="0"></canvas>
+    </div>
+    <script src="assets/_shared/tokens.js"></script>
+    <script src="assets/_shared/volt-spec.js"></script>
+    <script src="assets/_shared/volt-draw.js"></script>
+    <script src="assets/_shared/volt-rig.js"></script>
+    <script>
+      const PT = 2.4;
+      const G = window.VoltSpec.geometry;
+      const scale = (120 * PT) / G.body.h;
+      const base = 64 * PT + 120 * PT; // block of Volt + shadow + blocks is centred in the slot
+      const place = { scale, x: 360 - G.body.cx * scale, y: base - G.body.baseY * scale };
+      const canvas = document.getElementById("volt");
+      const ctx = canvas.getContext("2d");
+      const STATE = "think";
+      const drawVolt = window.VoltRig.mount(canvas, STATE, place);
+      const D = window.VoltRig.duration(STATE); // 3 s, same period as the blocks
+
+      // Blocks: a lit layer drops onto each grey block and fades on clear.
+      // Each block's ramps cancel by t = D, so t = D equals t = 0.
+      const K = window.Kinetic;
+      const OFF = K.color("surface-container-highest");
+      const ON = K.rgb("primary-fixed");
+      const B = { size: 20 * PT, r: 6 * PT, gap: 6 * PT, top: base + 32 * PT, drop: 9 * PT };
+      const clamp = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x);
+      const smooth = (x) => (x = clamp(x)) * x * (3 - 2 * x);
+      const out3 = (x) => 1 - Math.pow(1 - clamp(x), 3);
+      function block(i, t) {
+        const clear = smooth((t - (1.75 + i * 0.05)) / 0.2);
+        if (i < 4) {
+          // lit at frame 0, clear, then re-stack so the loop restarts on frame 0
+          const back = (t - (2.2 + i * 0.18)) / 0.22;
+          if (t < 2.2) return { alpha: 1 - clear, dy: 0 };
+          return { alpha: Math.max(1 - clear, clamp(back * 2.5)), dy: -B.drop * (1 - out3(back)) };
+        }
+        const up = (t - (0.35 + (i - 4) * 0.3)) / 0.22;
+        return { alpha: clamp(up * 2.5) * (1 - clear), dy: -B.drop * (1 - out3(up)) };
+      }
+      function drawBlocks(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const row = 7 * B.size + 6 * B.gap;
+        for (let i = 0; i < 7; i++) {
+          const x = 360 - row / 2 + i * (B.size + B.gap);
+          ctx.fillStyle = OFF;
+          ctx.beginPath();
+          ctx.roundRect(x, B.top, B.size, B.size, B.r);
+          ctx.fill();
+          const { alpha, dy } = block(i, t);
+          if (alpha <= 0.001) continue;
+          ctx.fillStyle = K.rgba(ON, alpha);
+          ctx.beginPath();
+          ctx.roundRect(x, B.top + dy, B.size, B.size, B.r);
+          ctx.fill();
+        }
+      }
+      function frame(t) {
+        const u = ((t % D) + D) % D;
+        drawVolt(u);
+        drawBlocks(u);
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => frame(clock.t) }, 0);
+      window.__timelines["main"] = tl;
+      frame(0);
+      tl.seek(0);
+    </script>
+  </body>
+</html>

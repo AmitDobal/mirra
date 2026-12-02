@@ -10,7 +10,8 @@ import {
 } from "@/lib/api";
 import { errorMessage, logger } from "@/lib/logger";
 
-import { availableEquipment, type CatalogEntry } from "./catalog";
+import type { CatalogEntry } from "./catalog";
+import { ownedEquipment } from "./search-state";
 import { SwapAddSheet, type SheetMode } from "./SwapAddSheet";
 
 /**
@@ -25,7 +26,7 @@ export const useExerciseSheet = (
   const [mode, setMode] = useState<SheetMode | null>(null);
   const hydrate = useTodayStore((s) => s.hydrate);
   const equipmentIds = useOnboardingStore((s) => s.equipment);
-  const available = useMemo(() => availableEquipment(equipmentIds), [equipmentIds]);
+  const owned = useMemo(() => ownedEquipment(equipmentIds), [equipmentIds]);
 
   const openAdd = useCallback(() => {
     if (!workout) return onNotice("No session today to add to.");
@@ -91,7 +92,7 @@ export const useExerciseSheet = (
     <SwapAddSheet
       mode={mode}
       session={workout?.exercises ?? []}
-      available={available}
+      owned={owned}
       onClose={() => setMode(null)}
       onSelect={handleSelect}
     />

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S05d — Age (Volt)</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus_Jakarta_Sans:wght@400;500;600;700&amp;family=Space_Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-lowest': '#0e0e0e',
+            'surface-low': '#1c1b1b',
+            'surface-mid': '#201f1f',
+            'surface-high': '#2a2a2a',
+            'surface-highest': '#353534',
+            outline: '#8f937c',
+            'outline-var': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-var': '#c5c9b0',
+            lime: '#cbf150',
+            'lime-text': '#161e00',
+            lavender: '#d1beef',
+          },
+          fontFamily: {
+            sans: ['"Plus_Jakarta_Sans"', 'sans-serif'],
+            grotesk: ['"Space_Grotesk"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom reset for zero-elevation strict flat design -->
+<style data-purpose="flat-reset">
+    * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] max-w-[390px] mx-auto min-h-screen relative flex flex-col justify-between overflow-x-hidden font-sans antialiased selection:bg-[#cbf150] selection:text-[#161e00]">
+<!-- BEGIN: TopContainer -->
+<div class="w-full flex flex-col" data-purpose="top-navigation-and-header">
+<!-- BEGIN: iOSStatusBar -->
+<header class="w-full h-[44px] pt-[14px] px-6 flex items-center justify-between text-[#e5e2e1] select-none" data-purpose="ios-status-bar">
+<!-- Time -->
+<span class="font-grotesk font-semibold text-[14px] leading-none tracking-tight">9:41</span>
+<!-- System Icons -->
+<div class="flex items-center gap-[6px]">
+<!-- Cellular Signal -->
+<svg class="w-[17px] h-[10px]" fill="currentColor" viewbox="0 0 17 10">
+<rect height="2.5" rx="0.5" width="3" x="0" y="7.5"></rect>
+<rect height="5" rx="0.5" width="3" x="4.5" y="5"></rect>
+<rect height="7.5" rx="0.5" width="3" x="9" y="2.5"></rect>
+<rect height="10" rx="0.5" width="3" x="13.5" y="0"></rect>
+</svg>
+<!-- Wi-Fi -->
+<svg class="w-[15px] h-[11px]" fill="currentColor" viewbox="0 0 16 11">
+<path clip-rule="evenodd" d="M8 2.2a9.66 9.66 0 016.32 2.37.75.75 0 101.01-1.11A11.16 11.16 0 008 .7 11.16 11.16 0 00.67 3.46a.75.75 0 001.01 1.11A9.66 9.66 0 018 2.2zm0 3.8a5.86 5.86 0 013.88 1.45.75.75 0 001.01-1.11 7.36 7.36 0 00-9.78 0 .75.75 0 001.01 1.11A5.86 5.86 0 018 6zm-1.5 4a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z" fill-rule="evenodd"></path>
+</svg>
+<!-- Battery -->
+<svg class="w-[24px] h-[11px]" fill="currentColor" viewbox="0 0 24 11">
+<rect fill="none" height="10" rx="3" stroke="currentColor" stroke-width="1" width="20" x="0.5" y="0.5"></rect>
+<rect height="7" rx="1.5" width="14" x="2" y="2"></rect>
+<path d="M22 3.5v4" stroke="currentColor" stroke-linecap="round" stroke-width="1"></path>
+</svg>
+</div>
+</header>
+<!-- END: iOSStatusBar -->
+<!-- BEGIN: QuizHeaderV3 -->
+<section class="mt-2 px-5 flex flex-col select-none" data-purpose="quiz-header-v3">
+<!-- Upper row: Back button, Progress tracks, Counter -->
+<div class="h-[48px] flex items-center justify-between">
+<!-- Back Button -->
+<button aria-label="Go back" class="w-[40px] h-[40px] rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] active:bg-[#353534] transition-colors focus:outline-none">
+<svg class="w-5 h-5 stroke-current fill-none stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round" viewbox="0 0 24 24">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- Segmented Progress Bar -->
+<div class="flex-1 mx-3 flex items-center gap-1 h-[6px]">
+<!-- Segment 1: 50% width, filled 40% with lime -->
+<div class="w-[50%] h-[6px] bg-[#353534] rounded-full overflow-hidden relative">
+<div class="w-[40%] h-full bg-[#cbf150] rounded-full"></div>
+</div>
+<!-- Segment 2: 25% width, unfilled -->
+<div class="w-[25%] h-[6px] bg-[#353534] rounded-full overflow-hidden">
+<div class="w-0 h-full bg-[#cbf150] rounded-full"></div>
+</div>
+<!-- Segment 3: 25% width, unfilled -->
+<div class="w-[25%] h-[6px] bg-[#353534] rounded-full overflow-hidden">
+<div class="w-0 h-full bg-[#cbf150] rounded-full"></div>
+</div>
+</div>
+<!-- Counter -->
+<span class="font-grotesk text-[#c5c9b0] text-[12px] font-semibold tracking-normal text-right min-w-[28px]">
+          4/20
+        </span>
+</div>
+<!-- Lower row: Segment Labels (6px below header bar) -->
+<div class="w-full pl-[52px] pr-[40px] mt-[6px] flex items-center">
+<!-- 'YOU' aligned under start of segment 1 -->
+<div class="w-[50%] flex justify-start">
+<span class="font-grotesk font-bold text-[11px] tracking-[0.08em] uppercase text-[#cbf150]">YOU</span>
+</div>
+<!-- 'TRAINING' aligned under start of segment 2 -->
+<div class="w-[25%] flex justify-start pl-1">
+<span class="font-grotesk font-bold text-[11px] tracking-[0.08em] uppercase text-[#8f937c]">TRAINING</span>
+</div>
+<!-- 'PLAN' aligned under start of segment 3 -->
+<div class="w-[25%] flex justify-start pl-1">
+<span class="font-grotesk font-bold text-[11px] tracking-[0.08em] uppercase text-[#8f937c]">PLAN</span>
+</div>
+</div>
+</section>
+<!-- END: QuizHeaderV3 -->
+<!-- BEGIN: VoltRow -->
+<section class="mt-5 px-5 flex items-start gap-3 select-none" data-purpose="volt-mascot-speech">
+<!-- Volt Mascot Component -->
+<div class="flex flex-col items-center flex-shrink-0" data-purpose="volt-mascot">
+<!-- Mascot Body (48px x 60px) -->
+<div class="w-[48px] h-[60px] rounded-full bg-[#cbf150] relative overflow-hidden flex justify-center">
+<!-- Capsule Eyes (width: 5.8px, height: 13.2px, spaced 8.6px apart, centered ~23px from top) -->
+<div class="absolute top-[16.4px] flex items-center gap-[8.6px]">
+<div class="w-[5.8px] h-[13.2px] bg-[#161e00] rounded-full"></div>
+<div class="w-[5.8px] h-[13.2px] bg-[#161e00] rounded-full"></div>
+</div>
+</div>
+<!-- Flat Ellipse Shadow -->
+<div class="w-[34px] h-[6px] bg-[#0e0e0e] rounded-full mt-[6px]"></div>
+</div>
+<!-- Speech Bubble -->
+<div class="flex-1 bg-[#2a2a2a] rounded-[20px] px-4 py-[14px] relative" data-purpose="speech-bubble">
+<!-- Speech Bubble Left Tail pointing to Volt's eyes -->
+<div class="absolute top-[16px] -left-[8px] w-0 h-0 border-y-[6px] border-y-transparent border-r-[8px] border-r-[#2a2a2a]"></div>
+<!-- Speech Bubble Text -->
+<h1 class="font-grotesk text-[18px] leading-[24px] font-semibold text-[#e5e2e1]">
+          How old are you?
+        </h1>
+</div>
+</section>
+<!-- END: VoltRow -->
+<!-- BEGIN: VerticalWheelPicker -->
+<main class="mt-10 mx-auto w-[220px] flex flex-col items-center justify-center relative select-none" data-purpose="wheel-picker">
+<!-- Row 1 -->
+<div class="h-[52px] flex items-center justify-center">
+<span class="font-grotesk text-[18px] font-semibold text-[#454936]">
+          27
+        </span>
+</div>
+<!-- Row 2 -->
+<div class="h-[52px] flex items-center justify-center">
+<span class="font-grotesk text-[22px] font-semibold text-[#8f937c]">
+          28
+        </span>
+</div>
+<!-- Row 3: Middle Active Selected Row -->
+<div class="w-[220px] h-[64px] bg-[#2a2a2a] rounded-full flex items-center justify-center gap-2">
+<span class="font-grotesk text-[48px] leading-[52px] font-bold text-[#e5e2e1]">
+          29
+        </span>
+<span class="text-[14px] leading-[20px] text-[#c5c9b0] font-medium pt-2">
+          years
+        </span>
+</div>
+<!-- Row 4 -->
+<div class="h-[52px] flex items-center justify-center">
+<span class="font-grotesk text-[22px] font-semibold text-[#8f937c]">
+          30
+        </span>
+</div>
+<!-- Row 5 -->
+<div class="h-[52px] flex items-center justify-center">
+<span class="font-grotesk text-[18px] font-semibold text-[#454936]">
+          31
+        </span>
+</div>
+</main>
+<!-- END: VerticalWheelPicker -->
+</div>
+<!-- END: TopContainer -->
+<!-- BEGIN: StickyFooter -->
+<footer class="w-full px-5 pb-4 mt-auto flex flex-col items-center gap-4 select-none" data-purpose="sticky-bottom-action">
+<!-- Next Button -->
+<button class="w-full h-[56px] rounded-full bg-[#cbf150] text-[#161e00] font-grotesk text-[14px] font-semibold tracking-wide flex items-center justify-center active:opacity-95 transition-opacity focus:outline-none">
+      Next
+    </button>
+<!-- iOS Home Indicator -->
+<div class="w-[134px] h-[5px] rounded-full bg-[#353534] mx-auto mb-2" data-purpose="home-indicator"></div>
+</footer>
+<!-- END: StickyFooter -->
+</body></html>

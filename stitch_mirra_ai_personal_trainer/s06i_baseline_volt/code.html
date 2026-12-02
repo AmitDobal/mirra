@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S06i — Strength baseline (Volt)</title>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with forms and container queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            outline: '#8f937c',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            'lime-primary': '#cbf150',
+            'on-lime': '#161e00',
+            lavender: '#d1beef',
+            'on-lavender': '#21143a',
+          },
+          fontFamily: {
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="base-layout">
+    body {
+      background-color: #000000;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Fixed 390pt mobile viewport simulator */
+    .mobile-frame {
+      width: 390px;
+      height: 844px;
+      background-color: #131313;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+  </style>
+<style data-purpose="custom-elements">
+    /* Mascot Volt Dimensions */
+    .volt-body {
+      width: 48px;
+      height: 60px;
+      background-color: #cbf150;
+      border-radius: 9999px;
+      position: relative;
+    }
+    .volt-shadow {
+      width: 33.6px; /* 70% of 48px */
+      height: 6px;
+      background-color: #0e0e0e;
+      border-radius: 9999px;
+      margin-top: 6px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .volt-eye {
+      width: 5.76px; /* 12% of 48px */
+      height: 13.2px; /* 22% of 60px */
+      background-color: #161e00;
+      border-radius: 9999px;
+      position: absolute;
+      top: 22.8px; /* 38% down from top */
+    }
+    /* Speech Bubble Tail */
+    .speech-tail {
+      position: absolute;
+      left: -8px;
+      top: 20px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 8px solid #2a2a2a;
+    }
+  </style>
+</head>
+<body>
+<!-- BEGIN: MobileViewportFrame -->
+<div class="mobile-frame select-none" data-purpose="iphone-screen">
+<!-- BEGIN: iOSStatusBar -->
+<header class="w-full h-11 pt-3 px-6 flex justify-between items-center text-on-surface text-[14px] font-semibold" data-purpose="status-bar">
+<!-- Time -->
+<span>9:41</span>
+<!-- Icons placeholder using native SVG representation -->
+<div class="flex items-center space-x-2">
+<!-- Cellular Signal -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 17 11">
+<path d="M1 9.5h2v-2H1v2zm4 0h2v-4H5v4zm4 0h2v-6H9v6zm4 0h2V1h-2v8.5z"></path>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 2.5C5.1 2.5 2.5 3.7.6 5.6L0 4.9C2.1 2.8 4.9 1.5 8 1.5s5.9 1.3 8 3.4l-.6.7C13.5 3.7 10.9 2.5 8 2.5zm0 3C6 5.5 4.1 6.3 2.7 7.7L2 7C3.6 5.4 5.7 4.5 8 4.5s4.4.9 6 2.5l-.7.7C11.9 6.3 10 5.5 8 5.5zm0 3c-1.1 0-2.1.4-2.8 1.2L8 12l2.8-2.3C10.1 8.9 9.1 8.5 8 8.5z"></path>
+</svg>
+<!-- Battery -->
+<div class="w-6 h-3 rounded-[3px] border border-current p-0.5 flex items-center">
+<div class="h-full w-full bg-current rounded-[1px]"></div>
+</div>
+</div>
+</header>
+<!-- END: iOSStatusBar -->
+<!-- BEGIN: QuizHeaderV3 -->
+<section class="w-full px-5 pt-2" data-purpose="quiz-header">
+<!-- 48pt row: Back button, Progress segments, Counter -->
+<div class="h-12 flex items-center justify-between">
+<!-- 40pt Back Button -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0" type="button">
+<svg class="w-5 h-5 text-on-surface" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- 3-Segment Progress Bar -->
+<div class="flex-1 mx-3 flex items-center gap-1">
+<!-- Segment 1: YOU (44% width, 100% filled) -->
+<div class="h-1.5 rounded-full bg-surface-container-highest overflow-hidden" style="width: 44%;">
+<div class="h-full w-full bg-lime-primary rounded-full"></div>
+</div>
+<!-- Segment 2: TRAINING (28% width, 20% filled) -->
+<div class="h-1.5 rounded-full bg-surface-container-highest overflow-hidden" style="width: 28%;">
+<div class="h-full w-[20%] bg-lime-primary rounded-full"></div>
+</div>
+<!-- Segment 3: PLAN (28% width, 0% filled) -->
+<div class="h-1.5 rounded-full bg-surface-container-highest overflow-hidden" style="width: 28%;">
+<div class="h-full w-0 bg-lime-primary rounded-full"></div>
+</div>
+</div>
+<!-- Progress Counter -->
+<div class="text-xs font-semibold text-on-surface-variant font-headline flex-shrink-0 tracking-normal">
+          9/18
+        </div>
+</div>
+<!-- Segment Labels row: 6pt under bar -->
+<div class="flex mt-1.5 pl-[52px] pr-[40px] text-[11px] font-bold tracking-[0.08em] font-headline">
+<span class="text-outline" style="width: 44%;">YOU</span>
+<span class="text-lime-primary" style="width: 28%;">TRAINING</span>
+<span class="text-outline" style="width: 28%;">PLAN</span>
+</div>
+</section>
+<!-- END: QuizHeaderV3 -->
+<!-- BEGIN: VoltRow -->
+<section class="mt-5 px-5 flex items-start" data-purpose="volt-mascot-row">
+<!-- Volt Character -->
+<div class="flex-shrink-0 flex flex-col items-center">
+<div class="volt-body">
+<!-- Left Eye -->
+<div class="volt-eye" style="left: calc(50% - 2.88px - 4.32px);"></div>
+<!-- Right Eye -->
+<div class="volt-eye" style="right: calc(50% - 2.88px - 4.32px);"></div>
+</div>
+<!-- Shadow -->
+<div class="volt-shadow"></div>
+</div>
+<!-- Speech Bubble -->
+<div class="ml-3 flex-1 relative bg-surface-container-high rounded-[20px] px-4 py-3.5" data-purpose="speech-bubble">
+<!-- Speech Bubble Left Tail -->
+<div class="speech-tail"></div>
+<p class="font-headline font-semibold text-[18px] leading-[24px] text-on-surface m-0">
+          Know a recent lift?
+        </p>
+</div>
+</section>
+<!-- END: VoltRow -->
+<!-- BEGIN: AnswerArea -->
+<main class="mt-6 px-5 flex-1" data-purpose="answer-options">
+<!-- Chip Selection Row -->
+<div class="flex gap-2 w-full" data-purpose="exercise-chips">
+<!-- Bench (Active) -->
+<button class="flex-1 h-10 rounded-full bg-lime-primary text-on-lime font-headline text-xs font-bold tracking-[0.08em] uppercase flex items-center justify-center" type="button">
+          Bench
+        </button>
+<!-- Squat -->
+<button class="flex-1 h-10 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-headline text-xs font-bold tracking-[0.08em] uppercase flex items-center justify-center" type="button">
+          Squat
+        </button>
+<!-- Deadlift -->
+<button class="flex-1 h-10 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-headline text-xs font-bold tracking-[0.08em] uppercase flex items-center justify-center" type="button">
+          Deadlift
+        </button>
+<!-- Press -->
+<button class="flex-1 h-10 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-headline text-xs font-bold tracking-[0.08em] uppercase flex items-center justify-center" type="button">
+          Press
+        </button>
+</div>
+<!-- Stepper Cards Row -->
+<div class="mt-6 grid grid-cols-2 gap-4" data-purpose="stepper-cards">
+<!-- Left Card: Weight (lb) -->
+<div class="h-[150px] bg-surface-container-low border border-surface-container-high rounded-[24px] flex flex-col items-center justify-center p-3">
+<div class="font-headline font-bold text-[38px] leading-[42px] text-on-surface">185</div>
+<div class="font-body text-[14px] leading-[20px] text-on-surface-variant mt-0.5">lb</div>
+<!-- Action Buttons -->
+<div class="flex gap-2.5 mt-3">
+<button aria-label="Decrease weight" class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:bg-surface-container-highest" type="button">
+<svg class="w-4 h-4 stroke-current stroke-[2.5]" viewbox="0 0 24 24">
+<line stroke-linecap="round" x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</button>
+<button aria-label="Increase weight" class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:bg-surface-container-highest" type="button">
+<svg class="w-4 h-4 stroke-current stroke-[2.5]" viewbox="0 0 24 24">
+<line stroke-linecap="round" x1="12" x2="12" y1="5" y2="19"></line>
+<line stroke-linecap="round" x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</button>
+</div>
+</div>
+<!-- Right Card: Reps -->
+<div class="h-[150px] bg-surface-container-low border border-surface-container-high rounded-[24px] flex flex-col items-center justify-center p-3">
+<div class="font-headline font-bold text-[38px] leading-[42px] text-on-surface">5</div>
+<div class="font-body text-[14px] leading-[20px] text-on-surface-variant mt-0.5">reps</div>
+<!-- Action Buttons -->
+<div class="flex gap-2.5 mt-3">
+<button aria-label="Decrease reps" class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:bg-surface-container-highest" type="button">
+<svg class="w-4 h-4 stroke-current stroke-[2.5]" viewbox="0 0 24 24">
+<line stroke-linecap="round" x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</button>
+<button aria-label="Increase reps" class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:bg-surface-container-highest" type="button">
+<svg class="w-4 h-4 stroke-current stroke-[2.5]" viewbox="0 0 24 24">
+<line stroke-linecap="round" x1="12" x2="12" y1="5" y2="19"></line>
+<line stroke-linecap="round" x1="5" x2="19" y1="12" y2="12"></line>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- END: AnswerArea -->
+<!-- BEGIN: Footer -->
+<footer class="w-full px-5 pb-4 flex flex-col items-center" data-purpose="footer-navigation">
+<!-- Next Button -->
+<button class="w-full h-14 bg-lime-primary rounded-full flex items-center justify-center font-headline font-semibold text-[14px] leading-[18px] text-on-lime" type="button">
+        Next
+      </button>
+<!-- Secondary Option -->
+<button class="mt-3 font-headline font-semibold text-[12px] leading-[16px] text-on-surface-variant py-1" type="button">
+        Not sure
+      </button>
+<!-- Home Indicator Bar: 16pt margin under controls -->
+<div class="w-32 h-1 bg-surface-container-highest rounded-full mt-4" data-purpose="ios-home-indicator"></div>
+</footer>
+<!-- END: Footer -->
+</div>
+<!-- END: MobileViewportFrame -->
+</body></html>

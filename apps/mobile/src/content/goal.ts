@@ -67,6 +67,20 @@ export const goalCopy = {
     holdA11yHint: "Press and hold, or double tap to commit",
     notNow: "Not now",
     disclaimer: "Estimate based on your pace and plan. Not medical advice.",
+    /** S43b rows for goals without a weight chart (AMI-191): data rows, not counted copy. */
+    rowsV3: {
+      climbs: "Strength usually climbs first",
+      climbsDetail: "Weeks 2–6",
+      tier: "First tier",
+      tierDetail: "After 2 logged sessions",
+      tierWhen: "Soon",
+      check: "30-day check",
+      twoWeeks: "Two weeks in",
+      thirtyDays: "30 days",
+      habitWindow: "Habit window",
+      habitDetail: "About 66 days, varies a lot",
+      sessionsOf: (hit: number, total: number) => `${hit} of ${total} sessions`,
+    },
     flags: {
       direction_mismatch: (down: boolean) =>
         down
@@ -109,16 +123,12 @@ export const goalCopy = {
     },
     chartTitle: "Weight trend",
     lastWeeks: (n: number) => (n <= 1 ? "This week" : `Last ${n} weeks`),
-    legend: { trend: "Trend", weighIns: "Weigh-ins", range: "Estimate range" },
-    todayCaps: "Today",
     stats: { start: "Start", now: "Now", toGo: "To go", trend: "7-day trend", soFar: (d: string) => `${d} so far` },
     milestonesTitle: "Milestones",
     firstChange: "First visible change",
     firstChangeDetail: (delta: string) => `Often around here · ${delta}`,
     pct5: "5% of start",
     goalRow: "Goal",
-    stayTitle: "Stay on track",
-    last28: "Last 28 days",
     rows: { sessions: "Sessions", checkIns: "Check-ins", fuel: "Fuel on target" },
     ratio: (a: number, b: number) => `${a} / ${b}`,
     fuelRatio: (a: number, b: number) => `${a} / ${b} logged days`,
@@ -141,7 +151,6 @@ export const goalCopy = {
         ? `Your trend moved the other way lately. If you get back on plan: around ${date}.`
         : "Your trend moved the other way lately. Your next sessions and weigh-ins count most.",
     logWeight: "Log weight",
-    editGoal: "Edit goal",
     setGoal: "Set a goal weight",
     restart: "Restart from today",
     restartTitle: "Restart your goal?",
@@ -154,7 +163,16 @@ export const goalCopy = {
     retry: "Try again",
     emptyTitle: "No goal yet",
     emptyBody: "Finish onboarding to see your timeline.",
-    disclaimer: "Estimate based on your pace, logs and plan. Not medical advice.",
+  },
+  /** S57 Goal v3 (AMI-206): number-first hero, badge rail, rings. Explanations live behind `(i)`. */
+  v3: {
+    goalChip: (w: string) => `${w} goal`,
+    tileTitle: "Goal",
+    ringsTitle: "Last 28 days",
+    rings: { sessions: "Sessions", checkIns: "Check-ins", fuel: "Fuel" },
+    chartInfo: "Lime = your weigh-in trend. Lavender = estimate range.",
+    disclaimer: "Estimate. Not medical advice.",
+    menuTitle: "Goal options",
   },
   /** S45 / S46 Goal timeline card (AMI-182). */
   card: {
@@ -166,3 +184,20 @@ export const goalCopy = {
     loading: "Loading your timeline",
   },
 } as const;
+
+/** What the first Goal screen shows (s57), counted by the visual budget test. */
+export const GOAL_COPY: readonly string[] = [
+  goalCopy.screen.title,
+  goalCopy.v3.goalChip("75 kg"),
+  goalCopy.screen.status.on_track,
+  goalCopy.screen.stats.start,
+  goalCopy.screen.stats.now,
+  goalCopy.screen.stats.toGo,
+  goalCopy.screen.milestonesTitle,
+  goalCopy.v3.ringsTitle,
+  goalCopy.v3.rings.sessions,
+  goalCopy.v3.rings.checkIns,
+  goalCopy.v3.rings.fuel,
+  goalCopy.screen.logWeight,
+  goalCopy.v3.disclaimer,
+];

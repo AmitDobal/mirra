@@ -1,13 +1,14 @@
 import { router, type Href } from "expo-router";
-import { Gauge, Dumbbell } from "lucide-react-native";
-import { MotiView, type MotiTransition } from "moti";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { onboardingCopy } from "@/content/onboarding";
-import { OnboardingShell, useOnboardingStore } from "@/features/onboarding";
-import { GeneratingBlueprintCard } from "@/features/onboarding/components/GeneratingBlueprintCard";
-import { GeneratingHeader } from "@/features/onboarding/components/GeneratingHeader";
+import { generatingStatus } from "@/content/onboarding-v3/brand";
+import { useOnboardingStore } from "@/features/onboarding";
+import { ClipFeather } from "@/features/onboarding/components/ClipFeather";
+import { GeneratingStatus } from "@/features/onboarding/components/GeneratingStatus";
+import { handoffDelay } from "@/features/onboarding/motion/generating-progress";
+import { useGeneratingProgress } from "@/features/onboarding/motion/use-generating-progress";
 import {
   loadFunnelSnapshot,
   resolveFunnelDestination,
@@ -16,48 +17,19 @@ import {
   checkOnboardingSubmit,
   runOnboardingGenerate,
 } from "@/features/onboarding/services/run-generate";
-import { logger } from "@/lib/logger";
 import type { OnboardingWeekPlan } from "@/features/onboarding/types";
+import { useVoltScene } from "@/features/volt";
 import type { CurrentPlan } from "@/lib/api";
+import { logger } from "@/lib/logger";
+import { MOTION_CLIPS } from "@/motion/clips.generated";
 import { usePlanStore } from "@/stores/plan-store";
-import { color, font, radius } from "@/theme/tokens";
+import { color, space } from "@/theme/tokens";
+import { MotionClip, useReducedMotion } from "@/ui/motion";
 
-const MIN_MS = 2600;
-/** Stitch calibration meter: starts at 74%, creeps toward 96%. */
-const START_PERCENT = 74;
-const MAX_PERCENT = 96;
-const FINAL_STEP_AT = 85;
-const TICK_MS = 400;
-const TICK_STEP = 3;
-const STATUS_ROTATE_MS = 1500;
-
-const FADE: MotiTransition = {
-  type: "timing",
-  duration: 320,
-} as MotiTransition;
-
-const useCalibrationPercent = () => {
-  const [percent, setPercent] = useState(START_PERCENT);
-  useEffect(() => {
-    const id = setInterval(() => {
-      setPercent((p) => Math.min(MAX_PERCENT, p + TICK_STEP));
-    }, TICK_MS);
-    return () => clearInterval(id);
-  }, []);
-  return percent;
-};
-
-const useRotatingStatus = (lines: readonly string[]) => {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (lines.length <= 1) return;
-    const id = setInterval(() => {
-      setIndex((i) => (i + 1) % lines.length);
-    }, STATUS_ROTATE_MS);
-    return () => clearInterval(id);
-  }, [lines.length]);
-  return lines[index] ?? lines[0] ?? "";
-};
+const clip = MOTION_CLIPS["volt-think"];
+/** Stitch s11c: 300 pt slot, 120 pt below the status bar. */
+const SLOT = 300;
+const SLOT_TOP = 120;
 
 const toCurrentPlan = (plan: OnboardingWeekPlan): CurrentPlan => ({
   id: plan.id,
@@ -75,14 +47,23 @@ const toCurrentPlan = (plan: OnboardingWeekPlan): CurrentPlan => ({
   })),
 });
 
-/** S11 — PUT onboarding → generate plan → week-reveal (Stitch + AI shimmer). */
+/**
+ * S11c — PUT onboarding → generate plan → week-reveal over the `volt-think` loop (Volt is in
+ * the clip, host hidden). Status line + pill follow the real job (AMI-190); AMI-177 guard kept.
+ */
 const GeneratingScreen = () => {
-  const c = onboardingCopy.generating;
+  useVoltScene({ slot: "hidden" });
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const reducedMotion = useReducedMotion();
+  const goal = useOnboardingStore((s) => s.goal) ?? "build_muscle";
   const setWeekPlan = useOnboardingStore((s) => s.setWeekPlan);
   const setPlan = usePlanStore((s) => s.setPlan);
   const started = useRef(false);
-  const percent = useCalibrationPercent();
-  const statusLine = useRotatingStatus(c.statusLines);
+  const [ready, setReady] = useState(false);
+  const lines = generatingStatus[goal];
+  const { progress, lineIndex } = useGeneratingProgress(ready);
+  const slot = Math.min(SLOT, width - space.margin * 2);
 
   useEffect(() => {
     if (started.current) return;
@@ -108,102 +89,34 @@ const GeneratingScreen = () => {
       } catch {
         // runOnboardingGenerate already falls back locally; keep UX moving
       } finally {
-        const wait = Math.max(0, MIN_MS - (Date.now() - startedAt));
+        // Bar fills to 100 % (step 4), then the hand-off (S11 minimum kept).
+        setReady(true);
+        const elapsed = Date.now() - startedAt;
+        logger.info("onboarding.generate_ready", { ms: elapsed });
         setTimeout(() => {
           router.replace("/(onboarding)/week-reveal");
-        }, wait);
+        }, handoffDelay(elapsed));
       }
     })();
   }, [setPlan, setWeekPlan]);
 
   return (
-    <OnboardingShell scroll={false}>
-      <View style={styles.root}>
-        <GeneratingHeader />
-        <View style={styles.center}>
-          <GeneratingBlueprintCard
-            percent={percent}
-            finalStep={percent > FINAL_STEP_AT}
-          />
-          <View style={styles.status} accessibilityLiveRegion="polite">
-            <MotiView
-              key={statusLine}
-              from={{ opacity: 0, translateY: 4 }}
-              animate={{ opacity: 1, translateY: 0 }}
-              transition={FADE}
-            >
-              <Text style={styles.statusTitle}>{statusLine}</Text>
-            </MotiView>
-            <Text style={styles.statusSub}>{c.sub}</Text>
-          </View>
-          <View style={styles.badges}>
-            <View style={styles.badge}>
-              <Gauge size={14} color={color.primaryFixed} />
-              <Text style={styles.badgeText}>{c.badgeRecovery}</Text>
-            </View>
-            <View style={styles.badge}>
-              <Dumbbell size={14} color={color.secondary} />
-              <Text style={styles.badgeText}>{c.badgeEquipment}</Text>
-            </View>
-          </View>
-        </View>
+    <View style={[styles.root, { paddingTop: insets.top + SLOT_TOP, paddingBottom: insets.bottom }]}>
+      <View style={{ width: slot, height: slot }}>
+        <MotionClip source={clip.source} poster={clip.poster} aspect={clip.w / clip.h} bg="surface" />
+        <ClipFeather width={slot} height={slot} />
       </View>
-    </OnboardingShell>
+      <GeneratingStatus line={lines[lineIndex]} progress={progress} reducedMotion={reducedMotion} />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-  center: {
-    flex: 1,
     alignItems: "center",
-    justifyContent: "center",
-    gap: 28,
-  },
-  status: {
-    alignItems: "center",
-    maxWidth: 320,
-    gap: 4,
-    minHeight: 48,
-  },
-  statusTitle: {
-    fontFamily: font.headlineSemi,
-    fontSize: 18,
-    lineHeight: 24,
-    letterSpacing: -0.18,
-    color: color.primary,
-    textAlign: "center",
-  },
-  statusSub: {
-    fontFamily: font.body,
-    fontSize: 12,
-    lineHeight: 19.5,
-    color: color.onSurfaceVariant,
-    textAlign: "center",
-  },
-  badges: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    gap: 8,
-  },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  badgeText: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    color: color.onSurface,
+    paddingHorizontal: space.margin,
+    backgroundColor: color.surface,
   },
 });
 

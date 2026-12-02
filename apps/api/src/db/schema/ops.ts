@@ -20,3 +20,13 @@ export const auditLog = sqliteTable(
   },
   (t) => [index("audit_log_created_idx").on(t.createdAt)],
 );
+
+/** AMI-216: burned AdminOps actor-token nonces (replay guard). Pruned on every burn. */
+export const adminRpcNonces = sqliteTable(
+  "admin_rpc_nonces",
+  {
+    nonce: text("nonce").primaryKey(),
+    expiresAt: integer("expires_at").notNull(),
+  },
+  (t) => [index("admin_rpc_nonces_expires_idx").on(t.expiresAt)],
+);

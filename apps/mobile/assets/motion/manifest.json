@@ -1,0 +1,81 @@
+{
+  "generatedBy": "scripts/motion/render.mjs",
+  "totalBytes": 445300,
+  "clips": [
+    {
+      "id": "tier-sweep",
+      "w": 720,
+      "h": 528,
+      "durationMs": 1500,
+      "loop": false,
+      "bgToken": "surfaceContainerLow",
+      "posterAt": "last",
+      "bytes": 40632,
+      "posterBytes": 2498,
+      "budgetBytes": 184320,
+      "crf": 16,
+      "seamSsim": null,
+      "cornerDelta": 1
+    },
+    {
+      "id": "volt-splash",
+      "w": 720,
+      "h": 720,
+      "durationMs": 2200,
+      "loop": false,
+      "bgToken": "surface",
+      "posterAt": "last",
+      "bytes": 79763,
+      "posterBytes": 5498,
+      "budgetBytes": 122880,
+      "crf": 18,
+      "seamSsim": null,
+      "cornerDelta": 0
+    },
+    {
+      "id": "volt-welcome",
+      "w": 720,
+      "h": 624,
+      "durationMs": 4000,
+      "loop": true,
+      "bgToken": "surface",
+      "posterAt": "first",
+      "bytes": 70727,
+      "posterBytes": 4390,
+      "budgetBytes": 307200,
+      "crf": 18,
+      "seamSsim": 1,
+      "cornerDelta": 0
+    },
+    {
+      "id": "volt-think",
+      "w": 720,
+      "h": 720,
+      "durationMs": 3000,
+      "loop": true,
+      "bgToken": "surface",
+      "posterAt": "first",
+      "bytes": 94203,
+      "posterBytes": 6762,
+      "budgetBytes": 256000,
+      "crf": 18,
+      "seamSsim": 1,
+      "cornerDelta": 0
+    },
+    {
+      "id": "volt-celebrate",
+      "w": 720,
+      "h": 720,
+      "durationMs": 1600,
+      "loop": false,
+      "bgToken": "surface",
+      "posterAt": "last",
+      "bytes": 136253,
+      "posterBytes": 4574,
+      "budgetBytes": 153600,
+      "crf": 18,
+      "seamSsim": null,
+      "cornerDelta": 0
+    }
+  ]
+}

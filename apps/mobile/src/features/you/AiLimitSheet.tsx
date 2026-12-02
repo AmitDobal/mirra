@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { create } from "zustand";
 
 import { sx } from "@/theme/sx";
@@ -42,7 +42,8 @@ const formatReset = (iso: string | null): string => {
 const PRO = {
   eyebrow: "Mirra Pro",
   title: "Plan rebuilds are part of Pro",
-  body: "Start your free trial and your coach rebuilds the rest of your week around missed days and check-ins. Your current plan stays as it is.",
+  // AMI-220: no trial promise; this Apple ID may not be eligible for one.
+  body: "Go Pro and your coach rebuilds the rest of your week around missed days and check-ins. Your current plan stays as it is.",
 } as const;
 
 /** Bottom sheet: out of AI credits / Pro-only feature → paywall. Clear English only. */
@@ -59,16 +60,15 @@ export const AiLimitSheet = () => {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss credits notice"
-        onPress={close}
-        style={sx("flex-1 justify-end bg-black/40")}
-      >
+      {/* Backdrop beside the sheet, not around it: an accessible parent hides the sheet from VoiceOver. */}
+      <View style={sx("flex-1 justify-end")}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}
-        >
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss credits notice"
+          onPress={close}
+          style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+        />
+        <View style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}>
           <CapsLabel>{kind === "pro" ? PRO.eyebrow : "AI credits"}</CapsLabel>
           <Text style={sx("mt-space-sm font-headline-semi text-headline-sm text-on-surface")}>
             {kind === "pro" ? PRO.title : "You're out of AI credits"}
@@ -89,8 +89,8 @@ export const AiLimitSheet = () => {
               <Text style={sx("font-label text-label-md text-on-surface-variant")}>Not now</Text>
             </Pressable>
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };

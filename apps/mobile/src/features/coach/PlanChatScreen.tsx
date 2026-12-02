@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -10,54 +9,40 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { planChatCopy } from "@/content/plan-chat";
-import { sx } from "@/theme/sx";
-import { color, font } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { Chip } from "@/ui/Chip";
+import { VOLT_BUBBLE_MAX_WORDS } from "@/features/volt";
+import { color, font, radius } from "@/theme/tokens";
 import { KEYBOARD_BEHAVIOR } from "@/ui/keyboard";
+import { entrance, useReducedMotion } from "@/ui/motion";
 
+import { CoachTopBar } from "./CoachTopBar";
 import { ChatComposer } from "./chat/ChatComposer";
-import { CoachBubble, CoachTyping, UserBubble } from "./chat/ChatBubbles";
+import { CoachNotes, CoachRow, CoachText, CoachTyping, UserBubble } from "./chat/ChatBubbles";
+import { clipWords, lastCoachIndex, quotaView } from "./chat/plan-chat-view";
+import { QuickAsks } from "./chat/QuickAsks";
 import { ProposalCard } from "./proposal/ProposalCard";
-import { hairline } from "./proposal/proposal-styles";
 import { usePlanChatStore, type PlanChatMessage } from "./plan-chat-store";
-
-const QUICK_PROMPTS = [
-  "No cable machines",
-  "Only dumbbells",
-  "Prefer bench press",
-  "No dairy",
-  "Vegetarian dinner",
-  "Shorter session",
-] as const;
-
-const NEAR_LIMIT_LEFT = 2;
-
-/** Soft hint only near/at the AI limit. Quick prompts always still work (rules-based, free). */
-const reviseQuotaNote = (usage: { used: number; limit: number } | null): string | null => {
-  if (!usage || usage.limit <= 0) return null;
-  const left = Math.max(0, usage.limit - usage.used);
-  if (left > NEAR_LIMIT_LEFT) return null;
-  return left === 0
-    ? "AI replies are used up for today. The quick prompts below still work."
-    : `${left} AI ${left === 1 ? "reply" : "replies"} left today. Quick prompts below are unlimited.`;
-};
 
 const handleBack = () => {
   if (router.canGoBack()) router.back();
   else router.replace("/(tabs)/coach");
 };
 
-/** Plan chat (Stitch S39) — edit meal + workout plans in conversation. Changes apply only after "Yes, apply". */
+const WELCOME = clipWords(planChatCopy.welcome, VOLT_BUBBLE_MAX_WORDS);
+
+/** Plan chat (Stitch s65): Volt avatar, icon chips, before → after proposal. Nothing applies until Apply. */
 export const PlanChatScreen = () => {
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
   const messages = usePlanChatStore((s) => s.messages);
   const loading = usePlanChatStore((s) => s.loading);
   const error = usePlanChatStore((s) => s.error);
+  const lastFailed = usePlanChatStore((s) => s.lastFailed);
   const send = usePlanChatStore((s) => s.send);
+  const retry = usePlanChatStore((s) => s.retry);
   const pendingId = usePlanChatStore((s) => s.pendingId);
   const applying = usePlanChatStore((s) => s.applying);
   const confirm = usePlanChatStore((s) => s.confirm);
@@ -66,18 +51,21 @@ export const PlanChatScreen = () => {
   const loadUsage = usePlanChatStore((s) => s.loadUsage);
   const [draft, setDraft] = useState("");
   const scrollRef = useRef<ScrollViewInstance>(null);
+  // Messages already in the thread when the screen opened don't slide in again (spec §5).
+  const seen = useRef(new Set(messages.map((m) => m.id))).current;
 
   useEffect(() => {
     void loadUsage();
   }, [loadUsage]);
 
   useEffect(() => {
-    scrollRef.current?.scrollToEnd({ animated: true });
-  }, [messages.length, loading, applying]);
+    scrollRef.current?.scrollToEnd({ animated: !reduced });
+  }, [messages.length, loading, applying, error, reduced]);
 
   const locked = pendingId !== null;
   const canSend = draft.trim().length > 0 && !loading && !locked;
-  const quotaNote = reviseQuotaNote(reviseUsage);
+  const quota = quotaView(reviseUsage, planChatCopy.quota);
+  const voltAt = loading ? -1 : lastCoachIndex(messages);
 
   const submit = (text: string) => {
     const value = text.trim();
@@ -86,46 +74,61 @@ export const PlanChatScreen = () => {
     void send(value);
   };
 
+  const quotaChip = quota.chip ? (
+    <View style={[styles.quota, quota.out && styles.quotaOut]} accessible accessibilityLabel={quota.chipLabel ?? undefined}>
+      <Text style={[styles.quotaText, quota.out && styles.quotaTextOut]}>{quota.chip}</Text>
+    </View>
+  ) : null;
+
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={KEYBOARD_BEHAVIOR}>
-      <View style={[styles.topBar, { marginTop: insets.top }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={handleBack} style={styles.back}>
-          <ArrowLeft size={20} color={color.onSurface} />
-        </Pressable>
-        <Text style={styles.title} accessibilityRole="header">
-          {planChatCopy.title}
-        </Text>
-        <View style={styles.backSpacer} />
-      </View>
+    <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} behavior={KEYBOARD_BEHAVIOR}>
+      <CoachTopBar
+        title={planChatCopy.title}
+        icon="back"
+        accessibilityLabel="Back"
+        onPress={handleBack}
+        right={quotaChip}
+      />
 
       <ScrollView
         ref={scrollRef}
         style={styles.flex}
         contentContainerStyle={styles.thread}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
         showsVerticalScrollIndicator={false}
       >
-        {messages.map((m) => (
-          <Message
-            key={m.id}
-            message={m}
-            applying={applying}
-            onApply={() => void confirm(m.id)}
-            onChange={() => dismiss(m.id)}
-          />
+        {messages.map((m, i) => (
+          <Animated.View key={m.id} entering={seen.has(m.id) ? undefined : entrance(0, reduced)}>
+            <Message
+              message={m}
+              welcome={i === 0}
+              volt={i === voltAt}
+              fresh={!seen.has(m.id)}
+              applying={applying}
+              onApply={() => void confirm(m.id)}
+              onChange={() => dismiss(m.id)}
+            />
+            {i === 0 ? (
+              <View style={styles.asks}>
+                <QuickAsks onAsk={submit} disabled={locked || loading} />
+              </View>
+            ) : null}
+          </Animated.View>
         ))}
         {loading ? <CoachTyping /> : null}
-        {error ? <CapsLabel tone="alert">{error}</CapsLabel> : null}
-        {quotaNote ? <Text style={sx("font-body text-body-sm text-on-surface-variant")}>{quotaNote}</Text> : null}
+        {quota.out ? <Text style={styles.note}>{planChatCopy.quota.out}</Text> : null}
+        {error ? (
+          <View style={styles.errorRow} accessibilityLiveRegion="polite">
+            <Text style={styles.error}>{error}</Text>
+            {lastFailed && !loading ? (
+              <Pressable accessibilityRole="button" onPress={() => void retry()} hitSlop={6} style={styles.retry}>
+                <Text style={styles.retryText}>{planChatCopy.error.retry}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
       </ScrollView>
-
-      {locked ? null : (
-        <View style={sx("flex-row flex-wrap gap-space-sm px-space-md py-space-xs")}>
-          {QUICK_PROMPTS.map((label) => (
-            <Chip key={label} label={label} onPress={() => submit(label)} />
-          ))}
-        </View>
-      )}
 
       <ChatComposer
         value={draft}
@@ -141,45 +144,57 @@ export const PlanChatScreen = () => {
 
 type MessageProps = {
   readonly message: PlanChatMessage;
+  readonly welcome: boolean;
+  /** Newest coach entry: the live Volt sits here. */
+  readonly volt: boolean;
+  /** Added during this visit (cheer only then, never on a revisit). */
+  readonly fresh: boolean;
   readonly applying: boolean;
   readonly onApply: () => void;
   readonly onChange: () => void;
 };
 
-/** One thread entry: user bubble, or coach bubble (+ notes) followed by the full-width S39 card. */
-const Message = ({ message, applying, onApply, onChange }: MessageProps) => {
+/** One thread entry: user bubble, coach bubble, or the s65 proposal card beside Volt. */
+const Message = ({ message, welcome, volt, fresh, applying, onApply, onChange }: MessageProps) => {
   if (message.role === "user") return <UserBubble text={message.text} />;
+  const state = volt ? (fresh && message.mood === "cheer" ? "cheer" : "idle") : null;
   return (
-    <>
-      <CoachBubble text={message.text} warnings={message.warnings} />
+    <CoachRow volt={state}>
       {message.proposal ? (
         <ProposalCard proposal={message.proposal} applying={applying} onApply={onApply} onChange={onChange} />
-      ) : null}
-    </>
+      ) : (
+        <CoachText text={welcome ? WELCOME : message.text} header={welcome} />
+      )}
+      <CoachNotes notes={message.warnings} />
+    </CoachRow>
   );
 };
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.surface },
   flex: { flex: 1 },
-  topBar: {
-    height: 56,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  back: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
+  thread: { gap: 14, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
+  asks: { marginTop: 14 },
+  note: { fontFamily: font.body, fontSize: 12, lineHeight: 16, color: color.onSurfaceVariant },
+  errorRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 10 },
+  error: { fontFamily: font.bodyMedium, fontSize: 13, lineHeight: 18, color: color.error },
+  retry: {
+    height: 28,
     justifyContent: "center",
-    backgroundColor: color.surfaceContainer,
+    paddingHorizontal: 12,
+    borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: hairline,
+    borderColor: color.outlineVariant,
   },
-  backSpacer: { width: 40 },
-  title: { fontFamily: font.headlineSemi, fontSize: 18, lineHeight: 24, color: color.onSurface },
-  thread: { gap: 16, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24 },
+  retryText: { fontFamily: font.headlineSemi, fontSize: 12, lineHeight: 16, color: color.onSurface },
+  quota: {
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: 10,
+    borderRadius: radius.full,
+    backgroundColor: color.secondaryContainer,
+  },
+  quotaOut: { backgroundColor: color.surfaceContainerHigh },
+  quotaText: { fontFamily: font.headlineSemi, fontSize: 11, lineHeight: 14, color: color.secondary },
+  quotaTextOut: { color: color.onSurfaceVariant },
 });

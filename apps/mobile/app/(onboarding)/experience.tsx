@@ -1,60 +1,47 @@
-import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  SelectRow,
-  useOnboardingStore,
-} from "@/features/onboarding";
-import { Button } from "@/ui";
-import { sx } from "@/theme/sx";
+import { QUIZ_NEXT, youCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore, type ExperienceId } from "@/features/onboarding";
+import { useAutoAdvance } from "@/features/onboarding/flow/use-auto-advance";
+import { AnswerRow } from "@/features/onboarding/v3/AnswerRow";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { SignalBars } from "@/features/onboarding/v3/you/SignalBars";
+import { useVoltScene } from "@/features/volt";
 
-/** S04 — Training experience. */
+const LEVEL: Record<ExperienceId, 1 | 2 | 3 | 4> = { new: 1, some_months: 2, one_two_years: 3, three_plus: 4 };
+const IDS = Object.keys(youCopy.experience.options) as ExperienceId[];
+
+/** S04c — Experience (right after goal, PM lock): 4 rows with signal bars, auto-advance. */
 const ExperienceScreen = () => {
-  const c = onboardingCopy.experience;
+  const c = youCopy.experience;
+  const { pick, showNext, flow } = useAutoAdvance("experience");
   const experience = useOnboardingStore((s) => s.experience);
   const setExperience = useOnboardingStore((s) => s.setExperience);
-
-  const handleBack = () => router.back();
-  const handleContinue = () => {
-    if (!experience) return;
-    router.push("/(onboarding)/body-stats");
-  };
+  // The store prefills a default; only a real pick shows as selected.
+  const touched = useOnboardingStore((s) => s.touched.experience === true);
+  const picked = touched ? experience : null;
+  useVoltScene({ slot: "quiz", nudge: { answered: touched } });
 
   return (
-    <OnboardingShell
-      header={<ProgressHeader step={2} onBack={handleBack} />}
-      footer={
-        <Button
-          label={c.continue}
-          disabled={!experience}
-          onPress={handleContinue}
-        />
-      }
+    <QuizScreen
+      bubble={c.bubble}
+      cta={showNext ? { label: QUIZ_NEXT, disabled: !picked, onPress: flow.next } : undefined}
     >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-      <View style={sx("mt-space-lg gap-space-sm")}>
-        {c.options.map((opt) => (
-          <SelectRow
-            key={opt.id}
-            label={opt.label}
-            hint={opt.hint}
-            selected={experience === opt.id}
-            onPress={() => setExperience(opt.id)}
+      <View accessibilityRole="radiogroup" style={styles.list}>
+        {IDS.map((id) => (
+          <AnswerRow
+            key={id}
+            label={c.options[id]}
+            glyph={<SignalBars level={LEVEL[id]} selected={picked === id} />}
+            selected={picked === id}
+            onPress={() => pick(() => setExperience(id))}
           />
         ))}
       </View>
-    </OnboardingShell>
+    </QuizScreen>
   );
 };
+
+const styles = StyleSheet.create({ list: { gap: 10 } });
 
 export default ExperienceScreen;

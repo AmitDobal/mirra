@@ -31,6 +31,8 @@ const MIXED_TIERS: AnatomyMode = {
     calves: 16,
     forearms: 19,
     lower_back: 21,
+    // Iron next to unranked obliques: AMI-201 contrast check.
+    abs: 1,
   },
 };
 

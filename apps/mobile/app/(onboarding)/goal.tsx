@@ -1,88 +1,55 @@
-import { router } from "expo-router";
-import {
-  CalendarCheck,
-  Dumbbell,
-  Flame,
-  RefreshCw,
-  Sparkles,
-  Trophy,
-} from "lucide-react-native";
-import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { CalendarCheck, Dumbbell, Flame, RefreshCw, Trophy, type LucideIcon } from "lucide-react-native";
 
-import { onboardingCopy } from "@/content/onboarding";
-import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  QuizHint,
-  SelectRow,
-  useOnboardingStore,
-} from "@/features/onboarding";
+import { QUIZ_NEXT, youCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore, type GoalId } from "@/features/onboarding";
+import { useAutoAdvance } from "@/features/onboarding/flow/use-auto-advance";
 import { markQuizWalked } from "@/features/onboarding/services/submit-guard";
-import { color } from "@/theme/tokens";
-import { Button } from "@/ui";
-import { sx } from "@/theme/sx";
+import { AnswerGrid } from "@/features/onboarding/v3/AnswerGrid";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { useVoltScene, volt } from "@/features/volt";
 
-const GOAL_ICONS: Record<string, ReactNode> = {
-  lose_fat: <Flame size={18} color={color.onPrimaryFixed} />,
-  build_muscle: <Dumbbell size={18} color={color.onPrimaryFixed} />,
-  recomp: <RefreshCw size={18} color={color.onPrimaryFixed} />,
-  consistent: <CalendarCheck size={18} color={color.onPrimaryFixed} />,
-  performance: <Trophy size={18} color={color.onPrimaryFixed} />,
+const ICONS: Record<GoalId, LucideIcon> = {
+  lose_fat: Flame,
+  build_muscle: Dumbbell,
+  recomp: RefreshCw,
+  performance: Trophy,
+  consistent: CalendarCheck,
 };
 
-/** S03 — Main goal single-select. */
+const IDS = Object.keys(youCopy.goal.options) as GoalId[];
+
+/**
+ * S03c — Goal: 5 icon tiles, single pick auto-advances; Volt cheers with the picked goal's
+ * flavor (arch §4.1). AMI-177: the pick marks the quiz walked.
+ */
 const GoalScreen = () => {
-  const c = onboardingCopy.goal;
+  const c = youCopy.goal;
+  const { pick, showNext, flow } = useAutoAdvance("goal");
   const goal = useOnboardingStore((s) => s.goal);
   const setGoal = useOnboardingStore((s) => s.setGoal);
-
-  const handleBack = () => router.back();
-  const handleContinue = () => {
-    if (!goal) return;
-    markQuizWalked();
-    router.push("/(onboarding)/experience");
-  };
+  // The store prefills a default goal; only a real pick shows as selected.
+  const touched = useOnboardingStore((s) => s.touched.goal === true);
+  const picked = touched ? goal : null;
+  useVoltScene({ slot: "quiz", nudge: { answered: touched } });
 
   return (
-    <OnboardingShell
-      header={<ProgressHeader step={1} onBack={handleBack} />}
-      footer={
-        <Button
-          label={c.continue}
-          disabled={!goal}
-          onPress={handleContinue}
-        />
-      }
+    <QuizScreen
+      bubble={c.bubble}
+      cta={showNext ? { label: QUIZ_NEXT, disabled: !picked, onPress: flow.next } : undefined}
     >
-      <QuizEyebrow label={c.eyebrow} />
-      <View style={sx("gap-space-sm")}>
-        <Text style={sx("font-headline text-headline-md text-on-surface")}>
-          {c.title}
-        </Text>
-        <Text style={sx("font-body text-body-sm text-on-surface-variant")}>
-          {c.hint}
-        </Text>
-      </View>
-      <View style={sx("mt-space-lg gap-space-sm")}>
-        {c.options.map((opt) => (
-          <SelectRow
-            key={opt.id}
-            label={opt.label}
-            selected={goal === opt.id}
-            onPress={() => setGoal(opt.id)}
-            icon={GOAL_ICONS[opt.id]}
-          />
-        ))}
-      </View>
-      <QuizHint
-        icon={<Sparkles size={16} color={color.onSecondaryContainer} />}
-        caption="Adaptive coaching"
-      >
-        {c.footer}
-      </QuizHint>
-    </OnboardingShell>
+      <AnswerGrid
+        items={IDS.map((id) => ({ id, label: c.options[id], Icon: ICONS[id] }))}
+        isSelected={(id) => picked === id}
+        onPick={(id) =>
+          pick(() => {
+            markQuizWalked();
+            setGoal(id);
+            // `useAutoAdvance` cheered with the previous goal; replay with this goal's flavor.
+            volt.react("cheer", id);
+          })
+        }
+      />
+    </QuizScreen>
   );
 };
 

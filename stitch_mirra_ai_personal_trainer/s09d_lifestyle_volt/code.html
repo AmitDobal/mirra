@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S09d — Lifestyle notes (Volt)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            outline: '#8f937c',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            lime: {
+              DEFAULT: '#cbf150',
+              text: '#161e00'
+            },
+            lavender: {
+              DEFAULT: '#d1beef',
+              text: '#21143a'
+            }
+          },
+          fontFamily: {
+            headline: ['Space Grotesk', 'sans-serif'],
+            body: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] min-h-screen flex justify-center">
+<!-- 390px Mobile Viewport Container -->
+<main class="w-[390px] max-w-[390px] min-h-[844px] h-[844px] bg-[#131313] flex flex-col justify-between relative px-5 overflow-hidden select-none">
+<!-- Top Area: Status Bar, Header, Mascot, Chips, Input -->
+<div class="w-full pt-3">
+<!-- iOS Status Bar (44pt) -->
+<div class="h-11 flex justify-between items-center text-on-surface text-sm font-semibold tracking-tight px-1">
+<span>9:41</span>
+<div class="flex items-center space-x-2">
+<!-- Signal -->
+<svg fill="none" height="11" viewbox="0 0 17 11" width="17" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#e5e2e1" height="3.5" rx="0.5" width="3" y="7.5"></rect>
+<rect fill="#e5e2e1" height="6" rx="0.5" width="3" x="4.5" y="5"></rect>
+<rect fill="#e5e2e1" height="8.5" rx="0.5" width="3" x="9.5" y="2.5"></rect>
+<rect fill="#e5e2e1" height="11" rx="0.5" width="3" x="14"></rect>
+</svg>
+<!-- Wifi -->
+<svg fill="none" height="11" viewbox="0 0 16 11" width="16" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 2.5C10.5 2.5 12.8 3.5 14.5 5.1L15.9 3.7C13.8 1.7 11 0.5 8 0.5C5 0.5 2.2 1.7 0.1 3.7L1.5 5.1C3.2 3.5 5.5 2.5 8 2.5ZM8 6.5C9.4 6.5 10.7 7.1 11.7 8L13.1 6.6C11.8 5.3 10 4.5 8 4.5C6 4.5 4.2 5.3 2.9 6.6L4.3 8C5.3 7.1 6.6 6.5 8 6.5ZM8 9C7.2 9 6.5 9.7 6.5 10.5C6.5 11.3 7.2 12 8 12C8.8 12 9.5 11.3 9.5 10.5C9.5 9.7 8.8 9 8 9Z" fill="#e5e2e1"></path>
+</svg>
+<!-- Battery -->
+<svg fill="none" height="12" viewbox="0 0 25 12" width="25" xmlns="http://www.w3.org/2000/svg">
+<rect height="11" rx="3.5" stroke="#e5e2e1" width="21" x="0.5" y="0.5"></rect>
+<rect fill="#e5e2e1" height="8" rx="2" width="18" x="2" y="2"></rect>
+<path d="M23 4C23.6 4.5 24 5.2 24 6C24 6.8 23.6 7.5 23 8V4Z" fill="#e5e2e1"></path>
+</svg>
+</div>
+</div>
+<!-- Quiz Header v3 (48pt row, 8pt below status bar) -->
+<div class="mt-2 h-12 flex flex-col justify-start">
+<div class="flex items-center">
+<!-- Back button: 40pt round, fill #2a2a2a -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] shrink-0 active:scale-95 transition-transform">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="18">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- 3-Segment Progress Bar (12pt right of back button, 12pt before counter) -->
+<div class="flex-1 ml-3 mr-3 flex items-center gap-1">
+<!-- Segment 1: 50% width, 100% filled -->
+<div class="h-[6px] rounded-full bg-[#353534] overflow-hidden flex-[50]">
+<div class="h-full bg-[#cbf150] w-full rounded-full"></div>
+</div>
+<!-- Segment 2: 25% width, 80% filled -->
+<div class="h-[6px] rounded-full bg-[#353534] overflow-hidden flex-[25]">
+<div class="h-full bg-[#cbf150] w-[80%] rounded-full"></div>
+</div>
+<!-- Segment 3: 25% width, 0% filled -->
+<div class="h-[6px] rounded-full bg-[#353534] overflow-hidden flex-[25]">
+<div class="h-full bg-[#cbf150] w-0 rounded-full"></div>
+</div>
+</div>
+<!-- Counter (label-md on-surface-variant #c5c9b0: 14/20) -->
+<div class="font-headline text-xs font-semibold text-[#c5c9b0] shrink-0 text-right">
+            14/20
+          </div>
+</div>
+<!-- 3 Tiny Caps Labels (6pt under the bar, left-aligned with start of each segment) -->
+<div class="flex pl-[52px] pr-[44px] mt-[6px] font-headline text-[11px] font-bold tracking-[0.08em] uppercase gap-1">
+<div class="flex-[50] text-[#8f937c]">YOU</div>
+<div class="flex-[25] text-[#cbf150]">TRAINING</div>
+<div class="flex-[25] text-[#8f937c]">PLAN</div>
+</div>
+</div>
+<!-- Volt Row (20pt below header) -->
+<div class="mt-5 flex items-start gap-3">
+<!-- Volt Mascot (Idle state: 48pt wide x 60pt tall, + shadow) -->
+<div class="relative w-12 shrink-0 flex flex-col items-center">
+<!-- Body capsule -->
+<div class="w-12 h-[60px] bg-[#cbf150] rounded-full relative z-10">
+<!-- Eyes: 12% width (~5.8px), 22% height (~13.2px), 18% width apart (~8.6px), centers 38% down (~22.8px) -->
+<div class="absolute w-[6px] h-[13px] bg-[#161e00] rounded-full" style="left: 15px; top: 16px;"></div>
+<div class="absolute w-[6px] h-[13px] bg-[#161e00] rounded-full" style="right: 15px; top: 16px;"></div>
+</div>
+<!-- Flat ground shadow ellipse (70% width = ~34px, 6pt tall, 6pt below body) -->
+<div class="w-[34px] h-[6px] bg-[#0e0e0e] rounded-full mt-[6px]"></div>
+</div>
+<!-- Speech Bubble (fill #2a2a2a, radius 20, padding 14pt vertical / 16pt horizontal) -->
+<div class="relative bg-[#2a2a2a] rounded-[20px] py-[14px] px-4 flex-1">
+<!-- Left triangular tail pointing at Volt's eye line -->
+<div class="absolute -left-[6px] top-4 w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-r-[6px] border-r-[#2a2a2a]"></div>
+<p class="font-headline text-[18px] leading-[24px] font-semibold text-[#e5e2e1] m-0">
+            Anything about your days?
+          </p>
+</div>
+</div>
+<!-- Answer Section (24pt below Volt row) -->
+<div class="mt-6 flex flex-col gap-5">
+<!-- Chips Group (wrapping, 40pt tall, 8pt gaps, left-aligned) -->
+<div class="flex flex-wrap gap-2 items-center">
+<!-- 1. Desk job (ON: lime #cbf150 fill, text and briefcase icon #161e00) -->
+<div class="h-10 px-4 rounded-full bg-[#cbf150] text-[#161e00] flex items-center gap-2 font-headline text-xs font-semibold cursor-pointer">
+<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15">
+<rect height="14" rx="2" ry="2" width="20" x="2" y="7"></rect>
+<path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+</svg>
+<span>Desk job</span>
+</div>
+<!-- 2. On my feet (OFF: #1c1b1b, 1px #2a2a2a, text #e5e2e1, footprints icon) -->
+<div class="h-10 px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] flex items-center gap-2 font-headline text-xs font-semibold cursor-pointer">
+<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15">
+<path d="M4 16v-2.38C4 11.5 7 11 7 11l1 3-2 3c-1 1-2 0-2-1Z"></path>
+<path d="M20 20v-2.38c0-2.12-3-2.62-3-2.62l-1 3 2 3c1 1 2 0 2-1Z"></path>
+<circle cx="8" cy="6" r="1.5"></circle>
+<circle cx="16" cy="10" r="1.5"></circle>
+</svg>
+<span>On my feet</span>
+</div>
+<!-- 3. Night shifts (OFF: #1c1b1b, 1px #2a2a2a, text #e5e2e1, moon icon) -->
+<div class="h-10 px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] flex items-center gap-2 font-headline text-xs font-semibold cursor-pointer">
+<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15">
+<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+</svg>
+<span>Night shifts</span>
+</div>
+<!-- 4. Travel often (OFF: #1c1b1b, 1px #2a2a2a, text #e5e2e1, airplane icon) -->
+<div class="h-10 px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] flex items-center gap-2 font-headline text-xs font-semibold cursor-pointer">
+<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15">
+<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"></path>
+</svg>
+<span>Travel often</span>
+</div>
+<!-- 5. Early riser (ON: lime #cbf150 fill, text and sunrise icon #161e00) -->
+<div class="h-10 px-4 rounded-full bg-[#cbf150] text-[#161e00] flex items-center gap-2 font-headline text-xs font-semibold cursor-pointer">
+<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15">
+<path d="M12 2v4"></path>
+<path d="m4.93 10.93 2.83-2.83"></path>
+<path d="M2 18h2"></path>
+<path d="M20 18h2"></path>
+<path d="m19.07 10.93-2.83-2.83"></path>
+<path d="M22 22H2"></path>
+<path d="M8 18a4 4 0 0 1 8 0"></path>
+</svg>
+<span>Early riser</span>
+</div>
+<!-- 6. Night owl (OFF: #1c1b1b, 1px #2a2a2a, text #e5e2e1, moon-stars icon) -->
+<div class="h-10 px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] flex items-center gap-2 font-headline text-xs font-semibold cursor-pointer">
+<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15">
+<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+<path d="M19 3v4"></path>
+<path d="M21 5h-4"></path>
+</svg>
+<span>Night owl</span>
+</div>
+<!-- 7. Old injury (OFF: #1c1b1b, 1px #2a2a2a, text #e5e2e1, bandage icon) -->
+<div class="h-10 px-4 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] flex items-center gap-2 font-headline text-xs font-semibold cursor-pointer">
+<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15">
+<rect height="10" rx="3" transform="rotate(-45 12 12)" width="18" x="3" y="7"></rect>
+<circle cx="12" cy="12" r="1.5"></circle>
+</svg>
+<span>Old injury</span>
+</div>
+</div>
+<!-- Full-width Text Field (56pt pill, #1c1b1b, 1px #2a2a2a hairline, placeholder #8f937c) -->
+<div class="w-full h-14 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] px-5 flex items-center">
+<input class="w-full bg-transparent text-[#e5e2e1] placeholder:text-[#8f937c] font-body text-sm outline-none border-none p-0 focus:ring-0" placeholder="Or type it…" readonly="" type="text"/>
+</div>
+</div>
+</div>
+<!-- Pinned Bottom Footer -->
+<div class="w-full pb-3 flex flex-col items-center">
+<!-- Full-width Next Button: 56pt pill, lime #cbf150, text #161e00 -->
+<button class="w-full h-14 rounded-full bg-[#cbf150] text-[#161e00] font-headline text-sm font-semibold tracking-wide flex items-center justify-center active:scale-[0.98] transition-transform">
+        Next
+      </button>
+<!-- Skip link: 12pt below Next, centered, label-md on-surface-variant #c5c9b0 -->
+<button class="mt-3 font-headline text-xs font-semibold text-[#c5c9b0] hover:text-[#e5e2e1] transition-colors py-1">
+        Skip
+      </button>
+<!-- iOS Home Indicator: 12pt below Skip, #353534, 134×5pt pill -->
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full mt-3 mb-2"></div>
+</div>
+</main>
+</body></html>

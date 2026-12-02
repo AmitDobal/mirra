@@ -4,11 +4,11 @@ import { test } from "node:test";
 import { planChatCopy as l } from "../../../content/plan-chat.ts";
 import type { ReviseItem } from "../../../lib/api/coach-revise.ts";
 import {
-  buildProposalSections,
+  buildProposalGroups,
   goalImpactLine,
-  mealDeltaReason,
+  impactChip,
+  partOfItem,
   previewReplyText,
-  rowOfItem,
   stripPreviewPrefix,
 } from "./proposal-model.ts";
 
@@ -17,12 +17,22 @@ const push = { workoutId: "w1", dayLabel: "Thu · Push day" };
 const dips = { name: "Tricep Dips", sets: 3, reps: "8-10", canonicalId: "dip" };
 const skull = { name: "Skull Crusher", sets: 3, reps: "8-10", canonicalId: "skull_crusher" };
 const wrap = { name: "Chicken Caesar wrap", kcal: 640, proteinG: 30, carbsG: 70, fatG: 22 };
-const bowl = { name: "Salmon rice bowl", kcal: 610, proteinG: 42, carbsG: 50, fatG: 20 };
+const bowl = { name: "Paneer rice bowl", kcal: 610.4, proteinG: 42, carbsG: 50, fatG: 20 };
 
-const row = (item: ReviseItem) => rowOfItem(item, l);
+const part = (item: ReviseItem) => partOfItem(item, l);
 
-test("meal_swap: struck before + kcal pill, after + tags, server reason", () => {
-  const r = row({
+test("session_minutes: 45 → 30 min number cards, dropped moves become − chips (s65)", () => {
+  const p = part({ ...base, id: "s", kind: "session_minutes", before: 45, after: 30, droppedExercises: ["Plank"] });
+  assert.equal(p.pairs.length, 1);
+  const pair = p.pairs[0]!;
+  assert.deepEqual(pair.before, { value: "45", unit: "min", caption: null, big: true });
+  assert.deepEqual(pair.after, { value: "30", unit: "min", caption: null, big: true });
+  assert.equal(pair.a11y, "45 min to 30 min");
+  assert.deepEqual(p.removed, [{ key: "s:drop:0", label: "Plank" }]);
+});
+
+test("meal_swap: kcal number cards with meal name captions and slot label", () => {
+  const p = part({
     ...base,
     id: "meal:lunch",
     kind: "meal_swap",
@@ -30,161 +40,127 @@ test("meal_swap: struck before + kcal pill, after + tags, server reason", () => 
     before: wrap,
     after: bowl,
     delta: { kcal: -30, proteinG: 12, carbsG: -20, fatG: -2 },
-    tags: ["Target intact"],
-    reason: "+12g protein · −20g carbs · 610 kcal",
   });
-  assert.deepEqual(r, {
-    key: "meal:lunch",
-    variant: "swap",
-    before: "Before: Lunch · Chicken Caesar wrap",
-    beforePill: "640 kcal",
-    after: "After: Lunch · Salmon rice bowl",
-    tags: ["Target intact"],
-    reason: "+12g protein · −20g carbs · 610 kcal",
-  });
+  const pair = p.pairs[0]!;
+  assert.equal(pair.label, "Lunch");
+  assert.deepEqual(pair.before, { value: "640", unit: "kcal", caption: "Chicken Caesar wrap", big: true });
+  assert.deepEqual(pair.after, { value: "610", unit: "kcal", caption: "Paneer rice bowl", big: true });
+  assert.match(pair.a11y, /^Lunch: Chicken Caesar wrap 640 kcal to Paneer rice bowl 610 kcal$/);
 });
 
-test("meal_swap without server reason derives the macro delta line", () => {
-  const delta = { kcal: -30, proteinG: 12, carbsG: -20, fatG: -2 };
-  assert.equal(mealDeltaReason(delta, bowl), "−20g carbs · +12g protein · 610 kcal");
-  const r = row({ ...base, id: "m", kind: "meal_swap", slot: "dinner", before: wrap, after: bowl, delta });
-  assert.equal(r.variant === "swap" && r.reason, "−20g carbs · +12g protein · 610 kcal");
+test("meal_add is a lone lime card; meal_remove is a − chip with slot", () => {
+  const add = part({ ...base, id: "a", kind: "meal_add", slot: "snack", after: bowl });
+  assert.equal(add.pairs[0]?.before, null);
+  assert.equal(add.pairs[0]?.after.value, "610");
+  const rm = part({ ...base, id: "r", kind: "meal_remove", slot: "dinner", before: wrap });
+  assert.deepEqual(rm, { pairs: [], removed: [{ key: "r", label: "Dinner · Chicken Caesar wrap" }] });
 });
 
-test("meal_add: after-only row with Add label", () => {
-  const r = row({ ...base, id: "a", kind: "meal_add", slot: "snack", after: bowl, tags: ["New meal"] });
-  assert.equal(r.variant, "add");
-  assert.equal(r.variant === "add" && r.after, "Add: Snack · Salmon rice bowl");
-  assert.equal(r.variant === "add" && r.reason, "610 kcal · 42g protein");
-  assert.deepEqual(r.variant === "add" && r.tags, ["New meal"]);
+test("exercise swap / add / remove use names as text cards and − chips", () => {
+  const swap = part({ ...base, ...push, id: "x", kind: "exercise_swap", before: dips, after: skull });
+  assert.deepEqual(swap.pairs[0]?.before, { value: "Tricep Dips", unit: null, caption: "3×8-10", big: false });
+  assert.equal(swap.pairs[0]?.after.value, "Skull Crusher");
+  const add = part({ ...base, ...push, id: "y", kind: "exercise_add", after: skull, position: 2 });
+  assert.equal(add.pairs[0]?.before, null);
+  const rm = part({ ...base, ...push, id: "z", kind: "exercise_remove", before: dips });
+  assert.deepEqual(rm.removed, [{ key: "z", label: "Tricep Dips" }]);
 });
 
-test("meal_remove: struck row with kcal pill", () => {
-  const r = row({ ...base, id: "r", kind: "meal_remove", slot: "breakfast", before: wrap });
-  assert.equal(r.variant, "remove");
-  assert.equal(r.variant === "remove" && r.before, "Remove: Breakfast · Chicken Caesar wrap");
-  assert.equal(r.variant === "remove" && r.beforePill, "640 kcal");
-});
-
-test("exercise_swap: name · sets×reps, tags, reason", () => {
-  const r = row({
-    ...push,
-    id: "x",
-    kind: "exercise_swap",
-    before: dips,
-    after: skull,
-    tags: ["Same muscles"],
-    reason: "Trains triceps without a dip station",
-  });
-  assert.equal(r.variant === "swap" && r.before, "Before: Tricep Dips · 3×8-10");
-  assert.equal(r.variant === "swap" && r.after, "After: Skull Crusher · 3×8-10");
-  assert.equal(r.variant === "swap" && r.beforePill, null);
-  assert.equal(r.variant === "swap" && r.reason, "Trains triceps without a dip station");
-});
-
-test("exercise_add and exercise_remove", () => {
-  const add = row({ ...base, ...push, id: "a", kind: "exercise_add", after: skull, position: 2, tags: ["Dumbbells"] });
-  assert.equal(add.variant === "add" && add.after, "Add: Skull Crusher · 3×8-10");
-  const rm = row({ ...base, ...push, id: "r", kind: "exercise_remove", before: dips, reason: "Saves 6 min" });
-  assert.equal(rm.variant === "remove" && rm.before, "Remove: Tricep Dips · 3×8-10");
-  assert.equal(rm.variant === "remove" && rm.reason, "Saves 6 min");
-});
-
-test("pref: explicit label, no fake before", () => {
-  const r = row({ ...base, id: "p", kind: "pref", op: "avoid", label: "Avoid", items: ["chicken", "dairy"] });
-  assert.deepEqual(r, { key: "p", variant: "single", text: "Avoid: chicken, dairy", tags: [] });
-});
-
-test("session_minutes: 45 min → 30 min with dropped exercises reason", () => {
-  const r = row({ ...base, id: "s", kind: "session_minutes", before: 45, after: 30, droppedExercises: ["Face pull"] });
-  assert.equal(r.variant === "swap" && r.before, "Before: Session · 45 min");
-  assert.equal(r.variant === "swap" && r.after, "After: Session · 30 min");
-  assert.equal(r.variant === "swap" && r.reason, "Drops Face pull");
-});
-
-test("meals_per_day pluralizes", () => {
-  const r = row({ ...base, id: "n", kind: "meals_per_day", before: 4, after: 1 });
-  assert.equal(r.variant === "swap" && r.before, "Before: 4 meals a day");
-  assert.equal(r.variant === "swap" && r.after, "After: 1 meal a day");
-});
-
-test("schedule_day_move: day · title", () => {
-  const r = row({
+test("meals_per_day pluralizes the unit; schedule move shows day cards (AMI-173 day moves)", () => {
+  const meals = part({ ...base, id: "m", kind: "meals_per_day", before: 1, after: 4 });
+  assert.equal(meals.pairs[0]?.before?.unit, "meal");
+  assert.equal(meals.pairs[0]?.after.unit, "meals");
+  const move = part({
     ...base,
-    id: "d",
+    id: "mv",
     kind: "schedule_day_move",
     workoutId: "w1",
-    title: "Push day",
-    fromDate: "2026-11-03",
+    title: "Push Day",
+    fromDate: "2026-11-04",
     toDate: "2026-11-05",
-    fromLabel: "Tue",
+    fromLabel: "Wed",
     toLabel: "Thu",
   });
-  assert.equal(r.variant === "swap" && r.before, "Before: Tue · Push day");
-  assert.equal(r.variant === "swap" && r.after, "After: Thu · Push day");
+  assert.deepEqual(move.pairs[0]?.before, { value: "Wed", unit: null, caption: "Push Day", big: true });
+  assert.equal(move.pairs[0]?.after.value, "Thu");
 });
 
-test("items group in S39 order with workout day subtitle", () => {
-  const sections = buildProposalSections(
+test("prefs: avoid / equipment_remove become − chips, others a lime card; empty → nothing", () => {
+  const avoid = part({ ...base, id: "p", kind: "pref", op: "avoid", label: "Avoid", items: ["dairy", "eggs"] });
+  assert.deepEqual(avoid.removed.map((r) => r.label), ["dairy", "eggs"]);
+  const prefer = part({ ...base, id: "q", kind: "pref", op: "prefer", label: "Prefer", items: ["bench press"] });
+  assert.deepEqual(prefer.pairs[0]?.after, { value: "bench press", unit: null, caption: "Prefer", big: false });
+  assert.deepEqual(part({ ...base, id: "e", kind: "pref", op: "diet_tag", label: "Diet", items: [] }), {
+    pairs: [],
+    removed: [],
+  });
+});
+
+test("multi-intent message: groups in s65 order with the workout day subtitle", () => {
+  const groups = buildProposalGroups(
     {
-      changes: [],
       items: [
-        { ...base, id: "p", kind: "pref", op: "avoid", label: "Avoid", items: ["chicken"] },
-        { ...base, id: "m", kind: "meals_per_day", before: 4, after: 3 },
+        { ...base, id: "p", kind: "pref", op: "avoid", label: "Avoid", items: ["dairy"] },
+        { ...base, id: "meal", kind: "meal_add", slot: "snack", after: bowl },
         { ...base, ...push, id: "x", kind: "exercise_swap", before: dips, after: skull },
         { ...base, id: "s", kind: "session_minutes", before: 45, after: 30, droppedExercises: [] },
       ],
+      changes: [],
     },
     l,
   );
   assert.deepEqual(
-    sections.map((s) => [s.title, s.subtitle, s.rows.length]),
+    groups.map((g) => [g.title, g.subtitle, g.pairs.length, g.removed.length]),
     [
-      ["WORKOUT REVISION", "Thu · Push day", 2],
-      ["MEAL ADJUSTMENT", null, 1],
-      ["PLAN PREFERENCES", null, 1],
+      ["WORKOUT", "Thu · Push day", 2, 0],
+      ["MEAL", null, 1, 0],
+      ["PREFERENCES", null, 0, 1],
     ],
   );
 });
 
-test("legacy changes: structured, arrow summary, summary-only", () => {
-  const sections = buildProposalSections(
+test("legacy changes: structured, arrow summary and summary-only all render", () => {
+  const groups = buildProposalGroups(
     {
       changes: [
-        { kind: "foods_avoid", area: "meal", before: "nothing", after: "dairy", summary: "x" },
-        { kind: "workout_swap", summary: "Lat pulldown → Pull-up" },
-        { kind: "pref_avoid", area: "prefs", summary: "Avoid: chicken" },
-        { kind: "schedule_move", area: "workout", before: "Push on Tue", after: "Push on Thu", summary: "x" },
+        { kind: "workout_minutes", summary: "x", before: "45", after: "30" },
+        { kind: "schedule_move", summary: "Push on Wed → Push on Thu" },
+        { kind: "foods_avoid", summary: "Avoid dairy" },
       ],
     },
     l,
   );
   assert.deepEqual(
-    sections.map((s) => s.title),
-    ["WORKOUT REVISION", "MEAL ADJUSTMENT", "SCHEDULE", "PLAN PREFERENCES"],
+    groups.map((g) => g.area),
+    ["workout", "meal", "schedule"],
   );
-  const w = sections[0]!.rows[0]!;
-  assert.equal(w.variant === "swap" && w.before, "Before: Lat pulldown");
-  assert.equal(w.variant === "swap" && w.after, "After: Pull-up");
-  assert.deepEqual(sections[3]!.rows[0], { key: "pref_avoid-2", variant: "single", text: "Avoid: chicken", tags: [] });
+  assert.equal(groups[0]?.pairs[0]?.before?.big, true);
+  assert.equal(groups[2]?.pairs[0]?.after.value, "Push on Thu");
+  assert.equal(groups[1]?.pairs[0]?.before, null);
+  assert.deepEqual(buildProposalGroups({ items: [], changes: [] }, l), []);
 });
 
-test("empty items fall back to changes; none → no sections; preview prefix stripped", () => {
-  assert.deepEqual(buildProposalSections({ items: [], changes: [] }, l), []);
-  assert.equal(stripPreviewPrefix("Preview: Done."), "Done.");
+test("impact chip: same ETA → Still, shift → Now + new date, stall → Goal stalls, none → null", () => {
+  assert.equal(impactChip({ line: "Keeps you on track for around Feb 18", etaDeltaDays: 0 }, l), "Still Feb 18");
+  assert.equal(
+    impactChip({ line: "Pushes your estimate 2 weeks later, to around Mar 3", etaDeltaDays: 14 }, l),
+    "Now Mar 3",
+  );
+  assert.equal(impactChip({ line: "This would stall your estimate. Around Feb 18 holds.", etaDeltaDays: null }, l), "Goal stalls");
+  assert.equal(impactChip({ line: "No date here", etaDeltaDays: 0 }, l), null);
+  assert.equal(impactChip({ line: "  ", etaDeltaDays: 0 }, l), null);
+  assert.equal(impactChip(null, l), null);
+  assert.equal(goalImpactLine({ line: " Keeps you on track " }), "Keeps you on track");
 });
 
-test("preview reply never says Done before apply (S39 copy); plain replies pass through", () => {
-  const legacy = "Preview: Done, recruit. Now swapping your lunch.";
-  assert.equal(previewReplyText(legacy, true, l.preview), "Here is the change. Nothing updates until you apply.");
-  assert.doesNotMatch(previewReplyText(legacy, true, l.preview), /\bdone\b/i);
-  assert.equal(previewReplyText("Preview: I couldn't map that.", false, l.preview), "I couldn't map that.");
+test("preview reply never says Done before apply; plain replies pass through", () => {
+  assert.equal(previewReplyText("Done, swapped.", true, l.preview), l.preview);
+  assert.equal(previewReplyText("Preview: say more", false, l.preview), "say more");
+  assert.equal(stripPreviewPrefix("preview:  hi"), "hi");
 });
 
-test("goalImpact: line renders when present, nothing when null / absent / blank (AMI-182)", () => {
-  assert.equal(goalImpactLine({ line: "Keeps you on track for around Feb 18", etaDeltaDays: 0 } as never), "Keeps you on track for around Feb 18");
-  assert.equal(goalImpactLine({ line: "  Moves your estimate to around Feb 25  " }), "Moves your estimate to around Feb 25");
-  assert.equal(goalImpactLine(null), null);
-  assert.equal(goalImpactLine(undefined), null);
-  assert.equal(goalImpactLine({ line: "   " }), null);
+test("very long names stay single values (the card clips them, the model does not crash)", () => {
+  const long = "x".repeat(400);
+  const p = part({ ...base, id: "a", kind: "meal_add", slot: "lunch", after: { ...bowl, name: long } });
+  assert.equal(p.pairs[0]?.after.caption, long);
 });

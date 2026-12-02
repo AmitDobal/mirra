@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S06b — Target: up (Build muscle) (Mobile)</title>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            lime: {
+              DEFAULT: '#cbf150',
+              text: '#161e00',
+            },
+            lavender: {
+              DEFAULT: '#d1beef',
+              text: '#21143a',
+            }
+          },
+          fontFamily: {
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] flex min-h-screen text-on-surface">
+<!-- Mobile screen container (390pt wide) -->
+<div class="w-full min-h-screen flex flex-col justify-between bg-surface relative px-5 pb-6">
+<!-- Top Area -->
+<div class="w-full">
+<!-- iOS Status Bar -->
+<div class="h-11 w-full flex items-center justify-between pt-1">
+<span class="text-[15px] font-semibold tracking-tight text-on-surface ml-1 font-headline">9:41</span>
+<div class="flex items-center space-x-2 mr-1">
+<!-- Signal -->
+<svg class="w-4 h-3.5 fill-current text-on-surface" viewbox="0 0 17 12">
+<rect height="4" rx="0.5" width="3" x="0" y="8"></rect>
+<rect height="6.5" rx="0.5" width="3" x="4.5" y="5.5"></rect>
+<rect height="9" rx="0.5" width="3" x="9" y="3"></rect>
+<rect height="11.5" rx="0.5" width="3" x="13.5" y="0.5"></rect>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-3.5 fill-current text-on-surface" viewbox="0 0 16 12">
+<path d="M8 2.5C10.7 2.5 13.1 3.6 14.8 5.4L16 4.1C13.9 1.9 11.1 0.5 8 0.5C4.9 0.5 2.1 1.9 0 4.1L1.2 5.4C2.9 3.6 5.3 2.5 8 2.5ZM8 6.5C9.7 6.5 11.2 7.2 12.3 8.4L13.5 7.1C12.1 5.6 10.1 4.5 8 4.5C5.9 4.5 3.9 5.6 2.5 7.1L3.7 8.4C4.8 7.2 6.3 6.5 8 6.5ZM8 10.5C8.8 10.5 9.5 11.2 9.5 12C9.5 12.8 8.8 13.5 8 13.5C7.2 13.5 6.5 12.8 6.5 12C6.5 11.2 7.2 10.5 8 10.5Z"></path>
+</svg>
+<!-- Battery -->
+<svg class="w-6 h-3 text-on-surface" fill="none" viewbox="0 0 25 12">
+<rect height="11" rx="3.5" stroke="currentColor" width="21" x="0.5" y="0.5"></rect>
+<rect fill="currentColor" height="8" rx="2" width="18" x="2" y="2"></rect>
+<path d="M23 4V8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</div>
+</div>
+<!-- Quiz Header (56pt row) -->
+<div class="h-14 w-full flex items-center justify-between">
+<!-- Back button (40pt round) -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface transition active:scale-95">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- Centered Quiz Step Pill -->
+<div class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
+<span class="text-[11px] font-bold tracking-[0.08em] uppercase text-lime font-headline">STEP</span>
+<span class="text-[18px] leading-6 font-semibold text-on-surface font-headline">4</span>
+<span class="text-[12px] leading-4 text-on-surface-variant font-body">/ 12</span>
+</div>
+<!-- Right placeholder to maintain center alignment -->
+<div class="w-10 h-10"></div>
+</div>
+<!-- Progress bar track (12pt below) -->
+<div class="mt-3 w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-lime rounded-full" style="width: 33%;"></div>
+</div>
+<!-- Content (24pt below track) -->
+<div class="mt-6">
+<!-- DIRECTION label -->
+<div class="text-[11px] font-bold tracking-[0.08em] uppercase text-lime font-headline">
+          DIRECTION
+        </div>
+<!-- Headline-md (8pt below) -->
+<h1 class="mt-2 text-[22px] leading-7 font-semibold text-on-surface font-headline">
+          Your target
+        </h1>
+<!-- Body-sm (6pt below) -->
+<p class="mt-1.5 text-[12px] leading-4 text-on-surface-variant font-body">
+          Pick a goal weight and how fast to gain.
+        </p>
+<!-- Athlete Photo (16pt below) -->
+<div class="mt-4 w-full h-[140px] rounded-2xl overflow-hidden bg-surface-container-low border border-[#2a2a2a]">
+<img alt="Male athlete tying training shoes in gym" class="w-full h-full object-cover object-center filter grayscale contrast-125 brightness-90" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_rZMwp7lfmyxr29FMmiblWEtFpsXCvj2bUmYjZlBkajz7Xv3YycQzaHa8vJvJ_ejaljpIjd8Ded-ItA4N0itpvEW903MYuX2IL0H9DxHuzvpkq8XcmQOdGLFqWhLQiXT-U61CRoL2Q1I91Cjw1cXr4BvpXq71rVH9ZDwDPWC27LvJ-Tc_ui0hCNpWYkOUcQKHv9bMOFkmfrvZyc8SKaDeDJ8yQJaVMn4xZkf2YOlVqwCsyQ1oO6sgGXK8CNpE1eJt9aBTg8zDF23l"/>
+</div>
+<!-- Goal Weight & Pace Card (20pt below) -->
+<div class="mt-5 p-4 rounded-3xl bg-surface-container-high border border-[#2a2a2a]">
+<!-- Label -->
+<div class="text-[12px] leading-4 font-semibold text-on-surface-variant font-headline">
+            Goal weight
+          </div>
+<!-- Stepper Row -->
+<div class="mt-2 flex items-center justify-between">
+<button class="w-12 h-12 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface text-2xl font-headline transition active:scale-95">
+              −
+            </button>
+<div class="text-[38px] leading-[42px] font-bold text-on-surface font-headline tracking-tight">
+              78 kg
+            </div>
+<button class="w-12 h-12 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface text-2xl font-headline transition active:scale-95">
+              +
+            </button>
+</div>
+<!-- Current vs Target delta (8pt below) -->
+<div class="mt-2 flex items-center justify-between">
+<span class="text-[12px] leading-4 text-on-surface-variant font-body">
+              Current: 75 kg
+            </span>
+<span class="text-[12px] leading-4 font-semibold text-lime font-headline">
+              +3 kg overall
+            </span>
+</div>
+<!-- Pace Header (20pt below) -->
+<div class="mt-5 flex items-center justify-between">
+<span class="text-[12px] leading-4 font-semibold text-on-surface-variant font-headline">
+              Pace
+            </span>
+<span class="text-[12px] leading-4 font-semibold text-on-surface font-headline">
+              Target: ~14 weeks
+            </span>
+</div>
+<!-- Pace Cards side-by-side (8pt below, 16pt gutter) -->
+<div class="mt-2 grid grid-cols-2 gap-4">
+<!-- Steady (Selected) -->
+<div class="p-3 rounded-2xl bg-surface-container border-[1.5pt] border-lime flex flex-col relative justify-between min-h-[102px]">
+<!-- Selected check icon -->
+<div class="absolute top-3 right-3 text-lime">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path>
+</svg>
+</div>
+<div>
+<div class="text-[18px] leading-6 font-semibold text-on-surface font-headline pr-5">
+                  Steady
+                </div>
+<div class="mt-1 text-[12px] leading-4 font-semibold text-lavender font-headline">
+                  ~0.2 kg / week
+                </div>
+</div>
+<div class="mt-2 text-[12px] leading-4 text-on-surface-variant font-body">
+                Lean gain, minimal fat
+              </div>
+</div>
+<!-- Aggressive (Unselected) -->
+<div class="p-3 rounded-2xl bg-surface-container border border-transparent flex flex-col relative justify-between min-h-[102px]">
+<!-- Empty circle -->
+<div class="absolute top-3 right-3">
+<div class="w-4 h-4 rounded-full border border-surface-container-highest"></div>
+</div>
+<div>
+<div class="text-[18px] leading-6 font-semibold text-on-surface font-headline pr-5">
+                  Aggressive
+                </div>
+<div class="mt-1 text-[12px] leading-4 font-semibold text-lavender font-headline">
+                  ~0.3 kg / week
+                </div>
+</div>
+<div class="mt-2 text-[12px] leading-4 text-on-surface-variant font-body">
+                Faster gain, more fat on the way
+              </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Area (Sticky / Anchored bottom) -->
+<div class="w-full mt-7 pt-2 flex flex-col items-center">
+<!-- Continue Button (56pt lime pill) -->
+<button class="w-full h-14 rounded-full bg-lime text-lime-text font-headline font-semibold text-[16px] leading-5 flex items-center justify-center space-x-2 transition active:scale-[0.98]">
+<span>Continue</span>
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<line x1="5" x2="19" y1="12" y2="12"></line>
+<polyline points="12 5 19 12 12 19"></polyline>
+</svg>
+</button>
+<!-- Skip Button (8pt below, 44pt tall ghost button) -->
+<button class="mt-2 w-full h-11 flex items-center justify-center text-on-surface-variant font-headline font-semibold text-[16px] leading-5 transition hover:text-on-surface active:scale-98">
+        Skip target weight
+      </button>
+<!-- iOS Home Indicator (16pt below) -->
+<div class="w-32 h-1 bg-on-surface-variant/30 rounded-full mt-4"></div>
+</div>
+</div>
+</body>
+</html>

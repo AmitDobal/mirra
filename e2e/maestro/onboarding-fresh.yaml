@@ -1,0 +1,170 @@
+# Fresh install, onboarding v3 (AMI-194): splash -> welcome -> 20 questions for
+# lose fat / female / months / 29 with give-backs R0-R5 -> generating -> week reveal -> timeline
+# -> hold to commit (1.8 s stationary press) -> auth "Save your plan?". Saved fields are checked
+# against GET /v1/me by onboarding-fresh.expect.json (e2e.mjs).
+# The header shows no n/N text (PM lock); its progressbar label "Question n of N, Section" is the
+# selector. Single-pick steps auto-advance (no Continue). Give-backs advance after 2.4 s or on tap,
+# and Back from the next question skips them.
+# Runs against an un-onboarded user (the orchestrator runs it before seeding).
+appId: ${APP_ID}
+name: onboarding-fresh
+---
+- runFlow: subflows/wait-for-app.yaml
+- assertVisible: "Let's go"
+- takeScreenshot: 01-welcome
+- tapOn: "Let's go"
+
+# ── YOU ────────────────────────────────────────────────────────────────
+# The total is only final once sex is known (cycle is female-only): 19 until "Female", then 20.
+# The total is only true once sex is known (cycle is female-only): 19 → 20 after "Female".
+- assertVisible: "Question 1 of \\d+, You"
+- assertVisible: "What's the goal\\?"
+- takeScreenshot: 02-goal
+- tapOn: "Lose fat"
+
+- assertVisible: "Question 2 of \\d+, You"
+- tapOn:
+    text: "Months"
+    retryTapIfNoChange: false
+
+# R0 rhythm (auto-advances after 2.4 s)
+- extendedWaitUntil:
+    visible: ".*a week to start\\. Tweak anytime\\..*"
+    timeout: 8000
+- takeScreenshot: 03-reflect-rhythm
+
+- extendedWaitUntil:
+    visible: "Question 3 of \\d+, You"
+    timeout: 8000
+- takeScreenshot: 04-sex
+- tapOn: "Female"
+
+- assertVisible: "Question 4 of 20, You"
+- tapOn: "29"
+- assertVisible: "29 years"
+- tapOn: "Next"
+
+- assertVisible: "Question 5 of 20, You"
+- tapOn: "Next"
+
+- assertVisible: "Question 6 of 20, You"
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: false
+
+# R1 burn: tap anywhere skips
+- extendedWaitUntil:
+    visible: ".*Your body burns this at rest\\..*"
+    timeout: 8000
+- takeScreenshot: 05-reflect-burn
+# The screenshot can outlast the 2.4 s auto-advance: the tap is optional.
+- tapOn:
+    text: ".*Your body burns this at rest\\..*"
+    optional: true
+
+- extendedWaitUntil:
+    visible: "Question 7 of 20, You"
+    timeout: 8000
+# Back from the question after a give-back skips the give-back.
+- tapOn: "Go back"
+- assertVisible: "Question 6 of 20, You"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Question 7 of 20, You"
+    timeout: 8000
+- assertVisible: "Goal weight\\?"
+- tapOn: "Next"
+
+- assertVisible: "Question 8 of 20, You"
+- tapOn:
+    text: "Steady, .*"
+    retryTapIfNoChange: false
+
+# R2 target
+- extendedWaitUntil:
+    visible: ".*Projected for .*, steady pace\\..*"
+    timeout: 8000
+- takeScreenshot: 06-reflect-target
+
+- extendedWaitUntil:
+    visible: "Question 9 of 20, You"
+    timeout: 8000
+- tapOn: "Toned"
+
+- assertVisible: "Question 10 of 20, You"
+- tapOn: "Glutes"
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: false
+
+# R3 look
+- extendedWaitUntil:
+    visible: ".*Extra volume goes here\\..*"
+    timeout: 8000
+
+# ── TRAINING ───────────────────────────────────────────────────────────
+- extendedWaitUntil:
+    visible: "Question 11 of 20, Training"
+    timeout: 8000
+- takeScreenshot: 07-equipment
+- tapOn: "Next"
+
+- assertVisible: "Question 12 of 20, Training"
+- tapOn: "Next"
+
+- assertVisible: "Question 13 of 20, Training"
+# Give-backs last 2.4 s: skip the runner's 1.2 s re-tap watch so the wait below catches R4.
+- tapOn:
+    text: "45 min"
+    retryTapIfNoChange: false
+
+# R4 week
+- extendedWaitUntil:
+    visible: ".*workouts, 45 min each\\..*"
+    timeout: 8000
+
+- extendedWaitUntil:
+    visible: "Question 14 of 20, Training"
+    timeout: 8000
+- tapOn: "Desk job"
+- tapOn: "Next"
+
+- assertVisible: "Question 15 of 20, Training"
+- tapOn: "More info"
+- assertVisible: "Nothing's tracked\\."
+- takeScreenshot: 08-cycle-info
+- tapOn: "No"
+
+# ── PLAN ───────────────────────────────────────────────────────────────
+- assertVisible: "Question 16 of 20, Plan"
+- assertVisible:
+    text: "Next"
+    enabled: true
+- tapOn: "Next"
+
+- assertVisible: "Question 17 of 20, Plan"
+- tapOn: "Peanuts"
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: false
+
+# R5 fuel
+- extendedWaitUntil:
+    visible: ".*No peanuts\\. Noted\\..*"
+    timeout: 8000
+- takeScreenshot: 09-reflect-fuel
+
+- extendedWaitUntil:
+    visible: "Question 18 of 20, Plan"
+    timeout: 8000
+- tapOn: "American"
+- tapOn: "Next"
+
+- assertVisible: "Question 19 of 20, Plan"
+- takeScreenshot: 10-trainer
+- tapOn: "Next"
+
+- assertVisible: "Question 20 of 20, Plan"
+- tapOn: "Skip"
+
+- runFlow: subflows/commit-tail.yaml

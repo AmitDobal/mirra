@@ -1,0 +1,98 @@
+# Core smoke on a seeded, entitled user (e2e/scripts/seed.mjs):
+# dev sign-in -> Today -> exercise detail -> live workout (log 1 set) -> complete
+# -> You -> Goal -> plan chat message -> proposal card -> Apply.
+appId: ${APP_ID}
+name: smoke-core
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "I have an account"
+- tapOn: "Day-test only: Dev Tester.*"
+- runFlow:
+    when:
+      visible: "Dismiss alerts prompt"
+    commands:
+      - tapOn: "Dismiss alerts prompt"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 60000
+- assertVisible: "Open profile"
+- takeScreenshot: 01-today
+
+# Exercise detail (static library entry, independent of today's split)
+- tapOn: "Open Exercise tab"
+- scrollUntilVisible:
+    element: "Open Barbell Bench Press"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "Open Barbell Bench Press"
+- extendedWaitUntil:
+    visible: "Add to session|Start lift"
+    timeout: 20000
+- takeScreenshot: 02-exercise-detail
+- tapOn: "Back"
+
+# Live workout from Today
+- tapOn: "Today"
+- tapOn:
+    text: "Start workout"
+    index: 0
+- extendedWaitUntil:
+    visible: "Log set 1"
+    timeout: 30000
+# The first lift may be bodyweight (Push-up): no KG stepper then.
+- tapOn:
+    text: "Increase KG"
+    optional: true
+- tapOn: "Log set 1"
+- assertVisible: "Log set 2"
+- takeScreenshot: 03-live-set-logged
+- tapOn: "Finish workout"
+# s64: the header is "{Day} done" (AMI-209)
+- extendedWaitUntil:
+    visible: ".* done"
+    timeout: 30000
+- takeScreenshot: 04-complete
+- scrollUntilVisible:
+    element: "RPE 8"
+    direction: DOWN
+- tapOn: "RPE 8"
+- scrollUntilVisible:
+    element: "Done"
+    direction: DOWN
+- tapOn: "Done"
+
+# Profile -> Goal
+- tapOn: "You"
+- extendedWaitUntil:
+    visible: "Goal timeline.*"
+    timeout: 20000
+- takeScreenshot: 05-profile
+- tapOn: "Goal timeline.*"
+- extendedWaitUntil:
+    visible: "Weight trend|WEIGHT TREND"
+    timeout: 20000
+- takeScreenshot: 06-goal
+- tapOn: "Go back"
+
+# Plan chat -> proposal card
+- tapOn: "Today"
+# AMI-203: the info button opens a popover whose action opens plan chat.
+- tapOn: "Why this workout\\?"
+- tapOn: "Ask the coach"
+- extendedWaitUntil:
+    visible: "Message your coach.*"
+    timeout: 20000
+- tapOn: "Message your coach.*"
+- inputText: "Shorter session"
+- tapOn: "Send message"
+- extendedWaitUntil:
+    visible: "Apply"
+    timeout: 60000
+- assertVisible: "Change"
+- takeScreenshot: 07-plan-chat-proposal
+# s65 (AMI-210): Apply commits the draft; Volt cheers on the "Done" reply.
+- tapOn: "Apply"
+- extendedWaitUntil:
+    visible: "Done. Plan updated."
+    timeout: 30000
+- takeScreenshot: 08-plan-chat-applied

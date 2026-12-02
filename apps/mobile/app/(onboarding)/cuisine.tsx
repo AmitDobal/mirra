@@ -1,87 +1,94 @@
-import { router } from "expo-router";
-import { Text, TextInput, View } from "react-native";
-
-import { onboardingCopy } from "@/content/onboarding";
 import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  useOnboardingStore,
-} from "@/features/onboarding";
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { Button, Chip } from "@/ui";
+  Apple,
+  Bean,
+  CookingPot,
+  Fish,
+  Flame,
+  Hamburger,
+  Leaf,
+  Plus,
+  Salad,
+  Soup,
+  type LucideIcon,
+} from "lucide-react-native";
+import { StyleSheet, TextInput, View } from "react-native";
 
-/** S09b — Cuisine styles (required, min 1). Other → free-text for AI context. */
+import { QUIZ_NEXT, planCopy } from "@/content/onboarding-v3";
+import { CUISINE_OPTIONS } from "@/content/cuisines";
+import { useOnboardingStore, type CuisineId } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { TileGrid } from "@/features/onboarding/v3/training/TileGrid";
+import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
+import { color, font, radius, space, type } from "@/theme/tokens";
+
+/** Stitch s09h glyphs (Material Symbols there; nearest lucide here). */
+const ICONS: Record<CuisineId, LucideIcon> = {
+  mediterranean: Leaf,
+  american: Hamburger,
+  mexican: Apple,
+  chinese: Soup,
+  japanese: Fish,
+  thai: Salad,
+  korean: Flame,
+  indian: CookingPot,
+  middle_eastern: Bean,
+  other: Plus,
+};
+
+/** S09h — Food you love: 10 icon tiles, multi-pick (min 1); Other opens free text. */
 const CuisineScreen = () => {
-  const c = onboardingCopy.cuisine;
+  const c = planCopy.cuisine;
+  const flow = useFlowStep("cuisine");
   const cuisines = useOnboardingStore((s) => s.cuisines);
   const cuisineOther = useOnboardingStore((s) => s.cuisineOther);
   const toggleCuisine = useOnboardingStore((s) => s.toggleCuisine);
   const setCuisineOther = useOnboardingStore((s) => s.setCuisineOther);
+  useQuizVolt({ answered: cuisines.length > 0 });
 
   const otherSelected = cuisines.includes("other");
-  const otherOk = !otherSelected || cuisineOther.trim().length > 0;
-  const canContinue = cuisines.length > 0 && otherOk;
-
-  const handleContinue = () => router.push("/(onboarding)/trainer");
+  const canContinue = cuisines.length > 0 && (!otherSelected || cuisineOther.trim().length > 0);
 
   return (
-    <OnboardingShell
-      header={<ProgressHeader step={10} onBack={() => router.back()} />}
-      footer={
-        <Button
-          label={c.continue}
-          disabled={!canContinue}
-          onPress={handleContinue}
-        />
-      }
-    >
-      <QuizEyebrow label={c.eyebrow} />
-      <View style={sx("flex-row items-end justify-between gap-space-md")}>
-        <Text style={sx("flex-1 font-headline text-headline-md text-on-surface")}>
-          {c.title}
-        </Text>
-        {cuisines.length > 0 ? (
-          <Text style={sx("font-label-bold text-label-md text-primary-fixed")}>
-            {c.selected(cuisines.length)}
-          </Text>
-        ) : null}
-      </View>
-      <Text style={sx("mt-space-sm font-body text-body-md text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-      <View style={sx("mt-space-lg flex-row flex-wrap gap-space-sm")}>
-        {c.options.map((opt) => (
-          <Chip
-            key={opt.id}
-            label={opt.label}
-            selected={cuisines.includes(opt.id)}
-            showCheck
-            onPress={() => toggleCuisine(opt.id)}
-          />
-        ))}
-      </View>
+    <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, disabled: !canContinue, onPress: flow.next }}>
+      <TileGrid
+        size="sm"
+        items={CUISINE_OPTIONS.map((o) => ({ id: o.id, label: o.label, Icon: ICONS[o.id] }))}
+        isSelected={(id) => cuisines.includes(id)}
+        onToggle={toggleCuisine}
+      />
       {otherSelected ? (
-        <View style={sx("mt-space-lg")}>
-          <Text style={sx("mb-space-sm font-label text-label-md text-on-surface-variant")}>
-            {c.otherLabel}
-          </Text>
+        <View style={styles.otherWrap}>
           <TextInput
-            accessibilityLabel={c.otherLabel}
-            placeholder={c.otherPlaceholder}
+            autoFocus
+            accessibilityLabel={c.options.other}
+            placeholder={c.placeholder}
             placeholderTextColor={color.outline}
             value={cuisineOther}
             onChangeText={setCuisineOther}
             maxLength={200}
-            style={sx(
-              "min-h-touch rounded-2xl bg-surface-container-high px-space-md py-space-sm font-body text-body-md text-on-surface",
-            )}
+            returnKeyType="done"
+            style={styles.input}
           />
         </View>
       ) : null}
-    </OnboardingShell>
+    </QuizScreen>
   );
 };
+
+const styles = StyleSheet.create({
+  otherWrap: { marginTop: space.md },
+  input: {
+    height: 56,
+    paddingHorizontal: 20,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: color.surfaceContainerHigh,
+    backgroundColor: color.surfaceContainerLow,
+    fontFamily: font.body,
+    fontSize: type.bodyMd.size,
+    color: color.onSurface,
+  },
+});
 
 export default CuisineScreen;

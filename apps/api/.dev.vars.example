@@ -15,3 +15,7 @@ OPENAI_MODEL=gpt-4o-mini
 # AI_CREDITS_FREE_GRANT=40
 # AI_CREDITS_PRO_GRANT=400
 # REFERRAL_TOPUP_ENABLED=false
+
+# AMI-216: AdminOps RPC (admin console mirra-web/apps/admin). >= 32 chars; the SAME value goes in
+# mirra-web/apps/admin/.dev.vars. Generate: openssl rand -base64 48
+ADMIN_RPC_SIGNING_SECRET=

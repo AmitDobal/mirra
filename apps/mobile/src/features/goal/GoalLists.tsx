@@ -1,14 +1,18 @@
-import { Scale } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Check, Flag, Scale, Trophy } from "lucide-react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { goalCopy } from "@/content/goal";
+import { PhotoScrim } from "@/features/fuel/snap/PhotoScrim";
 import { TierBadge } from "@/features/strength-ui";
 import { TIER_IDS, TIER_LABEL, type Division, type TierId } from "@/features/strength-ui/tier-meta";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { sx } from "@/theme/sx";
+import { color, space } from "@/theme/tokens";
 import { CapsLabel } from "@/ui/CapsLabel";
 import { LimeCta } from "@/ui/LimeCta";
+import { RingStat } from "@/ui/visual/RingStat";
 
-import type { AdherenceRow, GoalMilestoneRow } from "./goal-view";
+import type { BadgeV3, RingV3 } from "./goal-v3";
 
 const c = goalCopy.screen;
 
@@ -19,131 +23,113 @@ const tierOf = (title: string): { tier: TierId | null; division: Division | null
   return { tier, division: div ?? null };
 };
 
-const Marker = ({ row }: { readonly row: GoalMilestoneRow }) => {
-  if (row.marker === "strength") {
-    const t = tierOf(row.title);
+const Marker = ({ badge }: { readonly badge: BadgeV3 }) => {
+  if (badge.marker === "strength") {
+    const t = tierOf(badge.title);
     return <TierBadge tier={t.tier} division={t.division} size="sm" />;
   }
-  return <View style={[styles.dot, row.marker === "goal" ? styles.dotGoal : row.marker === "done" ? styles.dotDone : styles.dotOpen]} />;
+  if (badge.marker === "goal") {
+    return (
+      <View style={sx("h-7 w-7 items-center justify-center rounded-full bg-primary-fixed")}>
+        <Trophy size={16} color={color.onPrimaryFixed} />
+      </View>
+    );
+  }
+  if (badge.marker === "done") {
+    return (
+      <View style={sx("h-7 w-7 items-center justify-center rounded-full bg-surface-container-high")}>
+        <Check size={16} color={color.primaryFixed} strokeWidth={3} />
+      </View>
+    );
+  }
+  return (
+    <View style={sx("h-7 w-7 items-center justify-center rounded-full bg-secondary")}>
+      <Flag size={14} color={color.onSecondaryFixed} fill={color.onSecondaryFixed} />
+    </View>
+  );
 };
 
-/** S44 milestones: rows joined by a hairline; hollow lavender dots, silver hexagon, lime goal. */
-export const GoalMilestones = ({ rows }: { readonly rows: readonly GoalMilestoneRow[] }) => (
-  <View style={styles.section}>
-    <CapsLabel style={styles.bright}>{c.milestonesTitle}</CapsLabel>
-    <View style={[styles.card, styles.listCard]}>
-      {rows.length > 1 ? <View style={styles.connector} /> : null}
-      {rows.map((m) => (
-        <View key={m.id} style={styles.row}>
-          <View style={styles.markerCol}>
-            <Marker row={m} />
+/** s57 milestone badge rail: 120×104 cards, icon, short title (weight when there is one), date. */
+export const MilestoneRail = ({ badges }: { readonly badges: readonly BadgeV3[] }) => (
+  <View style={sx("gap-3")}>
+    <Text accessibilityRole="header" style={sx("font-headline-semi text-headline-md text-on-surface")}>
+      {c.milestonesTitle}
+    </Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
+      {badges.map((b) => (
+        <View
+          key={b.id}
+          accessible
+          accessibilityLabel={[b.title, b.date].filter(Boolean).join(", ")}
+          style={sx("h-[104px] w-[120px] justify-between rounded-md border border-surface-container-high bg-surface-container-low p-3")}
+        >
+          <Marker badge={b} />
+          <View>
+            <Text
+              numberOfLines={2}
+              style={sx(`font-headline text-headline-sm ${b.marker === "goal" ? "text-primary-fixed" : "text-on-surface"}`)}
+            >
+              {b.title}
+            </Text>
+            {b.date ? <Text style={sx("font-body text-body-sm text-on-surface-variant")}>{b.date}</Text> : null}
           </View>
-          <View style={styles.shrink}>
-            <Text style={styles.rowTitle}>{m.title}</Text>
-            {m.detail ? <Text style={styles.rowDetail}>{m.detail}</Text> : null}
-          </View>
-          {m.date ? <Text style={styles.rowDate}>{m.date}</Text> : null}
         </View>
       ))}
-    </View>
+    </ScrollView>
   </View>
 );
 
-/** S44 "Stay on track": LAST 28 DAYS bars + one action line. */
-export const GoalStayOnTrack = ({ rows, action }: { readonly rows: readonly AdherenceRow[]; readonly action: string | null }) =>
-  rows.length === 0 && !action ? null : (
-    <View style={styles.section}>
-      <CapsLabel style={styles.bright}>{c.stayTitle}</CapsLabel>
-      <View style={[styles.card, styles.stayCard]}>
-        {rows.length ? <CapsLabel>{c.last28}</CapsLabel> : null}
-        {rows.map((r) => (
-          <View key={r.label} style={styles.barRow} accessibilityLabel={`${r.label} ${r.value}`}>
-            <View style={styles.between}>
-              <Text style={styles.rowTitle}>{r.label}</Text>
-              <Text style={styles.barValue}>{r.value}</Text>
-            </View>
-            <View style={styles.track}>
-              <View style={[styles.fill, { width: `${Math.round(r.ratio * 100)}%` }]} />
-            </View>
+/** s57 adherence rings: Sessions / Check-ins / Fuel as n/m, filling once on mount. */
+export const AdherenceRings = ({ rings }: { readonly rings: readonly RingV3[] }) =>
+  rings.length === 0 ? null : (
+    <View style={sx("gap-3")}>
+      <Text accessibilityRole="header" style={sx("font-headline-semi text-headline-md text-on-surface")}>
+        {goalCopy.v3.ringsTitle}
+      </Text>
+      <View style={sx("flex-row gap-[10px]")}>
+        {rings.map((r) => (
+          <View
+            key={r.label}
+            accessible
+            accessibilityLabel={`${r.label} ${r.value}`}
+            style={sx("flex-1 items-center gap-[10px] rounded-md border border-surface-container-high bg-surface-container-low p-[14px]")}
+          >
+            <RingStat pct={r.pct} value={r.value} size={64} stroke={5} tone={r.tone} />
+            <CapsLabel>{r.label}</CapsLabel>
           </View>
         ))}
-        {action ? <Text style={[styles.action, rows.length > 0 && styles.actionRule]}>{action}</Text> : null}
       </View>
     </View>
   );
 
-type ActionsProps = {
-  readonly onLogWeight: () => void;
-  readonly onEdit: () => void;
-  readonly editLabel: string;
+/** Room the scroll content leaves for the sticky footer. */
+export const FOOTER_SPACE = 132;
+
+/** s57 sticky footer: lime `Log weight` (scale icon) + `Estimate. Not medical advice.` over a scrim. */
+export const GoalFooter = ({ onLogWeight }: { readonly onLogWeight: () => void }) => {
+  const insets = useSafeAreaInsets();
+  return (
+    <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>
+      <View pointerEvents="none" style={styles.scrim}>
+        <PhotoScrim variant="hero" />
+      </View>
+      <LimeCta label={c.logWeight} onPress={onLogWeight} iconLeading icon={<Scale size={20} color={color.onPrimaryFixed} />} style={sx("h-14")} />
+      <Text style={sx("mt-space-sm text-center font-body text-body-sm text-on-surface-variant")}>{goalCopy.v3.disclaimer}</Text>
+    </View>
+  );
 };
 
-/** S44 footer: lime "Log weight" (scale icon), secondary "Edit goal", disclaimer. */
-export const GoalActions = ({ onLogWeight, onEdit, editLabel }: ActionsProps) => (
-  <View style={styles.section}>
-    <LimeCta label={c.logWeight} onPress={onLogWeight} iconLeading icon={<Scale size={20} color={color.onPrimaryFixed} />} />
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={editLabel}
-      onPress={onEdit}
-      style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
-    >
-      <Text style={styles.secondaryText}>{editLabel}</Text>
-    </Pressable>
-    <Text style={styles.disclaimer}>{c.disclaimer}</Text>
-  </View>
-);
-
-const bodyMd = { fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: type.bodyMd.line } as const;
-const labelMd = { fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line } as const;
-
 const styles = StyleSheet.create({
-  section: { marginTop: space.xl },
-  bright: { color: color.onSurface },
-  card: {
-    backgroundColor: color.surfaceContainerLow,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
+  bleed: { marginHorizontal: -space.margin },
+  rail: { paddingHorizontal: space.margin, gap: 10 },
+  footer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: space.margin,
+    paddingTop: space.md,
+    backgroundColor: color.surface,
   },
-  listCard: { marginTop: 12, paddingHorizontal: space.md, paddingVertical: space.sm },
-  connector: { position: "absolute", left: space.md + 11.5, top: 36, bottom: 36, width: 1, backgroundColor: color.outlineVariant },
-  row: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
-  markerCol: { width: 24, alignItems: "center" },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  dotOpen: { borderWidth: 2, borderColor: color.secondary, backgroundColor: color.surfaceContainerLow },
-  dotDone: { backgroundColor: color.secondary },
-  dotGoal: { width: 12, height: 12, borderRadius: 6, backgroundColor: color.primaryContainer },
-  shrink: { flex: 1, minWidth: 0 },
-  rowTitle: { ...bodyMd, fontSize: 15, color: color.onSurface },
-  rowDetail: { fontFamily: font.body, fontSize: type.bodySm.size, lineHeight: type.bodySm.line, color: color.onSurfaceVariant },
-  rowDate: { ...labelMd, color: color.onSurface },
-  stayCard: { marginTop: 12, padding: space.md },
-  barRow: { marginTop: space.md },
-  between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  barValue: { ...labelMd, color: color.onSurface },
-  track: { marginTop: 8, height: 6, borderRadius: 3, backgroundColor: color.surfaceContainerHighest, overflow: "hidden" },
-  fill: { height: 6, borderRadius: 3, backgroundColor: color.primaryContainer },
-  action: { ...bodyMd, fontSize: 15, color: color.onSurface },
-  actionRule: { marginTop: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: color.surfaceContainerHigh },
-  secondary: {
-    marginTop: 12,
-    height: 48,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerHigh,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressed: { opacity: 0.8 },
-  secondaryText: { fontFamily: font.label, fontSize: type.labelLg.size, lineHeight: type.labelLg.line, color: color.onSurface },
-  disclaimer: {
-    marginTop: space.lg,
-    textAlign: "center",
-    fontFamily: font.body,
-    fontSize: 11,
-    lineHeight: 16,
-    color: color.onSurfaceVariant,
-  },
+  scrim: { position: "absolute", left: 0, right: 0, top: -32, height: 32 },
 });

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mirra Coach - Goal Select</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary": "#ffffff",
+            "surface-container": "#201f1f",
+            "outline": "#8f937c",
+            "on-secondary-container": "#c2b0e0",
+            "surface-tint": "#b0d434",
+            "on-primary-fixed": "#161e00",
+            "on-background": "#e5e2e1",
+            "surface-dim": "#131313",
+            "primary-fixed-dim": "#b0d434",
+            "error-container": "#93000a",
+            "on-primary-fixed-variant": "#3c4d00",
+            "surface-container-lowest": "#0e0e0e",
+            "on-surface": "#e5e2e1",
+            "inverse-primary": "#516600",
+            "on-error": "#690005",
+            "primary": "#ffffff",
+            "surface-container-highest": "#353534",
+            "on-tertiary-container": "#b53354",
+            "surface": "#131313",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#ffd9dd",
+            "surface-bright": "#393939",
+            "outline-variant": "#454936",
+            "secondary-fixed-dim": "#d1beef",
+            "on-secondary": "#372950",
+            "on-surface-variant": "#c5c9b0",
+            "on-primary-container": "#566c00",
+            "inverse-surface": "#e5e2e1",
+            "inverse-on-surface": "#313030",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#400013",
+            "on-secondary-fixed": "#21143a",
+            "tertiary-container": "#ffd9dd",
+            "surface-variant": "#353534",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "on-tertiary": "#670024",
+            "secondary-fixed": "#ebdcff",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "primary-fixed": "#cbf150",
+            "on-secondary-fixed-variant": "#4e4068",
+            "background": "#131313",
+            "surface-container-low": "#1c1b1b",
+            "secondary": "#d1beef",
+            "surface-container-high": "#2a2a2a",
+            "on-primary": "#293500",
+            "secondary-container": "#50426b",
+            "primary-container": "#cbf150"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "margin": "1.25rem",
+            "gutter": "1rem",
+            "space-xl": "1.75rem",
+            "space-md": "1rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Space Grotesk"]
+          },
+          "fontSize": {
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+      background-color: #131313;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Hide scrollbars */
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface flex justify-center min-h-screen">
+<!-- iPhone 390px Container -->
+<div class="w-[390px] min-h-screen bg-surface flex flex-col justify-between relative selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Scrollable Content Frame -->
+<div class="w-full flex flex-col px-5 pb-32">
+<!-- iOS Status Bar -->
+<div class="w-full h-11 pt-3 flex justify-between items-center px-1 text-on-surface select-none">
+<span class="font-body-md text-sm font-semibold tracking-tight text-on-surface">9:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[17px] leading-none" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[17px] leading-none" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[20px] leading-none" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- Quiz Header exact (56pt row) -->
+<header class="w-full h-14 mt-1 flex items-center justify-between">
+<!-- 40pt round back button -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-xl leading-none" data-icon="chevron_left">chevron_left</span>
+</button>
+<!-- Centered pill: STEP 1 / 12 -->
+<div class="bg-surface-container border border-outline-variant rounded-full py-1.5 px-3 flex items-center gap-1.5">
+<span class="font-label-caps text-label-caps text-primary-container uppercase">STEP</span>
+<span class="font-headline-sm text-headline-sm text-on-surface leading-none">1</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant leading-none">/ 12</span>
+</div>
+<!-- Right empty placeholder balancing back button -->
+<div class="w-10 h-10"></div>
+</header>
+<!-- Progress Track (12pt below header, 6pt tall, 8% filled) -->
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full mt-3 overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 8%;"></div>
+</div>
+<!-- Title & Subtitle (24pt below progress bar) -->
+<div class="w-full mt-6">
+<h1 class="font-headline-md text-headline-md text-on-surface">What’s the main goal?</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5">Pick one. You can change later.</p>
+</div>
+<!-- Motion Slot Box (16pt below, 350x160pt dashed container) -->
+<div class="w-full h-40 bg-surface-container-low rounded-[24px] border border-dashed border-outline-variant mt-4 flex items-center justify-center">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">MOTION · goal-build-muscle</span>
+</div>
+<!-- Option Rows (16pt below, 5 items, 8pt gap) -->
+<div class="w-full mt-4 flex flex-col gap-2">
+<!-- Option 1 (Lose fat) -->
+<div class="w-full h-16 bg-surface-container-low border border-surface-container-high rounded-[24px] px-4 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-lg leading-none text-on-surface-variant" data-icon="local_fire_department">local_fire_department</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-body-lg text-[15px] font-semibold text-on-surface leading-tight">Lose fat</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant leading-tight mt-0.5">Drop fat, keep your muscle</span>
+</div>
+</div>
+<div class="w-[22px] h-[22px] rounded-full border-[1.5px] border-surface-container-highest shrink-0"></div>
+</div>
+<!-- Option 2 (Build muscle) — SELECTED -->
+<div class="w-full h-16 bg-surface-container-high rounded-[24px] px-4 relative overflow-hidden flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform">
+<!-- 4pt Solid Lime Bar on Left Edge -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></div>
+<div class="flex items-center gap-3 pl-1">
+<div class="w-9 h-9 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-lg leading-none text-primary-container" data-icon="fitness_center">fitness_center</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-body-lg text-[15px] font-semibold text-on-surface leading-tight">Build muscle</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant leading-tight mt-0.5">Add size with steady overload</span>
+</div>
+</div>
+<!-- Selected Radio Icon filled with lime -->
+<div class="w-[22px] h-[22px] rounded-full bg-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[15px] font-bold text-on-primary-fixed leading-none" data-icon="check">check</span>
+</div>
+</div>
+<!-- Option 3 (Recomp) -->
+<div class="w-full h-16 bg-surface-container-low border border-surface-container-high rounded-[24px] px-4 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-lg leading-none text-on-surface-variant" data-icon="sync">sync</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-body-lg text-[15px] font-semibold text-on-surface leading-tight">Recomp</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant leading-tight mt-0.5">Same weight, new shape</span>
+</div>
+</div>
+<div class="w-[22px] h-[22px] rounded-full border-[1.5px] border-surface-container-highest shrink-0"></div>
+</div>
+<!-- Option 4 (Get stronger) -->
+<div class="w-full h-16 bg-surface-container-low border border-surface-container-high rounded-[24px] px-4 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-lg leading-none text-on-surface-variant" data-icon="military_tech">military_tech</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-body-lg text-[15px] font-semibold text-on-surface leading-tight">Get stronger</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant leading-tight mt-0.5">Raise your main lifts</span>
+</div>
+</div>
+<div class="w-[22px] h-[22px] rounded-full border-[1.5px] border-surface-container-highest shrink-0"></div>
+</div>
+<!-- Option 5 (Get consistent) -->
+<div class="w-full h-16 bg-surface-container-low border border-surface-container-high rounded-[24px] px-4 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-lg leading-none text-on-surface-variant" data-icon="event_available">event_available</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-body-lg text-[15px] font-semibold text-on-surface leading-tight">Get consistent</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant leading-tight mt-0.5">Train on the days you pick</span>
+</div>
+</div>
+<div class="w-[22px] h-[22px] rounded-full border-[1.5px] border-surface-container-highest shrink-0"></div>
+</div>
+</div>
+<!-- Adaptation Hint (16pt below options) -->
+<div class="w-full mt-4 flex items-center justify-center gap-1.5 py-1">
+<span class="material-symbols-outlined text-base text-secondary leading-none" data-icon="tune">tune</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">AI adapts intensity after 3 tracked sessions.</span>
+</div>
+</div>
+<!-- Fixed / Sticky Footer Container -->
+<footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[390px] bg-surface px-5 pt-3 pb-2 z-40">
+<!-- Continue Button -->
+<button class="w-full h-14 bg-primary-container text-on-primary-fixed font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 rounded-full active:scale-[0.97] transition-transform duration-150" type="button">
+<span>Continue</span>
+<span class="material-symbols-outlined text-lg font-bold leading-none" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<!-- iOS Home Indicator -->
+<div class="w-32 h-1 bg-surface-container-highest rounded-full mx-auto mt-4 mb-1"></div>
+</footer>
+</div>
+</body></html>

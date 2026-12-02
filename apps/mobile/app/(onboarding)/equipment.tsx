@@ -1,61 +1,54 @@
-import { router } from "expo-router";
-import { MapPin } from "lucide-react-native";
-import { Text, View } from "react-native";
-
-import { onboardingCopy } from "@/content/onboarding";
 import {
-  OnboardingShell,
-  ProgressHeader,
-  QuizEyebrow,
-  QuizHint,
-  useOnboardingStore,
-} from "@/features/onboarding";
-import { color } from "@/theme/tokens";
-import { Button, Chip } from "@/ui";
-import { sx } from "@/theme/sx";
+  Building2,
+  Dumbbell,
+  Home,
+  Infinity as Bands,
+  Link2,
+  PersonStanding,
+  Settings,
+} from "lucide-react-native";
 
-/** S07 — Multi-select equipment. */
+import { QUIZ_NEXT, trainingCopy } from "@/content/onboarding-v3";
+import { useOnboardingStore, type EquipmentId } from "@/features/onboarding";
+import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
+import { BarbellIcon } from "@/features/onboarding/v3/training/BarbellIcon";
+import { TileGrid, type TileIcon } from "@/features/onboarding/v3/training/TileGrid";
+import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
+
+/** Stitch s07c glyphs (Material Symbols there; nearest lucide here). */
+const ICONS: Record<EquipmentId, TileIcon> = {
+  full_gym: Building2,
+  dumbbells: Dumbbell,
+  barbell: BarbellIcon,
+  machines: Settings,
+  cables: Link2,
+  bands: Bands,
+  bodyweight: PersonStanding,
+  home_minimal: Home,
+};
+
+const IDS = Object.keys(trainingCopy.equipment.options) as EquipmentId[];
+
+/** S07c — Equipment: 8 icon tiles, multi-pick, sticky Next. Volt idles, nudges if empty. */
 const EquipmentScreen = () => {
-  const c = onboardingCopy.equipment;
+  const c = trainingCopy.equipment;
+  const flow = useFlowStep("equipment");
   const equipment = useOnboardingStore((s) => s.equipment);
   const toggleEquipment = useOnboardingStore((s) => s.toggleEquipment);
+  useQuizVolt({ answered: equipment.length > 0 });
 
   return (
-    <OnboardingShell
-      header={<ProgressHeader step={6} onBack={() => router.back()} />}
-      footer={
-        <Button
-          label={c.continue}
-          disabled={equipment.length === 0}
-          onPress={() => router.push("/(onboarding)/schedule")}
-        />
-      }
+    <QuizScreen
+      bubble={c.bubble}
+      cta={{ label: QUIZ_NEXT, disabled: equipment.length === 0, onPress: flow.next }}
     >
-      <QuizEyebrow label={c.eyebrow} />
-      <Text style={sx("font-headline text-headline-md text-on-surface")}>
-        {c.title}
-      </Text>
-      <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>
-        {c.sub}
-      </Text>
-      <View style={sx("mt-space-lg flex-row flex-wrap gap-space-sm")}>
-        {c.options.map((opt) => (
-          <Chip
-            key={opt.id}
-            label={opt.label}
-            selected={equipment.includes(opt.id)}
-            showCheck
-            onPress={() => toggleEquipment(opt.id)}
-          />
-        ))}
-      </View>
-      <QuizHint
-        icon={<MapPin size={16} color={color.onSecondaryContainer} />}
-        caption={c.hintCaption}
-      >
-        {c.hint}
-      </QuizHint>
-    </OnboardingShell>
+      <TileGrid
+        items={IDS.map((id) => ({ id, label: c.options[id], Icon: ICONS[id] }))}
+        isSelected={(id) => equipment.includes(id)}
+        onToggle={toggleEquipment}
+      />
+    </QuizScreen>
   );
 };
 

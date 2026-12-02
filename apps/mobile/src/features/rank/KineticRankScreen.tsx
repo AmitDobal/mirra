@@ -1,30 +1,32 @@
 import { router } from "expo-router";
-import { ArrowLeft, ArrowRight, Share2, Trophy } from "lucide-react-native";
+import { ArrowRight, Share2 } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { rankCopy } from "@/content/rank";
+import { strengthCopy } from "@/content/strength";
+import { StrengthTopBar, TopBarButton } from "@/features/strength/StrengthTopBar";
 import { useStreakStore } from "@/features/today/streak-store";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { LimeCta } from "@/ui/LimeCta";
+import { color, font, radius, space, type } from "@/theme/tokens";
 import { ScreenScroll } from "@/ui/ScreenScroll";
+import { PressCard } from "@/ui/visual";
 
 import { useBadgeStore } from "./badge-store";
-import { RankLadder } from "./RankLadder";
-import { activeTier, earnedRankId, rankShareMessage, titleForRank, unlockedSet } from "./rank-meta";
-import { StreakRankHero } from "./StreakRankHero";
+import { PerkRow } from "./PerkRow";
+import { RankPath } from "./RankPath";
+import { activeTier, earnedRankId, rankScreenView, rankShareMessage, rankTitle, titleForRank, unlockedSet } from "./rank-meta";
+import { StreakRing } from "./StreakRing";
 
-/** Room under the scroll content for the sticky footer (milestone line + 56pt CTA). */
-const FOOTER_CLEARANCE = 132;
+/** Room under the scroll content for the pinned 56 pt CTA. */
+const FOOTER_CLEARANCE = 96;
 
-/** S33 Kinetic Rank — streak hero + vertical badge ladder + sticky CTA. */
+/** s61 Kinetic Rank: streak ring, current tier + chip, 5-node path, next perk, Train today. */
 export const KineticRankScreen = () => {
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
   const data = useBadgeStore((s) => s.data);
+  const failed = useBadgeStore((s) => s.failed);
   const loadBadges = useBadgeStore((s) => s.load);
   const streak = useStreakStore((s) => s.checkIn);
   const loadStreak = useStreakStore((s) => s.load);
@@ -40,24 +42,17 @@ export const KineticRankScreen = () => {
     void loadStreak();
   }, [loadBadges, loadStreak]);
 
-  if (!data) {
-    return (
-      <View style={[sx("flex-1 items-center justify-center bg-surface-container-lowest"), { paddingTop: insets.top }]}>
-        <ActivityIndicator color={color.primaryFixed} />
-      </View>
-    );
-  }
-
-  const unlocked = unlockedSet(data.unlocked);
-  const active = activeTier(data.definitions, unlocked);
-  const currentTitle = titleForRank(data.definitions, earnedRankId(data.definitions, unlocked));
+  const unlocked = data ? unlockedSet(data.unlocked) : new Set<string>();
+  const current = streak?.current ?? 0;
 
   const share = async () => {
+    if (!data) return;
+    const active = activeTier(data.definitions, unlocked);
     const message = rankShareMessage({
-      currentTitle,
-      streak: streak?.current ?? 0,
+      currentTitle: titleForRank(data.definitions, earnedRankId(data.definitions, unlocked)),
+      streak: current,
       bestStreak: data.bestStreak,
-      next: active?.def ?? null,
+      next: active ? { title: rankTitle(active.def), thresholdDays: active.def.thresholdDays } : null,
     });
     try {
       await Share.share({ title: rankCopy.shareTitle, message });
@@ -66,91 +61,89 @@ export const KineticRankScreen = () => {
     }
   };
 
+  const view = data ? rankScreenView(data.definitions, unlocked, current) : null;
+
   return (
-    <View style={[sx("flex-1 bg-surface-container-lowest"), { paddingTop: insets.top }]}>
-      <View style={sx("h-14 flex-row items-center justify-between px-5")}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => router.back()}
-          style={sx("h-10 w-10 items-center justify-center rounded-full border border-outline-variant/40 bg-surface-container-low")}
-        >
-          <ArrowLeft size={20} color={color.onSurface} />
-        </Pressable>
-        <CapsLabel style={styles.onSurface}>{rankCopy.headerTitle}</CapsLabel>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Share rank"
-          onPress={() => void share()}
-          style={sx("h-10 w-10 items-center justify-center rounded-full border border-outline-variant/40 bg-surface-container-low")}
-        >
-          <Share2 size={18} color={color.onSurface} />
-        </Pressable>
-      </View>
-
-      <ScreenScroll
-        refreshing={refreshing}
-        onRefresh={() => void refresh()}
-        dockPad={false}
-        insetTop={false}
-        style={styles.scroll}
-      >
-        <View style={[sx("mb-6 gap-2"), styles.top]}>
-          <View style={sx("flex-row items-center gap-2")}>
-            <View style={sx("h-2 w-2 rounded-full bg-primary-fixed")} />
-            <CapsLabel tone="lime">{rankCopy.eyebrow}</CapsLabel>
-          </View>
-          <Text style={sx("font-headline-lg text-headline-lg text-on-surface")}>{rankCopy.title}</Text>
-          <Text style={sx("font-body text-body-lg text-on-surface-variant")}>{rankCopy.intro}</Text>
-        </View>
-
-        <StreakRankHero
-          streakCurrent={streak?.current ?? 0}
-          bestStreak={data.bestStreak}
-          currentTitle={currentTitle}
-          active={active}
-        />
-
-        <View style={sx("mb-4 mt-10 flex-row items-center justify-between")}>
-          <Text style={sx("font-headline-md text-headline-md text-on-surface")}>{rankCopy.tiersTitle}</Text>
-          <CapsLabel style={styles.onSurface}>{rankCopy.tiersCount(data.definitions.length)}</CapsLabel>
-        </View>
-
-        <RankLadder definitions={data.definitions} bestStreak={data.bestStreak} unlocked={unlocked} />
-        <View style={{ height: FOOTER_CLEARANCE }} />
-      </ScreenScroll>
-
-      <View
-        style={[
-          sx("absolute bottom-0 left-0 right-0 border-t border-surface-container-high bg-surface-container-lowest px-4 pt-3"),
-          { paddingBottom: Math.max(insets.bottom, 12) },
-        ]}
-      >
-        <View style={sx("mb-3 flex-row items-center justify-center gap-2")}>
-          <Trophy size={14} color={color.primaryFixed} />
-          {active ? (
-            <Text style={sx("font-label-bold text-label-md text-on-surface")}>
-              {rankCopy.nextMilestone}
-              <Text style={sx("text-primary-fixed")}>
-                {rankCopy.nextMilestoneValue(active.def.title, active.def.thresholdDays)}
-              </Text>
-            </Text>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      <StrengthTopBar
+        title={rankCopy.headerTitle}
+        right={
+          <TopBarButton label={rankCopy.shareA11y} onPress={() => void share()}>
+            <Share2 size={18} color={color.onSurface} />
+          </TopBarButton>
+        }
+      />
+      {!view ? (
+        <View style={styles.state}>
+          {failed ? (
+            <>
+              <Text style={styles.stateText}>{strengthCopy.errorTitle}</Text>
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => void refresh()}>
+                <Text style={styles.retry}>{strengthCopy.retry}</Text>
+              </Pressable>
+            </>
           ) : (
-            <Text style={sx("font-label-bold text-label-md text-on-surface")}>{rankCopy.allUnlocked}</Text>
+            <ActivityIndicator color={color.primaryFixed} />
           )}
         </View>
-        <LimeCta
-          label={rankCopy.cta}
-          icon={<ArrowRight size={20} color={color.onPrimaryFixed} />}
-          onPress={() => router.replace("/(tabs)/today")}
-        />
+      ) : (
+        <ScreenScroll refreshing={refreshing} onRefresh={() => void refresh()} dockPad={false} insetTop={false} style={styles.root}>
+          <View style={styles.hero}>
+            <StreakRing streak={current} pct={view.ringPct} />
+            <View style={styles.tierRow}>
+              <Text style={styles.tier}>{view.title}</Text>
+              <View style={styles.chip}>
+                <Text style={styles.chipText}>{view.chip}</Text>
+              </View>
+            </View>
+          </View>
+          <RankPath nodes={view.nodes} earnedLevel={view.earnedLevel} />
+          {view.perk ? (
+            <View style={styles.perk}>
+              <PerkRow line={view.perk.line} blurb={view.perk.blurb} />
+            </View>
+          ) : null}
+          <View style={{ height: FOOTER_CLEARANCE }} />
+        </ScreenScroll>
+      )}
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <PressCard accessibilityLabel={rankCopy.cta} onPress={() => router.replace("/(tabs)/today")} style={styles.cta}>
+          <Text style={styles.ctaText}>{rankCopy.cta}</Text>
+          <ArrowRight size={18} color={color.onPrimaryFixed} />
+        </PressCard>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  scroll: { backgroundColor: color.surfaceContainerLowest },
-  top: { marginTop: -8 },
-  onSurface: { color: color.onSurface },
+  root: { flex: 1, backgroundColor: color.background },
+  hero: { marginTop: space.md, marginBottom: space.xl, alignItems: "center" },
+  tierRow: { marginTop: space.md, flexDirection: "row", alignItems: "center", gap: space.sm },
+  tier: { fontFamily: font.labelBold, fontSize: type.labelLg.size, lineHeight: type.labelLg.line, color: color.onSurface },
+  chip: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.full, backgroundColor: color.secondary },
+  chipText: { fontVariant: ["tabular-nums"], fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.onSecondaryFixed },
+  perk: { marginTop: space.lg },
+  state: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.sm },
+  stateText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onSurfaceVariant },
+  retry: { fontFamily: font.bodySemi, fontSize: 14, lineHeight: 20, color: color.primaryFixed },
+  footer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: space.margin,
+    paddingTop: space.sm,
+    backgroundColor: color.background,
+  },
+  cta: {
+    height: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.sm,
+    borderRadius: radius.full,
+    backgroundColor: color.primaryFixed,
+  },
+  ctaText: { fontFamily: font.labelBold, fontSize: type.labelLg.size, lineHeight: type.labelLg.line, color: color.onPrimaryFixed },
 });

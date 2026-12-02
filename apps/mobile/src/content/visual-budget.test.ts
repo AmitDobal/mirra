@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { FUEL_COPY, LOG_MEAL_COPY } from "./fuel";
 import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScreenId } from "./visual-budget";
+import { COMPLETE_COPY, LIVE_COPY } from "./workout-copy";
 
 /**
  * Registry: later r4 tickets (AMI-203..214) add their screen's copy strings here.
@@ -11,6 +12,8 @@ import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScr
 const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
   fuel: FUEL_COPY,
   logMeal: LOG_MEAL_COPY,
+  liveWorkout: LIVE_COPY,
+  workoutComplete: COMPLETE_COPY,
 };
 
 test("visualWords ignores numbers, units and symbols", () => {

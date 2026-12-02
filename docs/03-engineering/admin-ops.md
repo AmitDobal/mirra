@@ -35,7 +35,7 @@ admin credits per user per month <= 1000, never below 0 (removals take back admi
 
 ## Product changes
 
-- Migration `0022_admin_ops.sql` (additive): `admin_rpc_nonces` table, `ai_credit_periods.admin_bonus`
+- Migration `0024_admin_ops.sql` (additive): `admin_rpc_nonces` table, `ai_credit_periods.admin_bonus`
   (default 0). `effectiveCap` and the enforce reserve guard add `admin_bonus` on top of the absolute
   monthly ceiling, so an admin grant is spendable even when grant + referral bonus hit the ceiling.
 - Suspension: Better Auth exposes `users.banned` on `session.user` (`additionalFields`, `input: false`);

@@ -6,6 +6,7 @@ import { useOnboardingStore } from "@/features/onboarding";
 import { creditsPool, type CreditsSnapshot } from "@/lib/api/credits";
 import { clearSession, requireSignedInUser, setPostAuthIntent } from "@/lib/auth";
 import { authClient } from "@/lib/auth/auth-client";
+import { links } from "@/lib/config/links";
 import { ANDROID_PACKAGE, manageSubscriptionUrl } from "@/lib/purchases/pro-access";
 import { useCreditsStore } from "@/stores/credits-store";
 import { useMeStore } from "@/stores/me-store";
@@ -15,9 +16,6 @@ import { isProNow } from "@/stores/pro-access";
 import { openAiLimitSheet } from "./AiLimitSheet";
 import { formatCreditsRefreshed } from "./training-location";
 import { clearUserDeviceKeys, resetUserStores } from "./wipe-local-data";
-
-const PRIVACY_URL = "https://adtechservices.in/privacy";
-const TERMS_URL = "https://adtechservices.in/terms";
 
 const openUrl = async (url: string) => {
   if (await Linking.canOpenURL(url)) await Linking.openURL(url);
@@ -93,7 +91,7 @@ export const useYouActions = (opts: {
     manageSub,
     creditsPress,
     signOut,
-    openPrivacy: () => void openUrl(PRIVACY_URL),
-    openTerms: () => void openUrl(TERMS_URL),
+    openPrivacy: () => void openUrl(links.privacyUrl),
+    openTerms: () => void openUrl(links.termsUrl),
   };
 };

@@ -1,3 +1,5 @@
+import { links } from "@/lib/config/links";
+
 import { paywallV3Copy } from "./paywall-copy";
 import { storeCopy } from "./store-copy";
 
@@ -29,8 +31,8 @@ export const checkoutCopy = {
     legalMid: " and ",
     privacyLink: "Privacy Policy",
     termsLink: "Terms of Service",
-    privacyUrl: "https://adtechservices.in/privacy",
-    termsUrl: "https://adtechservices.in/terms",
+    privacyUrl: links.privacyUrl,
+    termsUrl: links.termsUrl,
     backLabel: "Go back",
     title: "Save your plan",
     apple: "Continue with Apple",

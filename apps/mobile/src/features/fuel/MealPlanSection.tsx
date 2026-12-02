@@ -1,13 +1,14 @@
-import { router, type Href } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, ScrollView, Text, View } from "react-native";
 
 import { getMyFoodPrefs } from "@/lib/api";
 import { sx } from "@/theme/sx";
 import { AiBadge } from "@/ui/AiBadge";
 import { CapsLabel } from "@/ui/CapsLabel";
 import { FormSheet, type FormChoice, type FormField } from "@/ui/FormSheet";
-import { LimeCta } from "@/ui/LimeCta";
+import { PressCard } from "@/ui/visual/PressCard";
+
+import { FUEL } from "@/content/fuel";
 
 import type { MealSlot, PlannedMeal } from "@/lib/api";
 
@@ -17,7 +18,8 @@ import { canGenerateMealPlanSync } from "./meal-plan-gate";
 import { SLOT_LABELS, toAmount } from "./MealEditor";
 import { DietPrefsSheet } from "./DietPrefsSheet";
 import { MealDetailSheet } from "./MealDetailSheet";
-import { LoggedRow, PlannedCard } from "./MealPlanCard";
+import { PlanHeader } from "./parts/PlanHeader";
+import { PlanRailCard } from "./parts/PlanRailCard";
 import { isPlannedOpen, useMealPlanStore } from "./meal-plan-store";
 
 const ADD_FIELDS: readonly FormField[] = [
@@ -28,7 +30,7 @@ const ADD_FIELDS: readonly FormField[] = [
 const ADD_CHOICE: FormChoice = { key: "slot", label: "Meal", options: SLOT_LABELS };
 const ADD_INITIAL = { name: "", kcal: "", protein: "", slot: "Snack" } as const;
 
-/** Fuel "Today's plan" — compact meal rows under the macro meters. */
+/** Fuel "Today's plan" — photo rail (S50). Tap = log, long-press = menu. */
 export const MealPlanSection = () => {
   const plan = useMealPlanStore((s) => s.plan);
   const generating = useMealPlanStore((s) => s.generating);
@@ -98,58 +100,30 @@ export const MealPlanSection = () => {
   const hasOpen = Boolean(plan?.meals.some(isPlannedOpen));
   const doneCount = plan ? plan.meals.filter((m) => !isPlannedOpen(m)).length : 0;
 
+  const openMenu = (meal: PlannedMeal) =>
+    Alert.alert(meal.title, undefined, [
+      ...(isPlannedOpen(meal) ? [{ text: "Log", onPress: () => void log(meal) }] : []),
+      { text: "Details", onPress: () => setDetail({ meal, chat: false }) },
+      ...(isPlannedOpen(meal)
+        ? [
+            { text: "Chef", onPress: () => setDetail({ meal, chat: true }) },
+            { text: "Swap", onPress: () => void swap(meal) },
+            { text: "Delete", style: "destructive" as const, onPress: () => handleDelete(meal) },
+          ]
+        : []),
+      { text: "Cancel", style: "cancel" as const },
+    ]);
+
   return (
     <View style={sx("mb-space-md")}>
-      <View style={sx("mb-space-sm flex-row items-center justify-between")}>
-        <View>
-          <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>
-            Today&apos;s plan
-          </Text>
-          <View style={sx("flex-row flex-wrap items-center gap-space-sm")}>
-            {plan ? (
-              <>
-                <CapsLabel>
-                  {doneCount}/{plan.meals.length} done
-                </CapsLabel>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Food prefs"
-                  onPress={() => setSheetOpen(true)}
-                >
-                  <CapsLabel tone="lime">Food prefs</CapsLabel>
-                </Pressable>
-              </>
-            ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Add item to today's plan"
-              onPress={() => setAddOpen(true)}
-            >
-              <CapsLabel tone="lime">Add item</CapsLabel>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Adjust meals with AI"
-              onPress={() => router.push("/(tabs)/plan-chat" as Href)}
-              style={sx("flex-row items-center gap-1.5")}
-            >
-              <AiBadge label={false} tone="lime" size={16} />
-              <CapsLabel tone="lime">Ask coach</CapsLabel>
-            </Pressable>
-          </View>
-        </View>
-        {plan && hasOpen ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Rebalance rest of day"
-            disabled={generating}
-            onPress={() => void rebalance("manual")}
-            style={sx("rounded-full border border-primary-fixed/40 bg-primary-fixed/15 px-space-md py-2")}
-          >
-            <CapsLabel tone="lime">{generating ? "Updating…" : "Rebalance"}</CapsLabel>
-          </Pressable>
-        ) : null}
-      </View>
+      <PlanHeader
+        count={plan ? { done: doneCount, total: plan.meals.length } : null}
+        canRebalance={Boolean(plan && hasOpen)}
+        generating={generating}
+        onPrefs={() => setSheetOpen(true)}
+        onAdd={() => setAddOpen(true)}
+        onRebalance={() => void rebalance("manual")}
+      />
 
       {error ? (
         <View style={sx("mb-space-sm")}>
@@ -158,38 +132,34 @@ export const MealPlanSection = () => {
       ) : null}
 
       {plan ? (
-        plan.meals.map((meal) =>
-          isPlannedOpen(meal) ? (
-            <PlannedCard
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 12, paddingRight: 20 }}
+          style={{ marginHorizontal: -20, paddingLeft: 20 }}
+        >
+          {plan.meals.map((meal) => (
+            <PlanRailCard
               key={meal.id}
               meal={meal}
               busy={busyId !== null}
               onLog={(m) => void log(m)}
-              onSwap={(m) => void swap(m)}
-              onDelete={handleDelete}
               onOpen={(m) => setDetail({ meal: m, chat: false })}
-              onChef={(m) => setDetail({ meal: m, chat: true })}
+              onMenu={openMenu}
             />
-          ) : (
-            <LoggedRow key={meal.id} meal={meal} />
-          ),
-        )
+          ))}
+        </ScrollView>
       ) : (
-        <View
-          style={sx(
-            "overflow-hidden rounded-lg border border-primary-fixed/40 bg-surface-container-high p-space-md",
-          )}
+        <PressCard
+          accessibilityLabel={FUEL.planMeals}
+          onPress={handleGenerate}
+          style={sx("flex-row items-center justify-center gap-space-sm rounded-lg bg-primary-fixed p-space-md")}
         >
-          <Text style={sx("mb-space-sm font-headline-semi text-body-lg text-on-surface")}>
-            Hit today&apos;s macros
+          <AiBadge label={false} tone="dark" size={18} />
+          <Text style={sx("font-headline-semi text-body-lg text-on-primary-fixed")}>
+            {generating ? FUEL.building : FUEL.planMeals}
           </Text>
-          <LimeCta
-            label={generating ? "Building…" : "Generate today's plan"}
-            onPress={handleGenerate}
-            icon={<AiBadge label={false} tone="dark" size={16} />}
-            style={{ height: 44 }}
-          />
-        </View>
+        </PressCard>
       )}
 
       <FormSheet

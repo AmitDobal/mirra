@@ -1,0 +1,68 @@
+import type { VisualCopy } from "./visual-budget";
+
+/** Fuel tab + Log meal copy (visual-first r4, spec §4.2/§4.3). Short on purpose: P8. */
+export const FUEL = {
+  title: "Fuel",
+  left: "Left today",
+  over: "Over today",
+  snapMeal: "Snap meal",
+  log: "Log",
+  protein: "Protein",
+  carbs: "Carbs",
+  fat: "Fat",
+  plan: "Today's plan",
+  logged: "Logged",
+  planMeals: "Plan my meals",
+  building: "Building…",
+  rebalance: "Rebalance",
+  updating: "Updating…",
+  emptyMeals: "No meals yet.",
+  snapOne: "Snap one",
+  skipped: "Skipped",
+  info: "Estimate from your plan and logged meals.",
+} as const;
+
+export const LOG_MEAL = {
+  title: "Log meal",
+  slots: ["Breakfast", "Lunch", "Dinner", "Snack"],
+  snap: "Snap",
+  photo: "Photo",
+  describe: "Describe",
+  orType: "Or type it",
+  name: "Meal name",
+  kcal: "Kcal",
+  protein: "Protein",
+  quickAdd: "Quick add",
+  save: "Save",
+  saveMeal: "Save meal",
+  saving: "Saving…",
+} as const;
+
+/** What the first screen shows, counted by the visual budget test. */
+export const FUEL_COPY: VisualCopy = [
+  FUEL.title,
+  FUEL.left,
+  FUEL.snapMeal,
+  FUEL.log,
+  FUEL.protein,
+  FUEL.carbs,
+  FUEL.fat,
+  FUEL.plan,
+  FUEL.logged,
+  FUEL.rebalance,
+];
+
+export const LOG_MEAL_COPY: VisualCopy = [
+  LOG_MEAL.title,
+  LOG_MEAL.save,
+  ...LOG_MEAL.slots,
+  LOG_MEAL.snap,
+  LOG_MEAL.photo,
+  LOG_MEAL.describe,
+  LOG_MEAL.orType,
+  LOG_MEAL.name,
+  LOG_MEAL.kcal,
+  LOG_MEAL.protein,
+  LOG_MEAL.quickAdd,
+  LOG_MEAL.saveMeal,
+];

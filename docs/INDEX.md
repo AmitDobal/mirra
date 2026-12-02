@@ -23,3 +23,4 @@ Open **small** files. Do not load the whole tree into one chat.
 | Decisions | `06-knowledge-base/decisions.md` |
 | Name research | `01-research/naming.md` |
 | Market / GO brief | `01-research/opportunity-brief.md` |
+| Learnings: Symmetry video (analytics, A/B, OKRs) | `01-research/learnings-symmetry-video.md` |

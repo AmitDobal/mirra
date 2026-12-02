@@ -1,0 +1,37 @@
+# Fuel tab: Fuel, Log meal, scan (analyzing), result, History. Ends on Fuel.
+appId: ${APP_ID}
+---
+- tapOn: "Fuel"
+- extendedWaitUntil:
+    visible: "Log a meal"
+    timeout: 30000
+- takeScreenshot: 10-fuel
+
+- tapOn: "Log a meal"
+- extendedWaitUntil:
+    visible: "Describe meal"
+    timeout: 20000
+- takeScreenshot: 11-logMeal
+# Typed path (no camera on a headless sim): describe -> analyzing -> result.
+- tapOn: "Describe meal"
+- tapOn: "Eggs on toast"
+- tapOn: "Analyze"
+- takeScreenshot: 12-mealScan
+- extendedWaitUntil:
+    visible: "Save meal"
+    timeout: 60000
+- takeScreenshot: 13-mealResult
+- tapOn: "Close result"
+- runFlow:
+    when:
+      visible: "Close"
+    commands:
+      - tapOn: "Close"
+- tapOn: "Fuel"
+
+- tapOn: "Open nutrition history"
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 20000
+- takeScreenshot: 14-nutritionHistory
+- tapOn: "Back"

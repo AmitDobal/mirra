@@ -69,18 +69,20 @@ name: smoke-core
 - takeScreenshot: 05-profile
 - tapOn: "Goal timeline.*"
 - extendedWaitUntil:
-    visible: "WEIGHT TREND"
+    visible: "Weight trend|WEIGHT TREND"
     timeout: 20000
 - takeScreenshot: 06-goal
 - tapOn: "Go back"
 
 # Plan chat -> proposal card
 - tapOn: "Today"
-- tapOn: "Why this workout\\? Ask the coach"
+# AMI-203: the info button opens a popover whose action opens plan chat.
+- tapOn: "Why this workout\\?"
+- tapOn: "Ask the coach"
 - extendedWaitUntil:
-    visible: "Message your coach"
+    visible: "Message your coach.*"
     timeout: 20000
-- tapOn: "Message your coach"
+- tapOn: "Message your coach.*"
 - inputText: "Shorter session"
 - tapOn: "Send message"
 - extendedWaitUntil:

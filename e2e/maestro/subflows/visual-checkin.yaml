@@ -1,0 +1,33 @@
+# Rebuild (s66), Check-in (s67) -> result (s68). Runs last: the check-in is once a day.
+appId: ${APP_ID}
+---
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+
+# Rebuild preview (~14 s heuristic AI). Normal entry is the check-in result's "Week preview".
+- openLink: "${EXPO_URL}/--/rebuild"
+- extendedWaitUntil:
+    visible: "Apply"
+    timeout: 60000
+- takeScreenshot: 05-rebuild
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+
+- tapOn: "Check-in due\\. Open check-in"
+- extendedWaitUntil:
+    visible: "How are you today\\?"
+    timeout: 20000
+- takeScreenshot: 03-checkIn
+- tapOn: "Update my day"
+- extendedWaitUntil:
+    visible: "Looks good"
+    timeout: 60000
+- takeScreenshot: 04-checkInResult
+- tapOn: "Looks good"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000

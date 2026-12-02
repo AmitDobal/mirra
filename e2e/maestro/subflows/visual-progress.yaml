@@ -1,0 +1,15 @@
+# Progress tab: Progress, Compare (seeded user has no photo pair: empty state via deep link).
+appId: ${APP_ID}
+---
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible: "Progress"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 15-progress
+- openLink: "${EXPO_URL}/--/compare"
+- extendedWaitUntil:
+    visible: "Compare"
+    timeout: 20000
+- takeScreenshot: 16-compare
+- tapOn: "Back"

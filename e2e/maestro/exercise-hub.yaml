@@ -54,7 +54,7 @@ name: exercise-hub
 # Detail -> add to today's workout
 - tapOn: "Open Kettlebell Gorilla Row"
 - extendedWaitUntil:
-    visible: "MUSCLES WORKED"
+    visible: "Muscles worked.*|MUSCLES WORKED"
     timeout: 20000
 - takeScreenshot: 05-detail
 - tapOn: "Add to session"
@@ -73,7 +73,7 @@ name: exercise-hub
     text: "Open .* from today"
     index: 0
 - extendedWaitUntil:
-    visible: "MUSCLES WORKED"
+    visible: "Muscles worked.*|MUSCLES WORKED"
     timeout: 20000
 - tapOn: "Swap"
 - extendedWaitUntil:

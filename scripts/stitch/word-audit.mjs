@@ -19,12 +19,29 @@ const words = (t) =>
     .filter((w) => /\p{L}/u.test(w) && !UNITS.has(w.toLowerCase())).length;
 const CHROME = /^(Question \d+ of \d+|Go back|More info|Dismiss|Mirra$|By continuing|Continue with (Apple|Google)|YOUR PLAN|YOU$|TRAINING$|PLAN$)/;
 
-const countScreen = (els) => {
+// A11y-only labels (not rendered): chart summaries, back-button hints, long hold hints.
+const A11Y_ONLY = /^(Projected weight|Back to |Day-test only:)/;
+// Labels whose visible text is shorter than the a11y label: map to what is drawn.
+const visible = (type, label) => {
+  if (label === "Hold to commit to your sessions this week") return "Hold to commit";
+  const says = label.match(/^[\p{L} -]{1,24} says: (.*)$/u);
+  if (says) return says[1]; // trainer sample strip draws only the line
+  // Trainer card (radio, idb type GenericElement): "<Name>. <tagline>", only the name is drawn.
+  const card = label.match(/^([\p{L}'-]+(?: [\p{L}'-]+)?)\. [^.]{1,40}$/u);
+  if (card && /GenericElement|Radio/i.test(type)) return card[1];
+  return label;
+};
+
+const countScreen = (all) => {
+  // The auth sheet sits over the timeline: count the sheet alone.
+  const sheet = all.findIndex((e) => e[1] === "Save your plan?");
+  const els = sheet >= 0 ? all.slice(sheet) : all;
   const hdr = els.map((e) => e[1]).find((l) => /^Question \d+ of \d+, /.test(l)) ?? "";
   let n = 0;
   const counted = [];
-  for (const [, label, y] of els) {
-    if (y < 50 || CHROME.test(label)) continue; // status bar / header chrome
+  for (const [type, raw, y] of els) {
+    if (y < 50 || CHROME.test(raw) || A11Y_ONLY.test(raw)) continue; // status bar / header chrome
+    const label = visible(type, raw);
     // A give-back reads "<big>. <line>": drop the big number / echo.
     const text = /^[\d±−,. \p{L}]{1,24}\.\s+\S/u.test(label) ? label.replace(/^[^.]*\.\s+/, "") : label;
     const w = words(text);

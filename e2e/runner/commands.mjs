@@ -138,29 +138,44 @@ export const createInterpreter = ({ driver, outDir, log = console.log }) => {
       const fp = fingerprint(t);
       if (hits.length && fp === prev) return "end of scroll";
       prev = fp;
-      await swipeDir(dir === "DOWN" ? "UP" : dir === "UP" ? "DOWN" : dir === "RIGHT" ? "LEFT" : "RIGHT", t.screen);
+      // Slow drag (no fling): a fast swipe's momentum can carry a clipped match past the viewport.
+      // A clipped match gets a half-length nudge so it lands fully on screen.
+      await swipeDir(dir === "DOWN" ? "UP" : dir === "UP" ? "DOWN" : dir === "RIGHT" ? "LEFT" : "RIGHT", t.screen, {
+        duration: 0.9,
+        scale: hits.length ? 0.5 : 1,
+      });
       await sleep(700);
     }
     if (!opts.optional) throw new Error(`scrollUntilVisible: ${describeSelector(sel)} never became visible`);
   };
 
   /** Finger direction (Maestro `swipe: direction`). */
-  const swipeDir = (dir, s) => {
+  const swipeDir = (dir, s, { duration, scale = 1 } = {}) => {
     const W = s.w;
     const H = s.h;
+    const d = 0.2 * scale; // half-travel as a share of the screen
     const m = {
-      UP: [W / 2, H * 0.7, W / 2, H * 0.3],
-      DOWN: [W / 2, H * 0.3, W / 2, H * 0.7],
-      LEFT: [W * 0.85, H / 2, W * 0.15, H / 2],
-      RIGHT: [W * 0.15, H / 2, W * 0.85, H / 2],
+      UP: [W / 2, H * (0.5 + d), W / 2, H * (0.5 - d)],
+      DOWN: [W / 2, H * (0.5 - d), W / 2, H * (0.5 + d)],
+      LEFT: [W * (0.5 + 1.75 * d), H / 2, W * (0.5 - 1.75 * d), H / 2],
+      RIGHT: [W * (0.5 - 1.75 * d), H / 2, W * (0.5 + 1.75 * d), H / 2],
     }[dir];
     if (!m) throw new Error(`bad swipe direction ${dir}`);
-    return driver.swipe(...m);
+    return duration ? driver.swipe(...m, duration) : driver.swipe(...m);
   };
 
   const screenshot = async (name) => {
     const file = path.join(outDir, `${String(name).replace(/\.png$/, "")}.png`);
     await driver.screenshot(file);
+    // Word audit input (scripts/copy/word-audit.mjs): visible labels next to each screenshot.
+    try {
+      const t = await driver.hierarchy();
+      const els = t.els.filter((e) => onScreen(e, t.screen) && (e.label || e.value));
+      const rows = els.map((e) => ({ type: e.type, label: e.label, value: e.value, y: Math.round(e.y), h: Math.round(e.h) }));
+      await writeFile(file.replace(/\.png$/, ".labels.json"), JSON.stringify({ screen: t.screen, els: rows }));
+    } catch {
+      /* audit capture never breaks a flow */
+    }
     return file;
   };
 

@@ -37,15 +37,16 @@ name: smoke-core
     text: "Start workout"
     index: 0
 - extendedWaitUntil:
-    visible: "Log Set 1"
+    visible: "Log set 1"
     timeout: 30000
 - tapOn: "Increase KG"
-- tapOn: "Log Set 1"
-- assertVisible: "Log Set 2"
+- tapOn: "Log set 1"
+- assertVisible: "Log set 2"
 - takeScreenshot: 03-live-set-logged
 - tapOn: "Finish workout"
+# s64: the header is "{Day} done" (AMI-209)
 - extendedWaitUntil:
-    visible: "WORKOUT COMPLETE"
+    visible: ".* done"
     timeout: 30000
 - takeScreenshot: 04-complete
 - scrollUntilVisible:

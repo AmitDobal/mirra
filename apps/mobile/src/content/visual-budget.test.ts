@@ -2,12 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScreenId } from "./visual-budget";
+import { COMPLETE_COPY, LIVE_COPY } from "./workout-copy";
 
 /**
  * Registry: later r4 tickets (AMI-203..214) add their screen's copy strings here.
  * Each entry must stay within `VISUAL_BUDGET[id]`.
  */
-const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {};
+const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
+  liveWorkout: LIVE_COPY,
+  workoutComplete: COMPLETE_COPY,
+};
 
 test("visualWords ignores numbers, units and symbols", () => {
   assert.equal(visualWords(["Left today", "1,200 kcal", "Snap meal", "12 min · 3 sets"]), 5);

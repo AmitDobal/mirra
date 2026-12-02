@@ -11,6 +11,7 @@ import { ADMIN_CREDITS_MAX_PER_PERIOD, checkCreditsDelta } from "../src/lib/admi
 import { periodOf } from "../src/lib/ai-credits";
 import { isSuspendedUser } from "../src/middleware/auth";
 import { stubObjectStore, type ObjectStore } from "../src/ports/object-store";
+import { stubSubscriptionReconciler } from "../src/ports/subscription-reconciler";
 import { deleteAccount, resetOnboarding, setSuspended } from "../src/services/admin-ops/account";
 import type { AdminOpsDeps } from "../src/services/admin-ops/common";
 import { adjustCredits } from "../src/services/admin-ops/credits";
@@ -30,7 +31,7 @@ const db = createDb(d1);
 const env = { ADMIN_RPC_SIGNING_SECRET: SECRET, AI_CREDITS_MODE: "enforce" } as MirraEnv;
 const wiped: string[] = [];
 const store: ObjectStore = { ...stubObjectStore, deletePrefix: async (p: string) => void wiped.push(p) };
-const deps: AdminOpsDeps = { db, env, store, now: () => Date.now() };
+const deps: AdminOpsDeps = { db, env, store, reconciler: stubSubscriptionReconciler, now: () => Date.now() };
 
 const one = (sql: string, ...args: (string | number | null)[]) => sqlite.prepare(sql).get(...args) as Record<string, unknown> | undefined;
 const count = (sql: string, ...args: (string | number | null)[]) => Number(one(sql, ...args)?.n ?? -1);

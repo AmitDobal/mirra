@@ -19,10 +19,14 @@ export const ADMIN_CREDITS_MAX_PER_PERIOD = 1_000;
 export const ADMIN_REASON_MIN = 3;
 export const ADMIN_REASON_MAX = 200;
 
-/** Methods a role may call. Account deletion is owner only. */
+/**
+ * Methods a role may call. Account deletion is owner only.
+ * `resyncSubscription` (AMI-219) only pulls RevenueCat's truth into D1; it never grants or changes
+ * billing, so support may run it and it needs no step-up.
+ */
 const ROLE_METHODS: Record<AdminRole, ReadonlySet<string>> = {
-  owner: new Set(["adjustCredits", "resetOnboarding", "suspendUser", "unsuspendUser", "deleteAccount"]),
-  support: new Set(["adjustCredits", "resetOnboarding", "suspendUser", "unsuspendUser"]),
+  owner: new Set(["adjustCredits", "resetOnboarding", "suspendUser", "unsuspendUser", "deleteAccount", "resyncSubscription"]),
+  support: new Set(["adjustCredits", "resetOnboarding", "suspendUser", "unsuspendUser", "resyncSubscription"]),
 };
 
 export const roleMay = (role: AdminRole, method: string): boolean => ROLE_METHODS[role].has(method);

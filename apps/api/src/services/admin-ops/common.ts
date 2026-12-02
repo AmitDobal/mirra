@@ -13,6 +13,7 @@ import { newId } from "../../lib/id";
 import { authorizeActor, TOKEN_ERROR_MESSAGES, type Actor } from "../../lib/admin-ops/actor-token";
 import { ADMIN_REASON_MAX, ADMIN_REASON_MIN, roleMay } from "../../lib/admin-ops/policy";
 import type { ObjectStore } from "../../ports/object-store";
+import type { SubscriptionReconciler } from "../../ports/subscription-reconciler";
 import { raw } from "../credits-ledger";
 
 export type AdminOpsDeps = {
@@ -20,6 +21,8 @@ export type AdminOpsDeps = {
   env: Pick<MirraEnv, "ADMIN_RPC_SIGNING_SECRET" | "AI_CREDITS_MODE" | "AI_CREDITS_FREE_GRANT" | "AI_CREDITS_PRO_GRANT">;
   /** Ports + adapters: chosen by `getObjectStore(env)` in the entrypoint, never R2 directly. */
   store: ObjectStore;
+  /** Ports + adapters: `getSubscriptionReconciler(env)` (RevenueCat REST, or the stub when no key). */
+  reconciler: SubscriptionReconciler;
   now: () => number;
 };
 

@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { getMyFoodPrefs } from "@/lib/api";
 import { sx } from "@/theme/sx";
+import { space } from "@/theme/tokens";
 import { AiBadge } from "@/ui/AiBadge";
 import { CapsLabel } from "@/ui/CapsLabel";
 import { FormSheet, type FormChoice, type FormField } from "@/ui/FormSheet";
+import { entrance } from "@/ui/motion/entrance";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 import { PressCard } from "@/ui/visual/PressCard";
+import Animated from "react-native-reanimated";
 
 import { FUEL } from "@/content/fuel";
 
@@ -20,6 +24,7 @@ import { DietPrefsSheet } from "./DietPrefsSheet";
 import { MealDetailSheet } from "./MealDetailSheet";
 import { PlanHeader } from "./parts/PlanHeader";
 import { PlanRailCard } from "./parts/PlanRailCard";
+import { planCount } from "./parts/fuel-model";
 import { isPlannedOpen, useMealPlanStore } from "./meal-plan-store";
 
 const ADD_FIELDS: readonly FormField[] = [
@@ -43,6 +48,7 @@ export const MealPlanSection = () => {
   const addItem = useMealPlanStore((s) => s.addItem);
   const deleteItem = useMealPlanStore((s) => s.deleteItem);
 
+  const reduced = useReducedMotion();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [needsPrefs, setNeedsPrefs] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -62,10 +68,7 @@ export const MealPlanSection = () => {
 
   const handleGenerate = () => {
     if (!canGenerateMealPlanSync()) {
-      Alert.alert(
-        "Save your plan first",
-        "Sign in with Google and finish setup — then generate meals here.",
-      );
+      Alert.alert(FUEL.signInTitle, FUEL.signInBody);
       return;
     }
     if (needsPrefs) setSheetOpen(true);
@@ -98,7 +101,6 @@ export const MealPlanSection = () => {
     ]);
 
   const hasOpen = Boolean(plan?.meals.some(isPlannedOpen));
-  const doneCount = plan ? plan.meals.filter((m) => !isPlannedOpen(m)).length : 0;
 
   const openMenu = (meal: PlannedMeal) =>
     Alert.alert(meal.title, undefined, [
@@ -117,7 +119,7 @@ export const MealPlanSection = () => {
   return (
     <View style={sx("mb-space-md")}>
       <PlanHeader
-        count={plan ? { done: doneCount, total: plan.meals.length } : null}
+        count={planCount(plan?.meals)}
         canRebalance={Boolean(plan && hasOpen)}
         generating={generating}
         onPrefs={() => setSheetOpen(true)}
@@ -135,18 +137,19 @@ export const MealPlanSection = () => {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 12, paddingRight: 20 }}
-          style={{ marginHorizontal: -20, paddingLeft: 20 }}
+          contentContainerStyle={styles.rail}
+          style={styles.railBleed}
         >
-          {plan.meals.map((meal) => (
-            <PlanRailCard
-              key={meal.id}
-              meal={meal}
-              busy={busyId !== null}
-              onLog={(m) => void log(m)}
-              onOpen={(m) => setDetail({ meal: m, chat: false })}
-              onMenu={openMenu}
-            />
+          {plan.meals.map((meal, i) => (
+            <Animated.View key={meal.id} entering={entrance(i, reduced)}>
+              <PlanRailCard
+                meal={meal}
+                busy={busyId !== null}
+                onLog={(m) => void log(m)}
+                onOpen={(m) => setDetail({ meal: m, chat: false })}
+                onMenu={openMenu}
+              />
+            </Animated.View>
           ))}
         </ScrollView>
       ) : (
@@ -164,7 +167,7 @@ export const MealPlanSection = () => {
 
       <FormSheet
         visible={addOpen}
-        title="Add to today's plan"
+        title="Add to plan"
         submitLabel="Add"
         fields={ADD_FIELDS}
         choice={ADD_CHOICE}
@@ -185,3 +188,8 @@ export const MealPlanSection = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  rail: { gap: 12, paddingHorizontal: space.margin, paddingBottom: space.xs },
+  railBleed: { marginHorizontal: -space.margin },
+});

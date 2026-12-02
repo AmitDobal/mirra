@@ -1,54 +1,59 @@
 import { router } from "expo-router";
 import { useEffect, useRef } from "react";
-import { useWindowDimensions } from "react-native";
+import { Pressable, useWindowDimensions } from "react-native";
 
 import { FUEL } from "@/content/fuel";
 import { useCountUp } from "@/ui/motion/micro";
 import { HeroCard } from "@/ui/visual/HeroCard";
 import { InfoButton } from "@/ui/visual/InfoButton";
-import { RingStat } from "@/ui/visual/RingStat";
 
-/** Count-up plays on the first mount of each calendar day only (module scope survives tab switches). */
-let countedDay = "";
-const useCountOncePerDay = (value: number): number => {
-  const animate = useRef(countedDay !== new Date().toDateString()).current;
+import { HeroRing } from "./HeroRing";
+import { heroTitle, shouldAnimateToday, type HeroView } from "./fuel-model";
+
+/** Last day the hero animated. Module scope survives tab switches, so motion runs once per day. */
+let animatedDay = "";
+
+const useOncePerDay = (): boolean => {
+  const animate = useRef(shouldAnimateToday(animatedDay)).current;
   useEffect(() => {
-    countedDay = new Date().toDateString();
+    animatedDay = new Date().toDateString();
   }, []);
-  const counted = useCountUp(value);
-  return animate ? counted : value;
+  return animate;
 };
 
-type Props = {
-  readonly left: number;
-  readonly over: boolean;
-  readonly overBy: number;
-  readonly target: number;
-  readonly pct: number;
-};
+const openDescribe = () => router.push("/(tabs)/meal-snap?mode=describe");
 
-/** S50 lime hero: kcal left (or over), ring %, Snap meal + Log. */
-export const FuelHero = ({ left, over, overBy, target, pct }: Props) => {
-  const shown = useCountOncePerDay(over ? overBy : left);
+/** S50 lime hero: kcal left (or over), dark ring, Snap meal + Log. Long-press = Describe. */
+export const FuelHero = ({ hero }: { readonly hero: HeroView }) => {
+  const animate = useOncePerDay();
+  const counted = useCountUp(hero.value);
+  const shown = animate ? counted : hero.value;
   const { width } = useWindowDimensions();
+  const compact = width < 380;
   return (
-    <HeroCard
-      compact={width < 380}
-      chip={over ? FUEL.over : FUEL.left}
-      topRight={<InfoButton tone="dark" text={FUEL.info} />}
-      title={`${over ? "+" : ""}${shown.toLocaleString()} kcal`}
-      sub={`of ${target.toLocaleString()}`}
-      primary={{
-        label: FUEL.snapMeal,
-        accessibilityLabel: "Snap a meal photo",
-        onPress: () => router.push("/(tabs)/meal-snap?mode=camera"),
-      }}
-      secondary={{
-        label: FUEL.log,
-        accessibilityLabel: "Log a meal",
-        onPress: () => router.push("/(tabs)/log-meal"),
-      }}
-      right={<RingStat pct={pct} size={88} />}
-    />
+    <Pressable
+      accessibilityActions={[{ name: "longpress", label: "Describe a meal" }]}
+      onAccessibilityAction={openDescribe}
+      onLongPress={openDescribe}
+    >
+      <HeroCard
+        compact={compact}
+        chip={hero.over ? FUEL.over : FUEL.left}
+        topRight={<InfoButton tone="dark" text={FUEL.info} />}
+        title={heroTitle(shown, hero.over)}
+        sub={hero.sub}
+        primary={{
+          label: FUEL.snapMeal,
+          accessibilityLabel: "Snap a meal photo",
+          onPress: () => router.push("/(tabs)/meal-snap?mode=camera"),
+        }}
+        secondary={{
+          label: FUEL.log,
+          accessibilityLabel: "Log a meal",
+          onPress: () => router.push("/(tabs)/log-meal"),
+        }}
+        right={<HeroRing pct={hero.ring} label={hero.ringLabel} animate={animate} size={compact ? 88 : 112} />}
+      />
+    </Pressable>
   );
 };

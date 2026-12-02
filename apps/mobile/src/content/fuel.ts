@@ -14,12 +14,11 @@ export const FUEL = {
   logged: "Logged",
   planMeals: "Plan my meals",
   building: "Building…",
-  rebalance: "Rebalance",
-  updating: "Updating…",
   emptyMeals: "No meals yet.",
   snapOne: "Snap one",
-  skipped: "Skipped",
   info: "Estimate from your plan and logged meals.",
+  signInTitle: "Sign in first",
+  signInBody: "Then Mirra plans your meals.",
 } as const;
 
 export const LOG_MEAL = {
@@ -36,6 +35,7 @@ export const LOG_MEAL = {
   save: "Save",
   saveMeal: "Save meal",
   saving: "Saving…",
+  saveFailed: "Couldn't save. Try again.",
 } as const;
 
 /** What the first screen shows, counted by the visual budget test. */
@@ -49,7 +49,6 @@ export const FUEL_COPY: VisualCopy = [
   FUEL.fat,
   FUEL.plan,
   FUEL.logged,
-  FUEL.rebalance,
 ];
 
 export const LOG_MEAL_COPY: VisualCopy = [

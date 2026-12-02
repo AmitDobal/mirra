@@ -49,10 +49,7 @@ const CreditsNotice = ({ onFreeTips }: { readonly onFreeTips?: () => void }) => 
     accessibilityRole="alert"
     style={sx("my-space-sm rounded-lg border border-outline-variant bg-surface-container-high p-space-md")}
   >
-    <Text style={sx("font-headline-semi text-body-lg text-on-surface")}>You&apos;re out of AI credits</Text>
-    <Text style={sx("mt-1 font-body text-body-md text-on-surface-variant")}>
-      Credits reset next month. Free tips still work.
-    </Text>
+    <Text style={sx("font-headline-semi text-body-lg text-on-surface")}>Out of AI credits</Text>
     {onFreeTips ? (
       <LimeCta label="Use free tips" onPress={onFreeTips} variant="dark" style={{ height: 44, marginTop: 12 }} />
     ) : null}
@@ -121,7 +118,7 @@ export const ChefChat = () => {
         ) : null}
         {capped ? (
           <View style={sx("mb-space-sm")}>
-            <CapsLabel>Chat limit reached. Your recipe is still here.</CapsLabel>
+            <CapsLabel>Chat limit reached.</CapsLabel>
           </View>
         ) : null}
       </ScrollView>
@@ -131,7 +128,7 @@ export const ChefChat = () => {
           <View style={sx("flex-row items-center gap-space-sm")}>
             <TextInput
               accessibilityLabel="Message Chef"
-              placeholder="Ask Chef about this meal"
+              placeholder="Ask Chef"
               placeholderTextColor={color.onSurfaceVariant}
               value={draft}
               maxLength={MAX_CHARS}

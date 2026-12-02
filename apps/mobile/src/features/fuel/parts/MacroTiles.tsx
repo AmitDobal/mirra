@@ -29,7 +29,7 @@ const tile = (label: string, m: Macro, tone: "lime" | "lilac") => {
 
 /** S50 three macro tiles: number first, thin bar, no sentences. */
 export const MacroTiles = ({ protein, carbs, fat }: Props) => (
-  <View style={sx("mb-space-md flex-row gap-space-sm")}>
+  <View style={sx("mb-6 mt-4 flex-row gap-[10px]")}>
     {tile(FUEL.protein, protein, "lime")}
     {tile(FUEL.carbs, carbs, "lilac")}
     {tile(FUEL.fat, fat, "lime")}

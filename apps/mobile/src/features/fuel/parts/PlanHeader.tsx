@@ -1,11 +1,10 @@
 import { router, type Href } from "expo-router";
-import { MessageCircle, Plus, SlidersHorizontal } from "lucide-react-native";
-import { Pressable, Text, View } from "react-native";
+import { MessageCircle, Plus, RefreshCw, SlidersHorizontal } from "lucide-react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { FUEL } from "@/content/fuel";
 import { sx } from "@/theme/sx";
 import { color } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
 
 const IconBtn = ({ label, onPress, children }: { readonly label: string; readonly onPress: () => void; readonly children: React.ReactNode }) => (
   <Pressable
@@ -27,29 +26,33 @@ type Props = {
   readonly onRebalance: () => void;
 };
 
-/** S50 plan header: title, `n/m` chip, rebalance chip, three icon buttons (prefs, add, coach). */
+/** S50 plan header: title, `n/m` chip, lime rebalance button (open meals only), prefs, add, coach. */
 export const PlanHeader = ({ count, canRebalance, generating, onPrefs, onAdd, onRebalance }: Props) => (
-  <View style={sx("mb-space-sm flex-row items-center gap-space-sm")}>
-    <Text style={sx("font-headline text-headline-md text-on-surface")} numberOfLines={1}>
+  <View style={sx("mb-3 flex-row items-center gap-1.5")}>
+    <Text style={[sx("font-headline text-headline-md text-on-surface"), styles.title]} numberOfLines={1}>
       {FUEL.plan}
     </Text>
     {count ? (
-      <View style={sx("rounded-full bg-secondary-container px-2 py-0.5")}>
-        <Text style={sx("font-label-bold text-label-md text-secondary")}>
+      <View style={sx("rounded-full bg-secondary px-[10px] py-[2px]")}>
+        <Text style={sx("font-label-bold text-label-md text-on-secondary-fixed")}>
           {count.done}/{count.total}
         </Text>
       </View>
     ) : null}
-    <View style={sx("flex-1")} />
+    <View style={sx("min-w-0 flex-1")} />
     {canRebalance ? (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Rebalance rest of day"
+        accessibilityLabel={generating ? "Rebalancing rest of day" : "Rebalance rest of day"}
+        accessibilityState={{ disabled: generating, busy: generating }}
         disabled={generating}
         onPress={onRebalance}
-        style={sx("rounded-full border border-primary-fixed/40 bg-primary-fixed/15 px-3 py-2")}
+        style={[
+          sx("h-9 w-9 items-center justify-center rounded-full border border-primary-fixed/40 bg-primary-fixed/15"),
+          generating ? styles.busy : null,
+        ]}
       >
-        <CapsLabel tone="lime">{generating ? FUEL.updating : FUEL.rebalance}</CapsLabel>
+        <RefreshCw size={17} color={color.primaryFixed} />
       </Pressable>
     ) : null}
     {count ? (
@@ -65,3 +68,5 @@ export const PlanHeader = ({ count, canRebalance, generating, onPrefs, onAdd, on
     </IconBtn>
   </View>
 );
+
+const styles = StyleSheet.create({ title: { flexShrink: 1 }, busy: { opacity: 0.5 } });

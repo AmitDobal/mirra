@@ -1,15 +1,15 @@
-import { Droplets } from "lucide-react-native";
-import { Text, View } from "react-native";
+import { Droplet } from "lucide-react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { sx } from "@/theme/sx";
+import { color } from "@/theme/tokens";
 import { useDigitRoll } from "@/ui/motion/micro";
-import { IconTile } from "@/ui/visual/IconTile";
 import { PressCard } from "@/ui/visual/PressCard";
-import { StepPips } from "@/ui/visual/StepPips";
 
-const GLASS_ML = 250;
-const toLitres = (ml: number) => `${Math.round(ml / 10) / 100}`;
+import { GLASS_LONG_ML, GLASS_ML, waterView } from "./fuel-model";
+
+const PIP = 6;
 
 type Props = {
   readonly loggedMl: number;
@@ -17,29 +17,43 @@ type Props = {
   readonly onAdd: (ml: number) => void;
 };
 
-/** S50 water action row: litres, 11 pips, `+250` pill (long-press adds 500). */
+/** S50 water action row: lavender drop, litres (digit roll), one pip per glass, `+250` (long-press +500). */
 export const WaterRow = ({ loggedMl, targetMl, onAdd }: Props) => {
+  const view = waterView(loggedMl, targetMl);
   const roll = useDigitRoll(loggedMl);
-  const total = Math.max(1, Math.round(targetMl / GLASS_ML));
   return (
     <PressCard
-      accessibilityLabel="Add 250 millilitres of water. Long press adds 500."
-      onPress={() => onAdd(250)}
-      onLongPress={() => onAdd(500)}
-      style={sx("flex-row items-center gap-space-sm rounded-lg bg-surface-container-low p-space-sm")}
+      accessibilityLabel={`Water ${view.label}. Tap adds 250 millilitres, long press adds 500.`}
+      onPress={() => onAdd(GLASS_ML)}
+      onLongPress={() => onAdd(GLASS_LONG_ML)}
+      outerStyle={sx("mb-space-md")}
+      style={sx("h-[72px] flex-row items-center gap-3 rounded-[24px] border border-surface-container-high bg-surface-container-low px-4")}
     >
-      <IconTile icon={Droplets} tone="lilac" size={48} />
-      <View style={sx("min-w-0 flex-1 gap-1.5")}>
+      <View style={sx("h-12 w-12 items-center justify-center rounded-full bg-surface-container-high")}>
+        <Droplet size={24} color={color.secondary} />
+      </View>
+      <View style={sx("min-w-0 flex-1")}>
         <Animated.View style={roll}>
-          <Text style={sx("font-headline-semi text-body-lg text-on-surface")} numberOfLines={1}>
-            {toLitres(loggedMl)} / {toLitres(targetMl)} L
+          <Text style={sx("font-headline text-headline-sm text-on-surface")} numberOfLines={1}>
+            {view.label}
           </Text>
         </Animated.View>
-        <StepPips total={total} done={Math.floor(loggedMl / GLASS_ML)} size={7} />
+        <View style={styles.pips} accessibilityLabel={`${view.done} of ${view.total} glasses`}>
+          {Array.from({ length: view.total }, (_, i) => (
+            <View key={i} style={[styles.pip, i < view.done ? styles.on : styles.off]} />
+          ))}
+        </View>
       </View>
       <View style={sx("rounded-full bg-primary-fixed px-3 py-1.5")}>
-        <Text style={sx("font-label-bold text-label-md text-on-primary-fixed")}>+250</Text>
+        <Text style={sx("font-label-bold text-label-md text-on-primary-fixed")}>+{GLASS_ML}</Text>
       </View>
     </PressCard>
   );
 };
+
+const styles = StyleSheet.create({
+  pips: { flexDirection: "row", gap: 4, marginTop: 6 },
+  pip: { width: PIP, height: PIP, borderRadius: PIP / 2 },
+  on: { backgroundColor: color.secondary },
+  off: { backgroundColor: color.surfaceVariant },
+});

@@ -8,9 +8,9 @@ import { AiBadge } from "@/ui/AiBadge";
 import { CapsLabel } from "@/ui/CapsLabel";
 import { ScreenScroll } from "@/ui/ScreenScroll";
 import { color } from "@/theme/tokens";
-import { kcalStatus } from "@/lib/accountability";
 
 import { FuelHero } from "./parts/FuelHero";
+import { heroView } from "./parts/fuel-model";
 import { LoggedList } from "./parts/LoggedList";
 import { MacroTiles } from "./parts/MacroTiles";
 import { WaterRow } from "./parts/WaterRow";
@@ -72,20 +72,20 @@ export const FuelScreen = () => {
     }
   }, [hydrate, hydratePlan]);
 
-  const logged = selectLoggedKcal(meals);
-  const kcal = kcalStatus(logged, target || 0);
+  const hero = heroView(selectLoggedKcal(meals), target);
   const protein = meals.reduce((s, meal) => s + meal.proteinG, 0);
   const handleSnap = () => router.push("/(tabs)/meal-snap?mode=camera");
 
   return (
     <ScreenScroll scrollRef={scrollRef} refreshing={refreshing} onRefresh={handleRefresh}>
-      <View style={sx("mb-space-md flex-row items-center justify-between")}>
+      <View style={sx("mb-3 h-12 flex-row items-center justify-between")}>
         <Text style={sx("font-headline text-headline-lg text-on-surface")}>{FUEL.title}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open nutrition history"
           onPress={() => router.push("/(tabs)/history")}
-          style={sx("h-11 w-11 items-center justify-center rounded-full bg-surface-container-high")}
+          hitSlop={4}
+          style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container-high")}
         >
           <BarChart3 size={20} color={color.onSurface} />
         </Pressable>
@@ -98,11 +98,11 @@ export const FuelScreen = () => {
           style={sx("mb-space-sm max-w-full flex-row items-center gap-1.5 self-start rounded-full bg-primary-fixed/20 px-3 py-1")}
         >
           <AiBadge label={false} tone="lime" size={16} />
-          <CapsLabel tone={kcal.over ? "alert" : "lime"}>{tip}</CapsLabel>
+          <CapsLabel tone={hero.over ? "alert" : "lime"} numberOfLines={2}>{tip}</CapsLabel>
         </Pressable>
       ) : null}
 
-      <FuelHero left={kcal.left} over={kcal.over} overBy={kcal.overBy} target={target || 0} pct={kcal.pct} />
+      <FuelHero hero={hero} />
 
       <MacroTiles
         protein={{ logged: protein, target: proteinTarget }}

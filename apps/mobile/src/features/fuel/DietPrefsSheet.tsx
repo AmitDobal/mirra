@@ -116,7 +116,7 @@ export const DietPrefsSheet = ({ visible, onClose, onSaved }: Props) => {
                 ))}
               </View>
 
-              <CapsLabel style={sx("mb-space-xs mt-space-md")}>Cuisines (pick at least one)</CapsLabel>
+              <CapsLabel style={sx("mb-space-xs mt-space-md")}>Cuisines · pick 1+</CapsLabel>
               <View style={sx("flex-row flex-wrap gap-space-sm")}>
                 {CUISINE_OPTIONS.map((o) => (
                   <Chip
@@ -128,7 +128,7 @@ export const DietPrefsSheet = ({ visible, onClose, onSaved }: Props) => {
                 ))}
               </View>
 
-              <CapsLabel style={sx("mb-space-xs mt-space-md")}>Avoid (optional)</CapsLabel>
+              <CapsLabel style={sx("mb-space-xs mt-space-md")}>Avoid</CapsLabel>
               <View style={sx("flex-row flex-wrap gap-space-sm")}>
                 {AVOID_OPTIONS.map((word) => (
                   <Chip

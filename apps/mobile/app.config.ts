@@ -20,10 +20,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     (config.extra as { mirraUserId?: string } | undefined)?.mirraUserId ??
     "dev-user-1";
 
+  /**
+   * AMI-221: store builds use `runtimeVersion.policy = appVersion` (app.json), so an OTA only
+   * reaches binaries with the same `version` (same native modules). Expo Go only opens
+   * `exposdk:<sdk>` runtimes, so the Expo Go day-test publish sets MIRRA_EXPO_GO=1.
+   */
+  const runtimeVersion =
+    process.env.MIRRA_EXPO_GO === "1" ? { policy: "sdkVersion" as const } : config.runtimeVersion;
+
   return {
     ...config,
     name: config.name ?? "Mirra",
     slug: config.slug ?? "mirra",
+    runtimeVersion,
     extra: {
       ...config.extra,
       apiBaseUrl,

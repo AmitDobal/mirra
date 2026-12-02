@@ -16,6 +16,7 @@ import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScr
 import { COMPLETE_COPY, LIVE_COPY } from "./workout-copy";
 import { CHECKIN_COPY, CHECKIN_RESULT_COPY } from "./checkin";
 import { ALERTS_COPY } from "./alerts";
+import { PAYWALL_COPY } from "./paywall-copy";
 
 /**
  * Registry: later r4 tickets (AMI-203..214) add their screen's copy strings here.
@@ -44,6 +45,7 @@ const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
   planChat: PLAN_CHAT_COPY,
   rebuild: REBUILD_COPY,
   alerts: ALERTS_COPY,
+  paywall: PAYWALL_COPY,
 };
 
 test("visualWords ignores numbers, units and symbols", () => {

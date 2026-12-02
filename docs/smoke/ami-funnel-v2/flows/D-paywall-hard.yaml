@@ -14,9 +14,11 @@ appId: host.exp.Exponent
     commands:
       - tapOn: "Close"
       - waitForAnimationToEnd
+# AMI-220: Expo Go stub has no trial eligibility, so the CTA makes no trial claim.
 - extendedWaitUntil:
-    visible: "Start 7-day"
+    visible: "Subscribe"
     timeout: 45000
-- assertVisible: "Start 7-day free trial"
+- assertVisible: "Subscribe"
+- assertNotVisible: "Start 7-day free trial"
 - assertNotVisible: "Continue without Pro"
 - takeScreenshot: D-01-paywall-no-soft-skip

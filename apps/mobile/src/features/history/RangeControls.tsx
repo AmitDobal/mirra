@@ -1,47 +1,78 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 
+import { HISTORY } from "@/content/history";
 import type { HistoryRange } from "@/lib/api";
 import { sx } from "@/theme/sx";
 import { color } from "@/theme/tokens";
 
-const RANGES: ReadonlyArray<{ readonly id: HistoryRange; readonly label: string }> = [
-  { id: "day", label: "Day" },
-  { id: "week", label: "Week" },
-  { id: "month", label: "Month" },
-];
+const RANGES: readonly HistoryRange[] = ["day", "week", "month"];
+
+type TopBarProps = {
+  readonly onBack: () => void;
+  readonly onToday: () => void;
+};
+
+/** S54 top bar: round back, `History`, round calendar (jump to today). */
+export const HistoryTopBar = ({ onBack, onToday }: TopBarProps) => (
+  <View style={sx("mb-2 h-14 flex-row items-center justify-between")}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Back"
+      hitSlop={4}
+      onPress={onBack}
+      style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container-high")}
+    >
+      <ChevronLeft size={20} color={color.onSurface} />
+    </Pressable>
+    <Text accessibilityRole="header" style={sx("font-label text-label-lg text-on-surface")}>
+      {HISTORY.title}
+    </Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Jump to today"
+      hitSlop={4}
+      onPress={onToday}
+      style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container-high")}
+    >
+      <CalendarDays size={20} color={color.onSurfaceVariant} />
+    </Pressable>
+  </View>
+);
 
 type SegmentedProps = {
   readonly value: HistoryRange;
   readonly onChange: (range: HistoryRange) => void;
 };
 
-/** Day / Week / Month pill toggle — selected segment is the white pill. */
+/** Day / Week / Month pill; the selected segment is the lime pill. */
 export const RangeSegmented = ({ value, onChange }: SegmentedProps) => (
   <View
     accessibilityRole="tablist"
-    style={sx("mb-space-md flex-row rounded-full bg-surface-container-low p-1")}
+    style={sx(
+      "mb-3 h-11 flex-row items-center rounded-full border border-surface-container-high bg-surface-container-low p-1",
+    )}
   >
-    {RANGES.map((r) => {
-      const active = r.id === value;
+    {RANGES.map((id) => {
+      const active = id === value;
+      const label = HISTORY.ranges[id];
       return (
         <Pressable
-          key={r.id}
+          key={id}
           accessibilityRole="tab"
-          accessibilityLabel={`${r.label} history`}
+          accessibilityLabel={`${label} history`}
           accessibilityState={{ selected: active }}
-          onPress={() => onChange(r.id)}
-          style={[
-            sx("flex-1 items-center justify-center rounded-full"),
-            { height: 40, backgroundColor: active ? color.primary : "transparent" },
-          ]}
+          onPress={() => onChange(id)}
+          style={sx(`h-full flex-1 items-center justify-center rounded-full ${active ? "bg-primary-fixed" : ""}`)}
         >
           <Text
             style={sx(
-              `font-label text-label-lg ${active ? "text-on-primary-fixed" : "text-on-surface-variant"}`,
+              active
+                ? "font-label-bold text-label-md text-on-primary-fixed"
+                : "font-label text-label-md text-on-surface-variant",
             )}
           >
-            {r.label}
+            {label}
           </Text>
         </Pressable>
       );
@@ -52,36 +83,52 @@ export const RangeSegmented = ({ value, onChange }: SegmentedProps) => (
 type NavProps = {
   readonly label: string;
   readonly canGoForward: boolean;
+  /** SQLite rollup on screen (offline or before the network answers). */
+  readonly offline: boolean;
   readonly onPrev: () => void;
   readonly onNext: () => void;
 };
 
-/** `‹  📅 May 13 – May 19  ›` window stepper. */
-export const WindowNav = ({ label, canGoForward, onPrev, onNext }: NavProps) => (
-  <View style={sx("mb-space-md flex-row items-center justify-between")}>
+type NavButtonProps = {
+  readonly dir: "prev" | "next";
+  readonly disabled?: boolean;
+  readonly onPress: () => void;
+};
+
+const NavButton = ({ dir, disabled = false, onPress }: NavButtonProps) => {
+  const Icon = dir === "prev" ? ChevronLeft : ChevronRight;
+  return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Previous period"
-      hitSlop={12}
-      onPress={onPrev}
-      style={sx("h-11 w-11 items-center justify-center")}
+      accessibilityLabel={dir === "prev" ? "Previous period" : "Next period"}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      hitSlop={8}
+      onPress={onPress}
+      style={[
+        sx("h-8 w-8 items-center justify-center rounded-full bg-surface-container-high"),
+        { opacity: disabled ? 0.4 : 1 },
+      ]}
     >
-      <ChevronLeft size={20} color={color.onSurface} />
+      <Icon size={18} color={color.onSurface} />
     </Pressable>
+  );
+};
+
+/** `‹  Dec 3 – Dec 9  ›` stepper; Next is disabled at today. `Offline` chip when cached. */
+export const WindowNav = ({ label, canGoForward, offline, onPrev, onNext }: NavProps) => (
+  <View style={sx("mb-4 flex-row items-center justify-between")}>
+    <NavButton dir="prev" onPress={onPrev} />
     <View style={sx("flex-row items-center gap-2")}>
-      <CalendarDays size={16} color={color.primaryFixed} />
-      <Text style={sx("font-label text-label-lg text-on-surface")}>{label}</Text>
+      <Text style={[sx("font-label text-label-lg text-on-surface"), { fontVariant: ["tabular-nums"] }]}>
+        {label}
+      </Text>
+      {offline ? (
+        <View style={sx("rounded-full bg-surface-container-high px-2 py-[2px]")}>
+          <Text style={sx("font-label-bold text-label-md text-on-surface-variant")}>{HISTORY.offline}</Text>
+        </View>
+      ) : null}
     </View>
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Next period"
-      accessibilityState={{ disabled: !canGoForward }}
-      disabled={!canGoForward}
-      hitSlop={12}
-      onPress={onNext}
-      style={[sx("h-11 w-11 items-center justify-center"), { opacity: canGoForward ? 1 : 0.3 }]}
-    >
-      <ChevronRight size={20} color={color.onSurface} />
-    </Pressable>
+    <NavButton dir="next" disabled={!canGoForward} onPress={onNext} />
   </View>
 );

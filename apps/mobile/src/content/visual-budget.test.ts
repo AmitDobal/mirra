@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { FUEL_COPY, LOG_MEAL_COPY } from "./fuel";
 import { MEAL_RESULT_COPY, MEAL_SCAN_COPY } from "./meal-snap";
+import { HISTORY_COPY } from "./history";
 import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScreenId } from "./visual-budget";
 import { COMPLETE_COPY, LIVE_COPY } from "./workout-copy";
 
@@ -17,6 +18,7 @@ const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
   workoutComplete: COMPLETE_COPY,
   mealScan: MEAL_SCAN_COPY,
   mealResult: MEAL_RESULT_COPY,
+  nutritionHistory: HISTORY_COPY,
 };
 
 test("visualWords ignores numbers, units and symbols", () => {

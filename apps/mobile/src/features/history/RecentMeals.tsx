@@ -1,59 +1,36 @@
-import { Utensils } from "lucide-react-native";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
+import { HISTORY } from "@/content/history";
+import { MEAL_PHOTO } from "@/features/fuel/parts/meal-photo";
 import type { Meal } from "@/lib/api";
-import { formatLocalTime } from "@/lib/datetime";
 import { sx } from "@/theme/sx";
-import { color, radius } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
+import { CapsLabel } from "@/ui/CapsLabel";
+import { PhotoThumb } from "@/ui/visual/PhotoThumb";
+import { PressCard } from "@/ui/visual/PressCard";
 
 import { NA } from "./history-model";
 
-const SLOT_LABEL: Record<string, string> = {
-  breakfast: "Breakfast",
-  lunch: "Lunch",
-  dinner: "Dinner",
-  snack: "Snack",
-};
+const CARD_W = 160;
 
-const mealMeta = (m: Meal): string => {
-  const time = formatLocalTime(m.eatenAt);
-  const slot = SLOT_LABEL[m.mealSlot] ?? "Meal";
-  return m.proteinG > 0 ? `${slot} · ${time} · ${Math.round(m.proteinG)}g Protein` : `${slot} · ${time}`;
-};
-
-const MealRow = ({ meal, onPress }: { meal: Meal; onPress: (m: Meal) => void }) => (
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={`${meal.name}. Tap for details`}
+/** Rail card: round thumb over name + lime kcal (s54). Photo is the neutral oats bowl (AMI-199). */
+const MealCard = ({ meal, onPress }: { readonly meal: Meal; readonly onPress: (m: Meal) => void }) => (
+  <PressCard
+    accessibilityLabel={`${meal.name}, ${meal.kcal > 0 ? `${meal.kcal} kcal` : NA}. Tap for details`}
     onPress={() => onPress(meal)}
-    style={sx("mb-space-sm flex-row items-center gap-space-md rounded-lg bg-surface-container-low p-space-sm")}
+    outerStyle={{ width: CARD_W }}
+    style={sx("rounded-[24px] border border-surface-container-high bg-surface-container-low p-3")}
   >
-    <View
-      style={{
-        width: 52,
-        height: 52,
-        borderRadius: radius.DEFAULT,
-        backgroundColor: color.surfaceContainerHighest,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Utensils size={20} color={color.onSurfaceVariant} />
+    <View style={sx("mb-[10px]")}>
+      <PhotoThumb source={MEAL_PHOTO} size={44} />
     </View>
-    <View style={sx("flex-1")}>
-      <Text numberOfLines={1} style={sx("font-headline-semi text-body-lg text-on-surface")}>
-        {meal.name}
-      </Text>
-      <Text numberOfLines={1} style={sx("font-body text-body-sm text-on-surface-variant")}>
-        {mealMeta(meal)}
-      </Text>
-    </View>
-    <View style={sx("rounded-full bg-surface-container-highest px-3 py-1")}>
-      <Text style={sx("font-label text-label-md text-primary-fixed")}>
-        {meal.kcal > 0 ? `${meal.kcal} kcal` : NA}
-      </Text>
-    </View>
-  </Pressable>
+    <Text numberOfLines={1} style={sx("font-headline-semi text-body-md text-on-surface")}>
+      {meal.name}
+    </Text>
+    <Text style={[sx("mt-[2px] font-label text-label-md text-primary-fixed"), { fontVariant: ["tabular-nums"] }]}>
+      {meal.kcal > 0 ? `${meal.kcal} kcal` : NA}
+    </Text>
+  </PressCard>
 );
 
 type Props = {
@@ -62,26 +39,49 @@ type Props = {
   readonly hasMore: boolean;
   readonly onSeeAll: () => void;
   readonly onPressMeal: (meal: Meal) => void;
+  readonly onSnap: () => void;
 };
 
-/** Newest logged meals (`GET /v1/meals`). */
-export const RecentMeals = ({ meals, expanded, hasMore, onSeeAll, onPressMeal }: Props) => (
+/** `Meals` + `ALL →` and a horizontal photo rail of the newest logged meals (`GET /v1/meals`). */
+export const RecentMeals = ({ meals, expanded, hasMore, onSeeAll, onPressMeal, onSnap }: Props) => (
   <View>
-    <View style={sx("mb-space-sm flex-row items-center justify-between")}>
-      <Text style={sx("font-headline-semi text-headline-sm text-on-surface")}>Recent Logged Meals</Text>
-      {!expanded && (hasMore || meals.length > 0) ? (
+    <View style={sx("mb-3 flex-row items-center justify-between")}>
+      <Text accessibilityRole="header" style={sx("font-headline text-headline-sm text-on-surface")}>
+        {HISTORY.meals}
+      </Text>
+      {!expanded && hasMore ? (
         <Pressable accessibilityRole="button" accessibilityLabel="See all meals" hitSlop={12} onPress={onSeeAll}>
-          <Text style={sx("font-label text-label-md text-primary-fixed")}>See All</Text>
+          <CapsLabel tone="lime">{HISTORY.all}</CapsLabel>
         </Pressable>
       ) : null}
     </View>
     {meals.length === 0 ? (
-      <View style={sx("items-center rounded-lg bg-surface-container-low p-space-md")}>
-        <Text style={sx("font-display text-headline-md text-on-surface-variant")}>{NA}</Text>
-        <Text style={sx("mt-1 font-body text-body-sm text-on-surface-variant")}>No meals logged yet</Text>
-      </View>
+      <PressCard
+        accessibilityLabel={`${HISTORY.emptyMeals} ${HISTORY.snapOne}`}
+        onPress={onSnap}
+        style={sx(
+          "flex-row items-center gap-3 rounded-[24px] border border-surface-container-high bg-surface-container-low p-3",
+        )}
+      >
+        <Text numberOfLines={1} style={sx("min-w-0 flex-1 font-body-medium text-body-md text-on-surface-variant")}>
+          {HISTORY.emptyMeals}
+        </Text>
+        <View style={sx("rounded-full bg-primary-fixed px-3 py-1.5")}>
+          <CapsLabel tone="dark">{HISTORY.snapOne}</CapsLabel>
+        </View>
+      </PressCard>
     ) : (
-      meals.map((m) => <MealRow key={m.id} meal={m} onPress={onPressMeal} />)
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        // Bleed to the screen edges like Stitch (`px-5` rail inside the 20 pt page margin).
+        style={{ marginHorizontal: -space.margin }}
+        contentContainerStyle={{ paddingHorizontal: space.margin, gap: 12 }}
+      >
+        {meals.map((m) => (
+          <MealCard key={m.id} meal={m} onPress={onPressMeal} />
+        ))}
+      </ScrollView>
     )}
   </View>
 );

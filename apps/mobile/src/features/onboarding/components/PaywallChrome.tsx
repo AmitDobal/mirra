@@ -38,6 +38,8 @@ export const PaywallTopBar = ({ onRestore, onClose }: TopBarProps) => (
 
 type FooterProps = {
   readonly cta: string;
+  /** Plan- and eligibility-specific legal line (AMI-220, `paywall-legal.ts`). */
+  readonly legal: string;
   readonly busy: boolean;
   readonly error: string | null;
   readonly onCta: () => void;
@@ -59,8 +61,8 @@ const FooterLink = ({ label, spoken, onPress, link }: {
   </Pressable>
 );
 
-/** S72 footer: 56 pt lime CTA, `Restore · Terms · Privacy`, legal line (verbatim, uncounted). */
-export const PaywallFooter = ({ cta, busy, error, onCta, onRestore, onTerms, onPrivacy }: FooterProps) => (
+/** S72 footer: 56 pt lime CTA, `Restore · Terms · Privacy`, legal line (per plan, uncounted). */
+export const PaywallFooter = ({ cta, legal, busy, error, onCta, onRestore, onTerms, onPrivacy }: FooterProps) => (
   <View style={sx("items-center gap-1.5 pb-space-xs")}>
     {error ? (
       <Text accessibilityRole="alert" style={sx("pb-1 text-center font-body text-body-sm text-error")}>
@@ -87,7 +89,7 @@ export const PaywallFooter = ({ cta, busy, error, onCta, onRestore, onTerms, onP
       <Dot />
       <FooterLink label={c().privacyLink} spoken={c().privacySpoken} onPress={onPrivacy} link />
     </View>
-    <Text style={[sx("px-space-md text-center font-body text-outline"), styles.legal]}>{c().legal}</Text>
+    <Text style={[sx("px-space-md text-center font-body text-outline"), styles.legal]}>{legal}</Text>
   </View>
 );
 

@@ -46,8 +46,15 @@ export const paywallV3Copy = {
   trialMonthsFree: "{n} months free",
   trialCtaDay: "Start {n}-day free trial",
   trialCtaMonth: "Start {n}-month free trial",
-  /** CTA when the chosen plan has no free trial (e.g. monthly): never promise one. */
+  /** CTA when the chosen plan has no free trial, or this Apple ID is not eligible (AMI-220). */
   subscribe: "Subscribe",
+  /** Legal-line pieces (AMI-220, uncounted): trial length and billing period words. */
+  trialForDay: "1 day",
+  trialForDays: "{n} days",
+  trialForMonth: "1 month",
+  trialForMonths: "{n} months",
+  periodYear: "year",
+  periodMonth: "month",
   termsLink: "Terms",
   privacyLink: "Privacy",
   termsSpoken: "Terms of Use",

@@ -42,7 +42,8 @@ const formatReset = (iso: string | null): string => {
 const PRO = {
   eyebrow: "Mirra Pro",
   title: "Plan rebuilds are part of Pro",
-  body: "Start your free trial and your coach rebuilds the rest of your week around missed days and check-ins. Your current plan stays as it is.",
+  // AMI-220: no trial promise; this Apple ID may not be eligible for one.
+  body: "Go Pro and your coach rebuilds the rest of your week around missed days and check-ins. Your current plan stays as it is.",
 } as const;
 
 /** Bottom sheet: out of AI credits / Pro-only feature → paywall. Clear English only. */

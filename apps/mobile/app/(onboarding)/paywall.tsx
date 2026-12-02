@@ -34,7 +34,7 @@ const PaywallScreen = () => {
   const c = onboardingCopy.paywall;
   const selected = useOnboardingStore((s) => s.paywallPlan);
   const setPaywallPlan = useOnboardingStore((s) => s.setPaywallPlan);
-  const { purchase, restore, loadOfferings, offerings } = usePurchases();
+  const { purchase, restore, loadOfferings, offerings, trialEligibility } = usePurchases();
   const resumedRestore = useRef(false);
   const [busy, setBusy] = useState(false);
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
@@ -58,8 +58,9 @@ const PaywallScreen = () => {
 
   // AMI-218: App Store prices from the RevenueCat current offering; copy prices only as the
   // fallback. AMI-214: trial, discount and CTA wording derived from the same offering.
+  // AMI-220: trial wording + legal line only when this Apple ID is confirmed eligible.
   const plans = resolvePaywallPlans(offerings, c);
-  const labels = paywallLabels(plans, selected, c);
+  const labels = paywallLabels(plans, selected, c, trialEligibility);
   const packageId = plans[labels.plan].packageId;
 
   const ensureGoogleForPurchase = (intent: "paywall" | "restore" = "paywall"): boolean => {
@@ -146,6 +147,7 @@ const PaywallScreen = () => {
       footer={
         <PaywallFooter
           cta={labels.cta}
+          legal={labels.legal}
           busy={busy}
           error={purchaseError}
           onCta={() => void handleTrial()}

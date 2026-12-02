@@ -1,9 +1,11 @@
 import {
   findPackage,
   mapCustomer,
+  mapEligibility,
   mapOfferings,
   mapRcError,
   type RcCustomerInfo,
+  type RcIntroEligibility,
   type RcOfferings,
   type RcPackage,
 } from "./revenuecat-map";
@@ -35,6 +37,8 @@ type RcSdk = {
   purchasePackage: (pkg: RcPackage) => Promise<{ customerInfo: RcCustomerInfo }>;
   restorePurchases: () => Promise<RcCustomerInfo>;
   getCustomerInfo: () => Promise<RcCustomerInfo>;
+  /** iOS only in RevenueCat; Android always answers unknown. Optional: older SDK shims lack it. */
+  checkTrialOrIntroductoryPriceEligibility?: (productIds: string[]) => Promise<RcIntroEligibility>;
 };
 
 const loadRc = (): RcSdk | null => {
@@ -170,6 +174,20 @@ export const createRevenueCatPurchases = (sdk: () => RcSdk | null = loadRc): Pur
       if (!ready.ok) return ready;
       try {
         return ok(mapCustomer(await ready.value.getCustomerInfo()));
+      } catch (cause) {
+        return err(mapRcError(cause, "unknown"));
+      }
+    },
+
+    async checkTrialEligibility(productIds: readonly string[]) {
+      const ready = ensure();
+      if (!ready.ok) return ready;
+      const ids = [...new Set(productIds.filter((id) => id.length > 0))];
+      if (ids.length === 0) return ok({});
+      const check = ready.value.checkTrialOrIntroductoryPriceEligibility;
+      if (typeof check !== "function") return ok(mapEligibility(null, ids));
+      try {
+        return ok(mapEligibility(await check.call(ready.value, ids), ids));
       } catch (cause) {
         return err(mapRcError(cause, "unknown"));
       }

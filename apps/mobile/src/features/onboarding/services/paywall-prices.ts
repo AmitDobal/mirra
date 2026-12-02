@@ -1,4 +1,6 @@
-import type { IntroOffer, Offering, PurchasablePackage } from "@/lib/purchases/types";
+import type { IntroOffer, Offering, PurchasablePackage, TrialEligibilityMap } from "@/lib/purchases/types";
+
+import { paywallLegal, type PaywallLegalCopy } from "./paywall-legal";
 
 /**
  * AMI-218 + AMI-214: paywall plans come from the RevenueCat current offering (App Store
@@ -20,7 +22,7 @@ export type PaywallPlanCopy = {
   readonly fallbackTrialDays: number;
 };
 
-export type PaywallLabelCopy = {
+export type PaywallLabelCopy = PaywallLegalCopy & {
   readonly bestPct: string;
   readonly trialDayFree: string;
   readonly trialDaysFree: string;
@@ -34,10 +36,12 @@ export type PaywallLabelCopy = {
 
 export type PaywallPlanView = {
   readonly packageId: string;
+  /** Store product id (trial eligibility key). Null on copy-fallback / missing plans. */
+  readonly productId: string | null;
   readonly price: string;
   /** Per-month equivalent ("$6.67"), annual only. */
   readonly perMonth: string | null;
-  /** Free trial length, or null when the plan has no free intro offer. */
+  /** Free intro offer length, or null. Shown only when the account is eligible (`showsTrial`). */
   readonly trial: TrialLength | null;
   /** False when the store offering loaded but this plan is missing: the card is hidden. */
   readonly available: boolean;
@@ -85,6 +89,7 @@ export const annualDiscountPct = (annual: number | undefined, monthly: number | 
 
 const storePlan = (pkg: PurchasablePackage, priceString: string, perMonth: boolean): PaywallPlanView => ({
   packageId: pkg.identifier,
+  productId: pkg.productIdentifier || null,
   price: priceString,
   perMonth: perMonth && realPrice(pkg.pricePerMonthString) ? pkg.pricePerMonthString : null,
   trial: trialFromIntro(pkg.introOffer),
@@ -94,6 +99,7 @@ const storePlan = (pkg: PurchasablePackage, priceString: string, perMonth: boole
 
 const missingPlan = (packageId: string, price: string): PaywallPlanView => ({
   packageId,
+  productId: null,
   price,
   perMonth: null,
   trial: null,
@@ -114,6 +120,7 @@ export const resolvePaywallPlans = (offerings: readonly Offering[], copy: Paywal
     return {
       annual: {
         packageId: annualPkg?.identifier ?? "$rc_annual",
+        productId: null,
         price: copy.annualPrice,
         perMonth: copy.annualPerMonth,
         trial: { count: copy.fallbackTrialDays, unit: "day" },
@@ -122,6 +129,7 @@ export const resolvePaywallPlans = (offerings: readonly Offering[], copy: Paywal
       },
       monthly: {
         packageId: monthlyPkg?.identifier ?? "$rc_monthly",
+        productId: null,
         price: copy.monthlyPrice,
         perMonth: null,
         trial: null,
@@ -150,6 +158,17 @@ export const effectivePlan = (plans: PaywallPlans, selected: PaywallPlanId): Pay
   return selected === "annual" ? "monthly" : "annual";
 };
 
+/**
+ * AMI-220 trial policy: claim a free trial only for a plan with a free intro offer AND a store
+ * answer of `eligible` for this account. `unknown` (RevenueCat, stub, timeout, error), copy
+ * fallback plans and pending checks claim nothing: RevenueCat's guidance on unknown is to show
+ * the non-intro price. An eligible user who taps "Subscribe" still gets the trial from Apple.
+ */
+export const showsTrial = (plan: PaywallPlanView, eligibility: TrialEligibilityMap): TrialLength | null => {
+  if (!plan.trial || !plan.available || !plan.productId) return null;
+  return eligibility[plan.productId] === "eligible" ? plan.trial : null;
+};
+
 /** Function replacer: a price like "$6.67" must never be read as a `$n` replacement pattern. */
 const fill = (template: string, n: number | string) => template.replace(/\{\w+\}/, () => String(n));
 
@@ -166,23 +185,30 @@ export type PaywallLabels = {
   readonly annualPerMonth: string | null;
   readonly badge: string | null;
   readonly cta: string;
+  /** Legal line for the plan the CTA buys (AMI-220). */
+  readonly legal: string;
 };
 
-/** Every price-dependent string on s72, from the resolved plans. */
+/**
+ * Every price-dependent string on s72, from the resolved plans. `eligibility` defaults to
+ * empty (all unknown) → no trial wording anywhere.
+ */
 export const paywallLabels = (
   plans: PaywallPlans,
   selected: PaywallPlanId,
   copy: PaywallLabelCopy,
+  eligibility: TrialEligibilityMap = {},
 ): PaywallLabels => {
   const plan = effectivePlan(plans, selected);
-  const trial = plans[plan].trial;
+  const trial = showsTrial(plans[plan], eligibility);
   const bothShown = plans.annual.available && plans.monthly.available;
   return {
     plan,
-    annualNote: trialNote(plans.annual.trial, copy),
-    monthlyNote: trialNote(plans.monthly.trial, copy),
+    annualNote: trialNote(showsTrial(plans.annual, eligibility), copy),
+    monthlyNote: trialNote(showsTrial(plans.monthly, eligibility), copy),
     annualPerMonth: plans.annual.perMonth ? fill(copy.perMonth, plans.annual.perMonth) : null,
     badge: bothShown && plans.discountPct ? fill(copy.bestPct, plans.discountPct) : null,
     cta: !trial ? copy.subscribe : fill(trial.unit === "day" ? copy.trialCtaDay : copy.trialCtaMonth, trial.count),
+    legal: paywallLegal(plan, plans[plan].price, trial, copy),
   };
 };

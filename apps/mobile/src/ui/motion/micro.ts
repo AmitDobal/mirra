@@ -51,10 +51,15 @@ export const useCountUp = (to: number): number => {
   const [shown, setShown] = useState(reduced ? to : 0);
   const from = useRef(reduced ? to : 0);
   const p = useSharedValue(1);
+  // Capture plain numbers, not the ref: a ref passed to a worklet is frozen, and the UI-thread
+  // callback may only call worklets (countUpValue is one).
+  const start = from.current;
   useAnimatedReaction(
     () => p.value,
-    (v) => runOnJS(setShown)(countUpValue(from.current, to, v)),
-    [to],
+    (v) => {
+      runOnJS(setShown)(countUpValue(start, to, v));
+    },
+    [to, start],
   );
   useEffect(() => {
     if (reduced) {

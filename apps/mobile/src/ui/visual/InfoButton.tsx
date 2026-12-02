@@ -1,6 +1,6 @@
 import { Info } from "lucide-react-native";
 import { useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { sx } from "@/theme/sx";
 import { color } from "@/theme/tokens";
@@ -30,25 +30,32 @@ export const InfoButton = ({ text, accessibilityLabel = "More info", tone = "lig
         <Info size={18} color={tone === "dark" ? color.onPrimaryFixed : color.onSurfaceVariant} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={sx("flex-1 justify-end bg-black/40")}>
-          <Pressable onPress={(e) => e.stopPropagation()}>
-            <View style={sx("gap-space-md rounded-t-lg bg-surface-container-low p-space-md pb-space-xl")}>
-              <Text style={sx("font-body-medium text-body-lg text-on-surface")}>{text}</Text>
-              {action ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    close();
-                    action.onPress();
-                  }}
-                  style={sx("h-11 items-center justify-center rounded-full bg-primary-fixed")}
-                >
-                  <Text style={sx("font-label-bold text-label-lg text-on-primary-fixed")}>{action.label}</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          </Pressable>
-        </Pressable>
+        {/* Backdrop is a sibling, not the sheet's parent: an accessible parent Pressable would
+            hide the sentence and the action from VoiceOver. */}
+        <View style={sx("flex-1 justify-end")}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={close}
+            style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+          />
+          <View style={sx("gap-space-md rounded-t-lg bg-surface-container-low p-space-md pb-space-xl")}>
+            <Text style={sx("font-body-medium text-body-lg text-on-surface")}>{text}</Text>
+            {action ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+                onPress={() => {
+                  close();
+                  action.onPress();
+                }}
+                style={sx("h-11 items-center justify-center rounded-full bg-primary-fixed")}
+              >
+                <Text style={sx("font-label-bold text-label-lg text-on-primary-fixed")}>{action.label}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
       </Modal>
     </>
   );

@@ -18,5 +18,8 @@ export const clampPct = (pct: number): number =>
   Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0;
 
 /** Integer shown while counting up; progress 1 is always exactly `to`. */
-export const countUpValue = (from: number, to: number, progress: number): number =>
-  progress >= 1 ? to : Math.round(from + (to - from) * Math.max(0, progress));
+export const countUpValue = (from: number, to: number, progress: number): number => {
+  // Called on the UI thread by useCountUp's reaction: a non-worklet call there is fatal (SIGABRT).
+  "worklet";
+  return progress >= 1 ? to : Math.round(from + (to - from) * Math.max(0, progress));
+};

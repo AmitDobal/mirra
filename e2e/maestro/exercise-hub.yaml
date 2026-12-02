@@ -4,7 +4,7 @@ appId: ${APP_ID}
 name: exercise-hub
 ---
 - runFlow: subflows/wait-for-app.yaml
-- tapOn: "I already have an account"
+- tapOn: "I have an account"
 - tapOn: "Day-test only: Dev Tester.*"
 - runFlow:
     when:

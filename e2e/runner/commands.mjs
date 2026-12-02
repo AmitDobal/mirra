@@ -2,7 +2,7 @@
  * Interpreter for the Maestro YAML subset used by e2e/maestro/*.yaml.
  * Same flow files run under real Maestro (Android) and under this runner (iOS idb / Android adb).
  */
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseAllDocuments } from "yaml";
@@ -38,7 +38,22 @@ const interpolate = (v, env) => {
 
 export const createInterpreter = ({ driver, outDir, log = console.log }) => {
   let step = 0;
-  const tree = () => driver.hierarchy();
+  // Word audit input: every distinct visible-label set is appended to screens.jsonl.
+  const seenScreens = new Set();
+  const tree = async () => {
+    const t = await driver.hierarchy();
+    try {
+      const els = t.els.filter((e) => onScreen(e, t.screen) && e.label).map((e) => [e.type, e.label, Math.round(e.y)]);
+      const key = els.map((e) => e[1]).join("\n");
+      if (els.length && !seenScreens.has(key)) {
+        seenScreens.add(key);
+        appendFileSync(path.join(outDir, "screens.jsonl"), `${JSON.stringify(els)}\n`);
+      }
+    } catch {
+      /* audit capture never breaks a flow */
+    }
+    return t;
+  };
   /** Polling reads tolerate transient driver errors (app relaunching, dump while animating). */
   const safeTree = () => tree().catch(() => ({ els: [], screen: { w: 1, h: 1 } }));
 
@@ -169,6 +184,14 @@ export const createInterpreter = ({ driver, outDir, log = console.log }) => {
         return driver.openLink(typeof arg === "string" ? arg : arg.link);
       case "tapOn":
         return tapOn(arg);
+      case "holdOn": {
+        // Stationary press (iOS: zero-length idb swipe). Not a Maestro command: iOS runner only.
+        const sel = normalizeSelector(arg);
+        const el = await waitVisible(sel);
+        if (!el) throw new Error(`Element not found: ${describeSelector(sel)}`);
+        const { x, y } = center(el);
+        return driver.swipe(x, y, x, y, Number(sel.duration ?? 1800) / 1000);
+      }
       case "assertVisible": {
         const sel = normalizeSelector(arg);
         if (!(await waitVisible(sel))) throw new Error(`Assertion failed: ${describeSelector(sel)} not visible`);

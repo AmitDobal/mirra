@@ -39,7 +39,10 @@ name: smoke-core
 - extendedWaitUntil:
     visible: "Log Set 1"
     timeout: 30000
-- tapOn: "Increase KG"
+# The first lift may be bodyweight (Push-up): no KG stepper then.
+- tapOn:
+    text: "Increase KG"
+    optional: true
 - tapOn: "Log Set 1"
 - assertVisible: "Log Set 2"
 - takeScreenshot: 03-live-set-logged

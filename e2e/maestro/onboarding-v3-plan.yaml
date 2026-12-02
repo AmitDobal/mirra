@@ -1,4 +1,4 @@
-# Onboarding v3 TRAINING + PLAN (AMI-196): Get stronger / male / 1-2 years = 18 questions
+# Persona B. Onboarding v3 TRAINING + PLAN (AMI-196): Get stronger / male / 1-2 years = 18 questions
 # (YOU 8, TRAINING 5, PLAN 5). Covers the strength baseline (one lift on screen), no cycle
 # step, session auto-advance, R4 "days x min", lifestyle chip + typed text, exclusive
 # "Anything" diet, avoid chips the diet guard reads (pork, beef) + Other text, R5 echo,
@@ -7,7 +7,8 @@ appId: ${APP_ID}
 name: onboarding-v3-plan
 ---
 - runFlow: subflows/wait-for-app.yaml
-- tapOn: "Continue →"
+- assertVisible: "Let's go"
+- tapOn: "Let's go"
 
 # ── YOU (8) ───────────────────────────────────────────────────────────
 - assertVisible: "Question 1 of \\d+, You"
@@ -115,7 +116,4 @@ name: onboarding-v3-plan
 - takeScreenshot: 13-mirror
 - tapOn: "Skip"
 
-- extendedWaitUntil:
-    visible: "Your week is ready"
-    timeout: 120000
-- takeScreenshot: 14-week-reveal
+- runFlow: subflows/commit-tail.yaml

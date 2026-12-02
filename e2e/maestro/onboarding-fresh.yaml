@@ -1,5 +1,7 @@
 # Fresh install, onboarding v3 (AMI-194): splash -> welcome -> 20 questions for
-# lose fat / female / months / 29 with give-backs R0-R5 -> generating -> week reveal -> timeline.
+# lose fat / female / months / 29 with give-backs R0-R5 -> generating -> week reveal -> timeline
+# -> hold to commit (1.8 s stationary press) -> auth "Save your plan?". Saved fields are checked
+# against GET /v1/me by onboarding-fresh.expect.json (e2e.mjs).
 # The header shows no n/N text (PM lock); its progressbar label "Question n of N, Section" is the
 # selector. Single-pick steps auto-advance (no Continue). Give-backs advance after 2.4 s or on tap,
 # and Back from the next question skips them.
@@ -165,12 +167,4 @@ name: onboarding-fresh
 - assertVisible: "Question 20 of 20, Plan"
 - tapOn: "Skip"
 
-- extendedWaitUntil:
-    visible: "Your week is ready"
-    timeout: 120000
-- takeScreenshot: 11-week-reveal
-- tapOn: "Start with Mirra →"
-- extendedWaitUntil:
-    visible: "YOUR TIMELINE"
-    timeout: 30000
-- takeScreenshot: 12-timeline
+- runFlow: subflows/commit-tail.yaml

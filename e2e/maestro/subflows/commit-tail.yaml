@@ -1,0 +1,20 @@
+# generating -> week reveal -> timeline -> hold to commit -> auth. Shared by the onboarding personas.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Your week is ready\\."
+    timeout: 120000
+- takeScreenshot: week-reveal
+- tapOn: "Looks good"
+- extendedWaitUntil:
+    visible: "Hold to commit.*"
+    timeout: 20000
+- takeScreenshot: timeline
+# HOLD_MS is 1.2 s; press ~1.8 s without moving.
+- holdOn:
+    text: "Hold to commit.*"
+    duration: 1800
+- extendedWaitUntil:
+    visible: "Save your plan\\?"
+    timeout: 30000
+- takeScreenshot: auth

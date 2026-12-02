@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
@@ -60,16 +60,15 @@ export const FormSheet = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Dismiss ${title}`}
-        onPress={onClose}
-        style={sx("flex-1 justify-end bg-black/40")}
-      >
+      {/* Backdrop beside the sheet, not around it: an accessible parent hides the sheet from VoiceOver. */}
+      <View style={sx("flex-1 justify-end")}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}
-        >
+          accessibilityRole="button"
+          accessibilityLabel={`Dismiss ${title}`}
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+        />
+        <View style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}>
           <CapsLabel>{title}</CapsLabel>
           {fields.map((field) => (
             <View key={field.key} style={sx("mt-space-sm")}>
@@ -104,8 +103,8 @@ export const FormSheet = ({
             </View>
           ) : null}
           <LimeCta label={submitLabel} onPress={handleSubmit} style={sx("mt-space-md")} />
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };

@@ -61,6 +61,8 @@ export const startMetro = async ({ root, port, apiUrl, userId, logFile }) => {
       EXPO_PUBLIC_API_BASE_URL: apiUrl,
       EXPO_PUBLIC_MIRRA_USER_ID: userId,
       EXPO_PUBLIC_ALLOW_DEV_AUTH: "true",
+      // AMI-221: Expo Go only opens the exposdk runtime (app.config.ts switches on this).
+      MIRRA_EXPO_GO: "1",
     },
     logStream: createWriteStream(logFile),
   });

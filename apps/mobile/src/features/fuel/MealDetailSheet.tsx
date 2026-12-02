@@ -1,6 +1,6 @@
 import { ChefHat, ChevronLeft, Sparkles, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { CUISINE_OPTIONS } from "@/content/cuisines";
 import { getMyFoodPrefs, type FoodPrefs, type PlannedMeal } from "@/lib/api";
@@ -70,16 +70,15 @@ export const MealDetailSheet = ({ meal, startInChat = false, onClose }: Props) =
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss meal details"
-        onPress={onClose}
-        style={sx("flex-1 justify-end bg-black/40")}
-      >
+      {/* Backdrop beside the sheet, not around it: an accessible parent hides the sheet from VoiceOver. */}
+      <View style={sx("flex-1 justify-end")}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={[sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg"), { height: "88%" }]}
-        >
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss meal details"
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+        />
+        <View style={[sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg"), { height: "88%" }]}>
           <View style={sx("mb-space-sm flex-row items-center justify-between")}>
             {view === "chat" ? (
               <Pressable
@@ -195,8 +194,8 @@ export const MealDetailSheet = ({ meal, startInChat = false, onClose }: Props) =
               />
             </>
           )}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };

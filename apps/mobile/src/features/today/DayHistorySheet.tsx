@@ -1,4 +1,4 @@
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { DayHistory } from "@/lib/api";
 import { CapsLabel } from "@/ui/CapsLabel";
@@ -82,18 +82,15 @@ export const DayHistorySheet = ({ history, onClose }: Props) => {
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss day history"
-        onPress={onClose}
-        style={sx("flex-1 justify-end bg-black/40")}
-      >
+      {/* Backdrop beside the sheet, not around it: an accessible parent hides the sheet from VoiceOver. */}
+      <View style={sx("flex-1 justify-end")}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={sx(
-            "rounded-t-lg bg-surface-container-low p-space-md pb-space-lg",
-          )}
-        >
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss day history"
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+        />
+        <View style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}>
           <CapsLabel>{titleFor(history.date)}</CapsLabel>
           {rows.length === 0 ? (
             <Text
@@ -109,8 +106,8 @@ export const DayHistorySheet = ({ history, onClose }: Props) => {
             ))
           )}
           <LimeCta label="Close" onPress={onClose} style={sx("mt-space-md")} />
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };

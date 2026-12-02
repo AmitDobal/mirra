@@ -28,6 +28,13 @@ const chipText = (s: SetSlot, targetReps: string, fmt: (kg: number) => string = 
   return s.weightKg ? `${fmt(s.weightKg)}×${reps}` : `${reps} reps`;
 };
 
+/** s63 set circle look: done = lime + check, active = lime ring, upcoming = dim card. */
+const circleTone = (done: boolean, active: boolean): string => {
+  if (done) return `bg-primary-fixed ${active ? "border-on-surface" : "border-primary-fixed"}`;
+  if (active) return "bg-surface border-primary-fixed";
+  return "bg-surface-container-low border-surface-container-high";
+};
+
 const Circle = ({
   slot,
   active,
@@ -47,27 +54,22 @@ const Circle = ({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active, disabled }}
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}
     >
       <Animated.View
-        style={[
-          sx(
-            `h-11 w-11 items-center justify-center rounded-full border ${
-              slot.done ? "bg-primary-fixed" : "bg-surface-container-high"
-            } ${active ? "border-primary-fixed" : "border-transparent"}`,
-          ),
-          spring,
-        ]}
+        style={[sx(`h-11 w-11 items-center justify-center rounded-full border ${circleTone(slot.done, active)}`), spring]}
       >
         {slot.done ? (
           <Animated.View style={pop}>
             <Check size={20} color={color.onPrimaryFixed} strokeWidth={3} />
           </Animated.View>
         ) : (
-          <Text style={sx("font-label-bold text-label-lg text-on-surface")}>{slot.n}</Text>
+          <Text style={sx(`font-label text-label-lg ${active ? "text-on-surface" : "text-on-surface-variant"}`)}>
+            {slot.n}
+          </Text>
         )}
       </Animated.View>
     </Pressable>
@@ -76,7 +78,7 @@ const Circle = ({
 
 /** One circle per set: check = logged (tap to edit), ring = the one being logged. */
 export const SetChips = ({ sets, setIndex, editingSet, targetReps, onSelect, formatLoad }: Props) => (
-  <View style={sx("flex-row items-center justify-center gap-space-sm")}>
+  <View style={sx("flex-row flex-wrap items-center justify-center gap-3")}>
     {sets.map((s) => {
       const active = editingSet === s.n || (editingSet === null && s.n === setIndex && !s.done);
       return (

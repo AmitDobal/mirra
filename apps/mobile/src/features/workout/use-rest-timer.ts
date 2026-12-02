@@ -1,38 +1,51 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer } from "react";
+import { AppState } from "react-native";
 
-import {
-  IDLE_REST,
-  pauseRest,
-  restPct,
-  restRemaining,
-  restWord,
-  resumeRest,
-  startRest,
-  type RestState,
-} from "./rest-timer-model";
+import { isResting, restPct, restRemaining, restWord, skipRest, startRest } from "./rest-timer-model";
+import { useWorkoutStore } from "./workout-store";
 
-/** Rest ring state: timestamp based (survives background), freezes on pause, resets per exercise. */
-export const useRestTimer = (totalSec: number, paused: boolean, exerciseIndex: number) => {
-  const [state, setState] = useState<RestState>(IDLE_REST);
+const TICK_MS = 250;
+
+/**
+ * Rest ring view of the store's `rest` (timestamps), so a rest keeps counting while the app is in
+ * the background or the HUD is closed; the store freezes it on pause. A rest started on the last
+ * set of an exercise carries over to the next one (the rest before its first set), and Swap /
+ * Skip keep a running rest. `idleSec` is the current exercise's prescription, shown full before
+ * the first set.
+ */
+export const useRestTimer = (idleSec: number) => {
+  const rest = useWorkoutStore((s) => s.rest);
+  const setRest = useWorkoutStore((s) => s.setRest);
   const [, tick] = useReducer((n: number) => n + 1, 0);
-  const wasPaused = useRef(paused);
 
-  useEffect(() => setState(IDLE_REST), [exerciseIndex]);
-
-  useEffect(() => {
-    if (paused === wasPaused.current) return;
-    wasPaused.current = paused;
-    setState((s) => (paused ? pauseRest(s, Date.now(), totalSec) : resumeRest(s, Date.now())));
-  }, [paused, totalSec]);
-
-  const running = state.endsAt !== null && !paused;
+  const now = Date.now();
+  const left = restRemaining(rest, now, idleSec);
+  // Ticks only while counting down; stops at GO.
+  const running = rest.endsAt !== null && left > 0;
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(tick, 250);
-    return () => clearInterval(id);
+    const id = setInterval(tick, TICK_MS);
+    // Back from the background: redraw at once instead of waiting for the next tick.
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next === "active") tick();
+    });
+    return () => {
+      clearInterval(id);
+      sub.remove();
+    };
   }, [running]);
 
-  const start = useCallback(() => setState(startRest(Date.now(), totalSec)), [totalSec]);
-  const left = restRemaining(state, Date.now(), totalSec);
-  return { left, pct: restPct(left, totalSec), word: restWord(state, left), start };
+  /** Start a rest of `sec` (the prescription of the exercise whose set was just logged). */
+  const start = useCallback((sec: number) => setRest(() => startRest(Date.now(), sec)), [setRest]);
+  const skip = useCallback(() => setRest(skipRest), [setRest]);
+
+  const idle = rest.endsAt === null && rest.frozenSec === null && !rest.skipped;
+  return {
+    left,
+    pct: restPct(left, idle ? idleSec : rest.totalSec),
+    word: restWord(rest, left),
+    resting: isResting(rest, now),
+    start,
+    skip,
+  };
 };

@@ -6,7 +6,7 @@ import Animated from "react-native-reanimated";
 import { CapsLabel } from "@/ui/CapsLabel";
 import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
-import { useDigitRoll } from "@/ui/motion";
+import { useDigitRoll, usePressScale } from "@/ui/motion";
 
 const HOLD_DELAY_MS = 400;
 const REPEAT_MS = 110;
@@ -66,9 +66,9 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
   const handleEndTyping = () => setTyping(false);
 
   return (
-    <View style={sx("flex-1 rounded-lg border border-surface-container-high bg-surface-container-low p-space-md")}>
+    <View style={sx("flex-1 rounded-md border border-surface-container-high bg-surface-container-low p-3")}>
       <CapsLabel style={sx("text-center")}>{label}</CapsLabel>
-      <View style={sx("mt-space-sm flex-row items-center justify-between")}>
+      <View style={sx("mt-1 flex-row items-center justify-between")}>
         <StepButton
           Icon={Minus}
           label={`Decrease ${label}`}
@@ -95,7 +95,7 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
             onPress={handleStartTyping}
             style={sx("min-w-0 flex-1 items-center")}
           >
-            <Animated.Text style={[sx("font-headline text-headline-lg text-on-surface"), roll]}>
+            <Animated.Text style={[sx("font-headline text-headline-lg text-on-surface"), TABULAR, roll]}>
               {formatValue(value)}
             </Animated.Text>
           </Pressable>
@@ -111,6 +111,8 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
   );
 };
 
+const TABULAR = { fontVariant: ["tabular-nums" as const] };
+
 const StepButton = ({
   Icon,
   label,
@@ -121,17 +123,29 @@ const StepButton = ({
   label: string;
   onPressIn: () => void;
   onPressOut: () => void;
-}) => (
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    onPressIn={onPressIn}
-    onPressOut={onPressOut}
-    style={({ pressed }) => [
-      sx("h-11 w-11 items-center justify-center rounded-full border border-surface-container-highest bg-surface-container-high"),
-      { opacity: pressed ? 0.7 : 1 },
-    ]}
-  >
-    <Icon size={20} color={color.primaryFixed} />
-  </Pressable>
-);
+}) => {
+  const press = usePressScale();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPressIn={() => {
+        press.onPressIn();
+        onPressIn();
+      }}
+      onPressOut={() => {
+        press.onPressOut();
+        onPressOut();
+      }}
+    >
+      <Animated.View
+        style={[
+          sx("h-11 w-11 items-center justify-center rounded-full border border-surface-container-high bg-surface"),
+          press.style,
+        ]}
+      >
+        <Icon size={18} color={color.onSurface} strokeWidth={2.5} />
+      </Animated.View>
+    </Pressable>
+  );
+};

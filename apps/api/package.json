@@ -37,6 +37,7 @@
     "test:onboarding-v2": "tsx scripts/assert-onboarding-v2.ts",
     "test:diet-safety": "tsx scripts/assert-diet-safety.ts",
     "test:credits-tokens": "tsx scripts/assert-credits-tokens.ts",
+    "test:revenuecat": "tsx scripts/assert-revenuecat.ts",
     "smoke:meal-revise": "node scripts/smoke-meal-revise.mjs",
     "smoke:revise-caps": "node scripts/smoke-revise-caps.mjs",
     "smoke:streaks": "node scripts/smoke-streaks.mjs",

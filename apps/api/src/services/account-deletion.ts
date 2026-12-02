@@ -70,7 +70,7 @@ export const deleteAccount = async (
     db.delete(auditLog).where(eq(auditLog.userId, userId)),
     db
       .update(paymentEvents)
-      .set({ userId: null })
+      .set({ userId: null, appUserId: null })
       .where(eq(paymentEvents.userId, userId)),
     db.delete(users).where(eq(users.id, userId)),
   ]);

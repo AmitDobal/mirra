@@ -1,4 +1,4 @@
-import Constants from "expo-constants";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 
 const extra = Constants.expoConfig?.extra ?? {};
 
@@ -63,6 +63,8 @@ export const env = {
   ),
 
   revenueCatApiKey,
+  /** Expo Go has no `react-native-purchases` native module: purchases factory uses the stub. */
+  isExpoGo: Constants.executionEnvironment === ExecutionEnvironment.StoreClient,
   /** Explicit flag + non-empty key required to leave the stub adapter. */
   revenueCatEnabled: revenueCatFlag && revenueCatApiKey.length > 0,
   appScheme: "mirra",

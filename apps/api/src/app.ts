@@ -37,6 +37,8 @@ import { workoutExerciseRoutes } from "./routes/workout-exercises";
 import { exerciseRoutes } from "./routes/exercises";
 import { strengthRoutes } from "./routes/strength";
 import { goalRoutes } from "./routes/goal";
+import { subscriptionRoutes } from "./routes/subscription";
+import { webhookRoutes } from "./routes/webhooks";
 
 export const createApp = () => {
   const app = new Hono<{ Bindings: MirraEnv; Variables: AuthVars }>();
@@ -96,6 +98,8 @@ export const createApp = () => {
   app.route("/", exerciseRoutes);
   app.route("/", strengthRoutes);
   app.route("/", goalRoutes);
+  app.route("/", subscriptionRoutes);
+  app.route("/", webhookRoutes);
 
   app.onError((err, c) => {
     if (err instanceof ApiError) {

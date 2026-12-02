@@ -20,6 +20,10 @@ export type PurchasablePackage = {
   readonly offeringIdentifier?: string;
   readonly title?: string;
   readonly priceString?: string;
+  /** RevenueCat package type: ANNUAL | MONTHLY | WEEKLY | CUSTOM … (AMI-218). */
+  readonly packageType?: string;
+  /** Store-localized per-month price (annual plans), e.g. "$6.67". */
+  readonly pricePerMonthString?: string;
 };
 
 export type Offering = {

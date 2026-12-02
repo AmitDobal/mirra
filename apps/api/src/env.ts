@@ -68,4 +68,15 @@ export type MirraEnv = {
   AI_USD_CAP_PRO_MICROS?: string;
   /** `true` lets referral redemptions award bonus credits. Default off (stub). */
   REFERRAL_TOPUP_ENABLED?: string;
+  /**
+   * AMI-218: shared secret RevenueCat sends as `Authorization: Bearer <secret>` on webhooks.
+   * `wrangler secret put REVENUECAT_WEBHOOK_SECRET`. Unset = webhook rejects everything (401).
+   */
+  REVENUECAT_WEBHOOK_SECRET?: string;
+  /** RevenueCat secret REST key (`sk_…`) for reconcile / re-sync. Unset = stub reconciler. */
+  REVENUECAT_SECRET_API_KEY?: string;
+  /** Entitlement identifier in RevenueCat. Default `pro`. */
+  REVENUECAT_ENTITLEMENT_ID?: string;
+  /** `true` = drop SANDBOX webhook events. Default off: App Review buys with sandbox accounts on prod. */
+  REVENUECAT_IGNORE_SANDBOX?: string;
 };

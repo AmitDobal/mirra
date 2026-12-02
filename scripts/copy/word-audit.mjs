@@ -19,7 +19,10 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FOLD = 844;
 const STATUS_BAR = 54;
-const UNITS = new Set(["lb", "lbs", "kg", "cm", "ft", "in", "min", "kcal", "cal", "g", "%", "h", "s", "wk", "x"]);
+const UNITS = new Set([
+  "lb", "lbs", "kg", "cm", "ft", "in", "min", "kcal", "cal", "g", "%", "h", "s", "wk", "x",
+  "kilograms", "grams", "pounds", "millilitres", "milliliters",
+]);
 const DATES = /^(mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*$/i;
 const CHROME = new Set([
   "Back", "Go back", "Close", "Close result", "Cancel scan", "Close workout", "Close check-in",
@@ -31,8 +34,19 @@ const ICON_ONLY =
   /^(Increase|Decrease|Less|More) \w+$|^(More info|About .+|Dictate a message|Send message|Pause|Previous day|Next day|Open nutrition history|Dismiss.*|Notifications.*|Open profile|More goal options)$|\.fill$/;
 // VoiceOver hints appended to a drawn label: count only the drawn part.
 const HINT = /(, tap to (type|edit)|, skip rest|\. Adjust portion|\. Open [\w ]+|\. (Choose and )?[Pp]lay voice|\. Tap adds .*)$/;
-// Pure a11y summaries (charts, rings): not drawn as text.
-const SUMMARY = /^(Projected weight from|Muscles worked: |Water [\d.]+ \/)/;
+// Pure a11y summaries (charts, rings) and catalog / user content (food chips, ingredients,
+// number chips read as "RPE n"): not counted by §2.
+const SUMMARY =
+  /^(Projected weight from|Muscles worked: |Water [\d.]+ \/|RPE \d+$|(Add|Remove) .+, [\d.]+ grams protein$|.+, [\d.]+ grams\. Adjust portion$)/;
+// Drawn text is shorter than the label: set chips draw only the numbers, action icons one word.
+const DRAWN = [
+  [/^Set \d+, ([\d–-]+) reps$/, "$1"], // upcoming chip draws the range only
+  [/^Set \d+, /, ""],
+  [/^(KG|REPS|LB) .*$/, "$1"], // stepper: caps label + number
+
+  [/^(Swap|Skip) exercise$/, "$1"],
+  [/^Finish workout$/, "Finish"],
+];
 const LEGAL = /^(By continuing|Terms|Privacy|Restore purchases)/;
 
 export const countWords = (text) =>
@@ -56,7 +70,7 @@ export const countScreen = ({ els }) => {
     if (/TextField|TextView|SearchField/.test(e.type)) continue; // user input
     const raw = e.label || "";
     if (!raw || CHROME.has(raw) || LEGAL.test(raw) || ICON_ONLY.test(raw) || SUMMARY.test(raw)) continue;
-    const label = raw.replace(HINT, "");
+    const label = DRAWN.reduce((t, [re, to]) => t.replace(re, to), raw.replace(HINT, ""));
     if (TABS.has(label) && mid > FOLD - 140) continue;
     const w = countWords(label);
     if (!w) continue;

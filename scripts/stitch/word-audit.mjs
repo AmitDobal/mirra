@@ -21,6 +21,9 @@ const CHROME = /^(Question \d+ of \d+|Go back|More info|Dismiss|Mirra$|By contin
 
 // A11y-only labels (not rendered): chart summaries, back-button hints, long hold hints.
 const A11Y_ONLY = /^(Projected weight|Back to |Day-test only:)/;
+// S43b timeline rows are data, not counted copy (content/goal.ts `rowsV3`, AMI-191).
+const DATA_ROWS =
+  /^(Milestones|MILESTONES|Strength usually climbs first|Weeks [\d–-]+|First tier|After \d+ logged sessions?|Soon|30-day check|Two weeks in|30 days|Habit window|About 66 days, varies a lot|\d+ of \d+ sessions)$/;
 // Labels whose visible text is shorter than the a11y label: map to what is drawn.
 const visible = (type, label) => {
   if (label === "Hold to commit to your sessions this week") return "Hold to commit";
@@ -40,7 +43,7 @@ const countScreen = (all) => {
   let n = 0;
   const counted = [];
   for (const [type, raw, y] of els) {
-    if (y < 50 || CHROME.test(raw) || A11Y_ONLY.test(raw)) continue; // status bar / header chrome
+    if (y < 50 || CHROME.test(raw) || A11Y_ONLY.test(raw) || DATA_ROWS.test(raw)) continue; // status bar / header chrome
     const label = visible(type, raw);
     // A give-back reads "<big>. <line>": drop the big number / echo.
     const text = /^[\d±−,. \p{L}]{1,24}\.\s+\S/u.test(label) ? label.replace(/^[^.]*\.\s+/, "") : label;

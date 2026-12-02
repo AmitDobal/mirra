@@ -22,3 +22,4 @@ name: smoke-visual
 - runFlow: subflows/visual-progress.yaml
 - runFlow: subflows/visual-you.yaml
 - runFlow: subflows/visual-checkin.yaml
+- runFlow: subflows/visual-paywall.yaml

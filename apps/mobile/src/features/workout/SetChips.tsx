@@ -23,7 +23,8 @@ const formatKg = (kg: number) => (Number.isInteger(kg) ? `${kg}` : kg.toFixed(1)
 
 /** Spoken value: `100×8` once logged; bodyweight (0 kg) says `8 reps`. */
 const chipText = (s: SetSlot, targetReps: string, fmt: (kg: number) => string = formatKg): string => {
-  if (!s.done) return `${targetReps} reps`;
+  // Upcoming chips show the range only: the header already says "8–12 reps" (s63, live budget 12).
+  if (!s.done) return targetReps;
   const reps = s.reps ?? 0;
   return s.weightKg ? `${fmt(s.weightKg)}×${reps}` : `${reps} reps`;
 };
@@ -87,7 +88,7 @@ export const SetChips = ({ sets, setIndex, editingSet, targetReps, onSelect, for
           slot={s}
           active={active}
           disabled={!s.done && s.n !== setIndex}
-          label={`Set ${s.n}, ${chipText(s, targetReps, formatLoad)}${s.done ? ", tap to edit" : ""}`}
+          label={`Set ${s.n}, ${s.done ? `${chipText(s, targetReps, formatLoad)}, tap to edit` : `${targetReps} reps`}`}
           onPress={() => onSelect(s.n)}
         />
       );

@@ -1,4 +1,4 @@
-import { s19LogMeal } from "../../../assets/stitch";
+import { s18Fuel } from "../../../assets/stitch";
 import { ActionRow } from "@/ui/visual";
 
 type Props = {
@@ -13,7 +13,7 @@ type Props = {
 /** S15B fuel row: meal photo anchor + kcal line + "+ Log fuel" → existing log-meal flow. */
 export const FuelPhotoRow = ({ logged, target, left, over, overBy, onLog }: Props) => (
   <ActionRow
-    photo={s19LogMeal.mealFlankSteak}
+    photo={s18Fuel.mealProteinOats}
     title={`Fuel · ${logged} / ${target || "—"} kcal`}
     sub={over ? `Over by ${overBy} kcal` : `${left} kcal left`}
     subTone={over ? "error" : "muted"}

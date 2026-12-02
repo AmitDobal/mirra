@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { s16LiveWorkoutHud, s19LogMeal } from "../../../../assets/stitch";
+import { s16LiveWorkoutHud, s18Fuel } from "../../../../assets/stitch";
 import { sx } from "@/theme/sx";
 import { color } from "@/theme/tokens";
 import { useCheckPop, useDigitRoll, useFillOnMount, useSelectSpring } from "@/ui/motion/micro";
@@ -90,10 +90,10 @@ export const VisualPreview = () => {
           <StatTile label="Carbs" value="210" unit="g left" pct={140} barTone="lilac" />
         </View>
         <Label>RailCard</Label>
-        <RailCard photo={s19LogMeal.mealFlankSteak} title="Goblet squat" sub="3 sets · 20kg" caption="Chest up" />
+        <RailCard photo={s18Fuel.mealProteinOats} title="Goblet squat" sub="3 sets · 20kg" caption="Chest up" />
         <Label>ActionRow</Label>
         <ActionRow
-          photo={s19LogMeal.mealFlankSteak}
+          photo={s18Fuel.mealProteinOats}
           title="Fuel · 1,200 / 2,800 kcal"
           sub="1,600 kcal left"
           pill="+ Log fuel"

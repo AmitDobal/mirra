@@ -1,18 +1,11 @@
 /**
- * S41 You / Profile v2 copy + enum labels. Ids match API contracts (`onboarding.ts`),
+ * S41 You / Profile v2 copy (v3 labels under `you` / `details`, AMI-213) + enum labels. Ids match API contracts (`onboarding.ts`),
  * labels match the onboarding screens. No imports so pure view models can unit-test it.
  */
 export const profileCopy = {
   notSet: "Not set",
   none: "None",
   aboutEmpty: "Add work hours, sleep, likes",
-  sections: {
-    body: "Body",
-    training: "Training",
-    nutrition: "Nutrition",
-    coach: "Coach",
-    account: "Account",
-  },
   rows: {
     sex: "Sex",
     ageYears: "Age",
@@ -97,12 +90,6 @@ export const profileCopy = {
   dayLetters: ["M", "T", "W", "T", "F", "S", "S"] as const,
   sessionMinutes: [20, 30, 45, 60] as const,
   mealsPerDay: [1, 2, 3, 4] as const,
-  rebuild: {
-    title: "Rebuild your plan with these settings?",
-    body: "Your current week stays until you rebuild.",
-    cta: "Rebuild",
-    dismiss: "Not now",
-  },
   edit: {
     save: "Save",
     saving: "Saving…",
@@ -111,13 +98,100 @@ export const profileCopy = {
     aboutPlaceholder: "e.g. Desk 9–6, evenings free after 7. Love heavy squats.",
     clear: "Clear",
   },
-  personal: {
-    title: "Personal details",
-    sub: "Body, goal weight, units",
-    hint: "Private to you. Shapes macros and programming.",
-  },
-  trainerHeader: "Your trainer",
-  trainerHint: "Swipe to choose",
   subscription: "Subscription",
   manage: "Manage / restore",
+  /** s70 You v3 (AMI-213): labels only, numbers carry the rest (spec §4.17). */
+  you: {
+    rank: "Rank",
+    strength: "Strength",
+    unranked: "Unranked",
+    credits: "AI credits",
+    resets: (date: string) => `Resets ${date}`,
+    creditsUnknown: "Tap to refresh",
+    trainer: "Trainer",
+    plan: "Plan",
+    noPlan: "No plan yet",
+    planLine: (title: string, kcal: string) => `${title} · ${kcal} kcal`,
+    location: "Location",
+    training: "Training",
+    food: "Food",
+    trainDays: (n: number) => `${n} ${n === 1 ? "day" : "days"}`,
+    alerts: "Alerts",
+    dailyCue: "Daily cue",
+    playCue: "Play cue",
+    health: "Apple Health",
+    soon: "Soon",
+    legal: "Privacy & terms",
+    privacy: "Privacy Policy",
+    terms: "Terms of Use",
+    signOut: "Sign out",
+    deleteAccount: "Delete account",
+    deleting: "Deleting…",
+    deleteNote: "Erases all your data for good",
+    connected: "Connected",
+    noAccounts: "No linked accounts",
+    rebuildTitle: "Rebuild plan",
+    rebuildSub: "Settings changed",
+    rebuildPill: "Rebuild",
+    saveFailed: "Couldn't save. Try again.",
+    switchFailed: "Couldn't switch trainer. Try again.",
+  },
+  /** Subscription row chip, from `me.entitlement.status`. */
+  subChip: { trial: "Trial", active: "Pro", grace: "Pro", expired: "Expired", none: "Free" } as Record<string, string>,
+  locations: { gym: "Gym", home: "Home", hotel: "Hotel" },
+  /** s71 Personal details v3. */
+  details: {
+    title: "Details",
+    private: "Private",
+    back: "Back",
+    aboutEmpty: "Add a note",
+    tiles: { sex: "Sex", ageYears: "Age", heightCm: "Height", weightKg: "Weight", goalWeightKg: "Goal", pace: "Pace" },
+    units: "Units",
+    kg: "kg",
+    lb: "lb",
+  },
 } as const;
+
+const y = profileCopy.you;
+
+/**
+ * s70 counted copy (spec §2, budget 40): every label on You including the settings rows below
+ * the fold and the rebuild row. Names, body chips, plan titles and tier names are user data.
+ */
+export const YOU_COPY: readonly string[] = [
+  "PRO",
+  "On track",
+  y.rank,
+  y.unranked,
+  y.strength,
+  y.credits,
+  y.resets("Jan 1"),
+  y.trainer,
+  y.plan,
+  y.location,
+  profileCopy.locations.gym,
+  y.training,
+  y.food,
+  y.alerts,
+  y.dailyCue,
+  profileCopy.subscription,
+  profileCopy.subChip.active ?? "",
+  y.health,
+  y.soon,
+  y.legal,
+  y.signOut,
+  y.rebuildTitle,
+  y.rebuildSub,
+  y.rebuildPill,
+];
+
+const d = profileCopy.details;
+
+/** s71 counted copy (budget 12). Values are the user's own answers (not counted). */
+export const DETAILS_COPY: readonly string[] = [
+  d.title,
+  d.private,
+  ...Object.values(d.tiles),
+  d.units,
+  profileCopy.rows.lifestyleNotes,
+];

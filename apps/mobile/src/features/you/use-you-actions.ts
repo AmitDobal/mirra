@@ -14,6 +14,7 @@ import { isProNow } from "@/stores/pro-access";
 
 import { openAiLimitSheet } from "./AiLimitSheet";
 import { formatCreditsRefreshed } from "./training-location";
+import { clearUserDeviceKeys, resetUserStores } from "./wipe-local-data";
 
 const PRIVACY_URL = "https://adtechservices.in/privacy";
 const TERMS_URL = "https://adtechservices.in/terms";
@@ -23,7 +24,7 @@ const openUrl = async (url: string) => {
   else Alert.alert("Link", url);
 };
 
-/** You-tab account actions (unchanged from S24): subscription, legal links, credits, sign out. */
+/** You-tab account actions (S24 behaviour): subscription, legal links, credits, sign out. */
 export const useYouActions = (opts: {
   credits: CreditsSnapshot | null;
   creditsFetchedAt: number;
@@ -78,9 +79,12 @@ export const useYouActions = (opts: {
       }
       await clearMe();
       await clearCredits();
+      await clearUserDeviceKeys();
       await clearSession();
       resetOnboarding();
       clearPlan();
+      // Account switch (AMI-213): the next user must not see this user's rank, strength or alerts.
+      resetUserStores();
       router.replace("/(onboarding)/welcome");
     })();
   };

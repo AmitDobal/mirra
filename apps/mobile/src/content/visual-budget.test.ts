@@ -5,6 +5,7 @@ import { EXERCISE_DETAIL_COPY } from "./exercise-detail";
 import { FUEL_COPY, LOG_MEAL_COPY } from "./fuel";
 import { GOAL_COPY } from "./goal";
 import { MEAL_RESULT_COPY, MEAL_SCAN_COPY } from "./meal-snap";
+import { DETAILS_COPY, YOU_COPY } from "./profile";
 import { HISTORY_COPY } from "./history";
 import { COMPARE_COPY, PROGRESS_COPY } from "./progress";
 import { RANK_COPY } from "./rank";
@@ -35,6 +36,8 @@ const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
   exerciseDetail: EXERCISE_DETAIL_COPY,
   checkIn: CHECKIN_COPY,
   checkInResult: CHECKIN_RESULT_COPY,
+  you: YOU_COPY,
+  personalDetails: DETAILS_COPY,
 };
 
 test("visualWords ignores numbers, units and symbols", () => {

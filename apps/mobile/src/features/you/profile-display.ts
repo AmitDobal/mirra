@@ -27,13 +27,22 @@ export const connectedAccountLabels = (accounts: readonly MeAccount[]): string[]
   return out;
 };
 
-export const displayName = (user: MeUser | null, fallback: string): string => {
-  const n = user?.name?.trim();
-  if (n) return n;
+/**
+ * Sign in with Apple "Hide my email" (AMI-217): `x7k2…@privaterelay.appleid.com`. The local part is
+ * random, so it never becomes a name or initials; the address itself is still shown where emails are.
+ */
+export const isAppleRelayEmail = (email: string | null | undefined): boolean =>
+  /@privaterelay\.appleid\.com$/i.test(email?.trim() ?? "");
+
+/** Email local part usable as a name, or null (relay / empty). */
+const emailName = (user: MeUser | null): string | null => {
   const e = user?.email?.trim();
-  if (e) return e.split("@")[0] ?? fallback;
-  return fallback;
+  if (!e || isAppleRelayEmail(e)) return null;
+  return e.split("@")[0] || null;
 };
+
+export const displayName = (user: MeUser | null, fallback: string): string =>
+  user?.name?.trim() || emailName(user) || fallback;
 
 export const displaySubtitle = (user: MeUser | null, fallback: string): string => {
   const e = user?.email?.trim();
@@ -41,13 +50,12 @@ export const displaySubtitle = (user: MeUser | null, fallback: string): string =
   return fallback;
 };
 
-/** Up to 2 initials from name/email; empty when nothing useful. */
+/** Up to 2 initials from name/email; empty when nothing useful (no name + relay email). */
 export const initialsFrom = (user: MeUser | null): string => {
-  const raw = user?.name?.trim() || user?.email?.trim() || "";
+  const name = user?.name?.trim();
+  const raw = name || emailName(user) || "";
   if (!raw) return "";
-  const parts = raw.includes("@")
-    ? [raw.split("@")[0] ?? ""]
-    : raw.split(/\s+/).filter(Boolean);
+  const parts = name ? raw.split(/\s+/).filter(Boolean) : [raw];
   const letters = parts.map((p) => p[0]?.toUpperCase() ?? "").filter(Boolean);
   return letters.slice(0, 2).join("");
 };

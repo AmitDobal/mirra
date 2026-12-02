@@ -1,45 +1,49 @@
-import { ArrowRight, BadgeCheck, SlidersHorizontal, X } from "lucide-react-native";
-import { MotiView } from "moti";
-import { Easing } from "react-native-reanimated";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { s20cAdjustToday } from "../../../assets/stitch";
+import { CHECKIN_RESULT } from "@/content/checkin";
 import { openRebuild } from "@/features/coach/open-rebuild";
-import { timing } from "@/features/fuel/snap/motion";
-import { color, space } from "@/theme/tokens";
+import { useTodayStore } from "@/features/today/today-store";
+import { color, font, radius, space, type } from "@/theme/tokens";
+import { entrance, useReducedMotion } from "@/ui/motion";
+import { CountUpText, PressCard, StatTile } from "@/ui/visual";
 
-import { ImpactPair, WorkoutDiffCard } from "./DiffCards";
-import { ProposalPills } from "./ProposalPills";
-import { PressScale } from "./PressScale";
-import { ScrimGradient } from "./ScrimGradient";
-import { sorenessSummary, titleCase } from "./checkin-logic";
+import { CloseButton, VoltRow } from "./CheckInChrome";
+import { SHORT_MINUTES } from "./checkin-logic";
 import { useCheckInStore } from "./checkin-store";
-import { styles } from "./CheckInResult.styles";
-
-const PULSE_MS = 1100;
+import { ChangeCard, ModePills, StatusChips } from "./ResultParts";
+import { fatigueBarPct, isAutoApplied, resultLine, signedPct, statusChips } from "./result-model";
 
 type Props = {
-  /** Leave the flow (Today). Both CTAs and the close button end here. */
+  /** Leave the flow (Today). Looks good, Keep original and the X all end here. */
   readonly onDone: () => void;
 };
 
-const proposalTag = (mode: string, suggested: string): string => {
-  if (mode === "keep") return "PLAN UNCHANGED";
-  return mode === suggested ? "AUTO-APPLIED" : "APPLIED";
-};
+const pct = (n: number) => `${n}%`;
 
-/** S20c — "We adjusted today": AI proposal, before/after diff, confirm or revert. */
+/** s68 — Volt says the change in 2 words; before → after, three options, two impact tiles. */
 export const CheckInResult = ({ onDone }: Props) => {
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
   const result = useCheckInStore((s) => s.result);
   const chooseMode = useCheckInStore((s) => s.chooseMode);
   const keepOriginal = useCheckInStore((s) => s.keepOriginal);
+  const planned = useTodayStore((s) => s.workout?.durationMin ?? null);
+  const line = result ? resultLine(result.mode, result.diff) : "";
+  // Volt celebrates on arrival and again when a pick changes the outcome line.
+  const [cheer, setCheer] = useState(0);
+  const lastLine = useRef(line);
+  useEffect(() => {
+    if (line === lastLine.current) return;
+    lastLine.current = line;
+    setCheer((n) => n + 1);
+  }, [line]);
 
   if (!result) return null;
   const { inputs, mode, suggested, diff } = result;
-  const soreness = sorenessSummary(inputs.soreness, inputs.areas);
-  const adjusted = mode !== "keep" && diff != null;
+  const shortMin = planned != null ? Math.min(SHORT_MINUTES, planned) : SHORT_MINUTES;
 
   const handleKeepOriginal = () => {
     keepOriginal();
@@ -47,149 +51,100 @@ export const CheckInResult = ({ onDone }: Props) => {
   };
 
   return (
-    <View style={styles.root}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingTop: insets.top + space.sm,
-          paddingBottom: 150 + insets.bottom,
-          paddingHorizontal: space.margin,
-        }}
-      >
-        <View style={styles.header}>
-          <PressScale
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            onPress={onDone}
-            style={styles.iconCircle}
-          >
-            <X size={20} color={color.onSurface} />
-          </PressScale>
-          <View style={styles.brandChip}>
-            <MotiView
-              from={{ opacity: 1 }}
-              animate={{ opacity: 0.35 }}
-              transition={timing({ duration: PULSE_MS, loop: true, easing: Easing.inOut(Easing.quad) })}
-              style={styles.liveDot}
-            />
-            <Text style={styles.brandText}>Mirra Coach · Today adjusted</Text>
-          </View>
-          <View style={[styles.iconCircle, styles.avatar]}>
-            <Image source={s20cAdjustToday.hero} style={styles.avatarImg} resizeMode="cover" />
-          </View>
-        </View>
-
-        <View style={styles.hero}>
-          <View style={StyleSheet.absoluteFill}>
-            <Image source={s20cAdjustToday.hero} style={styles.heroImg} resizeMode="cover" />
-          </View>
-          <View style={styles.heroDim} pointerEvents="none" />
-          <ScrimGradient id="s20c-hero" />
-          <View style={styles.heroTags}>
-            <View style={styles.tagLive}>
-              <Text style={styles.tagLiveText}>Calibration engine · realtime</Text>
-            </View>
-            <View style={styles.tagPlan}>
-              <SlidersHorizontal size={14} color={color.secondary} />
-              <Text style={styles.tagPlanText}>Dynamic Plan</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.summary}>
-          <View style={styles.summaryTop}>
-            <Text style={styles.title}>{adjusted ? "We adjusted today" : "Today stays as planned"}</Text>
-            <View style={styles.verified}>
-              <BadgeCheck size={18} color={color.primaryContainer} />
-            </View>
-          </View>
-          <View style={styles.pillRow}>
-            <SummaryPill dot={color.primaryContainer} label="Energy" value={`${inputs.energy}/5`} />
-            <SummaryPill dot={color.secondary} label="Sleep" value={SLEEP_LABEL_SHORT[inputs.sleep]} />
-            <SummaryPill
-              dot={color.secondaryFixedDim}
-              label={soreness.text}
-              value={soreness.detail ? `(${soreness.detail})` : null}
-              valueTint={color.secondary}
-            />
-          </View>
-        </View>
-
+    <View style={[styles.root, { paddingTop: insets.top + space.sm }]}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <CloseButton label={CHECKIN_RESULT.close} onPress={onDone} />
+        <VoltRow text={line} state="celebrate" trigger={cheer} />
+        <Animated.View entering={entrance(0, reduced)}>
+          <StatusChips chips={statusChips(inputs)} auto={isAutoApplied(mode, suggested, diff)} />
+        </Animated.View>
         {diff ? (
           <>
-            <View style={styles.proposalHead}>
-              <Text style={styles.proposalLabel}>Mirra proposal · tap to override</Text>
-              <Text style={styles.proposalTag}>{proposalTag(mode, suggested)}</Text>
-            </View>
-            <ProposalPills mode={mode} onChange={chooseMode} />
-
+            <Animated.View entering={entrance(1, reduced)} style={styles.gapLg}>
+              <ChangeCard diff={diff} />
+            </Animated.View>
+            <Animated.View entering={entrance(2, reduced)} style={styles.gap}>
+              <ModePills mode={mode} shortMin={shortMin} onChange={chooseMode} />
+            </Animated.View>
+            <Animated.View entering={entrance(3, reduced)} style={[styles.gap, styles.tiles]}>
+              <StatTile
+                label={CHECKIN_RESULT.volume}
+                value={<CountUpText value={diff.volumeMatchPct} format={pct} style={styles.metric} />}
+                unit=""
+                pct={diff.volumeMatchPct}
+              />
+              <StatTile
+                label={CHECKIN_RESULT.fatigue}
+                value={<CountUpText value={diff.fatiguePct} format={signedPct} style={styles.metric} />}
+                unit=""
+                pct={fatigueBarPct(diff.fatiguePct)}
+                barTone="lilac"
+              />
+            </Animated.View>
           </>
         ) : null}
-
-        <MotiView
-          key={mode}
-          from={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={timing({ duration: 200 })}
-          style={styles.stack}
-        >
-          <WorkoutDiffCard diff={diff} pulseKey={mode} />
-          <ImpactPair diff={diff} />
-        </MotiView>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
-        <ScrimGradient id="s20c-footer" variant="dock" />
-        <PressScale
-          accessibilityRole="button"
-          accessibilityLabel="Looks good"
-          onPress={onDone}
-          style={styles.cta}
-        >
-          <Text style={styles.ctaText}>Looks good</Text>
-          <ArrowRight size={18} color={color.onPrimaryFixed} />
-        </PressScale>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Keep original plan"
-          onPress={handleKeepOriginal}
-          hitSlop={8}
-          style={styles.keep}
-        >
-          <Text style={styles.keepText}>Keep original plan</Text>
-        </Pressable>
-        {/* S20 "Preview rebuilt week" → S21 rebuild preview (only in-app entry, AMI-177). */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Preview rebuilt week"
-          onPress={() => openRebuild("/(tabs)/rebuild")}
-          hitSlop={8}
-          style={styles.keep}
-        >
-          <Text style={styles.rebuildText}>Preview rebuilt week →</Text>
-        </Pressable>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>
+        <PressCard accessibilityLabel={CHECKIN_RESULT.done} onPress={onDone} style={styles.cta}>
+          <Text style={styles.ctaText}>{CHECKIN_RESULT.done}</Text>
+        </PressCard>
+        <View style={styles.links}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={CHECKIN_RESULT.keepOriginal}
+            onPress={handleKeepOriginal}
+            hitSlop={10}
+            style={({ pressed }) => pressed && styles.pressed}
+          >
+            <Text style={styles.keep}>{CHECKIN_RESULT.keepOriginal}</Text>
+          </Pressable>
+          {/* Week preview → rebuild preview (S66); free users get the Pro upsell (AMI-183). */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={CHECKIN_RESULT.week}
+            onPress={() => openRebuild("/(tabs)/rebuild")}
+            hitSlop={10}
+            style={({ pressed }) => pressed && styles.pressed}
+          >
+            <Text style={styles.week}>{CHECKIN_RESULT.week}</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
 };
 
-const SLEEP_LABEL_SHORT = { poor: "Poor", ok: "OK", great: "Great" } as const;
-
-type PillProps = {
-  readonly dot: string;
-  readonly label: string;
-  readonly value: string | null;
-  readonly valueTint?: string;
-};
-
-const SummaryPill = ({ dot, label, value, valueTint }: PillProps) => (
-  <View style={styles.sumPill}>
-    <View style={[styles.sumDot, { backgroundColor: dot }]} />
-    <Text style={styles.sumLabel}>
-      {titleCase(label)}
-      {value ? (
-        <Text style={[styles.sumValue, valueTint ? { color: valueTint } : null]}> {value}</Text>
-      ) : null}
-    </Text>
-  </View>
-);
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: color.surface },
+  content: { paddingHorizontal: space.margin, paddingBottom: space.lg, gap: space.md },
+  gap: { marginTop: -space.xs },
+  gapLg: { marginTop: space.xs },
+  tiles: { flexDirection: "row", gap: 12 },
+  metric: {
+    fontFamily: font.display,
+    fontSize: type.headlineLg.size,
+    lineHeight: type.headlineLg.line,
+    color: color.onSurface,
+    fontVariant: ["tabular-nums"],
+  },
+  footer: { paddingHorizontal: space.margin, paddingTop: space.sm },
+  cta: {
+    height: 56,
+    borderRadius: radius.full,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: color.primaryFixed,
+  },
+  ctaText: { fontFamily: font.labelBold, fontSize: 16, lineHeight: 22, color: color.onPrimaryFixed },
+  links: {
+    marginTop: 12,
+    paddingHorizontal: space.sm,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  pressed: { opacity: 0.7 },
+  keep: { fontFamily: font.body, fontSize: type.bodySm.size, lineHeight: type.bodySm.line, color: color.onSurfaceVariant },
+  week: { fontFamily: font.labelBold, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.primaryFixed },
+});

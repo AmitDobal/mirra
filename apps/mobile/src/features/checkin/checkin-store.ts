@@ -16,7 +16,8 @@ import {
   type Soreness,
   type WorkoutDiff,
 } from "./checkin-logic";
-import { persistCheckIn, SYNC_FAILED_NOTICE, todayIso } from "./persist-check-in";
+import { persistCheckIn, SYNC_FAILED_NOTICE } from "./persist-check-in";
+import { adjustmentFor } from "./result-model";
 
 export type CheckInPhase = "input" | "result";
 
@@ -25,6 +26,8 @@ export type CheckInResult = {
   readonly suggested: AdjustMode;
   readonly mode: AdjustMode;
   readonly diff: WorkoutDiff | null;
+  /** Day the server saved; pills keep adjusting this day even after midnight. */
+  readonly localDate: string;
 };
 
 type State = CheckInInputs & {
@@ -66,13 +69,8 @@ const INITIAL = {
 };
 
 /** Mirror a mode onto the Today overlay (keep → clear). */
-const applyMode = (mode: AdjustMode, diff: WorkoutDiff | null): void => {
-  const overlay = useTodayAdjustStore.getState();
-  if (mode === "keep" || !diff) {
-    overlay.set(null);
-    return;
-  }
-  overlay.set({ date: todayIso(), mode, beforeMin: diff.beforeMin, afterMin: diff.afterMin });
+const applyMode = (mode: AdjustMode, diff: WorkoutDiff | null, localDate: string): void => {
+  useTodayAdjustStore.getState().set(adjustmentFor(mode, diff, localDate));
 };
 
 export const useCheckInStore = create<State>((set, get) => ({
@@ -98,8 +96,8 @@ export const useCheckInStore = create<State>((set, get) => ({
       soreness: s.soreness,
       areas: s.soreness === "none" ? [] : s.areas,
     };
-    const ok = await persistCheckIn(toApiStatus(inputs), buildNote(inputs, s.note, s.photoUri != null));
-    if (!ok) {
+    const localDate = await persistCheckIn(toApiStatus(inputs), buildNote(inputs, s.note, s.photoUri != null));
+    if (!localDate) {
       set({ busy: false, error: SYNC_FAILED_NOTICE });
       return false;
     }
@@ -107,11 +105,11 @@ export const useCheckInStore = create<State>((set, get) => ({
     // Rest day: nothing to trim, so the proposal is always "keep".
     const suggested = workout ? suggestMode(inputs) : "keep";
     const diff = buildDiff(workout, suggested);
-    applyMode(suggested, diff);
+    applyMode(suggested, diff, localDate);
     set({
       busy: false,
       phase: "result",
-      result: { inputs, suggested, mode: suggested, diff },
+      result: { inputs, suggested, mode: suggested, diff, localDate },
     });
     return true;
   },
@@ -119,21 +117,21 @@ export const useCheckInStore = create<State>((set, get) => ({
   skip: async () => {
     if (get().busy) return false;
     set({ busy: true, error: null });
-    const ok = await persistCheckIn("skipped", "Rest day · Rest counts");
-    set({ busy: false, error: ok ? null : SYNC_FAILED_NOTICE });
-    if (ok) applyMode("keep", null);
-    return ok;
+    const localDate = await persistCheckIn("skipped", "Rest day · Rest counts");
+    set({ busy: false, error: localDate ? null : SYNC_FAILED_NOTICE });
+    if (localDate) applyMode("keep", null, localDate);
+    return localDate != null;
   },
 
   chooseMode: (mode) => {
     const { result } = get();
     if (!result || result.mode === mode) return;
     const diff = buildDiff(useTodayStore.getState().workout, mode);
-    applyMode(mode, diff);
+    applyMode(mode, diff, result.localDate);
     set({ result: { ...result, mode, diff } });
   },
 
-  keepOriginal: () => applyMode("keep", null),
+  keepOriginal: () => useTodayAdjustStore.getState().set(null),
 
   reset: () => set({ ...INITIAL }),
 }));

@@ -1,5 +1,13 @@
+import {
+  findPackage,
+  mapCustomer,
+  mapOfferings,
+  mapRcError,
+  type RcCustomerInfo,
+  type RcOfferings,
+  type RcPackage,
+} from "./revenuecat-map";
 import type {
-  CustomerInfo,
   PackageIdentifier,
   PurchasesConfigureOptions,
   PurchasesError,
@@ -17,64 +25,42 @@ const err = (error: PurchasesError): PurchasesResult<never> => ({
 const notConfigured = (message = "RevenueCat not configured"): PurchasesResult<never> =>
   err({ code: "not_configured", message });
 
-type RcModule = {
-  default: {
-    configure: (opts: { apiKey: string; appUserID?: string }) => void;
-    logIn: (id: string) => Promise<{ customerInfo: RcCustomerInfo }>;
-    logOut: () => Promise<RcCustomerInfo>;
-    getOfferings: () => Promise<{
-      all: Record<
-        string,
-        {
-          identifier: string;
-          availablePackages: Array<{
-            identifier: string;
-            product: { identifier: string; title?: string; priceString?: string };
-          }>;
-        }
-      >;
-    }>;
-    purchasePackage: (pkg: unknown) => Promise<{ customerInfo: RcCustomerInfo }>;
-    restorePurchases: () => Promise<RcCustomerInfo>;
-    getCustomerInfo: () => Promise<RcCustomerInfo>;
-  };
+/** Subset of `react-native-purchases` v12 the adapter calls. */
+type RcSdk = {
+  configure: (opts: { apiKey: string; appUserID?: string }) => void;
+  logIn: (id: string) => Promise<{ customerInfo: RcCustomerInfo }>;
+  logOut: () => Promise<RcCustomerInfo>;
+  isAnonymous: () => Promise<boolean>;
+  getOfferings: () => Promise<RcOfferings>;
+  purchasePackage: (pkg: RcPackage) => Promise<{ customerInfo: RcCustomerInfo }>;
+  restorePurchases: () => Promise<RcCustomerInfo>;
+  getCustomerInfo: () => Promise<RcCustomerInfo>;
 };
 
-type RcCustomerInfo = {
-  entitlements: { active: Record<string, unknown> };
-  originalAppUserId?: string;
-};
-
-const mapCustomer = (info: RcCustomerInfo): CustomerInfo => ({
-  activeEntitlements: Object.keys(info.entitlements.active),
-  originalAppUserId: info.originalAppUserId,
-});
-
-const loadRc = async (): Promise<RcModule["default"] | null> => {
+const loadRc = (): RcSdk | null => {
   try {
-    // Native module — absent in Expo Go / until linked. Prefer require so
-    // Hermes bytecode export does not choke on dynamic `import()`.
+    // Native module: absent in Expo Go / unit tests. `require` (not `import()`) keeps Hermes
+    // bytecode export happy; the factory never picks this adapter in Expo Go anyway.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mod = require("react-native-purchases") as RcModule;
-    return mod.default ?? (mod as unknown as RcModule["default"]);
+    const mod = require("react-native-purchases") as { default?: RcSdk } & RcSdk;
+    return mod.default ?? mod;
   } catch {
     return null;
   }
 };
 
 /**
- * RevenueCat skeleton. Safe without API keys or the native package:
- * configure no-ops / returns not_configured; purchase paths fail closed.
+ * RevenueCat adapter (AMI-218). Safe without API keys or the native package: configure returns
+ * not_configured and every call fails closed. The client never grants Pro by itself — the API
+ * reads Pro from RevenueCat webhooks; the app re-reads `/v1/me` after purchase / restore.
  */
-export const createRevenueCatPurchases = (): PurchasesPort => {
+export const createRevenueCatPurchases = (sdk: () => RcSdk | null = loadRc): PurchasesPort => {
   let configured = false;
-  let Purchases: RcModule["default"] | null = null;
+  let Purchases: RcSdk | null = null;
 
-  const ensure = async (): Promise<PurchasesResult<RcModule["default"]>> => {
+  const ensure = (): PurchasesResult<RcSdk> => {
     if (!configured || !Purchases) {
-      return notConfigured(
-        "Call configure with a non-empty RevenueCat API key first.",
-      );
+      return notConfigured("Call configure with a non-empty RevenueCat API key first.");
     }
     return ok(Purchases);
   };
@@ -87,12 +73,11 @@ export const createRevenueCatPurchases = (): PurchasesPort => {
         Purchases = null;
         return notConfigured("Missing RevenueCat API key");
       }
-      const rc = await loadRc();
+      if (configured && Purchases) return ok(undefined); // configure once per app launch
+      const rc = sdk();
       if (!rc) {
         configured = false;
-        return notConfigured(
-          "react-native-purchases unavailable (use a dev build + package).",
-        );
+        return notConfigured("react-native-purchases unavailable (use a dev build + package).");
       }
       try {
         rc.configure({
@@ -105,98 +90,72 @@ export const createRevenueCatPurchases = (): PurchasesPort => {
       } catch (cause) {
         configured = false;
         Purchases = null;
-        const message = cause instanceof Error ? cause.message : String(cause);
-        return err({ code: "unknown", message });
+        return err(mapRcError(cause, "unknown"));
       }
     },
 
     async logIn(appUserId: string) {
-      const ready = await ensure();
+      const ready = ensure();
       if (!ready.ok) return ready;
       try {
         const { customerInfo } = await ready.value.logIn(appUserId);
         return ok(mapCustomer(customerInfo));
       } catch (cause) {
-        const message = cause instanceof Error ? cause.message : String(cause);
-        return err({ code: "unknown", message });
+        return err(mapRcError(cause, "unknown"));
       }
     },
 
     async logOut() {
-      const ready = await ensure();
+      const ready = ensure();
       if (!ready.ok) return ready;
       try {
+        // logOut on an anonymous user throws in RevenueCat; treat it as already logged out.
+        if (await ready.value.isAnonymous()) {
+          return ok(mapCustomer(await ready.value.getCustomerInfo()));
+        }
         return ok(mapCustomer(await ready.value.logOut()));
       } catch (cause) {
-        const message = cause instanceof Error ? cause.message : String(cause);
-        return err({ code: "unknown", message });
+        return err(mapRcError(cause, "unknown"));
       }
     },
 
     async getOfferings() {
-      const ready = await ensure();
+      const ready = ensure();
       if (!ready.ok) return ready;
       try {
-        const offerings = await ready.value.getOfferings();
-        const mapped = Object.values(offerings.all).map((offering) => ({
-          identifier: offering.identifier,
-          packages: offering.availablePackages.map((pkg) => ({
-            identifier: pkg.identifier,
-            productIdentifier: pkg.product.identifier,
-            offeringIdentifier: offering.identifier,
-            title: pkg.product.title,
-            priceString: pkg.product.priceString,
-          })),
-        }));
-        return ok(mapped);
+        return ok(mapOfferings(await ready.value.getOfferings()));
       } catch (cause) {
-        const message = cause instanceof Error ? cause.message : String(cause);
-        return err({ code: "network", message });
+        return err(mapRcError(cause, "network"));
       }
     },
 
     async purchasePackage(packageIdentifier: PackageIdentifier) {
-      const ready = await ensure();
+      const ready = ensure();
       if (!ready.ok) return ready;
       try {
-        const offerings = await ready.value.getOfferings();
-        let match: unknown = null;
-        for (const offering of Object.values(offerings.all)) {
-          match = offering.availablePackages.find(
-            (pkg) => pkg.identifier === packageIdentifier,
-          );
-          if (match) break;
-        }
+        const match = findPackage(await ready.value.getOfferings(), packageIdentifier);
         if (!match) {
-          return err({
-            code: "product_unavailable",
-            message: `No package "${packageIdentifier}"`,
-          });
+          return err({ code: "product_unavailable", message: `No package "${packageIdentifier}"` });
         }
         const { customerInfo } = await ready.value.purchasePackage(match);
         return ok({ customerInfo: mapCustomer(customerInfo) });
       } catch (cause) {
-        const message = cause instanceof Error ? cause.message : String(cause);
-        if (/cancel/i.test(message)) {
-          return err({ code: "cancelled", message });
-        }
-        return err({ code: "unknown", message });
+        return err(mapRcError(cause, "unknown"));
       }
     },
 
     async restore() {
-      const ready = await ensure();
+      const ready = ensure();
       if (!ready.ok) return ready;
       try {
         return ok(mapCustomer(await ready.value.restorePurchases()));
       } catch (cause) {
-        const message = cause instanceof Error ? cause.message : String(cause);
-        return err({ code: "restore_failed", message });
+        return err(mapRcError(cause, "restore_failed"));
       }
     },
 
     async hasEntitlement(entitlementId: string) {
-      const ready = await ensure();
+      const ready = ensure();
       if (!ready.ok) return false;
       try {
         const info = await ready.value.getCustomerInfo();
@@ -207,13 +166,12 @@ export const createRevenueCatPurchases = (): PurchasesPort => {
     },
 
     async getCustomerInfo() {
-      const ready = await ensure();
+      const ready = ensure();
       if (!ready.ok) return ready;
       try {
         return ok(mapCustomer(await ready.value.getCustomerInfo()));
       } catch (cause) {
-        const message = cause instanceof Error ? cause.message : String(cause);
-        return err({ code: "unknown", message });
+        return err(mapRcError(cause, "unknown"));
       }
     },
   };

@@ -20,6 +20,7 @@ import {
   type SetDraft,
   type SetSlot,
 } from "./workout-persist";
+import { IDLE_REST, pauseRest, resumeRest, type RestState } from "./rest-timer-model";
 import { createSessionLine } from "./session-line";
 import { createFinisher } from "./workout-finish";
 import { loggedKey, type LoggedSets } from "./workout-volume";
@@ -51,6 +52,9 @@ type WorkoutState = {
   readonly tierChanges: readonly ApiTierChange[];
   /** Every set logged this session (kg × reps), for the S17 volume. */
   readonly logged: LoggedSets;
+  /** s63 rest ring (timestamps): lives here so closing / reopening the HUD keeps a running rest. */
+  readonly rest: RestState;
+  readonly setRest: (next: (rest: RestState) => RestState) => void;
   /** Sync: the HUD can render (and navigate) at once; the session opens in the background. */
   readonly start: (workout: PlanWorkout | null, focusExerciseId?: string) => Promise<void>;
   /** Jump to one exercise; starts a session first if none is active. */
@@ -92,6 +96,7 @@ const empty = {
   durationMin: 0,
   tierChanges: [] as readonly ApiTierChange[],
   logged: {} as LoggedSets,
+  rest: IDLE_REST as RestState,
 };
 
 /** Let S17 slide away before its data clears. */
@@ -234,10 +239,13 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => {
 
     togglePause: () =>
       set((s) => {
-        if (!s.paused) return { paused: true, pauseStartedAt: Date.now() };
-        const add = s.pauseStartedAt ? Date.now() - s.pauseStartedAt : 0;
-        return { paused: false, pauseStartedAt: null, pausedTotalMs: s.pausedTotalMs + add };
+        const now = Date.now();
+        if (!s.paused) return { paused: true, pauseStartedAt: now, rest: pauseRest(s.rest, now) };
+        const add = s.pauseStartedAt ? now - s.pauseStartedAt : 0;
+        return { paused: false, pauseStartedAt: null, pausedTotalMs: s.pausedTotalMs + add, rest: resumeRest(s.rest, now) };
       }),
+
+    setRest: (next) => set((s) => ({ rest: next(s.rest) })),
 
     skipExercise: () => {
       const { exerciseIndex, exercises } = get();

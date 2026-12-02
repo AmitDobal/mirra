@@ -1,6 +1,6 @@
 # Core smoke on a seeded, entitled user (e2e/scripts/seed.mjs):
 # dev sign-in -> Today -> exercise detail -> live workout (log 1 set) -> complete
-# -> You -> Goal -> plan chat message -> proposal card.
+# -> You -> Goal -> plan chat message -> proposal card -> Apply.
 appId: ${APP_ID}
 name: smoke-core
 ---
@@ -26,7 +26,7 @@ name: smoke-core
     timeout: 30000
 - tapOn: "Open Barbell Bench Press"
 - extendedWaitUntil:
-    visible: "MUSCLES WORKED"
+    visible: "Add to session|Start lift"
     timeout: 20000
 - takeScreenshot: 02-exercise-detail
 - tapOn: "Back"
@@ -37,18 +37,19 @@ name: smoke-core
     text: "Start workout"
     index: 0
 - extendedWaitUntil:
-    visible: "Log Set 1"
+    visible: "Log set 1"
     timeout: 30000
 # The first lift may be bodyweight (Push-up): no KG stepper then.
 - tapOn:
     text: "Increase KG"
     optional: true
-- tapOn: "Log Set 1"
-- assertVisible: "Log Set 2"
+- tapOn: "Log set 1"
+- assertVisible: "Log set 2"
 - takeScreenshot: 03-live-set-logged
 - tapOn: "Finish workout"
+# s64: the header is "{Day} done" (AMI-209)
 - extendedWaitUntil:
-    visible: "WORKOUT COMPLETE"
+    visible: ".* done"
     timeout: 30000
 - takeScreenshot: 04-complete
 - scrollUntilVisible:
@@ -83,7 +84,13 @@ name: smoke-core
 - inputText: "Shorter session"
 - tapOn: "Send message"
 - extendedWaitUntil:
-    visible: "Proposed changes"
+    visible: "Apply"
     timeout: 60000
-- assertVisible: "Yes, apply"
+- assertVisible: "Change"
 - takeScreenshot: 07-plan-chat-proposal
+# s65 (AMI-210): Apply commits the draft; Volt cheers on the "Done" reply.
+- tapOn: "Apply"
+- extendedWaitUntil:
+    visible: "Done. Plan updated."
+    timeout: 30000
+- takeScreenshot: 08-plan-chat-applied

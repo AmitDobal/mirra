@@ -9,7 +9,7 @@ import { DescribeView } from "./DescribeView";
 import { FailView } from "./FailView";
 import { ResultView } from "./ResultView";
 import { useMealSnap, type SnapMode } from "./use-meal-snap";
-import { selectLoggedKcal, useFuelStore } from "../fuel-store";
+import { useFuelStore } from "../fuel-store";
 import { promptRebalanceIfOffPlan } from "../rebalance-prompt";
 
 const toMode = (raw: string | string[] | undefined): SnapMode => {
@@ -17,13 +17,12 @@ const toMode = (raw: string | string[] | undefined): SnapMode => {
   return v === "gallery" || v === "describe" ? v : "camera";
 };
 
-/** Cal AI–style meal snap: pick → analyzing → editable result → save. */
+/** s52/s53 meal snap: pick → analyzing → editable result → save (local write first, then sync). */
 export const MealSnapScreen = () => {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const handleExit = useCallback(() => router.back(), []);
   const snap = useMealSnap(toMode(mode), handleExit);
   const target = useFuelStore((s) => s.target);
-  const loggedKcal = useFuelStore((s) => selectLoggedKcal(s.meals));
 
   const handleSave = async () => {
     const kcal = await snap.save();
@@ -41,11 +40,7 @@ export const MealSnapScreen = () => {
         <DescribeView initial={snap.description} onSubmit={snap.describe} onClose={snap.cancel} />
       ) : null}
       {phase.name === "analyzing" ? (
-        <AnalyzingView
-          photoUri={snap.photo?.uri ?? null}
-          targetKcal={target}
-          onCancel={snap.cancel}
-        />
+        <AnalyzingView photoUri={snap.photo?.uri ?? null} onCancel={snap.cancel} />
       ) : null}
       {phase.name === "failed" ? (
         <FailView
@@ -61,9 +56,7 @@ export const MealSnapScreen = () => {
           draft={snap.draft}
           onDraft={snap.setDraft}
           photoUri={snap.photo?.uri ?? null}
-          description={snap.description}
           targetKcal={target}
-          loggedKcal={loggedKcal}
           saving={snap.saving}
           saveError={snap.saveError}
           onSave={() => void handleSave()}

@@ -168,7 +168,7 @@ export const MealDetailSheet = ({ meal, startInChat = false, onClose }: Props) =
                     </Text>
                   ))}
                   {outOfCredits ? (
-                    <CapsLabel tone="alert">Out of AI credits. The basic recipe stays free.</CapsLabel>
+                    <CapsLabel tone="alert">Out of AI credits.</CapsLabel>
                   ) : null}
                   {recipe && !isAi ? (
                     <Pressable

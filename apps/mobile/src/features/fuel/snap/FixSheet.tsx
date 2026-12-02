@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
+import { FIX } from "@/content/meal-snap";
 import type { MealSlot } from "@/lib/api";
 import { CapsLabel } from "@/ui/CapsLabel";
 import { Chip } from "@/ui/Chip";
@@ -21,18 +22,19 @@ export type FixValues = {
 type Props = {
   readonly visible: boolean;
   readonly initial: FixValues;
-  readonly lowConfidence: boolean;
+  /** One line for guess / offline results (r4 §4.4); null hides it. */
+  readonly note: string | null;
   readonly onClose: () => void;
   readonly onApply: (values: FixValues) => void;
   /** Ask the model again with the user's note ("with dressing on the side"). */
   readonly onRefine: (note: string) => void;
 };
 
-/** Fix results: rename, change meal, override kcal, or re-run vision with a note. */
+/** Fix: rename, change meal, override kcal, or re-check with a note. */
 export const FixSheet = ({
   visible,
   initial,
-  lowConfidence,
+  note: line,
   onClose,
   onApply,
   onRefine,
@@ -67,56 +69,52 @@ export const FixSheet = ({
   };
 
   return (
-    <SheetFrame visible={visible} title="Fix results" onClose={onClose}>
-      {lowConfidence ? (
-        <Text style={styles.lowNote}>
-          Mirra wasn&apos;t sure about this one. Tell it what&apos;s on the plate and re-check.
-        </Text>
-      ) : null}
+    <SheetFrame visible={visible} title={FIX.title} onClose={onClose}>
+      {line ? <Text style={styles.lowNote}>{line}</Text> : null}
 
-      <CapsLabel style={styles.label}>What is it?</CapsLabel>
+      <CapsLabel style={styles.label}>{FIX.name}</CapsLabel>
       <TextInput
-        accessibilityLabel="Meal name"
+        accessibilityLabel={FIX.name}
         value={name}
         onChangeText={setName}
         style={styles.input}
         placeholderTextColor={color.onSurfaceVariant}
       />
 
-      <CapsLabel style={styles.label}>Calories (kcal)</CapsLabel>
+      <CapsLabel style={styles.label}>{FIX.kcal}</CapsLabel>
       <TextInput
-        accessibilityLabel="Calories"
+        accessibilityLabel={FIX.kcal}
         value={kcal}
         onChangeText={(t) => setKcal(t.replace(/[^0-9]/g, ""))}
         keyboardType="number-pad"
         style={styles.input}
       />
 
-      <CapsLabel style={styles.label}>Meal</CapsLabel>
+      <CapsLabel style={styles.label}>{FIX.meal}</CapsLabel>
       <View style={styles.slots}>
         {SLOTS.map((s) => (
           <Chip key={s} label={capitalize(s)} selected={slot === s} onPress={() => setSlot(s)} />
         ))}
       </View>
 
-      <CapsLabel style={styles.label}>Tell Mirra more</CapsLabel>
+      <CapsLabel style={styles.label}>{FIX.note}</CapsLabel>
       <TextInput
-        accessibilityLabel="Note for re-estimate"
+        accessibilityLabel={FIX.note}
         value={note}
         onChangeText={setNote}
-        placeholder="e.g. grilled salmon, no sauce, 2 eggs"
+        placeholder={FIX.notePlaceholder}
         placeholderTextColor={color.onSurfaceVariant}
         style={styles.input}
       />
 
       <View style={styles.actions}>
         <LimeCta
-          label="Re-estimate"
+          label={FIX.recheck}
           variant="dark"
           onPress={handleRefine}
           style={[styles.flex, note.trim() ? null : styles.disabled]}
         />
-        <LimeCta label="Apply" onPress={handleApply} style={styles.flex} />
+        <LimeCta label={FIX.apply} onPress={handleApply} style={styles.flex} />
       </View>
     </SheetFrame>
   );
@@ -128,7 +126,7 @@ const styles = StyleSheet.create({
     fontFamily: font.body,
     fontSize: 12,
     lineHeight: 17,
-    color: color.error,
+    color: color.onSurfaceVariant,
   },
   label: { marginTop: space.md, marginBottom: 4 },
   input: {

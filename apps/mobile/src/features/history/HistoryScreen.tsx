@@ -1,20 +1,18 @@
 import { router, useFocusEffect } from "expo-router";
-import { ArrowLeft, CalendarCheck } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text } from "react-native";
 
 import { useFuelStore } from "@/features/fuel/fuel-store";
+import { useMealLogDetail } from "@/features/fuel/MealLogDetail";
 import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
 import { ScreenScroll } from "@/ui/ScreenScroll";
 
 import { CalorieChart } from "./CalorieChart";
-import { historyWindow, todayIso, windowLabel } from "./history-model";
+import { canShiftForward, historyWindow, todayIso, windowLabel } from "./history-model";
 import { useHistoryStore } from "./history-store";
 import { KpiRow } from "./KpiRow";
 import { MacroAdherence } from "./MacroAdherence";
-import { RangeSegmented, WindowNav } from "./RangeControls";
-import { useMealLogDetail } from "@/features/fuel/MealLogDetail";
+import { HistoryTopBar, RangeSegmented, WindowNav } from "./RangeControls";
 import { RecentMeals } from "./RecentMeals";
 
 const handleBack = () => {
@@ -22,7 +20,9 @@ const handleBack = () => {
   else router.replace("/(tabs)/fuel");
 };
 
-/** S18b Nutrition history — Day/Week/Month kcal + workout charts (AMI-133). */
+const handleSnap = () => router.push("/(tabs)/meal-snap?mode=camera");
+
+/** S54 Nutrition history v3: chart-first Day/Week/Month kcal, KPI tiles, macros, meal rail (AMI-205). */
 export const HistoryScreen = () => {
   const range = useHistoryStore((s) => s.range);
   const anchor = useHistoryStore((s) => s.anchor);
@@ -41,6 +41,7 @@ export const HistoryScreen = () => {
   const expandMeals = useHistoryStore((s) => s.expandMeals);
   const setRange = useHistoryStore((s) => s.setRange);
   const shift = useHistoryStore((s) => s.shift);
+  const jumpToToday = useHistoryStore((s) => s.jumpToToday);
 
   const proteinTarget = useFuelStore((s) => s.proteinTarget);
   const carbsTarget = useFuelStore((s) => s.carbsTarget);
@@ -50,7 +51,8 @@ export const HistoryScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const mealDetail = useMealLogDetail();
 
-  // Mount + refocus: the store skips the network while the 1h cache is fresh.
+  // Mount + refocus: the store skips the network while the 1h cache is fresh
+  // (logging or editing a meal calls `invalidate()`, so the next focus refetches).
   useFocusEffect(
     useCallback(() => {
       void load();
@@ -69,60 +71,29 @@ export const HistoryScreen = () => {
     }
   }, [load, loadMeals, hydrateFuel]);
 
-  const handleToday = () => {
-    useHistoryStore.setState({ anchor: todayIso() });
-    void load();
-  };
-
+  const today = todayIso();
   const window = historyWindow(range, anchor);
-  const canGoForward = window.to < todayIso();
 
   return (
     <ScreenScroll refreshing={refreshing} onRefresh={handleRefresh}>
-      <View style={sx("mb-space-md flex-row items-center justify-between")}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          onPress={handleBack}
-          style={sx("h-11 w-11 items-center justify-center rounded-full bg-surface-container-high")}
-        >
-          <ArrowLeft size={20} color={color.onSurface} />
-        </Pressable>
-        <View style={sx("items-center")}>
-          <Text style={sx("font-headline text-headline-md text-on-surface")}>HISTORY</Text>
-          <Text style={sx("font-body text-body-sm text-on-surface-variant")}>Nutrition &amp; Energy</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Jump to today"
-          onPress={handleToday}
-          style={sx("h-11 w-11 items-center justify-center rounded-full bg-surface-container-high")}
-        >
-          <CalendarCheck size={20} color={color.onSurface} />
-        </Pressable>
-      </View>
-
+      <HistoryTopBar onBack={handleBack} onToday={() => void jumpToToday()} />
       <RangeSegmented value={range} onChange={(r) => void setRange(r)} />
       <WindowNav
         label={windowLabel(range, window)}
-        canGoForward={canGoForward}
+        canGoForward={canShiftForward(range, anchor, today)}
+        offline={source === "cache"}
         onPrev={() => void shift(-1)}
         onNext={() => void shift(1)}
       />
 
       {error ? (
-        <Text accessibilityRole="alert" style={sx("mb-space-sm font-body text-body-sm text-error")}>
+        <Text accessibilityRole="alert" style={sx("mb-3 font-body-medium text-body-md text-error")}>
           {error}
         </Text>
       ) : null}
-      {source === "cache" ? (
-        <Text style={sx("mb-space-sm font-label text-label-caps text-on-surface-variant")}>
-          Showing saved data
-        </Text>
-      ) : null}
 
-      <KpiRow kpis={kpis} loading={loading && !hasData} />
-      <CalorieChart days={days} range={range} target={kpis.target} hasData={hasData} loading={loading} />
+      <CalorieChart days={days} range={range} kpis={kpis} hasData={hasData} loading={loading} />
+      <KpiRow days={days} kpis={kpis} proteinAvg={macros.proteinG} today={today} loading={loading && !hasData} />
       <MacroAdherence
         averages={macros}
         proteinTarget={proteinTarget}
@@ -135,6 +106,7 @@ export const HistoryScreen = () => {
         hasMore={mealsCursor !== null}
         onSeeAll={() => void expandMeals()}
         onPressMeal={mealDetail.open}
+        onSnap={handleSnap}
       />
       {mealDetail.sheet}
     </ScreenScroll>

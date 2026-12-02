@@ -1,227 +1,200 @@
 import { router } from "expo-router";
-import { Camera, CheckCircle2, Images, Sparkles, X } from "lucide-react-native";
+import { Camera, Check, Images, Mic, X } from "lucide-react-native";
 import { useState } from "react";
-import { Image, Pressable, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { s19LogMeal } from "../../../assets/stitch";
+import { LOG_MEAL } from "@/content/fuel";
+import { errorMessage, logger } from "@/lib/logger";
+import { sx } from "@/theme/sx";
+import { color, space } from "@/theme/tokens";
 import { CapsLabel } from "@/ui/CapsLabel";
-import { LimeCta } from "@/ui/LimeCta";
+import { useCheckPop } from "@/ui/motion/micro";
 import { ScreenScroll } from "@/ui/ScreenScroll";
-import { color } from "@/theme/tokens";
+import { PressCard } from "@/ui/visual/PressCard";
 
 import { useFuelStore } from "./fuel-store";
+import { KcalStepper } from "./parts/KcalStepper";
+import {
+  isEmptyMeal,
+  KCAL_MAX,
+  KCAL_STEP,
+  mealName,
+  mealTotals,
+  PROTEIN_MAX,
+  PROTEIN_STEP,
+  savedLine,
+  slotForHour,
+  toggleAdd,
+} from "./parts/log-meal-model";
+import { QuickAddChips } from "./parts/QuickAddChips";
+import { SlotChips, type MealSlotLabel } from "./parts/SlotChips";
 import { promptRebalanceIfOffPlan } from "./rebalance-prompt";
-import { sx } from "@/theme/sx";
 
-const slots = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
+/** Time the check pop + macro line stay up before closing. */
+const SAVED_HOLD_MS = 700;
 
-const SNAP_MODES = [
-  { mode: "camera", label: "Camera", Icon: Camera },
-  { mode: "gallery", label: "Gallery", Icon: Images },
-  { mode: "describe", label: "Describe", Icon: Sparkles },
+const TILES = [
+  { mode: "camera", label: LOG_MEAL.snap, Icon: Camera, lime: true },
+  { mode: "gallery", label: LOG_MEAL.photo, Icon: Images, lime: false },
+  { mode: "describe", label: LOG_MEAL.describe, Icon: Mic, lime: false },
 ] as const;
 
-const ADDS = [
-  { name: "Whey Shake", calories: 120, proteinG: 25, meta: "25g P" },
-  { name: "2 Large Eggs", calories: 140, proteinG: 12, meta: "12g P" },
-  { name: "Greek Yogurt", calories: 150, proteinG: 18, meta: "18g P" },
-] as const;
+/** Back to Fuel; deep links with no history land on the Fuel tab. */
+const close = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)/fuel"));
 
-/** S19 Log meal — SQLite + API write-through. */
+/** S51 Log meal v3: slot pills, Snap / Photo / Describe tiles, or type it, steppers, quick adds. */
 export const LogMealScreen = () => {
-  const [slot, setSlot] = useState<(typeof slots)[number]>("Breakfast");
-  const [name, setName] = useState("Manual meal");
-  const [baseKcal, setBaseKcal] = useState("400");
-  const [baseProtein, setBaseProtein] = useState("30");
+  const insets = useSafeAreaInsets();
+  const [slot, setSlot] = useState<MealSlotLabel>(() => slotForHour(new Date().getHours()));
+  const [name, setName] = useState("");
+  const [baseKcal, setBaseKcal] = useState(400);
+  const [baseProtein, setBaseProtein] = useState(30);
   const [extras, setExtras] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const addMeal = useFuelStore((s) => s.addMeal);
+  const pop = useCheckPop(saved);
 
-  const extraCals = extras.reduce(
-    (sum, n) => sum + (ADDS.find((a) => a.name === n)?.calories ?? 0),
-    0,
-  );
-  const extraP = extras.reduce(
-    (sum, n) => sum + (ADDS.find((a) => a.name === n)?.proteinG ?? 0),
-    0,
-  );
-  const kcal = (Number(baseKcal) || 0) + extraCals;
-  const protein = (Number(baseProtein) || 0) + extraP;
-  const carbs = Math.max(0, Math.round((kcal - protein * 4) * 0.55 / 4));
-  const fats = Math.max(0, Math.round((kcal - protein * 4 - carbs * 4) / 9));
+  const totals = mealTotals(baseKcal, baseProtein, extras);
+  const empty = isEmptyMeal(totals);
 
-  const handleClose = () => router.back();
   const handleSave = async () => {
-    if (saving) return;
+    if (saving || saved || empty) return;
     setSaving(true);
-    const meal = await addMeal({
-      name: extras.length ? `${name} + adds` : name,
-      calories: kcal,
-      proteinG: protein,
-      carbsG: carbs,
-      fatG: fats,
-      slot,
-      source: "manual",
-    });
-    setSaving(false);
-    router.back();
-    void promptRebalanceIfOffPlan(meal.calories);
+    try {
+      const meal = await addMeal({
+        name: mealName(name, extras),
+        calories: totals.kcal,
+        proteinG: totals.protein,
+        carbsG: totals.carbs,
+        fatG: totals.fat,
+        slot,
+        source: "manual",
+      });
+      setSaved(true);
+      await new Promise((r) => setTimeout(r, SAVED_HOLD_MS));
+      close();
+      void promptRebalanceIfOffPlan(meal.calories);
+    } catch (err) {
+      logger.warn("log_meal.save_failed", { message: errorMessage(err) });
+      Alert.alert(LOG_MEAL.saveFailed);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const toggleAdd = (n: string) => {
-    setExtras((prev) => (prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]));
-  };
+  const ctaLabel = saved ? savedLine(totals) : saving ? LOG_MEAL.saving : LOG_MEAL.saveMeal;
 
   return (
-    <ScreenScroll dockPad={false}>
-      <View style={sx("mb-space-md flex-row items-center justify-between")}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Cancel"
-          onPress={handleClose}
-          style={sx("h-11 w-11 items-center justify-center rounded-full bg-surface-container-high")}
-        >
-          <X size={22} color={color.onSurface} />
-        </Pressable>
-        <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>Log meal</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Save"
-          onPress={() => void handleSave()}
-        >
-          <Text style={sx("font-label-bold text-label-lg text-primary-fixed")}>
-            {saving ? "…" : "Save"}
-          </Text>
-        </Pressable>
-      </View>
-
-      <View style={sx("mb-space-md flex-row gap-space-xs")}>
-        {slots.map((s) => (
+    <View style={styles.root}>
+      <ScreenScroll dockPad={false}>
+        <View style={sx("mb-space-md flex-row items-center justify-between")}>
           <Pressable
-            key={s}
             accessibilityRole="button"
-            accessibilityState={{ selected: slot === s }}
-            onPress={() => setSlot(s)}
-            style={sx(`flex-1 items-center rounded-full py-2 ${
-              slot === s ? "bg-primary-fixed" : "bg-surface-container-high"
-            }`)}
+            accessibilityLabel="Close"
+            onPress={close}
+            hitSlop={4}
+            style={sx("h-10 w-10 items-center justify-center rounded-full border border-surface-container-high bg-surface-container-low")}
           >
-            <Text
-              style={sx(`font-label text-label-md ${
-                slot === s ? "text-on-primary-fixed" : "text-on-surface-variant"
-              }`)}
-            >
-              {s}
-            </Text>
+            <X size={22} color={color.onSurface} />
           </Pressable>
-        ))}
-      </View>
-
-      <View style={sx("mb-space-md items-center rounded-lg bg-surface-container-low p-space-lg")}>
-        <CapsLabel tone="lime">Snap · or enter manually below</CapsLabel>
-        <View style={sx("h-36 w-full overflow-hidden rounded-lg bg-surface-container-highest")}>
-          <Image
-            source={s19LogMeal.mealFlankSteak}
-            accessibilityLabel="Meal preview"
-            style={{ width: "100%", height: "100%" }}
-            resizeMode="cover"
-          />
-          <View style={sx("absolute inset-0 items-center justify-center bg-black/55")}>
-            <Text style={sx("mb-space-sm font-body text-body-sm text-on-surface")}>
-              Snap or describe — Mirra fills in the numbers
-            </Text>
-            <View style={sx("flex-row gap-space-sm")}>
-              {SNAP_MODES.map(({ mode, label, Icon }) => (
-                <Pressable
-                  key={mode}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${label} meal with Mirra Vision`}
-                  onPress={() => router.push(`/(tabs)/meal-snap?mode=${mode}`)}
-                  style={sx("flex-row items-center gap-1.5 rounded-full bg-primary-fixed px-space-md py-2")}
-                >
-                  <Icon size={16} color={color.onPrimaryFixed} />
-                  <Text style={sx("font-label-bold text-label-md text-on-primary-fixed")}>{label}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
+          <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>{LOG_MEAL.title}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Save meal"
+            accessibilityState={{ disabled: empty || saving, busy: saving }}
+            disabled={empty || saving}
+            onPress={() => void handleSave()}
+            hitSlop={6}
+            style={[sx("rounded-full bg-primary-fixed px-4 py-1.5"), empty ? styles.dim : null]}
+          >
+            <Text style={sx("font-label-bold text-label-md text-on-primary-fixed")}>{LOG_MEAL.save}</Text>
+          </Pressable>
         </View>
-      </View>
 
-      <TextInput
-        accessibilityLabel="Meal name"
-        value={name}
-        onChangeText={setName}
-        style={sx("mb-space-sm rounded-lg bg-surface-container-high px-space-md py-space-sm font-headline-sm text-headline-sm text-on-surface")}
-        placeholderTextColor={color.onSurfaceVariant}
-        placeholder="Meal name"
-      />
-      <View style={sx("mb-space-md flex-row gap-space-sm")}>
+        <SlotChips value={slot} onChange={setSlot} />
+
+        <View style={sx("mt-4 flex-row gap-[10px]")}>
+          {TILES.map(({ mode, label, Icon, lime }) => (
+            <PressCard
+              key={mode}
+              accessibilityLabel={`${label} meal`}
+              onPress={() => router.push(`/(tabs)/meal-snap?mode=${mode}`)}
+              outerStyle={sx("flex-1")}
+              style={[
+                sx(`items-center justify-center gap-1.5 rounded ${
+                  lime ? "bg-primary-fixed" : "border border-surface-container-high bg-surface-container-low"
+                }`),
+                styles.square,
+              ]}
+            >
+              <Icon size={28} color={lime ? color.onPrimaryFixed : color.onSurface} />
+              <Text style={sx(`font-label-bold text-label-md ${lime ? "text-on-primary-fixed" : "text-on-surface"}`)}>
+                {label}
+              </Text>
+            </PressCard>
+          ))}
+        </View>
+
+        <View style={sx("my-4 flex-row items-center gap-3")}>
+          <View style={sx("h-px flex-1 bg-surface-container-high")} />
+          <CapsLabel>{LOG_MEAL.orType}</CapsLabel>
+          <View style={sx("h-px flex-1 bg-surface-container-high")} />
+        </View>
+
         <TextInput
-          accessibilityLabel="Calories"
-          value={baseKcal}
-          onChangeText={setBaseKcal}
-          keyboardType="number-pad"
-          style={sx("flex-1 rounded-lg bg-surface-container-high px-space-md py-space-sm font-display text-headline-md text-on-surface")}
-          placeholder="kcal"
-          placeholderTextColor={color.onSurfaceVariant}
+          accessibilityLabel={LOG_MEAL.name}
+          value={name}
+          onChangeText={setName}
+          maxLength={80}
+          returnKeyType="done"
+          style={sx("h-[52px] rounded border border-surface-container-high bg-surface-container-low px-4 font-body text-body-md text-on-surface")}
+          placeholderTextColor={color.outline}
+          placeholder={LOG_MEAL.name}
         />
-        <TextInput
-          accessibilityLabel="Protein grams"
-          value={baseProtein}
-          onChangeText={setBaseProtein}
-          keyboardType="number-pad"
-          style={sx("flex-1 rounded-lg bg-surface-container-high px-space-md py-space-sm font-display text-headline-md text-on-surface")}
-          placeholder="protein g"
-          placeholderTextColor={color.onSurfaceVariant}
-        />
+
+        <View style={sx("mt-4 flex-row gap-[10px]")}>
+          <KcalStepper label={LOG_MEAL.kcal} value={baseKcal} step={KCAL_STEP} max={KCAL_MAX} onChange={setBaseKcal} />
+          <KcalStepper
+            label={LOG_MEAL.protein}
+            unit="g"
+            value={baseProtein}
+            step={PROTEIN_STEP}
+            max={PROTEIN_MAX}
+            onChange={setBaseProtein}
+          />
+        </View>
+
+        <CapsLabel style={sx("mb-2 mt-4")}>{LOG_MEAL.quickAdd}</CapsLabel>
+        <QuickAddChips selected={extras} onToggle={(n) => setExtras((prev) => toggleAdd(prev, n))} />
+      </ScreenScroll>
+
+      <View style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>
+        <PressCard
+          accessibilityLabel={saved ? `Saved. ${ctaLabel}` : LOG_MEAL.saveMeal}
+          onPress={() => void handleSave()}
+          style={[
+            sx("h-14 flex-row items-center justify-center gap-2 rounded-full bg-primary-fixed"),
+            empty ? styles.dim : null,
+          ]}
+        >
+          <Animated.View style={saved ? pop : null}>
+            <Check size={22} color={color.onPrimaryFixed} strokeWidth={3} />
+          </Animated.View>
+          <Text style={sx("font-headline-sm text-body-lg text-on-primary-fixed")} numberOfLines={1}>
+            {ctaLabel}
+          </Text>
+        </PressCard>
       </View>
-
-      <View style={sx("mb-space-md mt-space-sm flex-row items-baseline gap-space-sm")}>
-        <Text style={sx("font-display text-display-lg text-on-surface")}>{kcal}</Text>
-        <Text style={sx("font-headline-sm text-headline-sm text-on-surface-variant")}>kcal</Text>
-      </View>
-
-      <View style={sx("mb-space-md flex-row gap-space-sm")}>
-        {[
-          { name: "Protein", g: protein },
-          { name: "Carbs", g: carbs },
-          { name: "Fats", g: fats },
-        ].map((mac) => (
-          <View key={mac.name} style={sx("flex-1 rounded-lg bg-surface-container-high p-space-md")}>
-            <CapsLabel>{mac.name}</CapsLabel>
-            <Text style={sx("mt-1 font-headline text-headline-md text-on-surface")}>{mac.g}g</Text>
-          </View>
-        ))}
-      </View>
-
-      <CapsLabel style={sx("mb-space-sm")}>Quick Micro-Adds</CapsLabel>
-      {ADDS.map((a) => {
-        const on = extras.includes(a.name);
-        return (
-          <Pressable
-            key={a.name}
-            accessibilityRole="button"
-            accessibilityState={{ selected: on }}
-            onPress={() => toggleAdd(a.name)}
-            style={sx(`mb-space-xs flex-row items-center justify-between rounded-lg px-space-md py-space-sm ${
-              on ? "bg-primary-fixed/20" : "bg-surface-container-low"
-            }`)}
-          >
-            <Text style={sx("font-body-medium text-body-md text-on-surface")}>{a.name}</Text>
-            <Text style={sx("font-label text-label-md text-primary-fixed")}>
-              {on ? "Added" : a.meta}
-            </Text>
-          </Pressable>
-        );
-      })}
-
-      <LimeCta
-        label={saving ? "Saving…" : "Save meal"}
-        onPress={() => void handleSave()}
-        style={sx("mt-space-md")}
-        icon={<CheckCircle2 size={20} color={color.onPrimaryFixed} />}
-      />
-    </ScreenScroll>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: color.surface },
+  footer: { paddingHorizontal: space.margin, paddingTop: space.sm, backgroundColor: color.surface },
+  square: { aspectRatio: 1 },
+  dim: { opacity: 0.5 },
+});

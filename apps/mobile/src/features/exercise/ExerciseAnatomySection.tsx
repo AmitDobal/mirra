@@ -1,93 +1,90 @@
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { AnatomyPair, type AnatomyMode, type MuscleRole } from "@/features/anatomy";
-import { color, font, space } from "@/theme/tokens";
+import { EXERCISE_DETAIL as T } from "@/content/exercise-detail";
+import { AnatomyPair, type AnatomyMode } from "@/features/anatomy";
+import { color, font, radius, space, type } from "@/theme/tokens";
 
-import type { FocusMuscle } from "./body-map/catalog-muscles";
 import { useProfileSex } from "./body-map/use-profile-sex";
-import { legendNames } from "./exercise-muscles";
+import { anatomyLegend, type LegendItem } from "./detail-model";
+import type { ResolvedMuscles } from "./exercise-muscles";
 
-/** S36 figure height inside the "Muscles worked" card. */
-const FIGURE_PT = 250;
+/** s62 figure height (`h-44`). */
+const FIGURE_PT = 176;
 
 type Props = {
-  /** Resolved muscles (plan / server / catalog). Empty hides the section. */
-  readonly muscles: readonly FocusMuscle[];
+  /** Resolved muscles (plan / server / catalog). Empty hides the card. */
+  readonly muscles: ResolvedMuscles;
 };
 
-/** S36 "Muscles worked": front + back anatomy, lime primary, lavender secondary, legend. */
+/** s62 anatomy card: front + back figures (lime primary, lavender secondary) over a % legend. */
 export const ExerciseAnatomySection = ({ muscles }: Props) => {
   const sex = useProfileSex();
-  const mode = useMemo<AnatomyMode>(() => ({ kind: "focus", muscles }), [muscles]);
-  if (muscles.length === 0) return null;
-  const primary = legendNames(muscles, "primary");
-  const secondary = legendNames(muscles, "secondary");
+  const mode = useMemo<AnatomyMode>(() => ({ kind: "focus", muscles: muscles.focus }), [muscles.focus]);
+  const legend = useMemo(() => anatomyLegend(muscles), [muscles]);
+  if (muscles.focus.length === 0) return null;
+  const summary = legend.map((l) => `${l.label} ${l.pct}%`).join(", ");
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.eyebrow}>Muscles worked</Text>
-      <View style={styles.card}>
-        <AnatomyPair sex={sex === "female" ? "female" : "male"} mode={mode} height={FIGURE_PT} />
+    <View style={styles.card} accessible accessibilityLabel={summary ? `${T.musclesWorked}: ${summary}` : T.musclesWorked}>
+      <AnatomyPair
+        sex={sex === "female" ? "female" : "male"}
+        mode={mode}
+        height={FIGURE_PT}
+        captions={false}
+        style={styles.figures}
+      />
+      {legend.length ? (
         <View style={styles.legend}>
-          {primary ? <LegendItem role="primary" names={primary} /> : null}
-          {secondary ? <LegendItem role="secondary" names={secondary} /> : null}
+          {legend.map((l) => (
+            <LegendChip key={l.label} item={l} />
+          ))}
         </View>
-      </View>
+      ) : null}
     </View>
   );
 };
 
-const LegendItem = ({ role, names }: { readonly role: MuscleRole; readonly names: string }) => (
-  <View style={styles.legendItem}>
-    <View style={[styles.dot, role === "primary" ? styles.dotPrimary : styles.dotSecondary]} />
-    <Text style={styles.legendRole}>{role === "primary" ? "Primary" : "Secondary"}</Text>
-    <Text style={styles.legendNames} numberOfLines={2}>
-      {names}
+const LegendChip = ({ item }: { readonly item: LegendItem }) => (
+  <View style={styles.chip}>
+    <View style={[styles.dot, item.role === "primary" ? styles.dotPrimary : styles.dotSecondary]} />
+    <Text style={styles.chipText} numberOfLines={1}>
+      {`${item.label} ${item.pct}%`}
     </Text>
   </View>
 );
 
 const styles = StyleSheet.create({
-  section: { gap: 10 },
-  eyebrow: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    textTransform: "uppercase",
-    color: color.onSurfaceVariant,
-  },
   card: {
+    alignItems: "center",
     gap: space.md,
-    padding: space.md,
-    borderRadius: 28,
+    padding: space.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: color.surfaceContainerHigh,
     backgroundColor: color.surfaceContainerLow,
   },
-  legend: {
+  figures: { alignSelf: "stretch", paddingTop: 0 },
+  legend: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12 },
+  chip: {
     flexDirection: "row",
-    flexWrap: "wrap",
     alignItems: "center",
-    justifyContent: "space-between",
-    columnGap: space.sm,
-    rowGap: space.xs,
-    paddingTop: 12,
-    paddingHorizontal: space.xs,
-    borderTopWidth: 1,
-    borderTopColor: color.surfaceContainerHigh,
+    gap: space.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: color.surfaceContainerHighest,
+    backgroundColor: color.surfaceContainerHigh,
   },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: space.sm, flexShrink: 1 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  dotPrimary: { backgroundColor: color.primaryContainer },
+  dot: { width: 10, height: 10, borderRadius: radius.full },
+  dotPrimary: { backgroundColor: color.primaryFixed },
   dotSecondary: { backgroundColor: color.secondary },
-  legendRole: { fontFamily: font.labelBold, fontSize: 12, lineHeight: 16, color: color.onSurface },
-  legendNames: {
-    flexShrink: 1,
-    fontFamily: font.bodyMedium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: color.onSurfaceVariant,
+  chipText: {
+    fontFamily: font.label,
+    fontSize: type.labelMd.size,
+    lineHeight: type.labelMd.line,
+    letterSpacing: type.labelMd.tracking * type.labelMd.size,
+    color: color.onSurface,
   },
 });

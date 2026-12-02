@@ -21,6 +21,7 @@ import {
   setDevSession,
   setGoogleSession,
 } from "@/lib/auth";
+import { AppleSignInButton } from "@/lib/auth/AppleSignInButton";
 import { GoogleSignInButton } from "@/lib/auth/GoogleSignInButton";
 import { devTesterAllowed } from "@/lib/auth/dev-tester";
 import { isGoogleAuthHandoff } from "@/lib/auth/funnel-nav";
@@ -30,7 +31,7 @@ import { color, font, radius, space, type } from "@/theme/tokens";
 
 const devAuthAllowed = devTesterAllowed();
 
-/** S14c — Volt asks "Save your plan?"; Google save-plan. Routing after sign-in comes from /v1/me. */
+/** S14c — Volt asks "Save your plan?"; Apple (iOS, when configured) + Google save-plan. Routing after sign-in comes from /v1/me. */
 const AuthScreen = () => {
   // The screen draws its own quiz-spot Volt (S14c row); the shared host stays hidden.
   useVoltScene({ slot: "hidden" });
@@ -41,6 +42,9 @@ const AuthScreen = () => {
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
   /** Google flow in flight: authorize URL → browser return → session → post-auth start. */
   const [googlePending, setGooglePending] = useState(false);
+  /** Apple API leg in flight (native sheet closed → session → post-auth start). */
+  const [applePending, setApplePending] = useState(false);
+  const busy = googlePending || applePending;
   const autoRan = useRef(false);
   /** Capture at mount so Google callback setting session does not race auto-finish. */
   const hadSessionOnMount = useRef(hasSession());
@@ -52,7 +56,7 @@ const AuthScreen = () => {
   const planTitle = days > 0 ? `${goalLabel} · ${chrome.planDays(days)}` : goalLabel;
 
   const handleBack = () => {
-    if (googlePending) return;
+    if (busy) return;
     if (router.canGoBack()) router.back();
   };
 
@@ -69,27 +73,27 @@ const AuthScreen = () => {
   }, []);
 
   const handleDevTester = () => {
-    if (googlePending) return;
+    if (busy) return;
     void (async () => {
       await setDevSession();
       await finishAfterAuth("dev");
     })();
   };
 
-  const handleApple = () => {
-    if (googlePending) return;
-    Alert.alert(c.comingSoonTitle, c.comingSoonBody);
-  };
-
-  const handleGoogleSignedIn = async (userId: string, bearer?: string | null) => {
+  /** Google and Apple share one session path: Better Auth user id + bearer → /v1/me routing. */
+  const handleSignedIn = async (provider: "google" | "apple", userId: string, bearer?: string | null) => {
     await setGoogleSession(userId, bearer ?? getBearerToken());
     try {
       await getPurchases().logIn(userId);
     } catch {
       /* stub/RC login optional; session still valid */
     }
-    logger.info("auth.google.session_ok");
+    logger.info(`auth.${provider}.session_ok`);
     await finishAfterAuth("google");
+  };
+
+  const handleAppleError = (message: string) => {
+    Alert.alert(c.appleFailedTitle, message || c.appleFailedBody);
   };
 
   const handleGoogleError = (message: string) => {
@@ -104,7 +108,7 @@ const AuthScreen = () => {
             accessibilityRole="button"
             accessibilityLabel={chrome.back}
             onPress={handleBack}
-            disabled={googlePending}
+            disabled={busy}
             style={styles.back}
           >
             <ChevronLeft color={color.onSurface} size={20} strokeWidth={2.5} />
@@ -113,14 +117,22 @@ const AuthScreen = () => {
       }
       footer={
         <View style={styles.footer}>
-          <AuthProviderButton provider="apple" label={appleLabel} disabled={googlePending} onPress={handleApple} />
+          <AppleSignInButton
+            label={appleLabel}
+            pending={applePending}
+            disabled={googlePending}
+            onPendingChange={setApplePending}
+            onSignedIn={(userId, bearer) => handleSignedIn("apple", userId, bearer)}
+            onError={handleAppleError}
+            renderButton={(p) => <AuthProviderButton provider="apple" {...p} />}
+          />
           <GoogleSignInButton
             label={googleLabel}
             pending={googlePending}
             onPendingChange={setGooglePending}
-            onSignedIn={handleGoogleSignedIn}
+            onSignedIn={(userId, bearer) => handleSignedIn("google", userId, bearer)}
             onError={handleGoogleError}
-            renderButton={(p) => <AuthProviderButton provider="google" {...p} />}
+            renderButton={(p) => <AuthProviderButton provider="google" {...p} disabled={p.disabled || applePending} />}
           />
           <AuthLegalLine />
         </View>
@@ -135,14 +147,14 @@ const AuthScreen = () => {
           accessibilityRole="button"
           accessibilityLabel={c.devTester}
           onPress={handleDevTester}
-          disabled={googlePending}
+          disabled={busy}
           hitSlop={8}
           style={styles.dev}
         >
           <Text style={styles.devText}>{paywallIntent ? c.devTesterPaywall : c.devTester}</Text>
         </Pressable>
       ) : null}
-      <AuthLoadingOverlay visible={googlePending} />
+      <AuthLoadingOverlay visible={busy} body={applePending ? c.loadingBodyApple : undefined} />
     </OnboardingShell>
   );
 };

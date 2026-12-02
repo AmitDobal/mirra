@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S70 — You v3 (Mobile Strict)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "secondary": "#d1beef",
+            "surface": "#131313",
+            "primary-fixed": "#cbf150",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "on-background": "#e5e2e1",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "surface-container": "#201f1f",
+            "secondary-fixed": "#ebdcff",
+            "tertiary-fixed": "#ffd9dd",
+            "surface-container-lowest": "#0e0e0e",
+            "on-tertiary-fixed": "#400013",
+            "error-container": "#93000a",
+            "secondary-container": "#50426b",
+            "inverse-primary": "#516600",
+            "primary": "#ffffff",
+            "on-secondary-fixed-variant": "#4e4068",
+            "surface-variant": "#353534",
+            "primary-fixed-dim": "#b0d434",
+            "outline-variant": "#454936",
+            "surface-container-low": "#1c1b1b",
+            "on-error": "#690005",
+            "surface-dim": "#131313",
+            "on-secondary-container": "#c2b0e0",
+            "on-primary": "#293500",
+            "on-primary-fixed": "#161e00",
+            "tertiary-container": "#ffd9dd",
+            "on-error-container": "#ffdad6",
+            "secondary-fixed-dim": "#d1beef",
+            "on-tertiary": "#670024",
+            "outline": "#8f937c",
+            "on-tertiary-container": "#b53354",
+            "background": "#131313",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary": "#372950",
+            "surface-bright": "#393939",
+            "on-secondary-fixed": "#21143a",
+            "inverse-on-surface": "#313030",
+            "on-surface-variant": "#c5c9b0",
+            "surface-tint": "#b0d434",
+            "on-primary-container": "#566c00"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.25rem",
+            "space-sm": "0.5rem",
+            "margin": "1.25rem",
+            "space-xl": "1.75rem",
+            "space-md": "1rem"
+          },
+          fontFamily: {
+            "display-metric": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-caps": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"]
+          },
+          fontSize: {
+            "display-metric": ["38px", { lineHeight: "42px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "label-caps": ["11px", { lineHeight: "14px", letterSpacing: "0.08em", fontWeight: "700" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "headline-lg": ["28px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "display-lg": ["48px", { lineHeight: "52px", letterSpacing: "-0.03em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface">
+<div class="w-[390px] min-h-screen bg-surface relative flex flex-col px-5 pb-6 overflow-x-hidden selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- 1. Top iOS Status Bar -->
+<div class="w-full h-11 pt-3 pb-2 flex items-center justify-between text-on-surface shrink-0 select-none">
+<span class="font-display-metric text-headline-sm font-bold tracking-tight text-sm pl-1">9:41</span>
+<div class="flex items-center space-x-1.5 pr-1">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[20px]">battery_full</span>
+</div>
+</div>
+<!-- Screen Title / Header Area -->
+<div class="pt-2 pb-3 flex items-center justify-between">
+<h1 class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface">Profile</h1>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center border border-surface-container-high text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+<!-- 2. Profile Card -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-3xl p-5 mb-3.5">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center space-x-3.5">
+<div class="w-12 h-12 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="font-display-metric text-primary-fixed font-bold text-base tracking-wider">AC</span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Alex Chen</span>
+<span class="bg-primary-fixed text-on-primary-fixed font-label-caps text-xs px-2 py-0.5 rounded-full font-bold">PRO</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[22px]">chevron_right</span>
+</div>
+<!-- Body Stats Pills Row -->
+<div class="flex items-center flex-wrap gap-2">
+<span class="bg-surface-container border border-surface-container-high text-on-surface-variant font-label-md text-sm px-3.5 py-1.5 rounded-full">Male</span>
+<span class="bg-surface-container border border-surface-container-high text-on-surface-variant font-label-md text-sm px-3.5 py-1.5 rounded-full">29</span>
+<span class="bg-surface-container border border-surface-container-high text-on-surface-variant font-label-md text-sm px-3.5 py-1.5 rounded-full">5'11"</span>
+<span class="bg-surface-container border border-surface-container-high text-on-surface-variant font-label-md text-sm px-3.5 py-1.5 rounded-full">79.6 kg</span>
+</div>
+</section>
+<!-- 3. Goal Card -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-3xl p-4 mb-3.5 flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-[20px]" style="font-variation-settings: 'FILL' 1;">adjust</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">75 kg · Feb 18</span>
+</div>
+<div class="flex items-center space-x-1.5">
+<span class="bg-primary-fixed text-on-primary-fixed font-label-caps text-xs px-2.5 py-1 rounded-full font-bold">On track</span>
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</div>
+</section>
+<!-- 4. Two-Column Grid (Rank & Strength) -->
+<div class="grid grid-cols-2 gap-3 mb-3.5">
+<!-- Left Card: Rank -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-3xl p-4 flex flex-col justify-between h-[126px]">
+<span class="font-label-caps text-xs tracking-wider text-on-surface-variant font-bold">RANK</span>
+<div class="flex items-center space-x-1.5">
+<span class="font-display-metric text-display-metric font-bold text-on-surface">12</span>
+<span class="material-symbols-outlined text-[#ff6b8a] text-[26px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<span class="font-label-md text-on-surface font-medium text-sm mt-1">Ember</span>
+</div>
+<!-- Right Card: Strength -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-3xl p-4 flex flex-col justify-between h-[126px]">
+<span class="font-label-caps text-xs tracking-wider text-on-surface-variant font-bold">STRENGTH</span>
+<div class="flex items-center space-x-2">
+<div class="w-7 h-7 rounded-full bg-surface-container-high border border-outline flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface text-[16px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Silver II</span>
+</div>
+<div class="h-4"></div>
+</div>
+</div>
+<!-- 5. AI Credits Card -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-3xl p-4 mb-5 flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<div class="relative w-11 h-11 flex items-center justify-center shrink-0">
+<svg class="w-11 h-11 transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-high stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="2.5"></path>
+<path class="text-primary-fixed stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="75, 100" stroke-linecap="round" stroke-width="2.5"></path>
+</svg>
+<span class="absolute font-display-metric text-on-surface text-xs font-bold">312</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">AI credits</span>
+<span class="font-body-sm text-xs text-on-surface-variant">Resets Jan 1</span>
+</div>
+</div>
+</section>
+<!-- 6. Trainer Section -->
+<section class="mb-5">
+<div class="mb-3">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Trainer</h2>
+</div>
+<div class="flex items-center justify-between gap-3">
+<!-- 1. Drill -->
+<div class="relative w-14 h-14 rounded-full overflow-hidden bg-surface-container-high border border-surface-container-high shrink-0">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1UrJrcDf8J4UZxyQFQPvOJ-XDaeIWkqtWWTHCQfIJIyD023QUmy95GQuBR8cCN25I4CXcEZoTTEJjh65PyeRf0-vljbcp0gHSUUsI4VgUjFsREIQWiNJe7A2sQquxUEQzv5jIYONlySynz6MDj85NAhUvdsD6q-16gUH9tZuw9sI4IEf_44QxFd43EqpPVbr_KgxaaannDHQMm4Fa341IdaBLGze1Xf_9Vf9IuG0-JC6DuF_p4zxOxiq9Q"/>
+</div>
+<!-- 2. Sweet Spot (Active) -->
+<div class="relative w-14 h-14 rounded-full bg-surface-container-high p-0.5 border-2 border-primary-fixed shrink-0">
+<img class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida/AEtjO1VATHVLlFyJFwrIlIZu72ObIR5LJTgvr9ZKv3vQc2mzPr4FJWPS9q4QABsmkNffrTJDP_HqVW_aP0Of57ntDP1dye4yVhMZRxVCHC_FpYPWZNbNdjozzXqUJKujm5f8AvvYzN8LKLEpSku5T_LdqiV1urPEJxJ_67b7oZdh50QP7sTgqJVh0Tw83DStdT8MvwukHRZOdsULCKPFLwc3gCEKJ2JmN-CpH84z2Y5bkFjxZc2UGX5VhxPY1nim"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-primary-fixed rounded-full flex items-center justify-center border border-surface">
+<span class="material-symbols-outlined text-on-primary-fixed text-[12px] font-bold">check</span>
+</div>
+</div>
+<!-- 3. Side-Eye -->
+<div class="relative w-14 h-14 rounded-full overflow-hidden bg-surface-container-high border border-surface-container-high shrink-0">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1WvdEjX2b65xadj64yGoeQVwERR7_PXLNQC5y80lEIkyesXOfYC2zwmgk5IKwg-czFXosbtPFcck5dUYG6PohZqgA7NzFqFjEudowxUqqjh_HljH5Tk15d4Qkqm6nHiKCijq9nRMa8xMvq8HmxFOmMU-CJUz14SzYjnSTfW_ZGRYxRtZnPuaSL61LYSCQU_7TxUxYNTgzIYhcVdjMA1vE5yPYBA--POp7DMuEFE7WL31NZBZYvaulfkRDQ"/>
+</div>
+<!-- 4. Spark -->
+<div class="relative w-14 h-14 rounded-full overflow-hidden bg-surface-container-high border border-surface-container-high shrink-0">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1XlPeGiXAUmiBdt44O7K8JVkeRDsN1vv3Xz0Dy0f6Ex5VZtFJaPB94tJHPp-zz-1ukbK-oiRWgTnNjEDA1X4h-BHX83qPIOYqsCppIcjlJByKRCEVTmRT7veDlwPTfDnnw3bOW8--mNdYuU5fYSTDWIXKjYnvDO-6NS-8UQHpLmdKPtj84S3-lHk8SDV05qyGNcLM1cSNhtuvxpFAU4oDq84zROHNmw-FENPq9Pghztau0Yk3cSgKfYHbjC"/>
+</div>
+<!-- 5. Rival -->
+<div class="relative w-14 h-14 rounded-full overflow-hidden bg-surface-container-high border border-surface-container-high shrink-0">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1Xx-7foNTTXn-QE5f4tx3KaQ2tG2jYol4G1e1bE3B2yia4zAj_Z-5cTrt9EjFdxabKX5-SYU_p-2egBilZP94IbJnSrwyT5vNggZJ6Ccd82TXKNykqZfctARrIvUwBvPBsF2z5J8-ZtUY-wwwLRkg_bPzFBC7_TDqa0pftYlEv_s358kogPdWIaYm7C8Lv0LokFN9hp_q6a3LeXvWWBmsUCZoWV9oGuMAwRPeEvs524cKyPssoCb-HXAyBc"/>
+</div>
+</div>
+</section>
+<!-- 7. Plan Section -->
+<section class="mb-24">
+<div class="mb-3">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Plan</h2>
+</div>
+<!-- Active Plan Summary Row -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-3xl p-4 mb-2.5 flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<div class="w-12 h-12 rounded-2xl overflow-hidden bg-surface-container-high shrink-0 border border-surface-container-high">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1WSFldhYU-jYwgEcvDcNcZOsyqZWHgMJQdfYVmK8EO2WhMNK0PktIGiPQP0M6YI_D8uQZKZJSbhHvV8sFjl1hkteOYOEplYEEhp8lRlUF13wtUGZuXQe-Kq0Dob3BzcpMtrluXMf3Gw5lRWDyje3IFOAbN0ofLsKAOGQoA25JjEgQJC_0EYao-fbR7vczuDyabG5kXzQTqcm2cKKu_G-jKdmD9c-URW1w6rQ7nSHobrfbisPNoXtNxWx1wG"/>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Push Day · 2,800 kcal</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[22px]">chevron_right</span>
+</div>
+<!-- Training Location Row -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-3xl p-4 flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0 border border-surface-container-high">
+<span class="material-symbols-outlined text-on-surface text-[20px]">location_on</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Location</span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-surface-container border border-surface-container-high text-on-surface-variant font-label-md text-xs px-3 py-1 rounded-full font-semibold">Gym</span>
+<span class="material-symbols-outlined text-outline text-[22px]">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- 8. Floating Bottom Nav Pill & iOS Home Indicator -->
+<div class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto pointer-events-none flex flex-col items-center pb-2 z-50">
+<!-- Capsule Bar -->
+<nav class="pointer-events-auto w-[310px] h-16 rounded-full bg-[#e5e2e1] px-3.5 flex items-center justify-between mb-2">
+<!-- 1. Home -->
+<button class="w-10 h-10 flex items-center justify-center text-[#121212] active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]">home</span>
+</button>
+<!-- 2. Dumbbell -->
+<button class="w-10 h-10 flex items-center justify-center text-[#121212] active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]">fitness_center</span>
+</button>
+<!-- 3. Flame -->
+<button class="w-10 h-10 flex items-center justify-center text-[#121212] active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]">local_fire_department</span>
+</button>
+<!-- 4. Line Chart -->
+<button class="w-10 h-10 flex items-center justify-center text-[#121212] active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]">show_chart</span>
+</button>
+<!-- 5. Person (Active) -->
+<button class="w-10 h-10 flex items-center justify-center bg-primary-fixed rounded-full text-on-primary-fixed active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">person</span>
+</button>
+</nav>
+<!-- Home Indicator -->
+<div class="w-32 h-1 bg-surface-container-highest rounded-full mb-1"></div>
+</div>
+</div>
+</body></html>

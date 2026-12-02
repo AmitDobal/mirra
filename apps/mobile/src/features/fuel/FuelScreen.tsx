@@ -1,19 +1,19 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { BarChart3, Camera, Plus } from "lucide-react-native";
+import { BarChart3 } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Image, Pressable, type ScrollViewInstance, Text, View } from "react-native";
+import { Pressable, type ScrollViewInstance, Text, View } from "react-native";
 
-import { s18Fuel } from "../../../assets/stitch";
+import { FUEL } from "@/content/fuel";
 import { AiBadge } from "@/ui/AiBadge";
 import { CapsLabel } from "@/ui/CapsLabel";
-import { LimeCta } from "@/ui/LimeCta";
 import { ScreenScroll } from "@/ui/ScreenScroll";
 import { color } from "@/theme/tokens";
-import { kcalStatus } from "@/lib/accountability";
 
-import { CalorieDonut } from "./CalorieDonut";
-import { HydrationCard } from "./HydrationCard";
-import { MacroMeters } from "./MacroMeters";
+import { FuelHero } from "./parts/FuelHero";
+import { heroView } from "./parts/fuel-model";
+import { LoggedList } from "./parts/LoggedList";
+import { MacroTiles } from "./parts/MacroTiles";
+import { WaterRow } from "./parts/WaterRow";
 import { useMealEditor } from "./MealEditor";
 import { useMealLogDetail } from "./MealLogDetail";
 import { mealOf } from "./meal-log-detail-model";
@@ -22,16 +22,10 @@ import { useMealPlanStore } from "./meal-plan-store";
 import { selectLoggedKcal, useFuelStore } from "./fuel-store";
 import { sx } from "@/theme/sx";
 
-const MEAL_IMGS = [
-  s18Fuel.mealProteinOats,
-  s18Fuel.mealChickenQuinoa,
-  s18Fuel.mealSalmonAsparagus,
-] as const;
-
 /** Keeps the plan header clear of the status bar after a deep-link scroll. */
 const PLAN_SCROLL_INSET = 72;
 
-/** S18 Fuel dashboard — SQLite meals. */
+/** S50 Fuel v3: lime hero, macro tiles, plan photo rail, water row, logged list. */
 export const FuelScreen = () => {
   const meals = useFuelStore((s) => s.meals);
   const target = useFuelStore((s) => s.target);
@@ -78,37 +72,22 @@ export const FuelScreen = () => {
     }
   }, [hydrate, hydratePlan]);
 
-  const logged = selectLoggedKcal(meals);
-  const kcal = kcalStatus(logged, target || 0);
-  const pct = kcal.pct;
+  const hero = heroView(selectLoggedKcal(meals), target);
   const protein = meals.reduce((s, meal) => s + meal.proteinG, 0);
-  const dateLabel = new Date().toLocaleDateString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-
-  const handleLog = () => router.push("/(tabs)/log-meal");
   const handleSnap = () => router.push("/(tabs)/meal-snap?mode=camera");
-  const handleDescribePress = () => router.push("/(tabs)/meal-snap?mode=describe");
 
   return (
     <ScreenScroll scrollRef={scrollRef} refreshing={refreshing} onRefresh={handleRefresh}>
-      <View style={sx("mb-space-md flex-row items-center justify-between")}>
-        <View>
-          <Text style={sx("font-headline text-headline-lg text-on-surface")}>Fuel</Text>
-          <Text style={sx("font-body text-body-md text-on-surface-variant")}>
-            Target {target || "—"} kcal
-          </Text>
-        </View>
+      <View style={sx("mb-3 h-12 flex-row items-center justify-between")}>
+        <Text style={sx("font-headline text-headline-lg text-on-surface")}>{FUEL.title}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open nutrition history"
           onPress={() => router.push("/(tabs)/history")}
-          style={sx("flex-row items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-2")}
+          hitSlop={4}
+          style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container-high")}
         >
-          <BarChart3 size={16} color={color.primaryFixed} />
-          <Text style={sx("font-label text-label-md text-on-surface")}>History</Text>
+          <BarChart3 size={20} color={color.onSurface} />
         </Pressable>
       </View>
 
@@ -119,64 +98,17 @@ export const FuelScreen = () => {
           style={sx("mb-space-sm max-w-full flex-row items-center gap-1.5 self-start rounded-full bg-primary-fixed/20 px-3 py-1")}
         >
           <AiBadge label={false} tone="lime" size={16} />
-          <CapsLabel tone={kcal.over ? "alert" : "lime"}>{tip}</CapsLabel>
+          <CapsLabel tone={hero.over ? "alert" : "lime"} numberOfLines={2}>{tip}</CapsLabel>
         </Pressable>
       ) : null}
 
-      <View style={sx("mb-space-md overflow-hidden rounded-2xl bg-surface-container-low p-space-md")}>
-        <CapsLabel>{dateLabel}</CapsLabel>
-        <View style={sx("mt-space-sm flex-row items-center justify-between gap-space-md")}>
-          <View style={sx("flex-1")}>
-            <CapsLabel tone={kcal.over ? "alert" : "muted"}>
-              {kcal.over ? "Over target" : "Remaining budget"}
-            </CapsLabel>
-            <View style={sx("mt-space-xs flex-row items-baseline gap-space-xs")}>
-              <Text
-                style={sx(`font-display text-display-lg ${
-                  kcal.over ? "text-error" : "text-on-surface"
-                }`)}
-              >
-                {kcal.over ? `+${kcal.overBy}` : kcal.left}
-              </Text>
-              <Text style={sx("font-headline-sm text-headline-sm text-on-surface-variant")}>
-                {kcal.over ? "kcal over" : "kcal left"}
-              </Text>
-            </View>
-            <Text style={sx("mt-1 font-body text-body-sm text-on-surface-variant")}>
-              {logged} logged · {target || "—"} target
-            </Text>
-          </View>
-          <CalorieDonut pct={pct} over={kcal.over} />
-        </View>
-        <MacroMeters
-          protein={{ logged: protein, target: proteinTarget }}
-          carbs={{ logged: carbsLogged, target: carbsTarget }}
-          fat={{ logged: fatLogged, target: fatTarget }}
-        />
-      </View>
+      <FuelHero hero={hero} />
 
-      <View style={sx("mb-space-md flex-row gap-space-sm")}>
-        <LimeCta
-          label="Log meal"
-          onPress={handleLog}
-          style={sx("flex-1")}
-          icon={<Plus size={18} color={color.onPrimaryFixed} />}
-        />
-        <LimeCta
-          label="Snap"
-          accessibilityLabel="Snap a meal photo"
-          onPress={handleSnap}
-          variant="dark"
-          icon={<Camera size={18} color={color.onSurface} />}
-        />
-        <LimeCta
-          label="Describe"
-          accessibilityLabel="Describe meal with AI"
-          onPress={handleDescribePress}
-          variant="dark"
-          icon={<AiBadge label={false} tone="lime" size={16} />}
-        />
-      </View>
+      <MacroTiles
+        protein={{ logged: protein, target: proteinTarget }}
+        carbs={{ logged: carbsLogged, target: carbsTarget }}
+        fat={{ logged: fatLogged, target: fatTarget }}
+      />
 
       <View
         onLayout={(e) => {
@@ -187,56 +119,14 @@ export const FuelScreen = () => {
         <MealPlanSection />
       </View>
 
-      <HydrationCard
-        loggedMl={waterLoggedMl}
-        targetMl={waterTargetMl}
-        onAdd={(ml) => void addWater(ml)}
+      <WaterRow loggedMl={waterLoggedMl} targetMl={waterTargetMl} onAdd={(ml) => void addWater(ml)} />
+
+      <LoggedList
+        meals={meals}
+        onOpen={(meal) => mealDetail.open(mealOf(meal))}
+        onActions={mealEditor.openActions}
+        onSnap={handleSnap}
       />
-
-      <View style={sx("mb-space-sm mt-space-md flex-row items-center justify-between")}>
-        <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>Today&apos;s Meals</Text>
-        <CapsLabel>{meals.length} logged</CapsLabel>
-      </View>
-
-      {meals.length === 0 ? (
-        <View style={sx("mb-space-sm rounded-lg bg-surface-container-high p-space-md")}>
-          <Text style={sx("font-body text-body-md text-on-surface-variant")}>
-            No meals yet — log or snap one.
-          </Text>
-        </View>
-      ) : (
-        meals.map((meal, i) => (
-          <Pressable
-            key={meal.id}
-            accessibilityRole="button"
-            accessibilityLabel={`${meal.name}. Tap for details, long press to edit or delete`}
-            onPress={() => mealDetail.open(mealOf(meal))}
-            accessibilityActions={[{ name: "longpress", label: "Edit or delete" }]}
-            onAccessibilityAction={() => mealEditor.openActions(meal)}
-            onLongPress={() => mealEditor.openActions(meal)}
-            style={sx("mb-space-sm flex-row items-center gap-space-md rounded-lg bg-surface-container-high p-space-md")}
-          >
-            <Image
-              source={MEAL_IMGS[i % MEAL_IMGS.length]!}
-              accessibilityLabel={meal.name}
-              style={{ width: 56, height: 56, borderRadius: 8 }}
-              resizeMode="cover"
-            />
-            <View style={sx("flex-1")}>
-              <Text style={sx("font-body text-body-sm text-on-surface-variant")}>
-                {meal.slot} · {meal.time}
-              </Text>
-              <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>{meal.name}</Text>
-              <Text style={sx("font-body text-body-sm text-on-surface-variant")}>
-                {meal.calories} kcal · {Math.round(meal.proteinG)}g Protein
-              </Text>
-            </View>
-            <View style={sx("h-8 w-8 items-center justify-center rounded-full bg-primary-fixed")}>
-              <Text style={sx("font-label-bold text-label-md text-on-primary-fixed")}>✓</Text>
-            </View>
-          </Pressable>
-        ))
-      )}
 
       {mealEditor.sheet}
       {mealDetail.sheet}

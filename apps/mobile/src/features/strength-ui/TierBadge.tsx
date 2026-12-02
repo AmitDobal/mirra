@@ -33,6 +33,8 @@ export type TierBadgeProps = {
   readonly size?: TierBadgeSize;
   /** "division": pips for `division`. "all": 3 pips (S37 ladder rows). "none": hexagon only. */
   readonly pips?: "division" | "all" | "none";
+  /** Hexagon edge override in pt (s60 track 48, s59 sheet 56). Pips keep the `size` scale. */
+  readonly pt?: number;
   readonly style?: StyleProp<ViewStyle>;
 };
 
@@ -77,9 +79,10 @@ export const TierBadge = memo(function TierBadge({
   division = null,
   size = "md",
   pips = "division",
+  pt: ptOverride,
   style,
 }: TierBadgeProps) {
-  const pt = TIER_BADGE_PT[size];
+  const pt = ptOverride ?? TIER_BADGE_PT[size];
   const label = tier ? labelOf({ tier, division: tier === "legendary" ? null : division }) : "Unranked";
   const count =
     !tier || tier === "legendary" || pips === "none" ? 0 : pips === "all" ? 3 : pipCount(division);

@@ -16,6 +16,7 @@ export {
   configurePurchases,
   createPurchases,
   getPurchases,
+  syncPurchasesUser,
 } from "./instance";
 export { usePurchases } from "./use-purchases";
 export { classifyRestore, hasProEntitlement, restoreWithLogin } from "./restore-flow";

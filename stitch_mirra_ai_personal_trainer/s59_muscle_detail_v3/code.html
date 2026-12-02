@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S59 — Muscle Detail Sheet v3</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-highest": "#353534",
+            "secondary-container": "#50426b",
+            "inverse-on-surface": "#313030",
+            "surface-dim": "#131313",
+            "inverse-primary": "#516600",
+            "primary": "#ffffff",
+            "on-surface": "#e5e2e1",
+            "background": "#131313",
+            "surface-container-lowest": "#0e0e0e",
+            "on-secondary-container": "#c2b0e0",
+            "surface-bright": "#393939",
+            "on-surface-variant": "#c5c9b0",
+            "secondary-fixed": "#ebdcff",
+            "outline": "#8f937c",
+            "on-primary-container": "#566c00",
+            "on-secondary-fixed-variant": "#4e4068",
+            "on-primary-fixed-variant": "#3c4d00",
+            "tertiary": "#ffffff",
+            "secondary-fixed-dim": "#d1beef",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "outline-variant": "#454936",
+            "primary-container": "#cbf150",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "inverse-surface": "#e5e2e1",
+            "tertiary-fixed": "#ffd9dd",
+            "secondary": "#d1beef",
+            "surface": "#131313",
+            "primary-fixed-dim": "#b0d434",
+            "on-tertiary-fixed": "#400013",
+            "on-error": "#690005",
+            "surface-variant": "#353534",
+            "on-secondary": "#372950",
+            "primary-fixed": "#cbf150",
+            "on-primary": "#293500",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "on-primary-fixed": "#161e00",
+            "tertiary-container": "#ffd9dd",
+            "surface-container": "#201f1f",
+            "on-error-container": "#ffdad6",
+            "surface-container-low": "#1c1b1b",
+            "on-background": "#e5e2e1",
+            "on-tertiary-container": "#b53354",
+            "on-secondary-fixed": "#21143a",
+            "on-tertiary": "#670024",
+            "surface-container-high": "#2a2a2a",
+            "surface-tint": "#b0d434"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.25rem",
+            "space-xl": "1.75rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.25rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-caps": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-md": ["Space Grotesk"],
+            "label-lg": ["Space Grotesk"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased flex justify-center items-center min-h-screen p-0 m-0">
+<!-- iPhone Frame 390x844 Container -->
+<div class="relative w-[390px] h-[844px] bg-[#131313] overflow-hidden select-none flex flex-col justify-between">
+<!-- 1. Background Anatomy Torso Area (Top 25%) -->
+<div class="absolute inset-x-0 top-0 h-[210px] overflow-hidden pointer-events-none">
+<!-- Dim Anatomical Torso Grid Vector Silhouette -->
+<svg class="absolute inset-0 w-full h-full opacity-35" fill="none" viewbox="0 0 390 210" xmlns="http://www.w3.org/2000/svg">
+<path d="M195 20C170 20 155 42 145 68C132 105 110 135 78 150C70 154 62 165 65 178C68 190 85 195 105 185C125 175 140 160 150 142L158 126C163 118 178 112 195 112C212 112 227 118 232 126L240 142C250 160 265 175 285 185C305 195 322 190 325 178C328 165 320 154 312 150C280 135 258 105 245 68C235 42 220 20 195 20Z" stroke="#454936" stroke-dasharray="3 3" stroke-width="1.5"></path>
+<path d="M165 92C172 104 183 110 195 110C207 110 218 104 225 92" stroke="#cbf150" stroke-width="2"></path>
+<circle cx="195" cy="55" r="14" stroke="#454936" stroke-width="1"></circle>
+<line stroke="#2a2a2a" stroke-width="1" x1="195" x2="195" y1="20" y2="170"></line>
+</svg>
+<!-- Scrim overlay at 70% (#0e0e0e) -->
+<div class="absolute inset-0 bg-[#0e0e0e]/70"></div>
+</div>
+<!-- iOS Status Bar -->
+<div class="relative z-20 flex justify-between items-center w-full px-6 pt-3 h-11 text-on-surface">
+<span class="font-headline-sm text-[15px] font-semibold tracking-tight">9:41</span>
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-[17px]">signal_cellular_4_bar</span>
+<span class="material-symbols-outlined text-[17px]">wifi</span>
+<span class="material-symbols-outlined text-[20px] rotate-90">battery_full</span>
+</div>
+</div>
+<!-- 2. Bottom Sheet: Surface Container (#201f1f), top radius 32, 20pt padding, 1px #2a2a2a top hairline border -->
+<div class="relative z-30 w-full mt-auto bg-surface-container rounded-t-[32px] border-t border-surface-container-high px-5 pt-3 pb-3 flex flex-col justify-between" style="height: 772px;">
+<!-- Top Section Container (Grabber, Header, Progress, Target) -->
+<div class="flex flex-col">
+<!-- Grabber Handle -->
+<div class="self-center w-9 h-1 rounded-full bg-outline-variant mb-4"></div>
+<!-- Header Row -->
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center space-x-3.5">
+<!-- 56pt Gold Tier Badge (Gold III Hexagon) -->
+<div class="relative w-[56px] h-[56px] flex items-center justify-center">
+<svg fill="none" height="56" viewbox="0 0 56 56" width="56" xmlns="http://www.w3.org/2000/svg">
+<!-- Hexagon Base Plate -->
+<polygon fill="#e8c15a" points="28,2 52,15 52,41 28,54 4,41 4,15" stroke="#a27e2a" stroke-width="2"></polygon>
+<!-- Chevrons -->
+<path d="M20 18L28 24L36 18" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M20 24L28 30L36 24" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M20 30L28 36L36 30" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<!-- 3 Pips (1 filled, 2 dim) -->
+<circle cx="21" cy="44" fill="#161e00" r="2.5"></circle>
+<circle cx="28" cy="44" fill="#a27e2a" r="2"></circle>
+<circle cx="35" cy="44" fill="#a27e2a" r="2"></circle>
+</svg>
+</div>
+<!-- Title & Subtitle -->
+<div class="flex flex-col">
+<h2 class="font-headline-md text-headline-md text-on-surface">Chest</h2>
+<span class="font-label-md text-label-md text-on-surface-variant">Gold III</span>
+</div>
+</div>
+<!-- 36pt Close Button -->
+<button class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+</button>
+</div>
+<!-- 3. Progress Section -->
+<div class="flex flex-col mb-4">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant">TO GOLD II</span>
+<span class="font-label-lg text-label-lg text-primary-fixed">68%</span>
+</div>
+<!-- 8pt Track Bar -->
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-fixed rounded-full" style="width: 68%;"></div>
+</div>
+</div>
+<!-- 4. Lime Target Card -->
+<div class="w-full bg-primary-fixed rounded-[24px] p-4 flex flex-col justify-between mb-4">
+<span class="font-label-caps text-label-caps text-on-primary-fixed">NEXT</span>
+<div class="font-display-lg text-display-lg text-on-primary-fixed my-0.5 tracking-tight">100 kg × 8</div>
+<span class="font-body-md text-body-md text-on-primary-fixed font-medium">Bench press</span>
+</div>
+<!-- 5. Contributing Lifts Section -->
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-2.5">LIFTS</span>
+<div class="flex flex-col space-y-2.5">
+<!-- Row 1: Bench press -->
+<div class="h-14 bg-surface-container-low rounded-2xl px-3.5 flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<img alt="Bench press workout photo" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1XGWNTTRWsqF3TFCZFVqzl-X9hugf-01X1BB79sd_T60NmXdHPdV8vDrH7XhztcilsA-wHMzYPVOypjGYGIBRLnsKzrkWBOArNnsdSmmN33OYccpq-inC4cgMKQdEEaD3O2r-Xe9jmxAW9awU5H5i4tKG64GyOgK09HfCsMqY_V9QEaBsjv_xLhvDDfXe9MpmJVA8z50-5C2vITmkmbU3oelqAmF2CLzqcx19y7y33nNNUJfYJaW_xMHfVA"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Bench press</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">best 95 kg × 8</span>
+</div>
+</div>
+<!-- 28pt Gold Badge -->
+<div class="w-7 h-7 flex items-center justify-center shrink-0">
+<svg fill="none" height="28" viewbox="0 0 28 28" width="28" xmlns="http://www.w3.org/2000/svg">
+<polygon fill="#e8c15a" points="14,1 26,7.5 26,20.5 14,27 2,20.5 2,7.5" stroke="#a27e2a" stroke-width="1"></polygon>
+<path d="M10 11L14 15L18 11" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+<path d="M10 15L14 19L18 15" stroke="#161e00" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+</svg>
+</div>
+</div>
+<!-- Row 2: Incline DB press -->
+<div class="h-14 bg-surface-container-low rounded-2xl px-3.5 flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<img alt="Incline DB press workout photo" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1V5BTCmjCrhl57zVjJxSSNGJSwYSweLMUgpvaRkFrmJyBdh7EUV57HO-5c8oolb9owTfMPZNgNzw5cDq4YfLkcngwob1QJTUJ4yRoXPGn5oSYonMHKUsjU1beMTja6uvo5lj5PDKXBDFEVMoZPjT4v8kiYWTAb-mlA_B8V_4sw2f1-5TaKuEZlhX5sfqRf78TnKYkobl7u63re0qL3MYtdbwxvv6fgIXhyLYlbEe_c4JkL89xuNpMl_AXjW"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Incline DB press</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">best 32 kg × 10</span>
+</div>
+</div>
+<!-- 28pt Silver Badge -->
+<div class="w-7 h-7 flex items-center justify-center shrink-0">
+<svg fill="none" height="28" viewbox="0 0 28 28" width="28" xmlns="http://www.w3.org/2000/svg">
+<polygon fill="#c0c0c0" points="14,1 26,7.5 26,20.5 14,27 2,20.5 2,7.5" stroke="#7e7e7e" stroke-width="1"></polygon>
+<path d="M10 12L14 16L18 12" stroke="#121212" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+<circle cx="14" cy="20" fill="#121212" r="1.5"></circle>
+</svg>
+</div>
+</div>
+<!-- Row 3: Push-up -->
+<div class="h-14 bg-surface-container-low rounded-2xl px-3.5 flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<img alt="Push-up workout photo" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1X4BNPyrRh-HCv1cUuwEZOD8pEdOZAuvkX2uJ4HeCgmOmx47ZMMWjhLDW-HJkW-L4WoHMt2jY24YRKjvz7W_qlkXwn8z1f_LThUn-OApUNuKX2Cubv5Ftpzyxy1n1iw1uJIFfsKZerjBQBLtbQqxkVuvq5SKSYci5F2IHrSaJWTGNGIJ_zYf7Onk4iOQ2-w7xIdRhnJKsvipedafHN1OWOLmbdOWzacVhlFxVVOYOr4jK6CSW6qf4WeLAQ"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Push-up</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">best 25 reps</span>
+</div>
+</div>
+<!-- 28pt Silver Badge -->
+<div class="w-7 h-7 flex items-center justify-center shrink-0">
+<svg fill="none" height="28" viewbox="0 0 28 28" width="28" xmlns="http://www.w3.org/2000/svg">
+<polygon fill="#c0c0c0" points="14,1 26,7.5 26,20.5 14,27 2,20.5 2,7.5" stroke="#7e7e7e" stroke-width="1"></polygon>
+<path d="M10 12L14 16L18 12" stroke="#121212" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+<circle cx="14" cy="20" fill="#121212" r="1.5"></circle>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 6. Footer & Home Indicator -->
+<div class="flex flex-col items-center mt-2 pb-1">
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center">Rest never lowers a tier.</p>
+<!-- Standard iOS Home Indicator -->
+<div class="w-32 h-1 bg-on-surface/40 rounded-full mt-3"></div>
+</div>
+</div>
+</div>
+</body></html>

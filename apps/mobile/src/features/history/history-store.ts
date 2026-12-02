@@ -9,6 +9,7 @@ import {
   type Meal,
   type WorkoutSummary,
 } from "@/lib/api";
+import { HISTORY } from "@/content/history";
 import { errorMessage, logger } from "@/lib/logger";
 
 import {
@@ -18,6 +19,7 @@ import {
   type HistoryCacheEntry,
 } from "./history-cache";
 import {
+  canShiftForward,
   computeKpis,
   fromRollups,
   hasAnyData,
@@ -61,6 +63,8 @@ type HistoryState = {
   readonly cacheByKey: Readonly<Record<string, HistoryCacheEntry>>;
   readonly setRange: (range: HistoryRange) => Promise<void>;
   readonly shift: (dir: -1 | 1) => Promise<void>;
+  /** Calendar button: back to the window holding today (same range). */
+  readonly jumpToToday: () => Promise<void>;
   /** `force` skips the 1h TTL (pull-to-refresh). */
   readonly load: (opts?: LoadOptions) => Promise<void>;
   readonly loadMeals: (opts?: LoadOptions) => Promise<void>;
@@ -114,8 +118,18 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
 
   shift: async (dir) => {
     const { range, anchor } = get();
+    if (dir === 1 && !canShiftForward(range, anchor, todayIso())) return;
     const next = shiftAnchor(range, anchor, dir);
     set({ ...initial(range, next), source: "none", error: null, loading: true });
+    await get().load();
+  },
+
+  jumpToToday: async () => {
+    const { range, anchor } = get();
+    const today = todayIso();
+    // Already showing today's window: nothing to move (keeps the `range|anchor` cache key).
+    if (historyWindow(range, anchor).dates.includes(today)) return;
+    set({ ...initial(range, today), source: "none", error: null, loading: true });
     await get().load();
   },
 
@@ -180,7 +194,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
       const hasCache = get().source === "cache";
       set({
         loading: false,
-        error: hasCache ? null : "Couldn't load history. Pull to retry.",
+        error: hasCache ? null : HISTORY.loadError,
       });
       logger.warn("history.load", { message: errorMessage(err) });
     }

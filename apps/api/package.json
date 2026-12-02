@@ -15,6 +15,7 @@
     "test:streaks": "tsx scripts/assert-streaks.ts",
     "test:badges": "tsx scripts/assert-badges.ts",
     "test:auth": "tsx scripts/assert-auth-harden.ts",
+    "test:apple": "tsx scripts/assert-apple-token.ts && tsx scripts/assert-apple-linking.ts",
     "test:meal-revise": "tsx scripts/assert-meal-revise.ts",
     "test:revise-caps": "tsx scripts/assert-revise-caps.ts",
     "test:revise-drafts": "tsx scripts/assert-revise-drafts.ts",
@@ -35,6 +36,11 @@
     "test:meal-plan-repair": "tsx scripts/assert-meal-plan-repair.ts",
     "test:local-dates": "tsx scripts/assert-local-dates.ts",
     "test:onboarding-v2": "tsx scripts/assert-onboarding-v2.ts",
+    "test:diet-safety": "tsx scripts/assert-diet-safety.ts",
+    "test:credits-tokens": "tsx scripts/assert-credits-tokens.ts",
+    "test:revenuecat": "tsx scripts/assert-revenuecat.ts",
+    "test:admin-ops": "tsx scripts/assert-admin-ops.ts && tsx scripts/assert-admin-ops-subscription.ts",
+    "test:alert-copy": "tsx scripts/assert-alert-copy.ts",
     "smoke:meal-revise": "node scripts/smoke-meal-revise.mjs",
     "smoke:revise-caps": "node scripts/smoke-revise-caps.mjs",
     "smoke:streaks": "node scripts/smoke-streaks.mjs",
@@ -54,6 +60,7 @@
     "better-auth": "^1.7.14",
     "drizzle-orm": "^0.44.5",
     "hono": "^4.9.6",
+    "jose": "^6.2.19",
     "zod": "^3.25.76"
   },
   "devDependencies": {

@@ -1,6 +1,7 @@
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { RESULT } from "@/content/meal-snap";
 import { estimateMeal, type MealSlot, uploadMealPhoto } from "@/lib/api";
 import { errorMessage, logger } from "@/lib/logger";
 
@@ -13,7 +14,15 @@ import {
   totalsOf,
   type SnapDraft,
 } from "./snap-model";
-import { permissionFailure, toSnapFailure, type SnapFailure } from "./snap-errors";
+import { isEmptyEstimate } from "./result-model";
+import {
+  emptyFailure,
+  permissionFailure,
+  SCAN_TIMEOUT_MS,
+  toSnapFailure,
+  withTimeout,
+  type SnapFailure,
+} from "./snap-errors";
 
 export type SnapMode = "camera" | "gallery" | "describe";
 
@@ -77,11 +86,18 @@ export const useMealSnap = (initialMode: SnapMode, onExit: () => void) => {
             })
           : Promise.resolve(null),
       ]);
-      const estimate = await estimateMeal({
-        ...(imageDataUrl ? { imageDataUrl } : {}),
-        ...(text.trim() ? { description: text.trim() } : {}),
-      });
+      const estimate = await withTimeout(
+        estimateMeal({
+          ...(imageDataUrl ? { imageDataUrl } : {}),
+          ...(text.trim() ? { description: text.trim() } : {}),
+        }),
+        SCAN_TIMEOUT_MS,
+      );
       if (id !== runId.current) return;
+      if (isEmptyEstimate(estimate)) {
+        setPhase({ name: "failed", failure: emptyFailure() });
+        return;
+      }
       const slot: MealSlot = slotForHour(new Date().getHours());
       setMediaId(media);
       setDraft(draftFromEstimate(estimate, slot));
@@ -115,6 +131,11 @@ export const useMealSnap = (initialMode: SnapMode, onExit: () => void) => {
 
   useEffect(() => {
     if (initialMode !== "describe") void capture(initialMode);
+    // Back gesture mid-scan: drop any late estimate so it cannot set state after unmount.
+    const runs = runId;
+    return () => {
+      runs.current += 1;
+    };
     // Run once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -168,7 +189,7 @@ export const useMealSnap = (initialMode: SnapMode, onExit: () => void) => {
       return meal.calories;
     } catch (err) {
       logger.error("snap.save_failed", { message: errorMessage(err) });
-      setSaveError("Couldn't save this meal. Try again.");
+      setSaveError(RESULT.saveFailed);
       return null;
     } finally {
       setSaving(false);

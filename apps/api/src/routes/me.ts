@@ -12,7 +12,9 @@ import { Hono } from "hono";
 import { createDb } from "../db";
 import { accounts, entitlements, preferences, profiles, users } from "../db/schema";
 import type { MirraEnv } from "../env";
+import { effectiveStatus } from "../lib/billing/entitlement-state";
 import { msToUnix } from "../lib/dates";
+import { getAppleIdentity } from "../lib/apple-identity";
 import { getObjectStore } from "../lib/object-store";
 import { toPreferencesOut } from "../lib/prefs-out";
 import { parseBody } from "../lib/validate";
@@ -72,7 +74,8 @@ meRoutes.get("/v1/me", requireAuth, async (c) => {
     profile: profileOut,
     preferences: prefsOut,
     entitlement: {
-      status: (ent?.status as MeResponse["entitlement"]["status"]) ?? "none",
+      // AMI-218: a Pro row past its expiry (late / missed EXPIRATION webhook) reads as expired.
+      status: effectiveStatus(ent?.status, ent?.expiresAt?.getTime() ?? null, Date.now()) as MeResponse["entitlement"]["status"],
       expiresAt: msToUnix(ent?.expiresAt ?? null),
       productId: ent?.productId ?? null,
     },
@@ -82,10 +85,10 @@ meRoutes.get("/v1/me", requireAuth, async (c) => {
   return c.json(body);
 });
 
-/** Hard-delete the signed-in account: R2 media, D1 rows, auth sessions. userId comes from the session only. */
+/** Hard-delete the signed-in account: Apple token revoke, R2 media, D1 rows, auth sessions. userId comes from the session only. */
 meRoutes.delete("/v1/me", requireAuth, async (c) => {
   const userId = c.get("userId");
-  await deleteAccount(createDb(c.env.DB), getObjectStore(c.env), userId);
+  await deleteAccount(createDb(c.env.DB), getObjectStore(c.env), userId, getAppleIdentity(c.env));
   const body: DeleteMeResponse = { ok: true };
   return c.json(body);
 });

@@ -11,12 +11,16 @@ import {
   type NotificationPrefsPatch,
 } from "@/lib/api";
 
+import { markAllIn, markReadIn } from "./alert-model";
+
 type AlertsState = {
   readonly items: readonly NotificationItem[];
   readonly nextCursor: string | null;
   readonly unreadCount: number;
   readonly prefs: NotificationPrefs | null;
   readonly loading: boolean;
+  /** `Load older` in flight (kept apart from `loading` so pull-to-refresh does not spin). */
+  readonly loadingMore: boolean;
   readonly error: boolean;
   /** Session-only: Today soft-ask sheet already shown or answered. */
   readonly softAskShown: boolean;
@@ -40,6 +44,7 @@ export const useAlertsStore = create<AlertsState>((set, get) => ({
   unreadCount: 0,
   prefs: null,
   loading: false,
+  loadingMore: false,
   error: false,
   softAskShown: false,
 
@@ -60,39 +65,38 @@ export const useAlertsStore = create<AlertsState>((set, get) => ({
   },
 
   loadMore: async () => {
-    const { nextCursor, items, loading } = get();
-    if (!nextCursor || loading) return;
-    set({ loading: true });
+    const { nextCursor, loadingMore } = get();
+    if (!nextCursor || loadingMore) return;
+    set({ loadingMore: true });
     try {
       const page = await getNotifications(nextCursor);
-      set({
-        items: [...items, ...page.items],
-        nextCursor: page.nextCursor,
-        unreadCount: page.unreadCount,
-        loading: false,
+      set((s) => {
+        // A refresh can land between pages: never show a row twice.
+        const seen = new Set(s.items.map((n) => n.id));
+        return {
+          items: [...s.items, ...page.items.filter((n) => !seen.has(n.id))],
+          nextCursor: page.nextCursor,
+          unreadCount: page.unreadCount,
+          loadingMore: false,
+        };
       });
     } catch {
-      set({ loading: false });
+      set({ loadingMore: false });
     }
   },
 
   markRead: (id) => {
-    const target = get().items.find((n) => n.id === id);
-    if (!target || target.readAt != null) return;
-    const now = Date.now();
-    set((s) => ({
-      items: s.items.map((n) => (n.id === id ? { ...n, readAt: now } : n)),
-      unreadCount: Math.max(0, s.unreadCount - 1),
-    }));
+    const before = get().items;
+    const items = markReadIn(before, id, Date.now());
+    if (items === before) return;
+    set((s) => ({ items, unreadCount: Math.max(0, s.unreadCount - 1) }));
     void markNotificationRead(id).catch(() => void get().hydrate());
   },
 
   markAllRead: () => {
-    const now = Date.now();
-    set((s) => ({
-      items: s.items.map((n) => (n.readAt == null ? { ...n, readAt: now } : n)),
-      unreadCount: 0,
-    }));
+    if (get().unreadCount === 0) return;
+    set((s) => ({ items: markAllIn(s.items, Date.now()), unreadCount: 0 }));
+    // Offline / server error: refetch so the dots come back instead of lying.
     void markAllNotificationsRead().catch(() => void get().hydrate());
   },
 

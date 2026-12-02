@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S69 — Alerts v3</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#131313',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-container': '#201f1f',
+            'surface-container-high': '#2a2a2a',
+            'surface-container-highest': '#353534',
+            outline: '#8f937c',
+            'outline-variant': '#454936',
+            'on-surface': '#e5e2e1',
+            'on-surface-variant': '#c5c9b0',
+            lime: '#cbf150',
+            'on-lime': '#161e00',
+            lavender: '#d1beef',
+            'on-lavender': '#21143a',
+            'lavender-container': '#50426b',
+            crimson: '#ff6b8a',
+          },
+          fontFamily: {
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 844px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface select-none min-h-screen w-full flex flex-col justify-between">
+<!-- Main Screen Container -->
+<div class="w-full flex-1 flex flex-col pb-4">
+<!-- 1. iOS Status Bar (9:41, cellular, wifi, battery) -->
+<div class="w-full h-11 pt-3 px-7 flex justify-between items-center text-on-surface text-sm font-semibold tracking-tight z-50">
+<span class="font-headline font-semibold text-[14px]">9:41</span>
+<div class="flex items-center space-x-2 text-on-surface">
+<!-- Cellular icon -->
+<svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 18.25C2.89 16.51 2 14.36 2 12 2 6.48 6.48 2 12 2c3.08 0 5.86 1.39 7.74 3.6l-.72.64C17.26 4.22 14.78 3 12 3zm0 3c-3.31 0-6 2.69-6 6 0 1.48.54 2.83 1.43 3.89l-.72.64C5.69 15.35 5 13.76 5 12c0-3.87 3.13-7 7-7 2.18 0 4.13.99 5.43 2.56l-.72.64C15.65 6.99 13.92 6 12 6zm0 3c-1.66 0-3 1.34-3 3 0 .84.34 1.61.9 2.17l-.71.64C8.42 14.15 8 13.13 8 12c0-2.21 1.79-4 4-4 1.25 0 2.37.58 3.1 1.48l-.72.64C13.84 9.47 12.98 9 12 9zm0 3c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+</svg>
+<!-- Wifi icon -->
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+<path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+<path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+<line x1="12" x2="12.01" y1="20" y2="20"></line>
+</svg>
+<!-- Battery icon -->
+<div class="w-6 h-3 border border-on-surface rounded-[4px] p-0.5 flex items-center">
+<div class="h-full w-full bg-on-surface rounded-[2px]"></div>
+</div>
+</div>
+</div>
+<!-- 2. Navigation Header -->
+<div class="h-14 px-5 flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<!-- Back Button (40px circular on #1c1b1b with 1px #2a2a2a border) -->
+<button aria-label="Back" class="w-10 h-10 rounded-full bg-surface-container-low border border-surface-container-high flex items-center justify-center text-on-surface focus:outline-none active:scale-95 transition-transform">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</button>
+<!-- Center Title Alerts + 3 NEW capsule badge -->
+<div class="flex items-center space-x-2.5">
+<h1 class="font-headline font-semibold text-[22px] leading-[28px] text-on-surface tracking-tight">Alerts</h1>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-lime text-on-lime font-headline font-bold text-[11px] leading-[14px] uppercase tracking-[0.08em]">3 NEW</span>
+</div>
+</div>
+<!-- Right: 40px circular checkmark on #1c1b1b border #2a2a2a -->
+<button aria-label="Mark all read" class="w-10 h-10 rounded-full bg-surface-container-low border border-surface-container-high flex items-center justify-center text-on-surface focus:outline-none active:scale-95 transition-transform">
+<svg class="w-5 h-5 text-on-surface" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M20 6L9 17l-5-5"></path>
+</svg>
+</button>
+</div>
+<!-- Main Content Area with 20pt (px-5) horizontal padding -->
+<div class="px-5 mt-2 flex flex-col space-y-4">
+<!-- 3. System Notification Opt-in Card -->
+<div class="h-16 px-4 rounded-[24px] bg-surface-container-low border border-surface-container-high flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<div class="w-10 h-10 rounded-full bg-lime flex items-center justify-center flex-shrink-0">
+<svg class="w-5 h-5 text-on-lime" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+<path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+</svg>
+</div>
+<span class="font-headline font-semibold text-[14px] leading-[18px] text-on-surface">Turn on alerts</span>
+</div>
+<div class="flex items-center space-x-2">
+<button class="px-3.5 py-1.5 rounded-full bg-lime text-on-lime font-headline font-semibold text-[12px] leading-[16px] focus:outline-none active:scale-95 transition-transform">Enable</button>
+<button aria-label="Dismiss" class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface focus:outline-none active:scale-95 transition-transform">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<line x1="18" x2="6" y1="6" y2="18"></line>
+<line x1="6" x2="18" y1="6" y2="18"></line>
+</svg>
+</button>
+</div>
+</div>
+<!-- 4. Filter Chips Row -->
+<div class="flex items-center space-x-2 overflow-x-auto no-scrollbar py-0.5">
+<!-- All (selected) -->
+<button class="h-8 px-3.5 rounded-full bg-lime text-on-lime font-headline font-semibold text-[12px] leading-[16px] flex items-center flex-shrink-0">
+          All
+        </button>
+<!-- ● Unread -->
+<button class="h-8 px-3 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-headline font-semibold text-[12px] leading-[16px] flex items-center space-x-1.5 flex-shrink-0">
+<span class="w-2 h-2 rounded-full bg-lime"></span>
+<span>Unread</span>
+</button>
+<!-- Workouts -->
+<button class="h-8 px-3 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-headline font-semibold text-[12px] leading-[16px] flex items-center space-x-1.5 flex-shrink-0">
+<svg class="w-3.5 h-3.5 text-on-surface" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M6 5v14M18 5v14M3 8v8M21 8v8M6 12h12"></path>
+</svg>
+<span>Workouts</span>
+</button>
+<!-- Coach -->
+<button class="h-8 px-3 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-headline font-semibold text-[12px] leading-[16px] flex items-center space-x-1.5 flex-shrink-0">
+<svg class="w-3.5 h-3.5 text-on-surface" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+</svg>
+<span>Coach</span>
+</button>
+</div>
+<!-- 5. 'TODAY' Section -->
+<div class="pt-2">
+<h2 class="font-headline font-bold text-[11px] leading-[14px] text-on-surface-variant uppercase tracking-[0.08em]">TODAY</h2>
+</div>
+<!-- Cards Container -->
+<div class="flex flex-col space-y-2">
+<!-- Card 1: Flame icon, Streak at risk, 18m, Start -->
+<div class="p-4 rounded-[24px] bg-surface-container-low border border-surface-container-high flex items-start space-x-3.5">
+<div class="w-11 h-11 rounded-[16px] bg-[rgba(255,107,138,0.2)] flex items-center justify-center flex-shrink-0">
+<svg class="w-6 h-6 text-crimson" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12 2c.5 2.5 2.5 4.5 4 6 1.8 1.8 3 4.2 3 7a7 7 0 1 1-14 0c0-3.5 2-6.5 4-8.5.5 2 .5 3.5 1 4.5 1-2.5 2-6.5 2-9z"></path>
+</svg>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-headline font-semibold text-[14px] leading-[18px] text-on-surface">Streak at risk</span>
+<span class="font-headline font-medium text-[12px] leading-[16px] text-on-surface-variant">18m</span>
+</div>
+<p class="font-body text-[12px] leading-[16px] text-on-surface-variant mt-0.5">Log any session to keep 12.</p>
+</div>
+<button class="px-3.5 py-1.5 rounded-full bg-lime text-on-lime font-headline font-semibold text-[12px] leading-[16px] flex-shrink-0 self-center focus:outline-none active:scale-95 transition-transform">
+            Start
+          </button>
+</div>
+<!-- Card 2: Trophy icon in lime circle, Squat hit Silver, 2h -->
+<div class="p-4 rounded-[24px] bg-surface-container-low border border-surface-container-high flex items-start space-x-3.5">
+<div class="w-11 h-11 rounded-[16px] bg-lime flex items-center justify-center flex-shrink-0">
+<svg class="w-6 h-6 text-on-lime" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+<path d="M4 22h16"></path>
+<path d="M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1 .45-1 1v1c0 .55.45 1 1 1h10c.55 0 1-.45 1-1v-1c0-.55-.45-1-1-1h-2c-.55 0-1-.45-1-1v-2.34"></path>
+<path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path>
+</svg>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-headline font-semibold text-[14px] leading-[18px] text-on-surface">Squat hit Silver</span>
+<span class="font-headline font-medium text-[12px] leading-[16px] text-on-surface-variant">2h</span>
+</div>
+<p class="font-body text-[12px] leading-[16px] text-on-surface-variant mt-0.5">New tier from Tuesday's sets.</p>
+</div>
+</div>
+<!-- Card 3: Cutlery icon in lavender circle, 28 g protein left, 4h, Log -->
+<div class="p-4 rounded-[24px] bg-surface-container-low border border-surface-container-high flex items-start space-x-3.5">
+<div class="w-11 h-11 rounded-[16px] bg-lavender flex items-center justify-center flex-shrink-0">
+<svg class="w-6 h-6 text-on-lavender" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M18 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm-15 7V2m0 0v5a3 3 0 0 0 6 0V2"></path>
+</svg>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-headline font-semibold text-[14px] leading-[18px] text-on-surface">28 g protein left</span>
+<span class="font-headline font-medium text-[12px] leading-[16px] text-on-surface-variant">4h</span>
+</div>
+<p class="font-body text-[12px] leading-[16px] text-on-surface-variant mt-0.5">A shake closes it.</p>
+</div>
+<button class="px-3.5 py-1.5 rounded-full bg-lime text-on-lime font-headline font-semibold text-[12px] leading-[16px] flex-shrink-0 self-center focus:outline-none active:scale-95 transition-transform">
+            Log
+          </button>
+</div>
+</div>
+<!-- 6. 'EARLIER' Section -->
+<div class="pt-2">
+<h2 class="font-headline font-bold text-[11px] leading-[14px] text-on-surface-variant uppercase tracking-[0.08em]">EARLIER</h2>
+</div>
+<!-- Earlier card: Week rebuilt, 1d -->
+<div class="p-4 rounded-[24px] bg-surface-container-low border border-surface-container-high flex items-start space-x-3.5">
+<div class="w-11 h-11 rounded-[16px] bg-surface-container-high flex items-center justify-center flex-shrink-0">
+<svg class="w-6 h-6 text-on-surface" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect>
+<line x1="16" x2="16" y1="2" y2="6"></line>
+<line x1="8" x2="8" y1="2" y2="6"></line>
+<line x1="3" x2="21" y1="10" y2="10"></line>
+</svg>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-headline font-semibold text-[14px] leading-[18px] text-on-surface">Week rebuilt</span>
+<span class="font-headline font-medium text-[12px] leading-[16px] text-on-surface-variant">1d</span>
+</div>
+<p class="font-body text-[12px] leading-[16px] text-on-surface-variant mt-0.5">Thursday and Friday moved.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- 7. iOS Home Indicator -->
+<div class="w-full flex justify-center pb-2 pt-3">
+<div class="w-32 h-1 bg-surface-container-highest rounded-full"></div>
+</div>
+</body></html>

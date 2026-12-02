@@ -1,78 +1,74 @@
 import type { planChatCopy } from "@/content/plan-chat";
-import type {
-  CoachReviseChange,
-  ExerciseSnap,
-  MacroDelta,
-  MealSnap,
-  ReviseItem,
-} from "@/lib/api/coach-revise";
+import type { CoachReviseChange, ExerciseSnap, ReviseItem } from "@/lib/api/coach-revise";
 
-/** Pure view model for the S39 proposal card (no RN imports, so `node --test` can load it). */
+/**
+ * Pure view model for the s65 proposal card (no RN imports, so `node --test` can load it).
+ * Every diff kind uses one grammar: a before → after pair of mini number cards, or a
+ * `− item` chip for something removed.
+ */
 
 export type ProposalLabels = typeof planChatCopy;
 
 export type ProposalArea = "workout" | "meal" | "schedule" | "prefs";
 
-/** One diff block. Text is final copy: "Before: Lunch · Chicken Caesar wrap". */
-export type DiffRowModel =
-  | {
-      readonly key: string;
-      readonly variant: "swap";
-      readonly before: string;
-      readonly beforePill: string | null;
-      readonly after: string;
-      readonly tags: readonly string[];
-      readonly reason: string | null;
-    }
-  | {
-      readonly key: string;
-      readonly variant: "add";
-      readonly after: string;
-      readonly tags: readonly string[];
-      readonly reason: string | null;
-    }
-  | {
-      readonly key: string;
-      readonly variant: "remove";
-      readonly before: string;
-      readonly beforePill: string | null;
-      readonly reason: string | null;
-    }
-  | { readonly key: string; readonly variant: "single"; readonly text: string; readonly tags: readonly string[] };
+/** One mini card: big value (number when it can be), small unit, optional caption. */
+export type MiniValue = {
+  readonly value: string;
+  readonly unit: string | null;
+  readonly caption: string | null;
+  /** True when `value` is a number / day ("45", "3×10", "Thu"): drawn large. */
+  readonly big: boolean;
+};
 
-export type ProposalSection = {
+/** before null = something added (lime card only). */
+export type DiffPair = {
+  readonly key: string;
+  readonly label: string | null;
+  readonly before: MiniValue | null;
+  readonly after: MiniValue;
+  /** Full sentence for screen readers. */
+  readonly a11y: string;
+};
+
+export type RemovedChip = { readonly key: string; readonly label: string };
+
+export type ProposalGroup = {
   readonly area: ProposalArea;
   readonly title: string;
-  /** Workout day under the section title ("Thu · Push day"). */
+  /** Workout day(s) under the caps header ("Thu · Push day"). */
   readonly subtitle: string | null;
-  readonly rows: readonly DiffRowModel[];
+  readonly pairs: readonly DiffPair[];
+  readonly removed: readonly RemovedChip[];
 };
 
-/** S39 order. */
 const AREA_ORDER: readonly ProposalArea[] = ["workout", "meal", "schedule", "prefs"];
+const BIG_VALUE = /^[\d.,×x+\-–/ ]{1,7}$|^[A-Z][a-z]{1,2}$/;
+const REMOVE_PREFS = new Set(["avoid", "equipment_remove"]);
 
-const MINUS = "−";
-const kcal = (n: number): string => `${Math.round(n)} kcal`;
-const signed = (n: number, unit: string): string => `${n < 0 ? MINUS : "+"}${Math.abs(Math.round(n))}${unit}`;
-const exercise = (e: ExerciseSnap): string => `${e.name} · ${e.sets}×${e.reps}`;
+const mini = (value: string, unit: string | null = null, caption: string | null = null): MiniValue => ({
+  value,
+  unit,
+  caption,
+  big: BIG_VALUE.test(value.trim()),
+});
 
-/** Fallback when the server sent no reason: "+12g protein · −20g carbs · 610 kcal". */
-export const mealDeltaReason = (delta: MacroDelta, after: MealSnap): string => {
-  const moves = (
-    [
-      ["protein", delta.proteinG],
-      ["carbs", delta.carbsG],
-      ["fat", delta.fatG],
-    ] as const
-  )
-    .filter(([, g]) => Math.abs(g) >= 3)
-    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
-    .slice(0, 2)
-    .map(([name, g]) => `${signed(g, "g")} ${name}`);
-  return [...moves, kcal(after.kcal)].join(" · ");
+const say = (m: MiniValue): string => [m.caption, m.value, m.unit].filter(Boolean).join(" ");
+
+const pair = (key: string, label: string | null, before: MiniValue | null, after: MiniValue): DiffPair => {
+  const head = label ? `${label}: ` : "";
+  return {
+    key,
+    label,
+    before,
+    after,
+    a11y: before ? `${head}${say(before)} to ${say(after)}` : `${head}add ${say(after)}`,
+  };
 };
 
-const areaOfItem = (item: ReviseItem): ProposalArea => {
+const scheme = (e: ExerciseSnap): string => `${e.sets}×${e.reps}`;
+const kcal = (n: number): string => String(Math.round(n));
+
+export const areaOfItem = (item: ReviseItem): ProposalArea => {
   switch (item.kind) {
     case "meal_swap":
     case "meal_add":
@@ -88,112 +84,79 @@ const areaOfItem = (item: ReviseItem): ProposalArea => {
   }
 };
 
-/** Map one typed v2 item to its S39 diff block. */
-export const rowOfItem = (item: ReviseItem, l: ProposalLabels): DiffRowModel => {
-  const { row } = l;
+type Part = { readonly pairs: readonly DiffPair[]; readonly removed: readonly RemovedChip[] };
+const NONE: Part = { pairs: [], removed: [] };
+const only = (p: DiffPair): Part => ({ pairs: [p], removed: [] });
+const gone = (key: string, label: string): Part => ({ pairs: [], removed: [{ key, label }] });
+
+/** One typed v2 item → its pair and / or removed chips. */
+export const partOfItem = (item: ReviseItem, l: ProposalLabels): Part => {
+  const { unit } = l;
   const key = item.id;
-  const tags = item.tags.slice(0, 2);
   switch (item.kind) {
-    case "meal_swap": {
-      const slot = l.slot[item.slot];
-      return {
-        key,
-        variant: "swap",
-        before: `${row.before}${slot} · ${item.before.name}`,
-        beforePill: kcal(item.before.kcal),
-        after: `${row.after}${slot} · ${item.after.name}`,
-        tags,
-        reason: item.reason ?? mealDeltaReason(item.delta, item.after),
-      };
-    }
+    case "meal_swap":
+      return only(
+        pair(
+          key,
+          l.slot[item.slot],
+          mini(kcal(item.before.kcal), unit.kcal, item.before.name),
+          mini(kcal(item.after.kcal), unit.kcal, item.after.name),
+        ),
+      );
     case "meal_add":
-      return {
-        key,
-        variant: "add",
-        after: `${row.add}${l.slot[item.slot]} · ${item.after.name}`,
-        tags,
-        reason: item.reason ?? `${kcal(item.after.kcal)} · ${Math.round(item.after.proteinG)}g protein`,
-      };
+      return only(pair(key, l.slot[item.slot], null, mini(kcal(item.after.kcal), unit.kcal, item.after.name)));
     case "meal_remove":
-      return {
-        key,
-        variant: "remove",
-        before: `${row.remove}${l.slot[item.slot]} · ${item.before.name}`,
-        beforePill: kcal(item.before.kcal),
-        reason: item.reason,
-      };
+      return gone(key, `${l.slot[item.slot]} · ${item.before.name}`);
     case "exercise_swap":
-      return {
-        key,
-        variant: "swap",
-        before: `${row.before}${exercise(item.before)}`,
-        beforePill: null,
-        after: `${row.after}${exercise(item.after)}`,
-        tags,
-        reason: item.reason,
-      };
+      return only(
+        pair(key, null, mini(item.before.name, null, scheme(item.before)), mini(item.after.name, null, scheme(item.after))),
+      );
     case "exercise_add":
-      return { key, variant: "add", after: `${row.add}${exercise(item.after)}`, tags, reason: item.reason };
+      return only(pair(key, null, null, mini(item.after.name, null, scheme(item.after))));
     case "exercise_remove":
-      return { key, variant: "remove", before: `${row.remove}${exercise(item.before)}`, beforePill: null, reason: item.reason };
+      return gone(key, item.before.name);
     case "session_minutes":
       return {
-        key,
-        variant: "swap",
-        before: `${row.before}${row.session} · ${item.before} min`,
-        beforePill: null,
-        after: `${row.after}${row.session} · ${item.after} min`,
-        tags,
-        reason: item.reason ?? (item.droppedExercises.length > 0 ? `Drops ${item.droppedExercises.join(", ")}` : null),
+        pairs: [pair(key, null, mini(String(item.before), unit.min), mini(String(item.after), unit.min))],
+        removed: item.droppedExercises.map((name, i) => ({ key: `${key}:drop:${i}`, label: name })),
       };
     case "meals_per_day":
-      return {
-        key,
-        variant: "swap",
-        before: `${row.before}${row.mealsPerDay(item.before)}`,
-        beforePill: null,
-        after: `${row.after}${row.mealsPerDay(item.after)}`,
-        tags,
-        reason: item.reason,
-      };
+      return only(
+        pair(key, null, mini(String(item.before), unit.meals(item.before)), mini(String(item.after), unit.meals(item.after))),
+      );
     case "schedule_day_move":
-      return {
-        key,
-        variant: "swap",
-        before: `${row.before}${item.fromLabel} · ${item.title}`,
-        beforePill: null,
-        after: `${row.after}${item.toLabel} · ${item.title}`,
-        tags,
-        reason: item.reason,
-      };
+      return only(pair(key, null, mini(item.fromLabel, null, item.title), mini(item.toLabel, null, item.title)));
     case "pref":
-      return { key, variant: "single", text: `${item.label}: ${item.items.join(", ")}`, tags };
+      if (item.items.length === 0) return NONE;
+      if (REMOVE_PREFS.has(item.op)) {
+        return { pairs: [], removed: item.items.map((name, i) => ({ key: `${key}:${i}`, label: name })) };
+      }
+      return only(pair(key, item.label, null, mini(item.items.join(", "), null, item.label)));
   }
 };
 
 const workoutSubtitle = (items: readonly ReviseItem[]): string | null => {
-  const days = [
-    ...new Set(items.flatMap((i) => ("dayLabel" in i && i.dayLabel ? [i.dayLabel] : []))),
-  ];
+  const days = [...new Set(items.flatMap((i) => ("dayLabel" in i && i.dayLabel ? [i.dayLabel] : [])))];
   return days.length > 0 ? days.join(" / ") : null;
 };
 
-/** Group v2 `items` into S39 sections: WORKOUT REVISION, MEAL ADJUSTMENT, SCHEDULE, PLAN PREFERENCES. */
-export const buildSectionsFromItems = (
-  items: readonly ReviseItem[],
+const group = (
+  area: ProposalArea,
+  parts: readonly Part[],
   l: ProposalLabels,
-): readonly ProposalSection[] =>
+  subtitle: string | null,
+): readonly ProposalGroup[] => {
+  const pairs = parts.flatMap((p) => p.pairs);
+  const removed = parts.flatMap((p) => p.removed);
+  return pairs.length + removed.length > 0 ? [{ area, title: l.sections[area], subtitle, pairs, removed }] : [];
+};
+
+/** Group v2 `items` in s65 order: WORKOUT, MEAL, SCHEDULE, PREFERENCES. */
+export const groupsFromItems = (items: readonly ReviseItem[], l: ProposalLabels): readonly ProposalGroup[] =>
   AREA_ORDER.flatMap((area) => {
     const inArea = items.filter((i) => areaOfItem(i) === area);
-    if (inArea.length === 0) return [];
-    return [
-      {
-        area,
-        title: l.sections[area],
-        subtitle: area === "workout" ? workoutSubtitle(inArea) : null,
-        rows: inArea.map((i) => rowOfItem(i, l)),
-      },
-    ];
+    const subtitle = area === "workout" ? workoutSubtitle(inArea) : null;
+    return group(area, inArea.map((i) => partOfItem(i, l)), l, subtitle);
   });
 
 // ── Legacy `changes[]` (pre-v2 API): string before/after. ───────────────────────────
@@ -209,60 +172,65 @@ const legacyArea = (c: CoachReviseChange): ProposalArea => {
   return "prefs";
 };
 
-const legacyRow = (c: CoachReviseChange, index: number, l: ProposalLabels): DiffRowModel => {
+const legacyPart = (c: CoachReviseChange, index: number): Part => {
   const key = `${c.kind}-${index}`;
-  const swap = (before: string, after: string): DiffRowModel => ({
-    key,
-    variant: "swap",
-    before: `${l.row.before}${before}`,
-    beforePill: null,
-    after: `${l.row.after}${after}`,
-    tags: [],
-    reason: null,
-  });
-  if (c.before != null && c.after != null) return swap(c.before, c.after);
+  if (c.before != null && c.after != null) return only(pair(key, null, mini(c.before), mini(c.after)));
   const at = c.summary.indexOf(ARROW);
-  if (at > 0) return swap(c.summary.slice(0, at).trim(), c.summary.slice(at + ARROW.length).trim());
-  return { key, variant: "single", text: c.summary, tags: [] };
+  if (at > 0) {
+    const before = c.summary.slice(0, at).trim();
+    return only(pair(key, null, mini(before), mini(c.summary.slice(at + ARROW.length).trim())));
+  }
+  return only(pair(key, null, null, mini(c.summary)));
 };
 
-/** Older API without `items`: group string changes into the same sections. */
-export const buildSectionsFromChanges = (
+/** Older API without `items`: the same groups from string changes. */
+export const groupsFromChanges = (
   changes: readonly CoachReviseChange[],
   l: ProposalLabels,
-): readonly ProposalSection[] => {
-  const byArea = new Map<ProposalArea, DiffRowModel[]>();
-  changes.forEach((c, i) => {
-    const area = legacyArea(c);
-    byArea.set(area, [...(byArea.get(area) ?? []), legacyRow(c, i, l)]);
-  });
-  return AREA_ORDER.flatMap((area) => {
-    const rows = byArea.get(area);
-    return rows ? [{ area, title: l.sections[area], subtitle: null, rows }] : [];
-  });
-};
+): readonly ProposalGroup[] =>
+  AREA_ORDER.flatMap((area) =>
+    group(area, changes.flatMap((c, i) => (legacyArea(c) === area ? [legacyPart(c, i)] : [])), l, null),
+  );
 
 /** v2 items win; fall back to legacy `changes` when the API sent none. */
-export const buildProposalSections = (
+export const buildProposalGroups = (
   input: { readonly items?: readonly ReviseItem[] | null; readonly changes: readonly CoachReviseChange[] },
   l: ProposalLabels,
-): readonly ProposalSection[] =>
-  input.items && input.items.length > 0
-    ? buildSectionsFromItems(input.items, l)
-    : buildSectionsFromChanges(input.changes, l);
+): readonly ProposalGroup[] =>
+  input.items && input.items.length > 0 ? groupsFromItems(input.items, l) : groupsFromChanges(input.changes, l);
 
 /** API prefixes dry-run replies with "Preview: "; the card already says it's a proposal. */
 export const stripPreviewPrefix = (message: string): string => message.replace(/^Preview:\s*/i, "");
 
 /**
- * Coach line above a pending proposal: always the S39 conditional copy, so a preview never
- * reads "Done" (older APIs sent the reviser's "Done, …" reply). Plain replies pass through.
+ * Coach line kept with a pending proposal (screen-reader text): always the conditional
+ * preview copy, so a preview never reads "Done". Plain replies pass through.
  */
 export const previewReplyText = (message: string, proposes: boolean, previewCopy: string): string =>
   proposes ? previewCopy : stripPreviewPrefix(message);
 
-/** AMI-181 `goalImpact` → the line under "Apply these to your plan?"; null / blank renders nothing. */
+/** AMI-181 `goalImpact` line; null / blank renders nothing. Used as the chip's a11y label. */
 export const goalImpactLine = (impact: { readonly line: string } | null | undefined): string | null => {
   const line = impact?.line?.trim() ?? "";
   return line.length > 0 ? line : null;
+};
+
+const MONTH_DAY = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2})\b/g;
+
+/**
+ * s65 impact chip (`Still Feb 18`) from the server line. A stall reads `Goal stalls`;
+ * a shift shows the new date (`Now Mar 3`); no date in the line → no chip.
+ */
+export const impactChip = (
+  impact: { readonly line: string; readonly etaDeltaDays: number | null } | null | undefined,
+  l: ProposalLabels,
+): string | null => {
+  const line = goalImpactLine(impact);
+  if (!line || !impact) return null;
+  if (impact.etaDeltaDays === null) return l.impact.stalls;
+  const dates = [...line.matchAll(MONTH_DAY)];
+  const last = dates[dates.length - 1];
+  if (!last) return null;
+  const date = `${last[1]} ${last[2]}`;
+  return impact.etaDeltaDays === 0 ? l.impact.still(date) : l.impact.moved(date);
 };

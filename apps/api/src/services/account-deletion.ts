@@ -14,7 +14,9 @@ import {
   referralRedemptions,
   users,
 } from "../db/schema";
+import type { AppleIdentityPort } from "../ports/apple-identity";
 import type { ObjectStore } from "../ports/object-store";
+import { loadAppleAccounts, revokeAppleAccounts, type AppleRevokeSummary } from "./apple-tokens";
 
 /** R2 key prefixes written by `ObjectStore.createUploadUrl` (`{kind}/{userId}/{mediaId}`). */
 const MEDIA_KINDS = ["meal", "mirror", "progress"] as const;
@@ -22,6 +24,8 @@ const MEDIA_KINDS = ["meal", "mirror", "progress"] as const;
 export type AccountDeletionResult = {
   /** R2 objects targeted (media_objects keys). */
   mediaKeys: number;
+  /** AMI-217: Apple token revocation outcome (all zero for non-Apple users). */
+  apple: AppleRevokeSummary;
 };
 
 /** Delete every R2 object the user owns: tracked keys first, then per-kind prefix sweep. */
@@ -40,7 +44,7 @@ const wipeMedia = async (db: AppDB, store: ObjectStore, userId: string): Promise
 /**
  * Hard-delete a user and all personal data (docs/03-engineering/account-deletion.md).
  *
- * Order: R2 media -> non-FK tables -> anonymize payment_events -> DELETE users
+ * Order: revoke Apple tokens (best effort; needs the accounts row) -> R2 media -> non-FK tables -> anonymize payment_events -> DELETE users
  * (FK cascades cover profiles, prefs, sessions, accounts, plans, meals, ...).
  * Safe to retry: every step is idempotent; R2 goes first so a mid-way failure
  * never leaves orphaned bytes without a row pointing at them.
@@ -49,7 +53,10 @@ export const deleteAccount = async (
   db: AppDB,
   store: ObjectStore,
   userId: string,
+  appleIdentity: AppleIdentityPort | null = null,
 ): Promise<AccountDeletionResult> => {
+  // Apple requires revoking the user's token on deletion; must run before the cascade drops `accounts`.
+  const apple = await revokeAppleAccounts(appleIdentity, await loadAppleAccounts(db, userId));
   const mediaKeys = await wipeMedia(db, store, userId);
 
   await db.batch([
@@ -70,10 +77,10 @@ export const deleteAccount = async (
     db.delete(auditLog).where(eq(auditLog.userId, userId)),
     db
       .update(paymentEvents)
-      .set({ userId: null })
+      .set({ userId: null, appUserId: null })
       .where(eq(paymentEvents.userId, userId)),
     db.delete(users).where(eq(users.id, userId)),
   ]);
 
-  return { mediaKeys };
+  return { mediaKeys, apple };
 };

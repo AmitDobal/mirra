@@ -18,7 +18,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AiLimitSheet } from "@/features/you/AiLimitSheet";
-import { getAuthUserId, hasSession, hydrateAuthSession } from "@/lib/auth";
+import { getAuthUserId, hydrateAuthSession, requireSignedInUser } from "@/lib/auth";
 import { useAttendancePing } from "@/lib/attendance-ping";
 import { ensureMirraDb } from "@/lib/local";
 import { configurePurchases } from "@/lib/purchases";
@@ -64,7 +64,8 @@ const RootLayout = () => {
         console.warn("[mirra] credits-store hydrate failed", error);
       }
       try {
-        await configurePurchases(hasSession() ? getAuthUserId() : null);
+        // AMI-218: only a real signed-in id goes to RevenueCat (dev ids would pool purchases).
+        await configurePurchases(requireSignedInUser() ? getAuthUserId() : null);
       } catch (error: unknown) {
         console.warn("[mirra] configurePurchases failed", error);
       } finally {

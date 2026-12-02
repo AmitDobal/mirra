@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, height=844, initial-scale=1.0" name="viewport"/>
+<title>S72 — Paywall v3</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131313;
+      color: #e5e2e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-heading {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#131313] text-[#e5e2e1] min-h-[844px] w-[390px] mx-auto flex flex-col justify-between p-0 relative selection:bg-[#cbf150] selection:text-[#161e00]">
+<!-- iOS Status Bar (9:41) -->
+<header class="w-full pt-3 px-6 flex justify-between items-center z-20 shrink-0">
+<span class="font-heading text-[15px] font-bold text-[#e5e2e1] tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5 text-[#e5e2e1]">
+<!-- Cellular signal -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<rect height="4" rx="0.5" width="2.5" x="0" y="8"></rect>
+<rect height="6" rx="0.5" width="2.5" x="4" y="6"></rect>
+<rect height="9" rx="0.5" width="2.5" x="8" y="3"></rect>
+<rect height="12" rx="0.5" width="2.5" x="12" y="0"></rect>
+</svg>
+<!-- Wifi -->
+<svg class="w-4 h-3.5 fill-current" viewbox="0 0 16 12">
+<path d="M8 2.8C5.2 2.8 2.7 3.9 0.8 5.7L0 4.8C2.1 2.8 4.9 1.6 8 1.6C11.1 1.6 13.9 2.8 16 4.8L15.2 5.7C13.3 3.9 10.8 2.8 8 2.8ZM8 6.4C6.3 6.4 4.8 7.1 3.6 8.2L2.8 7.3C4.2 5.9 6 5.1 8 5.1C10 5.1 11.8 5.9 13.2 7.3L12.4 8.2C11.2 7.1 9.7 6.4 8 6.4ZM8 9.6C7.1 9.6 6.3 10 5.7 10.6L8 12.8L10.3 10.6C9.7 10 8.9 9.6 8 9.6Z"></path>
+</svg>
+<!-- Battery -->
+<svg class="w-5 h-3 fill-current ml-0.5" viewbox="0 0 24 12">
+<rect fill="none" height="11" rx="3" stroke="currentColor" stroke-width="1.5" width="21" x="0" y="0.5"></rect>
+<rect height="7" rx="1.5" width="15" x="2" y="2.5"></rect>
+<path d="M22 4.5C22.6 4.5 23 5 23 5.5V6.5C23 7 22.6 7.5 22 7.5V4.5Z"></path>
+</svg>
+</div>
+</header>
+<!-- Main Content Container with strict 20pt (px-5) side margins -->
+<main class="w-full px-5 flex flex-col gap-3 pt-1 pb-1">
+<!-- Top Navigation Row: Mirra Pro + Restore / Close -->
+<div class="flex justify-between items-center h-9">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 bg-[#cbf150] text-[#161e00] rounded-full">
+<svg class="w-3.5 h-3.5 fill-[#161e00]" viewbox="0 0 24 24">
+<path d="M13 2L3 14H12L11 22L21 10H12L13 2Z"></path>
+</svg>
+<span class="font-heading text-xs font-bold tracking-wider uppercase">MIRRA PRO</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="font-heading text-[13px] font-semibold text-[#c5c9b0] hover:text-[#e5e2e1] transition-colors">Restore</button>
+<button aria-label="Close" class="w-9 h-9 rounded-full bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-center text-[#e5e2e1] hover:bg-[#201f1f] transition-colors">
+<svg class="w-4 h-4 stroke-current stroke-[2.2] fill-none" viewbox="0 0 24 24">
+<line x1="18" x2="6" y1="6" y2="18"></line>
+<line x1="6" x2="18" y1="6" y2="18"></line>
+</svg>
+</button>
+</div>
+</div>
+<!-- Hero Card (radius 24 / rounded-3xl, relative overflow-hidden, background image) -->
+<div class="relative w-full h-[185px] rounded-[24px] overflow-hidden border border-[#2a2a2a] bg-[#1c1b1b] flex flex-col justify-between p-4">
+<img alt="Woman training with dumbbells in dark gym" class="absolute inset-0 w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida/AEtjO1UqkQP0dlBmacXH4I4aWJck3l9ciSBrrW0P09TZqUGLS-rrCfHjm2TrWIaCPX5sKpQ6o-_sg3MNqNy116ftgs3pNyo4PBXP50kNn8_17D7IGN84h3Xw1-UwfhSPLLk2qWe_6sGeeDual2vehWSHb3z8iXHCaYDJ5o8qJ8O8O-iXm03ULf1SdpYJ8AEYcxI-klwotPiNLPXjV_5NPR8fwy9qONmtzE9YTcko9RVRhmmTnTD5pnc4kL6ApHF0"/>
+<!-- Gradient / Dark overlay at bottom and across -->
+<div class="absolute inset-0 bg-gradient-to-t from-[#131313]/95 via-[#131313]/40 to-transparent pointer-events-none"></div>
+<!-- Top-left tag -->
+<div class="relative z-10 self-start">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-black/40 border border-lime-400/30 text-[#cbf150] font-heading text-xs font-semibold tracking-wider uppercase">
+          LIVE COACH
+        </span>
+</div>
+<!-- Bottom Headline -->
+<div class="relative z-10">
+<h1 class="font-heading text-2xl font-bold leading-tight text-[#e5e2e1] m-0 whitespace-pre-line">Your week,
+adaptive.</h1>
+</div>
+</div>
+<!-- 5 Feature Tiles (radius 24, #1c1b1b background with 1px #2a2a2a border) -->
+<div class="flex flex-col gap-2">
+<!-- 2x2 Grid -->
+<div class="grid grid-cols-2 gap-2">
+<!-- Tile 1: AI trainer -->
+<div class="h-[64px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] px-3 flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-[#201f1f] flex items-center justify-center text-[#cbf150] shrink-0">
+<svg class="w-4 h-4 stroke-current stroke-[2] fill-none" viewbox="0 0 24 24">
+<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+<path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+<line x1="12" x2="12" y1="19" y2="22"></line>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-heading text-[13px] font-bold text-[#e5e2e1] truncate leading-tight">AI trainer</span>
+<span class="font-heading text-[11px] font-semibold text-[#cbf150] mt-0.5 tracking-wide">6 voices</span>
+</div>
+</div>
+<!-- Tile 2: Workouts -->
+<div class="h-[64px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] px-3 flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-[#201f1f] flex items-center justify-center text-[#cbf150] shrink-0">
+<svg class="w-4 h-4 stroke-current stroke-[2] fill-none" viewbox="0 0 24 24">
+<path d="m6.5 6.5 11 11"></path>
+<path d="m21 21-1-1a2 2 0 0 0-2.8 0l-.7.7a2 2 0 0 1-2.8 0l-7.4-7.4a2 2 0 0 1 0-2.8l.7-.7a2 2 0 0 0 0-2.8l-1-1"></path>
+<path d="m3 3 1 1a2 2 0 0 0 2.8 0l.7-.7a2 2 0 0 1 2.8 0l7.4 7.4a2 2 0 0 1 0 2.8l-.7.7a2 2 0 0 0 0 2.8l1 1"></path>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-heading text-[13px] font-bold text-[#e5e2e1] truncate leading-tight">Workouts</span>
+<span class="font-heading text-[11px] font-semibold text-[#cbf150] mt-0.5 tracking-wide">180+ moves</span>
+</div>
+</div>
+<!-- Tile 3: Meal snap -->
+<div class="h-[64px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] px-3 flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-[#201f1f] flex items-center justify-center text-[#cbf150] shrink-0">
+<svg class="w-4 h-4 stroke-current stroke-[2] fill-none" viewbox="0 0 24 24">
+<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+<circle cx="12" cy="13" r="3"></circle>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-heading text-[13px] font-bold text-[#e5e2e1] truncate leading-tight">Meal snap</span>
+<span class="font-heading text-[11px] font-semibold text-[#cbf150] mt-0.5 tracking-wide">1 tap</span>
+</div>
+</div>
+<!-- Tile 4: Coach chat -->
+<div class="h-[64px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] px-3 flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-[#201f1f] flex items-center justify-center text-[#cbf150] shrink-0">
+<svg class="w-4 h-4 stroke-current stroke-[2] fill-none" viewbox="0 0 24 24">
+<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-heading text-[13px] font-bold text-[#e5e2e1] truncate leading-tight">Coach chat</span>
+<span class="font-heading text-[11px] font-semibold text-[#cbf150] mt-0.5 tracking-wide">24/7</span>
+</div>
+</div>
+</div>
+<!-- Full-Width Tile Below Grid -->
+<div class="w-full h-[58px] bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] px-3.5 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-[#201f1f] flex items-center justify-center text-[#cbf150] shrink-0">
+<svg class="w-4 h-4 stroke-current stroke-[2] fill-none" viewbox="0 0 24 24">
+<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+<path d="M3 3v5h5"></path>
+<path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+<path d="M16 21h5v-5"></path>
+</svg>
+</div>
+<span class="font-heading text-[14px] font-bold text-[#e5e2e1]">Week rebuilds</span>
+</div>
+<div class="px-2.5 py-1 rounded-full bg-[#201f1f] border border-[#2a2a2a]">
+<span class="font-heading text-xs font-semibold text-[#cbf150]">Zero guilt</span>
+</div>
+</div>
+</div>
+<!-- Plan Selection Cards -->
+<div class="flex flex-col gap-2.5 pt-0.5">
+<!-- Annual Card: radius 24, #1c1b1b, 2px solid border in #cbf150 -->
+<div class="relative w-full bg-[#1c1b1b] border-2 border-[#cbf150] rounded-[24px] p-3.5 flex items-center justify-between">
+<!-- Floating Pill Badge Top-Left -->
+<span class="absolute -top-2.5 left-4 px-2.5 py-0.5 rounded-full bg-[#cbf150] text-[#161e00] font-heading text-[10px] font-bold tracking-wider uppercase">
+          BEST VALUE · 58% OFF
+        </span>
+<div class="flex items-center gap-3">
+<!-- Filled circle #cbf150 with dark checkmark -->
+<div class="w-6 h-6 rounded-full bg-[#cbf150] flex items-center justify-center shrink-0">
+<svg class="w-3.5 h-3.5 stroke-[#161e00] stroke-[3] fill-none" viewbox="0 0 24 24">
+<polyline points="20 6 9 17 4 12"></polyline>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="font-heading text-base font-bold text-[#e5e2e1] leading-tight">Annual</span>
+<span class="text-xs text-[#c5c9b0]">7 days free</span>
+</div>
+</div>
+<div class="flex flex-col items-end text-right">
+<span class="font-heading text-xl font-bold text-[#e5e2e1] leading-none">$79.99/yr</span>
+<span class="font-heading text-xs font-semibold text-[#cbf150] mt-1">$6.67/mo</span>
+</div>
+</div>
+<!-- Monthly Card: radius 24, #1c1b1b, 1px solid border in #2a2a2a -->
+<div class="w-full bg-[#1c1b1b] border border-[#2a2a2a] rounded-[24px] p-3.5 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<!-- Empty radio circle: border-2 border-[#454936] -->
+<div class="w-6 h-6 rounded-full border-2 border-[#454936] bg-transparent shrink-0"></div>
+<span class="font-heading text-base font-bold text-[#e5e2e1]">Monthly</span>
+</div>
+<div class="text-right">
+<span class="font-heading text-base font-bold text-[#e5e2e1] leading-none">$12.99/mo</span>
+</div>
+</div>
+</div>
+<!-- Primary CTA Button -->
+<div class="pt-0.5">
+<button class="w-full h-[56px] bg-[#cbf150] active:scale-[0.98] transition-transform rounded-full flex items-center justify-center gap-2 text-[#161e00] font-heading text-base font-bold">
+<span>Start 7-day free trial</span>
+<svg class="w-4 h-4 stroke-[#161e00] stroke-[2.5] fill-none" viewbox="0 0 24 24">
+<line x1="5" x2="19" y1="12" y2="12"></line>
+<polyline points="12 5 19 12 12 19"></polyline>
+</svg>
+</button>
+</div>
+<!-- Footer Links & Legal Text -->
+<div class="flex flex-col items-center gap-1.5 pt-0.5">
+<div class="text-xs text-[#c5c9b0] text-center font-medium">
+<span>Restore</span>
+<span class="mx-1 text-[#454936]">·</span>
+<span>Terms</span>
+<span class="mx-1 text-[#454936]">·</span>
+<span>Privacy</span>
+</div>
+<p class="text-[11px] leading-tight text-[#8f937c] text-center px-4 m-0">
+        Plan auto-renews after 7-day trial. Cancel anytime in Settings at least 24 hours before renewal.
+      </p>
+</div>
+</main>
+<!-- iOS Home Indicator Bar: 134px wide, 5px high, rounded-full, #353534 centered at bottom -->
+<footer class="w-full pb-2 flex justify-center shrink-0">
+<div class="w-[134px] h-[5px] bg-[#353534] rounded-full"></div>
+</footer>
+</body></html>

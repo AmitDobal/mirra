@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mirra Coach — Exercise Detail</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#131313",
+            "tertiary-container": "#ffd9dd",
+            "surface-container-high": "#2a2a2a",
+            "on-background": "#e5e2e1",
+            "tertiary": "#ffffff",
+            "on-primary": "#293500",
+            "outline-variant": "#454936",
+            "on-secondary-fixed-variant": "#4e4068",
+            "error-container": "#93000a",
+            "secondary-fixed-dim": "#d1beef",
+            "surface-container": "#201f1f",
+            "primary-container": "#cbf150",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#b0d434",
+            "inverse-surface": "#e5e2e1",
+            "primary": "#ffffff",
+            "error": "#ffb4ab",
+            "surface-dim": "#131313",
+            "outline": "#8f937c",
+            "on-primary-fixed": "#161e00",
+            "on-secondary": "#372950",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "surface-container-low": "#1c1b1b",
+            "on-primary-fixed-variant": "#3c4d00",
+            "surface-tint": "#b0d434",
+            "inverse-primary": "#516600",
+            "surface-container-lowest": "#0e0e0e",
+            "on-secondary-container": "#c2b0e0",
+            "on-secondary-fixed": "#21143a",
+            "secondary-fixed": "#ebdcff",
+            "surface": "#131313",
+            "surface-variant": "#353534",
+            "on-error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "tertiary-fixed": "#ffd9dd",
+            "on-primary-container": "#566c00",
+            "secondary": "#d1beef",
+            "on-tertiary-container": "#b53354",
+            "on-tertiary": "#670024",
+            "surface-container-highest": "#353534",
+            "secondary-container": "#50426b",
+            "surface-bright": "#393939",
+            "on-surface": "#e5e2e1",
+            "inverse-on-surface": "#313030",
+            "on-tertiary-fixed": "#400013",
+            "on-surface-variant": "#c5c9b0",
+            "primary-fixed": "#cbf150"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "1.75rem",
+            "margin": "1.25rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Space Grotesk"],
+            "display-metric": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-metric": ["38px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased flex justify-center min-h-screen">
+<!-- Mobile Viewport Container: 390px (iPhone Frame) -->
+<div class="w-[390px] min-h-screen bg-background relative flex flex-col overflow-x-hidden selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- 1. iOS Status Bar -->
+<div class="absolute top-0 left-0 w-full h-11 px-7 flex items-center justify-between z-30 pointer-events-none select-none">
+<span class="font-headline-sm text-headline-sm font-semibold tracking-tight text-white text-[15px]">9:41</span>
+<div class="flex items-center space-x-1.5 text-white">
+<span class="material-symbols-outlined text-[16px]" data-icon="signal_cellular_4_bar">signal_cellular_4_bar</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[19px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- 2. Photo Hero: 300pt, full-width, bottom corners r-32 -->
+<div class="relative w-full h-[300px] rounded-b-[32px] overflow-hidden flex-shrink-0 bg-surface-container-lowest">
+<img alt="Bench press" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida/AEtjO1WG9Nos1zDrMzCDJXHbksm3HvW1PmDEpU-BJ2w6idg-jzrRIOpirYxku_3TGMK712ZesEj6_pK1eW03YIX28iug-K-c2fem2B12ioPlTEQ3A3XJDMhJO9MnK5kGRiBazXgwDFHqEYZrq04wi7QnOOhu6St1WqzQ7cNmpB4TsRXsPv0x_Z70HtHPy8F2q-tasBJJLMOx4C__HuVxDMWCThqLk5-2srNFkdeF8y4j-GAdHWASVKlHhne2Ip7w"/>
+<!-- Top Scrim & Back Button -->
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/25 to-black/60 pointer-events-none"></div>
+<div class="absolute top-12 left-5 z-20">
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-surface-container-high/90 backdrop-blur-md flex items-center justify-center text-on-surface active:scale-95 transition-transform duration-150 border border-white/10">
+<span class="material-symbols-outlined text-[20px]" data-icon="chevron_left">chevron_left</span>
+</button>
+</div>
+<!-- Hero Bottom Content -->
+<div class="absolute bottom-5 left-5 right-5 z-20 flex flex-col gap-2.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Bench press</h1>
+<div class="flex items-center gap-1.5">
+<span class="px-3 py-1 bg-secondary text-on-secondary-fixed rounded-full font-label-caps text-label-caps uppercase">Chest</span>
+<span class="px-3 py-1 bg-surface-container-high text-on-surface rounded-full font-label-caps text-label-caps uppercase border border-white/5">Barbell</span>
+<span class="px-3 py-1 bg-surface-container-high text-on-surface rounded-full font-label-caps text-label-caps uppercase border border-white/5">Intermediate</span>
+</div>
+</div>
+</div>
+<!-- Scrollable Body Content -->
+<div class="px-5 pt-6 pb-28 flex flex-col gap-6 w-full">
+<!-- 4. Prescription Card -->
+<div class="w-full h-24 bg-surface-container-low rounded-[24px] border border-surface-container-high grid grid-cols-4 divide-x divide-surface-container-high items-center py-2">
+<div class="flex flex-col items-center justify-center">
+<span class="font-display-metric text-[34px] leading-[38px] text-on-surface">4</span>
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">SETS</span>
+</div>
+<div class="flex flex-col items-center justify-center">
+<span class="font-display-metric text-[34px] leading-[38px] text-on-surface">8</span>
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">REPS</span>
+</div>
+<div class="flex flex-col items-center justify-center">
+<span class="font-display-metric text-[34px] leading-[38px] text-on-surface">60</span>
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">KG</span>
+</div>
+<div class="flex flex-col items-center justify-center">
+<span class="font-display-metric text-[34px] leading-[38px] text-on-surface">90s</span>
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">REST</span>
+</div>
+</div>
+<!-- 6. Anatomy Card: Chest (Lime 70%) & Triceps (Lavender 30%) -->
+<div class="w-full bg-surface-container-low rounded-[24px] border border-surface-container-high p-5 flex flex-col items-center gap-4">
+<!-- SVG Dual Mannequin (Anterior & Posterior) -->
+<div class="w-full h-44 flex items-center justify-center">
+<svg class="h-full w-auto" fill="none" viewbox="0 0 200 175" xmlns="http://www.w3.org/2000/svg">
+<!-- ANTERIOR (FRONT) -->
+<g transform="translate(10, 0)">
+<!-- Head & Neck -->
+<circle cx="45" cy="14" fill="#353534" r="10"></circle>
+<path d="M42 24 H48 V31 H42 Z" fill="#353534"></path>
+<!-- Shoulders & Front Deltoids (Lavender) -->
+<path d="M28 32 C33 29 40 31 42 31 L41 42 C36 43 30 40 28 32 Z" fill="#d1beef"></path>
+<path d="M62 32 C57 29 50 31 48 31 L49 42 C54 43 60 40 62 32 Z" fill="#d1beef"></path>
+<!-- Torso Frame & Abs -->
+<path d="M33 55 L35 84 H55 L57 55 Z" fill="#353534"></path>
+<!-- Pectorals / Chest (Lime Target 70%) -->
+<path d="M32 32 C37 31 44 32 45 35 C45 42 43 49 32 49 C30 43 31 36 32 32 Z" fill="#cbf150"></path>
+<path d="M58 32 C53 31 46 32 45 35 C45 42 47 49 58 49 C60 43 59 36 58 32 Z" fill="#cbf150"></path>
+<!-- Arms & Triceps Anterior -->
+<path d="M27 43 L22 70 C22 70 20 74 24 75 L28 47 Z" fill="#353534"></path>
+<path d="M63 43 L68 70 C68 70 70 74 66 75 L62 47 Z" fill="#353534"></path>
+<path d="M22 75 L18 108 H24 L27 75 Z" fill="#353534"></path>
+<path d="M68 75 L72 108 H66 L63 75 Z" fill="#353534"></path>
+<!-- Pelvis & Legs -->
+<path d="M35 84 H55 L57 95 H33 Z" fill="#353534"></path>
+<path d="M33 96 L31 138 H43 L45 96 Z" fill="#353534"></path>
+<path d="M57 96 L59 138 H47 L45 96 Z" fill="#353534"></path>
+<path d="M31 140 L30 172 H38 L42 140 Z" fill="#353534"></path>
+<path d="M59 140 L60 172 H52 L48 140 Z" fill="#353534"></path>
+</g>
+<!-- POSTERIOR (BACK) -->
+<g transform="translate(100, 0)">
+<!-- Head & Neck -->
+<circle cx="45" cy="14" fill="#353534" r="10"></circle>
+<path d="M41 24 H49 V31 H41 Z" fill="#353534"></path>
+<!-- Traps & Upper Back -->
+<path d="M33 32 L45 28 L57 32 L53 58 H37 Z" fill="#353534"></path>
+<!-- Shoulders Back -->
+<path d="M28 32 C32 30 36 32 37 34 L36 43 C31 43 28 38 28 32 Z" fill="#353534"></path>
+<path d="M62 32 C58 30 54 32 53 34 L54 43 C59 43 62 38 62 32 Z" fill="#353534"></path>
+<!-- Triceps Posterior (Lavender Target 30%) -->
+<path d="M26 42 L23 68 C25 72 29 70 30 65 L32 44 Z" fill="#d1beef"></path>
+<path d="M64 42 L67 68 C65 72 61 70 60 65 L58 44 Z" fill="#d1beef"></path>
+<!-- Forearms Posterior -->
+<path d="M23 72 L18 108 H24 L28 72 Z" fill="#353534"></path>
+<path d="M67 72 L72 108 H66 L62 72 Z" fill="#353534"></path>
+<!-- Lower Back, Glutes & Legs -->
+<path d="M37 58 H53 L56 82 H34 Z" fill="#353534"></path>
+<path d="M34 82 C34 94 44 95 45 95 C46 95 56 94 56 82 Z" fill="#353534"></path>
+<path d="M33 96 L31 138 H43 L45 96 Z" fill="#353534"></path>
+<path d="M57 96 L59 138 H47 L45 96 Z" fill="#353534"></path>
+<path d="M31 140 L30 172 H38 L42 140 Z" fill="#353534"></path>
+<path d="M59 140 L60 172 H52 L48 140 Z" fill="#353534"></path>
+</g>
+</svg>
+</div>
+<!-- Legend Row -->
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high border border-surface-container-highest">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-fixed"></span>
+<span class="font-label-md text-label-md text-on-surface">Chest 70%</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high border border-surface-container-highest">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md text-on-surface">Triceps 30%</span>
+</div>
+</div>
+</div>
+<!-- 8. Tier Row Card -->
+<div class="w-full h-[72px] bg-surface-container-low rounded-[24px] border border-surface-container-high flex items-center px-5 gap-3.5">
+<!-- 44pt Silver Badge -->
+<div class="flex flex-col items-center justify-center flex-shrink-0">
+<svg class="w-9 h-9 drop-shadow-sm" fill="none" viewbox="0 0 36 36">
+<!-- Hexagon Base Plate -->
+<polygon fill="#c5c9d4" points="18,2 32,9 32,27 18,34 4,27 4,9" stroke="#878b96" stroke-width="1.5"></polygon>
+<!-- Dual Chevrons -->
+<path d="M12 14 L18 10 L24 14" stroke="#2a2a2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M12 21 L18 17 L24 21" stroke="#2a2a2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<!-- 1 pip dot for Division III -->
+<div class="w-1.5 h-1.5 rounded-full bg-[#c5c9d4] mt-0.5"></div>
+</div>
+<!-- Tier Info & Bar -->
+<div class="flex-1 flex flex-col justify-center min-w-0">
+<div class="flex justify-between items-center mb-1.5">
+<span class="font-label-lg text-label-lg text-on-surface">Silver III</span>
+<span class="font-label-md text-label-md text-on-surface-variant">→ Silver II</span>
+</div>
+<!-- 6pt Progress Bar: 62% filled -->
+<div class="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary-fixed rounded-full w-[62%]"></div>
+</div>
+</div>
+</div>
+<!-- 10. How To Section -->
+<div class="flex flex-col gap-3">
+<h2 class="font-headline-md text-headline-md text-on-surface">How to</h2>
+<!-- 11. Step Rail (Horizontally Scrolling) -->
+<div class="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5">
+<!-- Step 1 -->
+<div class="w-[180px] h-[110px] bg-surface-container-low rounded-[24px] border border-surface-container-high p-4 flex flex-col justify-between flex-shrink-0">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-label-lg text-label-lg font-bold">
+              1
+            </div>
+<p class="font-body-md text-body-md text-on-surface leading-tight">Feet flat, back arched</p>
+</div>
+<!-- Step 2 -->
+<div class="w-[180px] h-[110px] bg-surface-container-low rounded-[24px] border border-surface-container-high p-4 flex flex-col justify-between flex-shrink-0">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-label-lg text-label-lg font-bold">
+              2
+            </div>
+<p class="font-body-md text-body-md text-on-surface leading-tight">Lower bar to mid-chest</p>
+</div>
+<!-- Step 3 (Slightly cut off to cue horizontal scroll) -->
+<div class="w-[180px] h-[110px] bg-surface-container-low rounded-[24px] border border-surface-container-high p-4 flex flex-col justify-between flex-shrink-0">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-label-lg text-label-lg font-bold">
+              3
+            </div>
+<p class="font-body-md text-body-md text-on-surface leading-tight">Press up, lock out</p>
+</div>
+</div>
+</div>
+</div>
+<!-- 13. Sticky Footer -->
+<div class="fixed bottom-0 w-[390px] bg-background/90 backdrop-blur-md px-5 pb-8 pt-3 flex gap-3 z-50 border-t border-surface-container-high/40">
+<!-- Swap Action -->
+<button class="h-14 w-[30%] rounded-full border-[1.5px] border-surface-container-high text-on-surface font-label-lg text-label-lg flex items-center justify-center active:scale-95 transition-transform duration-150 bg-surface-container-lowest">
+        Swap
+      </button>
+<!-- Primary Kinetic Action -->
+<button class="h-14 w-[70%] rounded-full bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform duration-150 shadow-[0_4px_24px_rgba(203,241,80,0.25)]">
+<span class="material-symbols-outlined text-[22px]" data-icon="play_arrow" data-weight="fill" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span>Start lift</span>
+</button>
+</div>
+<!-- 14. Home Indicator -->
+<div class="fixed bottom-1 w-[390px] flex justify-center pointer-events-none z-50">
+<div class="w-[134px] h-[5px] bg-surface-variant rounded-full"></div>
+</div>
+</div>
+</body></html>

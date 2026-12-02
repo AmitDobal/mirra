@@ -17,64 +17,19 @@ export type CheckInInputs = {
 export const ENERGY_LEVELS: readonly Energy[] = [1, 2, 3, 4, 5];
 export const BODY_AREAS: readonly BodyArea[] = ["shoulders", "legs", "back"];
 
-export const SLEEP_OPTIONS: readonly { readonly id: Sleep; readonly label: string }[] = [
-  { id: "poor", label: "Poor" },
-  { id: "ok", label: "OK" },
-  { id: "great", label: "Great" },
-];
+export const SLEEPS: readonly Sleep[] = ["poor", "ok", "great"];
+export const SORENESS_LEVELS: readonly Soreness[] = ["none", "some", "very"];
 
-export const SORENESS_OPTIONS: readonly { readonly id: Soreness; readonly label: string }[] = [
-  { id: "none", label: "None" },
-  { id: "some", label: "Some" },
-  { id: "very", label: "Very" },
-];
-
-export const ENERGY_LABEL: Record<Energy, string> = {
-  1: "Drained",
-  2: "Low",
-  3: "Steady",
-  4: "High Voltage",
-  5: "Peak",
-};
-
-export const SLEEP_LABEL: Record<Sleep, string> = {
-  poor: "Rough night",
-  ok: "Decent night",
-  great: "Well rested",
-};
-
+/** Stored with the check-in note (not shown in the UI). */
 export const AREA_LABEL: Record<BodyArea, string> = {
   shoulders: "Shoulders",
   legs: "Legs",
   back: "Back",
 };
 
-export const MODE_LABEL: Record<AdjustMode, string> = {
-  lighter: "Lighter session",
-  keep: "Keep plan",
-  short: "20-min short",
-};
-
 export const titleCase = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 const sentenceCase = (s: string): string => titleCase(s.toLowerCase());
-
-/** Right-hand caption on the soreness row. */
-export const sorenessCaption = (soreness: Soreness, areas: readonly BodyArea[]): string => {
-  if (soreness === "none") return "Feeling fresh";
-  if (areas.length === 0) return "Tap an area";
-  return `${areas.map((a) => AREA_LABEL[a]).join(", ")} targeted`;
-};
-
-/** Summary pill text on S20c ("Some soreness (Legs)"). */
-export const sorenessSummary = (
-  soreness: Soreness,
-  areas: readonly BodyArea[],
-): { readonly text: string; readonly detail: string | null } => {
-  if (soreness === "none") return { text: "No soreness", detail: null };
-  const text = `${titleCase(soreness)} soreness`;
-  return { text, detail: areas.length ? areas.map((a) => AREA_LABEL[a]).join(", ") : null };
-};
 
 /** API enum has no "tap check-in" status; low-readiness signals map to the closest one. */
 export const toApiStatus = (i: CheckInInputs): CheckInStatus => {
@@ -119,7 +74,7 @@ export type WorkoutDiff = {
   readonly fatiguePct: number;
 };
 
-const SHORT_MINUTES = 20;
+export const SHORT_MINUTES = 20;
 const LIGHTER_RATIO = 2 / 3;
 
 const totalSets = (w: PlanWorkout): number =>

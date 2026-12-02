@@ -7,15 +7,14 @@ import { strengthCopy } from "@/content/strength";
 import { MUSCLE_LABEL } from "@/features/anatomy";
 import { TierBadge } from "@/features/strength-ui";
 import { sx } from "@/theme/sx";
-import { color, font, radius, space } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
+import { color, font, radius, space, type } from "@/theme/tokens";
 
 import { MuscleDetailBody } from "./MuscleDetailBody";
 import { useMuscleStrength } from "./strength-store";
 import { muscleDetailView, placeOf } from "./strength-view";
 
-/** Sheet top sits 96pt under the status bar (S35: y = 140 on a 44pt status bar). */
-const SHEET_TOP = 96;
+/** Sheet top sits under the status bar so the map shows through the scrim (s59: y ≈ 92). */
+const SHEET_TOP = 48;
 
 type Props = {
   /** Null = closed. */
@@ -25,12 +24,12 @@ type Props = {
   readonly onClose: () => void;
 };
 
-/** S35 muscle detail: tier, progress to next division, next set, contributing lifts. */
+/** s59 muscle sheet: badge + name, bar to the next division, lime NEXT card, lifts with thumbs. */
 export const MuscleDetailSheet = ({ muscleId, standing, onClose }: Props) => {
   const insets = useSafeAreaInsets();
   const { data, status, retry } = useMuscleStrength(muscleId);
   const name = muscleId ? MUSCLE_LABEL[muscleId] : "";
-  const view = data ? muscleDetailView(data, name) : null;
+  const view = data ? muscleDetailView(data) : null;
   const place = view ? view.place : placeOf(standing);
   const title = view?.title ?? standing?.label ?? strengthCopy.unranked;
 
@@ -42,9 +41,11 @@ export const MuscleDetailSheet = ({ muscleId, standing, onClose }: Props) => {
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <TierBadge tier={place?.tier ?? null} division={place?.division ?? null} size="md" />
-              <View>
-                <CapsLabel>{name}</CapsLabel>
+              <TierBadge tier={place?.tier ?? null} division={place?.division ?? null} size="md" pt={56} pips="none" />
+              <View style={styles.headerText}>
+                <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
+                  {name}
+                </Text>
                 <Text style={styles.title}>{title}</Text>
               </View>
             </View>
@@ -54,12 +55,12 @@ export const MuscleDetailSheet = ({ muscleId, standing, onClose }: Props) => {
               onPress={onClose}
               style={({ pressed }) => [styles.close, pressed && styles.closePressed]}
             >
-              <X size={16} strokeWidth={2.5} color={color.onSurface} />
+              <X size={18} strokeWidth={2.5} color={color.onSurface} />
             </Pressable>
           </View>
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: insets.bottom + space.lg }}
+            contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.md }]}
           >
             {view ? (
               <MuscleDetailBody view={view} />
@@ -72,7 +73,7 @@ export const MuscleDetailSheet = ({ muscleId, standing, onClose }: Props) => {
               </View>
             ) : (
               <View style={styles.state}>
-                <ActivityIndicator color={color.primaryContainer} />
+                <ActivityIndicator color={color.primaryFixed} />
               </View>
             )}
           </ScrollView>
@@ -85,31 +86,32 @@ export const MuscleDetailSheet = ({ muscleId, standing, onClose }: Props) => {
 const styles = StyleSheet.create({
   sheet: {
     flex: 1,
-    paddingHorizontal: space.lg,
-    paddingTop: space.sm,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    paddingHorizontal: space.margin,
+    paddingTop: 12,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     borderTopWidth: 1,
     borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    backgroundColor: color.surfaceContainer,
   },
   handle: {
     alignSelf: "center",
     width: 36,
     height: 4,
-    marginBottom: 12,
+    marginBottom: space.md,
     borderRadius: radius.full,
     backgroundColor: color.outlineVariant,
   },
-  header: {
-    paddingTop: space.xs,
-    paddingBottom: space.md,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  header: { marginBottom: space.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  headerLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14 },
+  headerText: { flex: 1, minWidth: 0 },
+  name: {
+    fontFamily: font.headlineSemi,
+    fontSize: type.headlineMd.size,
+    lineHeight: type.headlineMd.line,
+    color: color.onSurface,
   },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: 14 },
-  title: { marginTop: 2, fontFamily: font.headline, fontSize: 22, lineHeight: 28, color: color.onSurface },
+  title: { fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.onSurfaceVariant },
   close: {
     width: 36,
     height: 36,
@@ -118,8 +120,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: color.surfaceContainerHigh,
   },
-  closePressed: { backgroundColor: color.surfaceContainerHighest },
+  closePressed: { transform: [{ scale: 0.95 }] },
+  content: { flexGrow: 1 },
   state: { paddingVertical: space.xl, alignItems: "center", gap: space.sm },
   stateText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onSurfaceVariant },
-  retry: { fontFamily: font.bodySemi, fontSize: 14, lineHeight: 20, color: color.primaryContainer },
+  retry: { fontFamily: font.bodySemi, fontSize: 14, lineHeight: 20, color: color.primaryFixed },
 });

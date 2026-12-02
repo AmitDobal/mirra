@@ -1,12 +1,15 @@
 import { useCallback, useState } from "react";
 
+import { syncSubscription } from "@/lib/api/subscription";
 import { getAuthUserId, hasSession } from "@/lib/auth";
 import { useEntitlementStore } from "@/stores/entitlement-store";
+import { useMeStore } from "@/stores/me-store";
 
-import { getPurchases } from "./instance";
+import { getPurchases, syncPurchasesUser } from "./instance";
 import type { Offering, PackageIdentifier, PurchasesError } from "./types";
 import { fallbackEntitlementStatus } from "./refresh-entitlement-fallback";
-import { restoreWithLogin } from "./restore-flow";
+import { hasProEntitlement, restoreWithLogin } from "./restore-flow";
+import { confirmProWithServer } from "./server-confirm";
 import { MIRRA_PRO_ENTITLEMENT } from "./types";
 
 type PurchaseState = {
@@ -19,6 +22,19 @@ const initial: PurchaseState = {
   loading: false,
   error: null,
   offerings: [],
+};
+
+/** AMI-218: Pro is the API's call (webhook / server REST sync). Re-read /v1/me after the store. */
+const confirmWithServer = () =>
+  confirmProWithServer({
+    sync: syncSubscription,
+    readStatus: async () =>
+      (await useMeStore.getState().ensureMe({ force: true })).entitlement.status,
+  });
+
+const IDENTITY_ERROR: PurchasesError = {
+  code: "network",
+  message: "Couldn't reach the App Store. Check your connection and try again.",
 };
 
 /** Hook for paywall screens — syncs entitlement into Zustand after purchase/restore. */
@@ -57,12 +73,21 @@ export const usePurchases = () => {
   const purchase = useCallback(
     async (packageIdentifier: PackageIdentifier) => {
       setState((s) => ({ ...s, loading: true, error: null }));
+      // The webhook keys on app_user_id: never buy while RevenueCat is on another / anonymous id.
+      if (hasSession() && !(await syncPurchasesUser(getAuthUserId()))) {
+        setState((s) => ({ ...s, loading: false, error: IDENTITY_ERROR }));
+        return { ok: false as const, error: IDENTITY_ERROR };
+      }
       const result = await getPurchases().purchasePackage(packageIdentifier);
       if (!result.ok) {
         setState((s) => ({ ...s, loading: false, error: result.error }));
         return result;
       }
+      // Store receipt = in-session bridge only; API Pro arrives via webhook / server sync.
       setFromCustomer(result.value.customerInfo, MIRRA_PRO_ENTITLEMENT);
+      if (hasProEntitlement(result.value.customerInfo, MIRRA_PRO_ENTITLEMENT)) {
+        await confirmWithServer();
+      }
       setState((s) => ({ ...s, loading: false }));
       return result;
     },
@@ -80,6 +105,9 @@ export const usePurchases = () => {
       return result;
     }
     setFromCustomer(result.value, MIRRA_PRO_ENTITLEMENT);
+    if (hasProEntitlement(result.value, MIRRA_PRO_ENTITLEMENT)) {
+      await confirmWithServer();
+    }
     setState((s) => ({ ...s, loading: false }));
     return result;
   }, [setFromCustomer]);

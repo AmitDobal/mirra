@@ -44,7 +44,7 @@ export const SheetFrame = ({ visible, title, onClose, children }: Props) => {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" },
+  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: `${color.shadowInk}80` },
   sheet: {
     borderTopLeftRadius: radius.md,
     borderTopRightRadius: radius.md,

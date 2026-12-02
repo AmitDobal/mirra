@@ -1,99 +1,124 @@
 import { router, type Href } from "expo-router";
-import { ArrowRight, Zap } from "lucide-react-native";
-import { Pressable, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import Animated, { FadeOut } from "react-native-reanimated";
 
+import { ALERTS } from "@/content/alerts";
 import type { NotificationItem } from "@/lib/api";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
+import { color, font, radius, space, type } from "@/theme/tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
+import { IconTile, PressCard } from "@/ui/visual";
 
-import { KIND_META, timeAgo } from "./alert-meta";
+import { TILE_ICON } from "./alert-meta";
+import { displayText, rowPill, safeRoute, shortAgo, tileFor } from "./alert-model";
 
 type Props = {
   readonly item: NotificationItem;
   readonly onRead: (id: string) => void;
+  /** Injected for tests / previews; defaults to the clock. */
+  readonly now?: number;
 };
 
-/** S30 row: unread = left accent bar + tinted tile; read = muted. */
-export const NotificationRow = ({ item, onRead }: Props) => {
-  const meta = KIND_META[item.kind];
+const open = (route: string | null) => {
+  if (!route) return;
+  try {
+    router.push(route as Href);
+  } catch {
+    /* unknown route from a newer server: stay in the inbox (row is still marked read) */
+  }
+};
+
+/** s69 row: kind tile, title + time, one-line body, at most one lime pill. Unread = lime dot. */
+export const NotificationRow = ({ item, onRead, now }: Props) => {
+  const reduced = useReducedMotion();
+  const tile = tileFor(item.kind);
   const unread = item.readAt == null;
-  const route = item.payload?.route;
-  const label = item.payload?.label;
-  const chip = item.payload?.chip;
+  const pill = rowPill(item.payload);
+  const title = displayText(item.kind, item.title);
+  const body = displayText(item.kind, item.body);
+  const ago = shortAgo(item.createdAt, now);
 
   const handlePress = () => {
     onRead(item.id);
-    if (route) router.push(route as Href);
+    open(safeRoute(item.payload?.route));
   };
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${unread ? "Unread. " : ""}${item.title}`}
+    <PressCard
+      accessibilityLabel={`${unread ? `${ALERTS.unreadA11y}. ` : ""}${title}. ${body}. ${ago}`}
       onPress={handlePress}
-      style={sx(
-        `flex-row overflow-hidden rounded-lg border ${
-          unread
-            ? "bg-surface-container-low border-surface-container-high"
-            : "bg-surface-container-lowest border-surface-container-high/40 opacity-90"
-        }`,
-      )}
+      style={styles.card}
     >
-      {unread ? <View style={sx(`w-1 self-stretch ${meta.bar}`)} /> : null}
-      <View style={sx("min-w-0 flex-1 flex-row gap-space-md p-space-md")}>
-        <View
-          style={sx(`h-11 w-11 shrink-0 items-center justify-center rounded-full border ${meta.tile}`)}
-        >
-          <meta.Icon size={22} color={meta.iconColor} />
-        </View>
-        <View style={sx("min-w-0 flex-1 gap-space-xs")}>
-          <View style={sx("flex-row items-start justify-between gap-space-sm")}>
-            <Text
-              style={sx(
-                `min-w-0 flex-1 text-label-lg ${
-                  unread ? "font-label-bold text-on-surface" : "font-label text-on-surface"
-                }`,
-              )}
-            >
-              {item.title}
-            </Text>
-            <Text
-              style={sx(
-                `font-body-medium text-body-sm ${unread ? meta.time : "text-on-surface-variant"}`,
-              )}
-            >
-              {timeAgo(item.createdAt)}
-            </Text>
-          </View>
-          <Text
-            style={sx(
-              `font-body text-body-md ${unread ? "text-on-surface-variant" : "text-on-surface-variant/80"}`,
-            )}
-          >
-            {item.body}
+      <IconTile icon={TILE_ICON[tile.icon]} tone={tile.tone} size={44} />
+      <View style={styles.main}>
+        <View style={styles.top}>
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
           </Text>
-          {chip ? (
-            <View
-              style={sx(
-                "mt-space-xs flex-row items-center gap-space-xs self-start rounded-sm border border-primary-fixed/20 bg-surface-container-high px-space-sm py-space-xs",
-              )}
-            >
-              <Zap size={13} color={color.primaryFixed} />
-              <Text style={sx("font-label-bold text-label-caps uppercase text-primary-fixed")}>{chip}</Text>
-            </View>
+          {unread ? (
+            <Animated.View exiting={reduced ? undefined : FadeOut.duration(200)} style={styles.dot} />
           ) : null}
-          {label && route ? (
-            <View
-              style={sx(
-                `mt-space-xs flex-row items-center gap-space-xs self-start rounded-full border px-3 py-1.5 ${meta.cta}`,
-              )}
-            >
-              <Text style={sx(`font-label text-label-md ${meta.cta.split(" ")[1]}`)}>{label}</Text>
-              <ArrowRight size={14} color={meta.iconColor} />
-            </View>
-          ) : null}
+          <Text style={styles.time}>{ago}</Text>
         </View>
+        <Text style={styles.body} numberOfLines={2}>
+          {body}
+        </Text>
       </View>
-    </Pressable>
+      {pill ? (
+        <View style={styles.pill}>
+          <Text style={styles.pillText}>{pill.label}</Text>
+        </View>
+      ) : null}
+    </PressCard>
   );
 };
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 14,
+    padding: space.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: color.surfaceContainerHigh,
+    backgroundColor: color.surfaceContainerLow,
+  },
+  main: { flex: 1, minWidth: 0 },
+  top: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  title: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: font.headlineSemi,
+    fontSize: type.labelLg.size,
+    lineHeight: type.labelLg.line,
+    color: color.onSurface,
+  },
+  dot: { width: 6, height: 6, borderRadius: radius.full, backgroundColor: color.primaryFixed },
+  time: {
+    fontVariant: ["tabular-nums"],
+    fontFamily: font.label,
+    fontSize: type.bodySm.size,
+    lineHeight: type.bodySm.line,
+    color: color.onSurfaceVariant,
+  },
+  body: {
+    marginTop: 2,
+    fontFamily: font.body,
+    fontSize: type.bodySm.size,
+    lineHeight: type.bodySm.line,
+    color: color.onSurfaceVariant,
+  },
+  pill: {
+    alignSelf: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    backgroundColor: color.primaryFixed,
+  },
+  pillText: {
+    fontFamily: font.label,
+    fontSize: type.labelMd.size,
+    lineHeight: type.labelMd.line,
+    color: color.onPrimaryFixed,
+  },
+});

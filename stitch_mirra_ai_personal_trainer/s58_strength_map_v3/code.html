@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>S58 — Strength Map</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#ffffff",
+            "surface": "#131313",
+            "on-secondary-container": "#c2b0e0",
+            "background": "#131313",
+            "surface-bright": "#393939",
+            "on-primary": "#293500",
+            "on-error": "#690005",
+            "on-surface-variant": "#c5c9b0",
+            "on-background": "#e5e2e1",
+            "tertiary-fixed": "#ffd9dd",
+            "inverse-on-surface": "#313030",
+            "on-tertiary-fixed-variant": "#8c1037",
+            "on-tertiary": "#670024",
+            "inverse-surface": "#e5e2e1",
+            "on-secondary-fixed-variant": "#4e4068",
+            "on-primary-fixed-variant": "#3c4d00",
+            "tertiary-fixed-dim": "#ffb2bd",
+            "surface-tint": "#b0d434",
+            "secondary-fixed-dim": "#d1beef",
+            "surface-variant": "#353534",
+            "on-secondary": "#372950",
+            "secondary": "#d1beef",
+            "primary-fixed-dim": "#b0d434",
+            "secondary-container": "#50426b",
+            "tertiary": "#ffffff",
+            "surface-container-high": "#2a2a2a",
+            "on-surface": "#e5e2e1",
+            "on-primary-fixed": "#161e00",
+            "on-secondary-fixed": "#21143a",
+            "surface-container-low": "#1c1b1b",
+            "on-tertiary-fixed": "#400013",
+            "outline": "#8f937c",
+            "primary-container": "#cbf150",
+            "surface-dim": "#131313",
+            "outline-variant": "#454936",
+            "surface-container-lowest": "#0e0e0e",
+            "primary-fixed": "#cbf150",
+            "surface-container-highest": "#353534",
+            "surface-container": "#201f1f",
+            "inverse-primary": "#516600",
+            "tertiary-container": "#ffd9dd",
+            "secondary-fixed": "#ebdcff",
+            "error-container": "#93000a",
+            "on-primary-container": "#566c00",
+            "error": "#ffb4ab",
+            "on-tertiary-container": "#b53354",
+            "on-error-container": "#ffdad6"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "card": "24px",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-xl": "1.75rem",
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "gutter": "1rem"
+          },
+          fontFamily: {
+            "display-metric": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "label-md": ["Space Grotesk"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Space Grotesk"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Space Grotesk"]
+          },
+          fontSize: {
+            "display-metric": ["38px", { lineHeight: "42px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "label-caps": ["11px", { lineHeight: "14px", letterSpacing: "0.08em", fontWeight: "700" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "display-lg": ["48px", { lineHeight: "52px", letterSpacing: "-0.03em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "headline-lg": ["28px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      background-color: #131313;
+      color: #e5e2e1;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      width: 390px;
+      user-select: none;
+    }
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-block;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased flex flex-col justify-start items-center min-h-screen">
+<div class="w-[390px] min-h-[844px] bg-surface flex flex-col relative pb-8">
+<!-- 1. Top Bar & iOS Status Bar -->
+<header class="w-full pt-3 px-5 flex flex-col select-none">
+<!-- Status Bar Row -->
+<div class="w-full flex items-center justify-between text-on-surface h-7 mb-2">
+<span class="font-display-metric text-[15px] font-bold tracking-tight">9:41</span>
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-[15px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- App Header Navigation Bar -->
+<div class="w-full flex items-center justify-between py-2">
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-xl" data-icon="chevron_left">chevron_left</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Strength</h1>
+<button aria-label="Tier ladder" class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-xl" data-icon="stairs">stairs</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="w-full px-5 flex flex-col space-y-4 mt-2">
+<!-- 2. Overall Strength Banner Card -->
+<section class="w-full bg-surface-container-low rounded-card p-4 flex items-center justify-between border border-surface-container-high/40">
+<div class="flex items-center space-x-4">
+<!-- Hexagon Badge with Tier Ring Gauge -->
+<div class="relative w-14 h-14 flex items-center justify-center"><svg class="w-12 h-12" fill="none" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><polygon fill="#201f1f" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#353534" stroke-width="1.5"></polygon><polygon fill="#1c1b1b" points="20,5 33,12.5 33,27.5 20,35 7,27.5 7,12.5" stroke="#c5c9d4" stroke-width="1.5"></polygon><path d="M14 16 L20 12 L26 16" stroke="#c5c9d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M14 21 L20 17 L26 21" stroke="#c5c9d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="17" cy="27" fill="#c5c9d4" r="1.5"></circle><circle cx="23" cy="27" fill="#c5c9d4" r="1.5"></circle></svg></div>
+<!-- Text Details -->
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">OVERALL</span>
+<span class="font-headline-lg text-[24px] font-bold text-on-surface leading-tight">Silver II</span>
+<span class="font-label-md text-label-md text-primary-fixed mt-0.5">62% → Silver I</span>
+</div>
+</div>
+<div class="h-9 w-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-base" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</section>
+<!-- 3. Front / Back Toggle -->
+<nav aria-label="Anatomical view selector" class="w-full bg-surface-container-low rounded-full p-1 flex items-center">
+<button class="flex-1 py-2 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md text-center transition-colors">
+          Front
+        </button>
+<button class="flex-1 py-2 rounded-full text-on-surface-variant font-label-md text-label-md text-center hover:text-on-surface transition-colors">
+          Back
+        </button>
+</nav>
+<!-- 4. Anatomical Body Map Figure (Centered SVG) -->
+<section aria-label="Anatomical muscle chart" class="w-full flex items-center justify-center py-2 select-none">
+<svg class="w-48 h-64" fill="none" viewbox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+<!-- Head & Neck -->
+<ellipse cx="100" cy="22" fill="#353534" rx="13" ry="16"></ellipse>
+<path d="M94 38 H106 V48 H94 Z" fill="#353534"></path>
+<!-- Shoulders (Silver #c5c9d4) -->
+<!-- Left Deltoid -->
+<path d="M72 48 C63 50 56 60 58 72 C62 76 70 74 74 68 C76 60 76 52 72 48 Z" fill="#c5c9d4"></path>
+<!-- Right Deltoid -->
+<path d="M128 48 C137 50 144 60 142 72 C138 76 130 74 126 68 C124 60 124 52 128 48 Z" fill="#c5c9d4"></path>
+<!-- Chest (Gold #e8c15a) -->
+<!-- Left Pec -->
+<path d="M76 50 C84 48 97 50 98 68 C96 76 82 78 74 72 C72 64 74 54 76 50 Z" fill="#e8c15a"></path>
+<!-- Right Pec -->
+<path d="M124 50 C116 48 103 50 102 68 C104 76 118 78 126 72 C128 64 126 54 124 50 Z" fill="#e8c15a"></path>
+<!-- Arms / Biceps & Forearms (Silver #c5c9d4) -->
+<!-- Left Bicep -->
+<path d="M57 74 C54 82 53 94 56 102 C60 102 65 98 67 90 C69 82 66 75 57 74 Z" fill="#c5c9d4"></path>
+<!-- Right Bicep -->
+<path d="M143 74 C146 82 147 94 144 102 C140 102 135 98 133 90 C131 82 134 75 143 74 Z" fill="#c5c9d4"></path>
+<!-- Left Forearm -->
+<path d="M55 106 C50 115 48 128 47 138 C51 140 55 138 59 130 C62 122 62 112 55 106 Z" fill="#c5c9d4"></path>
+<!-- Right Forearm -->
+<path d="M145 106 C150 115 152 128 153 138 C149 140 145 138 141 130 C138 122 138 112 145 106 Z" fill="#c5c9d4"></path>
+<!-- Hands -->
+<ellipse cx="44" cy="146" fill="#353534" rx="4" ry="6"></ellipse>
+<ellipse cx="156" cy="146" fill="#353534" rx="4" ry="6"></ellipse>
+<!-- Abs / Core (Bronze #b9825f) -->
+<g fill="#b9825f">
+<!-- Upper Abs -->
+<rect height="9" rx="3" width="11" x="87" y="74"></rect>
+<rect height="9" rx="3" width="11" x="102" y="74"></rect>
+<!-- Mid Abs -->
+<rect height="9" rx="3" width="11" x="87" y="86"></rect>
+<rect height="9" rx="3" width="11" x="102" y="86"></rect>
+<!-- Lower Abs -->
+<rect height="9" rx="3" width="10" x="88" y="98"></rect>
+<rect height="9" rx="3" width="10" x="102" y="98"></rect>
+<!-- Obliques Left -->
+<path d="M76 80 C74 90 75 102 78 110 C82 110 84 104 84 96 C84 88 80 82 76 80 Z"></path>
+<!-- Obliques Right -->
+<path d="M124 80 C126 90 125 102 122 110 C118 110 116 104 116 96 C116 88 120 82 124 80 Z"></path>
+</g>
+<!-- Pelvis & Joints (#353534) -->
+<path d="M85 112 H115 L108 128 H92 L85 112 Z" fill="#353534"></path>
+<!-- Quads / Legs (Iron #8f937c) -->
+<!-- Left Quad -->
+<path d="M82 128 C74 136 70 156 73 182 C77 188 86 186 91 180 C95 170 96 150 94 130 Z" fill="#8f937c"></path>
+<!-- Right Quad -->
+<path d="M118 128 C126 136 130 156 127 182 C123 188 114 186 109 180 C105 170 104 150 106 130 Z" fill="#8f937c"></path>
+<!-- Knees (#353534) -->
+<circle cx="82" cy="192" fill="#353534" r="5"></circle>
+<circle cx="118" cy="192" fill="#353534" r="5"></circle>
+<!-- Lower Legs / Calves (#353534) -->
+<!-- Left Calf -->
+<path d="M78 200 C74 212 74 234 76 252 C80 254 84 252 86 244 C88 230 87 212 85 200 Z" fill="#353534"></path>
+<!-- Right Calf -->
+<path d="M122 200 C126 212 126 234 124 252 C120 254 116 252 114 244 C112 230 113 212 115 200 Z" fill="#353534"></path>
+<!-- Feet (#353534) -->
+<path d="M74 254 C72 258 72 264 78 266 H86 V258 L74 254 Z" fill="#353534"></path>
+<path d="M126 254 C128 258 128 264 122 266 H114 V258 L126 254 Z" fill="#353534"></path>
+</svg>
+</section>
+<!-- 5. Muscle Group Cards Grid (2 Columns, 24px Rounded Cards on #1c1b1b) -->
+<section aria-label="Muscle groups" class="w-full grid grid-cols-2 gap-3"><article class="bg-surface-container-low rounded-card p-3 flex items-center space-x-3 border border-surface-container-high/40"><svg class="w-10 h-10 flex-shrink-0" fill="none" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><polygon fill="#201f1f" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#353534" stroke-width="1"></polygon><polygon fill="#1c1b1b" points="20,5 33,12.5 33,27.5 20,35 7,27.5 7,12.5" stroke="#e8c15a" stroke-width="1.5"></polygon><path d="M14 17 L20 13 L26 17" stroke="#e8c15a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="14" cy="25" fill="#e8c15a" r="1.2"></circle><circle cx="20" cy="25" fill="#e8c15a" r="1.2"></circle><circle cx="26" cy="25" fill="#e8c15a" r="1.2"></circle></svg><div class="flex flex-col min-w-0"><span class="font-headline-sm text-[15px] text-on-surface font-semibold leading-tight">Chest</span><span class="font-display-metric text-[14px] font-bold text-[#e8c15a] leading-tight mt-0.5">Gold III</span></div></article><article class="bg-surface-container-low rounded-card p-3 flex items-center space-x-3 border border-surface-container-high/40"><svg class="w-10 h-10 flex-shrink-0" fill="none" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><polygon fill="#201f1f" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#353534" stroke-width="1"></polygon><polygon fill="#1c1b1b" points="20,5 33,12.5 33,27.5 20,35 7,27.5 7,12.5" stroke="#c5c9d4" stroke-width="1.5"></polygon><path d="M14 17 L20 13 L26 17" stroke="#c5c9d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="20" cy="25" fill="#c5c9d4" r="1.5"></circle></svg><div class="flex flex-col min-w-0"><span class="font-headline-sm text-[15px] text-on-surface font-semibold leading-tight">Back</span><span class="font-display-metric text-[14px] font-bold text-[#c5c9d4] leading-tight mt-0.5">Silver I</span></div></article><article class="bg-surface-container-low rounded-card p-3 flex items-center space-x-3 border border-surface-container-high/40"><svg class="w-10 h-10 flex-shrink-0" fill="none" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><polygon fill="#201f1f" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#353534" stroke-width="1"></polygon><polygon fill="#1c1b1b" points="20,5 33,12.5 33,27.5 20,35 7,27.5 7,12.5" stroke="#c5c9d4" stroke-width="1.5"></polygon><path d="M14 17 L20 13 L26 17" stroke="#c5c9d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="16" cy="25" fill="#c5c9d4" r="1.5"></circle><circle cx="24" cy="25" fill="#c5c9d4" r="1.5"></circle></svg><div class="flex flex-col min-w-0"><span class="font-headline-sm text-[15px] text-on-surface font-semibold leading-tight">Shoulders</span><span class="font-display-metric text-[14px] font-bold text-[#c5c9d4] leading-tight mt-0.5">Silver II</span></div></article><article class="bg-surface-container-low rounded-card p-3 flex items-center space-x-3 border border-surface-container-high/40"><svg class="w-10 h-10 flex-shrink-0" fill="none" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><polygon fill="#201f1f" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#353534" stroke-width="1"></polygon><polygon fill="#1c1b1b" points="20,5 33,12.5 33,27.5 20,35 7,27.5 7,12.5" stroke="#c5c9d4" stroke-width="1.5"></polygon><path d="M14 17 L20 13 L26 17" stroke="#c5c9d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="14" cy="25" fill="#c5c9d4" r="1.2"></circle><circle cx="20" cy="25" fill="#c5c9d4" r="1.2"></circle><circle cx="26" cy="25" fill="#c5c9d4" r="1.2"></circle></svg><div class="flex flex-col min-w-0"><span class="font-headline-sm text-[15px] text-on-surface font-semibold leading-tight">Arms</span><span class="font-display-metric text-[14px] font-bold text-[#c5c9d4] leading-tight mt-0.5">Silver III</span></div></article><article class="bg-surface-container-low rounded-card p-3 flex items-center space-x-3 border border-surface-container-high/40"><svg class="w-10 h-10 flex-shrink-0" fill="none" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><polygon fill="#201f1f" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#353534" stroke-width="1"></polygon><polygon fill="#1c1b1b" points="20,5 33,12.5 33,27.5 20,35 7,27.5 7,12.5" stroke="#8f937c" stroke-width="1.5"></polygon><line stroke="#8f937c" stroke-linecap="round" stroke-width="2" x1="15" x2="25" y1="15" y2="15"></line><circle cx="16" cy="25" fill="#8f937c" r="1.5"></circle><circle cx="24" cy="25" fill="#8f937c" r="1.5"></circle></svg><div class="flex flex-col min-w-0"><span class="font-headline-sm text-[15px] text-on-surface font-semibold leading-tight">Legs</span><span class="font-display-metric text-[14px] font-bold text-[#8f937c] leading-tight mt-0.5">Iron II</span></div></article><article class="bg-surface-container-low rounded-card p-3 flex items-center space-x-3 border border-surface-container-high/40"><svg class="w-10 h-10 flex-shrink-0" fill="none" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><polygon fill="#201f1f" points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="#353534" stroke-width="1"></polygon><polygon fill="#1c1b1b" points="20,5 33,12.5 33,27.5 20,35 7,27.5 7,12.5" stroke="#b9825f" stroke-width="1.5"></polygon><path d="M14 17 L20 13 L26 17" stroke="#b9825f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><circle cx="14" cy="25" fill="#b9825f" r="1.2"></circle><circle cx="20" cy="25" fill="#b9825f" r="1.2"></circle><circle cx="26" cy="25" fill="#b9825f" r="1.2"></circle></svg><div class="flex flex-col min-w-0"><span class="font-headline-sm text-[15px] text-on-surface font-semibold leading-tight">Core</span><span class="font-display-metric text-[14px] font-bold text-[#b9825f] leading-tight mt-0.5">Bronze III</span></div></article></section>
+</main>
+<!-- 6. iOS Home Indicator -->
+<div class="w-full flex justify-center pt-8 pb-2">
+<div class="w-36 h-1 bg-[#e5e2e1]/40 rounded-full"></div>
+</div>
+</div>
+</body></html>

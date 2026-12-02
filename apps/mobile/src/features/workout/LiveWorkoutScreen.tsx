@@ -1,36 +1,45 @@
 import { router } from "expo-router";
-import { CheckCircle2, Flame, Heart, Pause, Play, SkipForward, X } from "lucide-react-native";
+import { ArrowUpDown, Check, ChevronsRight, Clock3, Flag, Flame, Pause, Play, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-  Image,
   Keyboard,
   KeyboardAvoidingView,
-  Pressable,
-  TouchableWithoutFeedback,
   StyleSheet,
   Text,
+  TouchableWithoutFeedback,
   View,
   useWindowDimensions,
 } from "react-native";
+import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { s16LiveWorkoutHud } from "../../../assets/stitch";
-import { CapsLabel } from "@/ui/CapsLabel";
+import { LIVE } from "@/content/workout-copy";
+import { exercisePhoto } from "@/features/today/exercise-photo";
+import { color, space } from "@/theme/tokens";
+import { sx } from "@/theme/sx";
 import { LimeCta } from "@/ui/LimeCta";
 import { ScreenFixed } from "@/ui/ScreenScroll";
-import { color, space } from "@/theme/tokens";
+import { PhotoThumb } from "@/ui/visual";
 
+import { ActionIcon, ExerciseSegments, formatClock, HudChip, RoundButton } from "./HudParts";
 import { formatLoad, fromDisplayLoad, loadLabel, loadStepKg, toDisplayLoad } from "./load-units";
-import { formatClock, HudChip, Stat, TextLink } from "./HudParts";
+import { RestRing, RING_PT } from "./RestRing";
 import { SetChips } from "./SetChips";
 import { SetStepper } from "./SetStepper";
 import { useExerciseLoadMeta, useLoadUnit } from "./use-load-units";
+import { useKeyboardOpen } from "./use-keyboard-open";
 import { useOpenTiming } from "./use-open-timing";
+import { usePopOnChange } from "./use-pop-on-change";
+import { useRestTimer } from "./use-rest-timer";
 import { useWorkoutStore } from "./workout-store";
-import { sx } from "@/theme/sx";
 
 const REPS_STEP = 1;
+const DEFAULT_REST_SEC = 90;
+/** iPhone SE class heights: shrink the ring so Log set + actions stay on screen. */
+const SHORT_SCREEN_PT = 700;
+const SHORT_RING_PT = 136;
 
-/** S16 Live workout HUD — log set / pause / finish. */
+/** s63 Live workout HUD: rest ring centrepiece, set circles, steppers, Log set, Swap / Skip / Finish. */
 export const LiveWorkoutScreen = () => {
   const exercises = useWorkoutStore((s) => s.exercises);
   const exerciseIndex = useWorkoutStore((s) => s.exerciseIndex);
@@ -40,9 +49,9 @@ export const LiveWorkoutScreen = () => {
   const startedAt = useWorkoutStore((s) => s.startedAt);
   const kcal = useWorkoutStore((s) => s.kcal);
   const finished = useWorkoutStore((s) => s.finished);
-  const workoutTitle = useWorkoutStore((s) => s.workoutTitle);
   const draft = useWorkoutStore((s) => s.draft);
   const editingSet = useWorkoutStore((s) => s.editingSet);
+  const logged = useWorkoutStore((s) => s.logged);
   const logSet = useWorkoutStore((s) => s.logSet);
   const adjustDraft = useWorkoutStore((s) => s.adjustDraft);
   const setDraftValue = useWorkoutStore((s) => s.setDraftValue);
@@ -53,148 +62,108 @@ export const LiveWorkoutScreen = () => {
 
   useOpenTiming();
   const [, setTick] = useState(0);
-  const restTargetSec = exercises[exerciseIndex]?.restSec ?? 90;
-  const [restLeft, setRestLeft] = useState(restTargetSec);
+  const ex = exercises[exerciseIndex];
+  const restSec = ex?.restSec ?? DEFAULT_REST_SEC;
+  const rest = useRestTimer(restSec);
+  const keyboardOpen = useKeyboardOpen();
+  const ctaPop = usePopOnChange(logged);
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
 
-  // `finish()` stamps `finished` synchronously: leave for S17 now, the complete
-  // (tier changes) lands there when the network returns.
+  // `finish()` stamps `finished` synchronously: leave for the complete screen now; the
+  // complete (tier changes) lands there when the network returns.
   useEffect(() => {
     if (!finished) return;
     void useWorkoutStore.getState().finish();
     router.replace("/workout/complete");
   }, [finished]);
 
-  // New exercise → reset rest prescription.
-  useEffect(() => {
-    setRestLeft(restTargetSec);
-  }, [restTargetSec, exerciseIndex]);
-
-  // Elapsed + rest countdown tick together while running.
+  // Elapsed clock (timestamp based; the tick only redraws it).
   useEffect(() => {
     if (!startedAt || paused || finished) return;
-    const id = setInterval(() => {
-      setTick((n) => n + 1);
-      setRestLeft((s) => (s > 0 ? s - 1 : 0));
-    }, 1000);
+    const id = setInterval(() => setTick((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, [startedAt, paused, finished]);
 
-  const ex = exercises[exerciseIndex];
   const unit = useLoadUnit();
   // Bodyweight lifts log added load ("+ kg added"); dumbbell lifts log one dumbbell ("KG PER HAND").
   const loadMeta = useExerciseLoadMeta(ex);
   const elapsed = formatClock(useWorkoutStore.getState().elapsedSec());
-  const rest = formatClock(restLeft);
-  const resting = restLeft > 0 && restLeft < restTargetSec;
 
   const handleClose = () => router.back();
   const handleFinish = () => void useWorkoutStore.getState().finish();
   const handleLog = () => {
     Keyboard.dismiss();
+    const correcting = editingSet !== null;
     void logSet();
-    // After a set: start the prescribed rest countdown.
-    setRestLeft(restTargetSec);
+    // A new set starts this exercise's rest; correcting an earlier set does not.
+    if (!correcting) rest.start(restSec);
   };
-  const logLabel = paused
-    ? "Resume to log"
-    : editingSet !== null
-      ? `Update Set ${editingSet}`
-      : `Log Set ${setIndex}`;
-
-  const { width: windowWidth } = useWindowDimensions();
-  const heroWidth = windowWidth - space.margin * 2 - space.lg * 2;
+  const logLabel = paused ? LIVE.resume : editingSet !== null ? LIVE.updateSet(editingSet) : LIVE.logSet(setIndex);
 
   return (
-    <ScreenFixed>
-      {/* Keyboard up: the flex card shrinks so steppers + Log stay above it. Edge-to-edge
-          Android does not resize the window, so pad on both platforms. Tap outside = dismiss. */}
+    <ScreenFixed style={{ paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + space.xs }}>
+      {/* Keyboard up: the ring hides so steppers + Log stay above it. Tap outside = dismiss. */}
       <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
         <KeyboardAvoidingView behavior="padding" style={styles.flex}>
-          <View style={sx("mb-space-md flex-row items-center justify-between")}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close workout"
-              onPress={handleClose}
-              style={sx(
-                "h-11 w-11 items-center justify-center rounded-full bg-surface-container-high",
-              )}
-            >
-              <X size={22} color={color.onSurface} />
-            </Pressable>
-            <CapsLabel tone="lime">{paused ? "Paused" : "Mirra Live"}</CapsLabel>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={paused ? "Resume" : "Pause"}
-              onPress={togglePause}
-              style={sx(
-                "h-11 w-11 items-center justify-center rounded-full bg-surface-container-high",
-              )}
-            >
+          <View style={sx("flex-row items-center justify-between")}>
+            <RoundButton label="Close workout" onPress={handleClose}>
+              <X size={16} color={color.onSurface} strokeWidth={2.5} />
+            </RoundButton>
+            <ExerciseSegments total={exercises.length} current={exerciseIndex + 1} />
+            <RoundButton label={paused ? "Resume" : "Pause"} onPress={togglePause}>
               {paused ? (
-                <Play size={20} color={color.onSurface} fill={color.onSurface} />
+                <Play size={16} color={color.onSurface} fill={color.onSurface} />
               ) : (
-                <Pause size={20} color={color.onSurface} />
+                <Pause size={16} color={color.onSurface} fill={color.onSurface} />
               )}
-            </Pressable>
+            </RoundButton>
           </View>
 
-          <View style={sx("mb-space-md flex-row gap-space-sm")}>
-            <HudChip Icon={Flame} value={`${kcal} KCAL`} />
-            <HudChip
-              Icon={Heart}
-              value={`${sets.filter((s) => s.done).length} DONE`}
-              label="SETS"
-            />
+          <View style={sx("mt-3 flex-row gap-2")}>
+            <HudChip Icon={Clock3} value={elapsed} />
+            <HudChip Icon={Flame} value={`${kcal} kcal`} tint={color.streakFire} />
           </View>
 
           <View
-            style={[
-              sx(
-                "mb-space-sm flex-1 justify-center rounded-lg bg-surface-container-low p-space-lg",
-              ),
-              styles.card,
-            ]}
+            style={sx(
+              "mt-3 flex-row items-center gap-[14px] rounded-md border border-surface-container-high bg-surface-container-low p-[14px]",
+            )}
           >
-            <Image
-              source={s16LiveWorkoutHud.athleteDeepSquat}
-              accessibilityLabel="Live exercise"
-              style={[styles.hero, { width: heroWidth }]}
-              resizeMode="cover"
-            />
-            <CapsLabel>
-              Exercise {exerciseIndex + 1} of {exercises.length}
-            </CapsLabel>
-            <Text style={sx("mt-1 font-body-medium text-body-md text-on-surface-variant")}>
-              {ex?.cue ?? workoutTitle}
-            </Text>
-            <Text style={sx("mt-space-sm font-headline text-headline-lg text-on-surface")}>
-              {ex?.name ?? "Movement"}
-            </Text>
-            <View style={sx("mt-space-lg flex-row justify-between")}>
-              <Stat label="Elapsed" value={elapsed} />
-              <Stat
-                label={restLeft === 0 ? "Rest done" : resting ? "Resting" : "Rest Target"}
-                value={rest}
-              />
-              <Stat label="Current Set" value={`${setIndex}`} sub={`/ ${sets.length}`} />
-            </View>
-            <View style={sx("mt-space-lg rounded-lg bg-surface-container-high p-space-md")}>
-              <CapsLabel>Target Load Track</CapsLabel>
-              <Text style={sx("mt-1 font-headline-sm text-headline-sm text-primary-fixed")}>
-                {ex?.targetReps ?? "—"} REPS · {sets.length} SETS
+            <PhotoThumb source={exercisePhoto(ex?.name ?? "", exerciseIndex)} size={56} shape="tile" />
+            <View style={sx("min-w-0 flex-1")}>
+              <Text numberOfLines={2} style={sx("font-headline text-headline-sm text-on-surface")}>
+                {ex?.name ?? "—"}
               </Text>
+              {ex?.targetReps ? (
+                <Text style={sx("mt-1 font-label text-label-md text-primary-fixed")}>{LIVE.repRange(ex.targetReps)}</Text>
+              ) : null}
             </View>
-            <SetChips
-              formatLoad={(kg) => formatLoad(kg, unit)}
-              sets={sets}
-              setIndex={setIndex}
-              editingSet={editingSet}
-              targetReps={ex?.targetReps ?? "—"}
-              onSelect={selectSet}
-            />
           </View>
 
-          <View style={sx("mb-space-sm flex-row gap-space-sm")}>
+          <View style={sx("min-h-0 flex-1 items-center justify-center py-space-sm")}>
+            {keyboardOpen ? null : (
+              <RestRing
+                left={rest.left}
+                pct={rest.pct}
+                word={rest.word}
+                resting={rest.resting}
+                onSkip={rest.skip}
+                size={height < SHORT_SCREEN_PT ? SHORT_RING_PT : RING_PT}
+              />
+            )}
+          </View>
+
+          <SetChips
+            formatLoad={(kg) => formatLoad(kg, unit)}
+            sets={sets}
+            setIndex={setIndex}
+            editingSet={editingSet}
+            targetReps={ex?.targetReps ?? "—"}
+            onSelect={selectSet}
+          />
+
+          <View style={sx("mt-3 flex-row gap-3")}>
             <SetStepper
               label={loadLabel(unit, loadMeta?.scoring, loadMeta?.perHand)}
               unit={unit === "kg" ? "kilograms" : "pounds"}
@@ -204,7 +173,7 @@ export const LiveWorkoutScreen = () => {
               disabled={paused}
             />
             <SetStepper
-              label="REPS"
+              label={LIVE.reps}
               unit="reps"
               value={draft.reps}
               onStep={(dir) => adjustDraft("reps", dir * REPS_STEP)}
@@ -212,23 +181,32 @@ export const LiveWorkoutScreen = () => {
               disabled={paused}
             />
           </View>
+
           <LimeCta
             label={logLabel}
             onPress={paused ? togglePause : handleLog}
-            icon={<CheckCircle2 size={20} color={color.onPrimaryFixed} />}
+            iconLeading
+            icon={
+              paused ? (
+                <Play size={20} color={color.onPrimaryFixed} fill={color.onPrimaryFixed} />
+              ) : (
+                <Animated.View style={ctaPop}>
+                  <Check size={22} color={color.onPrimaryFixed} strokeWidth={3} />
+                </Animated.View>
+              )
+            }
+            style={styles.cta}
           />
-          <View style={sx("mt-space-md flex-row items-center justify-between px-space-sm")}>
-            <TextLink label="Swap exercise" onPress={swapExercise} />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Skip exercise"
-              onPress={skipExercise}
-              style={sx("flex-row items-center gap-1")}
-            >
-              <SkipForward size={16} color={color.onSurfaceVariant} />
-              <Text style={sx("font-label text-label-md text-on-surface-variant")}>Skip</Text>
-            </Pressable>
-            <TextLink label="Finish workout" onPress={handleFinish} />
+          <View style={sx("mt-1 flex-row items-center justify-between px-3")}>
+            <ActionIcon
+              Icon={ArrowUpDown}
+              label={LIVE.swap}
+              accessibilityLabel="Swap exercise"
+              onPress={swapExercise}
+              disabled={exercises.length < 2}
+            />
+            <ActionIcon Icon={ChevronsRight} label={LIVE.skip} accessibilityLabel="Skip exercise" onPress={skipExercise} />
+            <ActionIcon Icon={Flag} label={LIVE.finish} accessibilityLabel="Finish workout" onPress={handleFinish} />
           </View>
         </KeyboardAvoidingView>
       </TouchableWithoutFeedback>
@@ -238,13 +216,6 @@ export const LiveWorkoutScreen = () => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  card: {
-    overflow: "hidden",
-  },
-  hero: {
-    height: 120,
-    borderRadius: 12,
-    marginBottom: 12,
-    backgroundColor: color.surfaceContainerHigh,
-  },
+  /** Spec §4.11: 64 pt thumb-reach CTA. */
+  cta: { height: 64, marginTop: space.md },
 });

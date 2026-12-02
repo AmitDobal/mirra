@@ -1,49 +1,59 @@
-/** Plan chat copy (Stitch S28 / S39). Screens import labels, never hardcode strings. */
+import type { VisualCopy } from "./visual-budget";
+
+/**
+ * Plan chat copy (Stitch s65, spec visual-first-r4 §4.13). Screens import labels, never
+ * hardcode strings. Short on purpose (P8): replies ≤8 words plus one action.
+ */
 export const planChatCopy = {
-  /** S39 top bar + chat chrome. */
   title: "Plan chat",
-  coachInitial: "M",
+  /** Volt welcome; clipped to `VOLT_BUBBLE_MAX_WORDS` at render. */
+  welcome: "What should I change?",
   composer: {
-    placeholder: "e.g. no cable machines, prefer bench press",
+    placeholder: "Type a change…",
     locked: "Reply after you decide…",
     inputLabel: "Message your coach",
     send: "Send message",
     mic: "Dictate a message",
     micHint: "Opens the keyboard. Tap the keyboard mic to dictate.",
   },
-  preparing: "Preparing your preview…",
-  /** Coach line on a preview (S39): nothing is applied until "Yes, apply". */
+  preparing: "Preparing…",
+  /** Screen-reader line for a proposal (the card itself carries no sentence). */
   preview: "Here is the change. Nothing updates until you apply.",
-  welcome:
-    "Tell me what to change: equipment you don't have, lifts you prefer, foods to avoid, or a shorter session. I'll show you the change first. Nothing updates until you say yes.",
+  /**
+   * s65 icon chips. `label` is shown; `message` is what is sent (the rules parser knows
+   * these phrases, so chips stay free and work when AI replies are used up).
+   */
+  quickAsks: [
+    { id: "no_cables", label: "No cables", message: "No cable machines" },
+    { id: "dumbbells", label: "Dumbbells only", message: "Only dumbbells" },
+    { id: "shorter", label: "Shorter session", message: "Shorter session" },
+    { id: "no_dairy", label: "No dairy", message: "No dairy" },
+    { id: "veg_dinner", label: "Veg dinner", message: "Vegetarian dinner" },
+    { id: "bench", label: "Prefer bench", message: "Prefer bench press" },
+  ],
   card: {
+    /** Screen-reader name of the proposal card (also the e2e anchor). */
     title: "Proposed changes",
-    caption: {
-      pending: "READY TO APPLY",
-      applied: "APPLIED TO YOUR PLAN",
-      dismissed: "NOT APPLIED",
-      stale: "NO LONGER VALID",
+    status: {
+      applied: "Applied",
+      dismissed: "Not applied",
+      stale: "Expired",
     },
-    prompt: "Apply these to your plan?",
-    change: "Change it",
-    apply: "Yes, apply",
+    change: "Change",
+    apply: "Apply",
     applying: "Applying…",
   },
+  /** Caps header per diff group (s65 `WORKOUT`). */
   sections: {
-    workout: "WORKOUT REVISION",
-    meal: "MEAL ADJUSTMENT",
+    workout: "WORKOUT",
+    meal: "MEAL",
     schedule: "SCHEDULE",
-    prefs: "PLAN PREFERENCES",
+    prefs: "PREFERENCES",
   },
-  row: {
-    before: "Before: ",
-    after: "After: ",
-    add: "Add: ",
-    remove: "Remove: ",
-    reason: "↳ ",
-    session: "Session",
-    mealsPerDay: (n: number) => `${n} ${n === 1 ? "meal" : "meals"} a day`,
-    removed: "removed",
+  unit: {
+    min: "min",
+    kcal: "kcal",
+    meals: (n: number) => (n === 1 ? "meal" : "meals"),
   },
   slot: {
     breakfast: "Breakfast",
@@ -51,16 +61,41 @@ export const planChatCopy = {
     snack: "Snack",
     dinner: "Dinner",
   },
+  impact: {
+    still: (date: string) => `Still ${date}`,
+    moved: (date: string) => `Now ${date}`,
+    stalls: "Goal stalls",
+  },
+  quota: {
+    left: (n: number) => `${n} left`,
+    label: (n: number) => `${n} AI ${n === 1 ? "reply" : "replies"} left today`,
+    out: "AI replies used up. Chips still work.",
+  },
   reply: {
-    applied: "Done. Your plan is updated.",
-    nothingToApply: "Nothing needed changing anymore, so your plan stays as is.",
-    dismissed: "No problem. Nothing changed. Tell me what you'd like instead.",
-    planChanged: "Your plan changed. Send that again?",
-    draftGone: "That preview expired. Send it again.",
+    applied: "Done. Plan updated.",
+    nothingToApply: "Nothing to change. Plan stays.",
+    dismissed: "Okay. What should change instead?",
+    planChanged: "Plan changed. Send it again?",
+    draftGone: "Preview expired. Send it again.",
   },
   error: {
-    limit: "Plan chat limit reached for today.",
-    vague: "Say a bit more so I can change your plan.",
-    offline: "Couldn't reach the coach. Try again.",
+    limit: "AI limit hit. Chips still work.",
+    vague: "Say a bit more.",
+    offline: "Couldn't reach the coach.",
+    retry: "Try again",
   },
 } as const;
+
+/** Worst case on the first screen: welcome, all chips, a proposal, locked composer, quota. */
+export const PLAN_CHAT_COPY: VisualCopy = [
+  planChatCopy.title,
+  planChatCopy.welcome,
+  ...planChatCopy.quickAsks.map((q) => q.label),
+  planChatCopy.sections.workout,
+  planChatCopy.impact.still("Feb 18"),
+  planChatCopy.card.change,
+  planChatCopy.card.apply,
+  planChatCopy.composer.locked,
+  planChatCopy.quota.left(0),
+  planChatCopy.quota.out,
+];

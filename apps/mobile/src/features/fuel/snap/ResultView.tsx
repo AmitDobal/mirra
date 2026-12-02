@@ -1,38 +1,30 @@
-import { ArrowRight, SlidersHorizontal } from "lucide-react-native";
-import { MotiView } from "moti";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FIX, RESULT } from "@/content/meal-snap";
+import { sx } from "@/theme/sx";
+import { color } from "@/theme/tokens";
 import { LimeCta } from "@/ui/LimeCta";
-import { color, font, space } from "@/theme/tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 
-import { EnergyCard } from "./EnergyCard";
-import { FixSheet, type FixValues } from "./FixSheet";
-import { IngredientRows } from "./IngredientRows";
-import { MicroChips, NoteCard } from "./InsightBlocks";
-import { MacroTiles } from "./MacroTiles";
-import { PhotoCard } from "./PhotoCard";
-import { PortionSheet } from "./PortionSheet";
-import { ResultHeader } from "./ResultHeader";
 import { AddIngredientSheet } from "./AddIngredientSheet";
-import {
-  isLowConfidence,
-  microsOf,
-  totalsOf,
-  withGrams,
-  withIngredient,
-  withKcal,
-  type SnapDraft,
-} from "./snap-model";
+import { EnergyRow } from "./EnergyRow";
+import { FixSheet, type FixValues } from "./FixSheet";
+import { MacroTiles } from "./MacroTiles";
+import { PlateRows } from "./PlateRows";
+import { PortionSheet } from "./PortionSheet";
+import { confidenceLevel, fixLine } from "./result-model";
+import { ResultHero } from "./ResultHero";
+import { microsOf, totalsOf, withGrams, withIngredient, withKcal, type SnapDraft } from "./snap-model";
+import { WarningChip } from "./WarningChip";
 
 type Props = {
   readonly draft: SnapDraft;
   readonly onDraft: (next: SnapDraft) => void;
   readonly photoUri: string | null;
-  readonly description: string;
   readonly targetKcal: number;
-  readonly loggedKcal: number;
   readonly saving: boolean;
   readonly saveError: string | null;
   readonly onSave: () => void;
@@ -41,14 +33,12 @@ type Props = {
   readonly onRefine: (note: string) => void;
 };
 
-/** S19b result: kcal, macros, ingredients, micros, warnings, Fix + Save. */
+/** s53 result: photo hero, kcal + day ring, macro tiles, one warning chip, plate rows, Fix / Save. */
 export const ResultView = ({
   draft,
   onDraft,
   photoUri,
-  description,
   targetKcal,
-  loggedKcal,
   saving,
   saveError,
   onSave,
@@ -57,16 +47,18 @@ export const ResultView = ({
   onRefine,
 }: Props) => {
   const insets = useSafeAreaInsets();
-  const [portionFocus, setPortionFocus] = useState<string | null | undefined>(undefined);
+  const reduced = useReducedMotion();
+  const [portionFocus, setPortionFocus] = useState<string | undefined>(undefined);
   const [adding, setAdding] = useState(false);
   const [fixing, setFixing] = useState(false);
-  const [warningsHidden, setWarningsHidden] = useState(false);
 
   const totals = useMemo(() => totalsOf(draft), [draft]);
   const micros = useMemo(() => microsOf(draft), [draft]);
-  const low = isLowConfidence(draft);
-  const rough = draft.source === "heuristic" && draft.warnings.length === 0;
-  const fixInitial: FixValues = { name: draft.name, slot: draft.slot, kcal: totals.kcal };
+  const level = confidenceLevel(draft);
+  const fixInitial: FixValues = useMemo(
+    () => ({ name: draft.name, slot: draft.slot, kcal: totals.kcal }),
+    [draft.name, draft.slot, totals.kcal],
+  );
 
   const handleFix = (v: FixValues) => {
     const renamed = { ...draft, name: v.name, slot: v.slot };
@@ -74,80 +66,38 @@ export const ResultView = ({
   };
 
   return (
-    <View style={styles.root}>
+    <Animated.View entering={reduced ? undefined : FadeIn.duration(220)} style={styles.root}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingTop: insets.top + space.md,
-          paddingHorizontal: space.margin,
-          paddingBottom: 132 + insets.bottom,
-        }}
+        contentContainerStyle={{ paddingBottom: 108 + insets.bottom }}
       >
-        <ResultHeader
-          confidence={draft.confidence}
-          low={low}
-          retakeLabel={photoUri ? "Retake" : "Rewrite"}
-          onClose={onClose}
-          onRetake={onRetake}
-        />
-        <MotiView from={{ opacity: 0, translateY: 10 }} animate={{ opacity: 1, translateY: 0 }}>
-          <PhotoCard photoUri={photoUri} name={draft.name} description={description} />
-          <EnergyCard kcal={totals.kcal} targetKcal={targetKcal} loggedKcal={loggedKcal} />
-        </MotiView>
+        <ResultHero photoUri={photoUri} name={draft.name} level={level} onClose={onClose} onRetake={onRetake} />
+        <EnergyRow kcal={totals.kcal} targetKcal={targetKcal} />
         <MacroTiles totals={totals} />
-
-        {low ? (
-          <NoteCard
-            tone="alert"
-            title="Low confidence"
-            body="Mirra isn't sure about this plate. Check the portions below or tap Fix results."
-          />
-        ) : null}
-        {rough ? (
-          <NoteCard
-            tone="info"
-            title="Rough estimate"
-            body="Vision is offline right now, so these numbers come from a basic guess. Adjust before saving."
-          />
-        ) : null}
-        {!warningsHidden
-          ? draft.warnings
-              .slice(0, 2)
-              .map((w) => (
-                <NoteCard
-                  key={w}
-                  tone="info"
-                  title="Heads up"
-                  body={w}
-                  actionLabel="Got it"
-                  onAction={() => setWarningsHidden(true)}
-                />
-              ))
-          : null}
-
-        <IngredientRows
-          ingredients={draft.ingredients}
-          onEdit={(id) => setPortionFocus(id)}
-          onAdd={() => setAdding(true)}
-        />
-        <MicroChips micros={micros} />
-        {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
+        <WarningChip warnings={draft.warnings} micros={micros} />
+        <PlateRows ingredients={draft.ingredients} onEdit={setPortionFocus} onAdd={() => setAdding(true)} />
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
-        <LimeCta
-          label="Fix results"
-          variant={low ? "ghost" : "dark"}
-          onPress={() => setFixing(true)}
-          icon={<SlidersHorizontal size={16} color={color.onSurface} />}
-          style={[styles.fix, low && styles.fixLow]}
-        />
-        <LimeCta
-          label={saving ? "Saving…" : "Save meal"}
-          onPress={onSave}
-          icon={<ArrowRight size={18} color={color.onPrimaryFixed} />}
-          style={styles.save}
-        />
+      <View style={[sx("absolute bottom-0 left-0 right-0 bg-surface/90 px-5 pt-3"), { paddingBottom: insets.bottom + 8 }]}>
+        {saveError ? (
+          <Text accessibilityLiveRegion="polite" style={sx("mb-2 font-body-sm text-body-sm text-error")}>
+            {saveError}
+          </Text>
+        ) : null}
+        <View style={styles.actions}>
+          <LimeCta
+            label={RESULT.fix}
+            variant="ghost"
+            onPress={() => setFixing(true)}
+            style={[styles.fix, level.guess && styles.fixGuess]}
+          />
+          <LimeCta
+            label={saving ? RESULT.saving : RESULT.save}
+            onPress={onSave}
+            accessibilityLabel={RESULT.save}
+            style={[styles.save, saving && styles.busy]}
+          />
+        </View>
       </View>
 
       <PortionSheet
@@ -165,30 +115,20 @@ export const ResultView = ({
       <FixSheet
         visible={fixing}
         initial={fixInitial}
-        lowConfidence={low}
+        note={fixLine(draft, { guess: FIX.guessLine, offline: FIX.offlineLine })}
         onClose={() => setFixing(false)}
         onApply={handleFix}
         onRefine={onRefine}
       />
-    </View>
+    </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.surface },
-  footer: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: "row",
-    gap: space.sm,
-    paddingHorizontal: space.margin,
-    paddingTop: space.md,
-    backgroundColor: color.surface,
-  },
-  fix: { flex: 1 },
-  fixLow: { borderColor: color.error },
-  save: { flex: 1.5 },
-  error: { fontFamily: font.body, fontSize: 12, color: color.error, marginBottom: space.sm },
+  actions: { flexDirection: "row", gap: 12 },
+  fix: { flex: 35, backgroundColor: color.surfaceContainerLow },
+  fixGuess: { borderColor: color.primaryFixed },
+  save: { flex: 65 },
+  busy: { opacity: 0.7 },
 });

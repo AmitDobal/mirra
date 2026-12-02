@@ -1,89 +1,83 @@
 import { StyleSheet, Text, View } from "react-native";
 
+import { EXERCISE_DETAIL as T } from "@/content/exercise-detail";
 import { TierBadge } from "@/features/strength-ui";
-import { color, font, radius, space } from "@/theme/tokens";
+import { color, font, radius, space, type } from "@/theme/tokens";
+import { InfoButton } from "@/ui/visual";
 
-import { placeOf, progressCopy, progressPct, tierCardCopy } from "./tier-format";
+import { tierRow } from "./detail-model";
 import type { StrengthState } from "./use-exercise-detail";
 
-/** S36 "Your tier": md badge + label, progress to next division, next concrete set. */
+/** s62 tier row (72 pt): badge, tier label, `→ next` and one thin bar. Explanations behind `(i)`. */
 export const ExerciseTierCard = ({ strength }: { readonly strength: StrengthState }) => {
-  if (strength.status === "loading") {
-    return (
-      <View style={[styles.card, styles.loading]} accessibilityLabel="Loading your tier">
-        <Text style={styles.eyebrow}>Your tier</Text>
-      </View>
-    );
-  }
-  const copy = tierCardCopy(strength.status === "ready" ? strength.data : null);
-
-  if (copy.kind === "unranked") {
-    return (
-      <View style={styles.card}>
-        <Text style={styles.eyebrow}>Your tier</Text>
-        <View style={styles.badgeRow}>
-          <View style={styles.badgeLeft}>
-            <TierBadge tier={null} size="md" />
-            <Text style={styles.tierLabel}>{copy.title}</Text>
-          </View>
-        </View>
-        <Text style={styles.body}>{copy.body}</Text>
-      </View>
-    );
+  const row = tierRow(strength);
+  if (row.kind === "hidden") return null;
+  if (row.kind === "loading") {
+    return <View style={styles.card} accessibilityLabel={`${T.tierLabel}: loading`} />;
   }
 
-  const place = placeOf(copy.standing);
-  const pct = progressPct(copy.standing);
+  const ranked = row.kind === "ranked";
+  const pct = ranked ? row.pct : 0;
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>Your tier</Text>
-      <View style={styles.badgeRow}>
-        <View style={styles.badgeLeft}>
-          <TierBadge tier={place.tier} division={place.division} size="md" />
-          <Text style={styles.tierLabel}>{copy.standing.label}</Text>
+      <TierBadge tier={ranked ? row.place.tier : null} division={ranked ? row.place.division : null} size="md" />
+      <View style={styles.body}>
+        <View style={styles.head}>
+          <Text style={styles.label} numberOfLines={1}>
+            {row.label}
+          </Text>
+          <View style={styles.right}>
+            {ranked ? (
+              <Text style={styles.toNext} numberOfLines={1}>
+                {row.toNext}
+              </Text>
+            ) : null}
+            {row.info ? <InfoButton text={row.info} accessibilityLabel={T.tierInfoLabel} /> : null}
+          </View>
         </View>
-        <Text style={styles.toNext}>{progressCopy(copy.standing)}</Text>
+        <View
+          style={styles.track}
+          accessibilityRole="progressbar"
+          accessibilityLabel={T.tierLabel}
+          accessibilityValue={{ min: 0, max: 100, now: pct }}
+        >
+          <View style={[styles.fill, { width: `${pct}%` }]} />
+        </View>
       </View>
-      <View
-        style={styles.track}
-        accessibilityRole="progressbar"
-        accessibilityValue={{ min: 0, max: 100, now: pct }}
-      >
-        <View style={[styles.fill, { width: `${pct}%` }]} />
-      </View>
-      {copy.next ? <Text style={styles.body}>{copy.next}</Text> : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    gap: 12,
-    padding: space.md,
+    height: 72,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingHorizontal: space.lg,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: color.surfaceContainerHigh,
     backgroundColor: color.surfaceContainerLow,
   },
-  loading: { minHeight: 132 },
-  eyebrow: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    textTransform: "uppercase",
+  body: { flex: 1, minWidth: 0, gap: 6 },
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
+  label: {
+    flexShrink: 1,
+    fontFamily: font.label,
+    fontSize: type.labelLg.size,
+    lineHeight: type.labelLg.line,
+    letterSpacing: type.labelLg.tracking * type.labelLg.size,
+    color: color.onSurface,
+  },
+  right: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  toNext: {
+    fontFamily: font.label,
+    fontSize: type.labelMd.size,
+    lineHeight: type.labelMd.line,
+    letterSpacing: type.labelMd.tracking * type.labelMd.size,
     color: color.onSurfaceVariant,
   },
-  badgeRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
-  badgeLeft: { flexDirection: "row", alignItems: "center", gap: 12, flexShrink: 1 },
-  tierLabel: { fontFamily: font.headlineSemi, fontSize: 18, lineHeight: 24, color: color.onSurface },
-  toNext: { fontFamily: font.headlineSemi, fontSize: 12, lineHeight: 16, color: color.primaryFixed },
-  track: {
-    height: 6,
-    borderRadius: radius.full,
-    overflow: "hidden",
-    backgroundColor: color.surfaceContainerHigh,
-  },
+  track: { height: 6, borderRadius: radius.full, overflow: "hidden", backgroundColor: color.surfaceVariant },
   fill: { height: 6, borderRadius: radius.full, backgroundColor: color.primaryFixed },
-  body: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onSurface },
 });

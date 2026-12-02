@@ -1,71 +1,70 @@
 import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
+import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { color, font, radius, space } from "@/theme/tokens";
+import { EXERCISE_DETAIL as T } from "@/content/exercise-detail";
+import { ScrimGradient } from "@/features/checkin/ScrimGradient";
+import { color, font, radius, space, type } from "@/theme/tokens";
+import { PressCard } from "@/ui/visual";
 
-/** S36 hero height (pt), full bleed, square top, 28pt bottom radius. */
-const HERO_PT = 260;
+/** s62 hero: 300 pt full bleed (status bar included), bottom corners r-32. */
+const HERO_PT = 300;
 
-/** S36 hero photo with the round 40pt back button over it. */
-export const DetailHero = ({ source, name }: { readonly source: ImageSourcePropType; readonly name: string }) => {
-  const insets = useSafeAreaInsets();
-  return (
-    <View style={[styles.hero, { height: Math.max(HERO_PT, insets.top + 216) }]}>
-      <Image source={source} style={styles.heroImg} resizeMode="cover" accessibilityLabel={name} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Back"
-        onPress={() => router.back()}
-        hitSlop={8}
-        style={[styles.back, { top: insets.top + 4 }]}
-      >
-        <View style={styles.backScrim} />
-        <ChevronLeft size={20} color={color.onSurface} />
-      </Pressable>
-    </View>
-  );
-};
-
-type HeadProps = {
-  readonly eyebrow: string;
+type Props = {
+  readonly source: ImageSourcePropType;
   readonly name: string;
-  /** First chip (muscle) is lavender filled; the rest are neutral. */
+  /** First chip (muscle) is lavender; the rest are neutral. */
   readonly chips: readonly string[];
 };
 
-/** S36 label + headline + chip row. */
-export const DetailHead = ({ eyebrow, name, chips }: HeadProps) => (
-  <View style={styles.head}>
-    <View style={styles.titleBlock}>
-      <Text style={styles.eyebrow}>{eyebrow}</Text>
-      <Text style={styles.title}>{name}</Text>
-    </View>
-    {chips.length ? (
-      <View style={styles.chips}>
-        {chips.map((c, i) => (
-          <View key={`${c}-${i}`} style={[styles.chip, i === 0 ? styles.chipMuscle : styles.chipNeutral]}>
-            <Text style={[styles.chipText, i === 0 ? styles.chipTextMuscle : styles.chipTextNeutral]}>{c}</Text>
+/** s62 photo hero: back button, then name + chips sitting on the bottom scrim. */
+export const DetailHero = ({ source, name, chips }: Props) => {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.hero, { height: Math.max(HERO_PT, insets.top + 256) }]}>
+      <Image source={source} style={styles.img} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <ScrimGradient id="exercise-detail-hero" />
+      <PressCard
+        accessibilityLabel={T.back}
+        onPress={() => router.back()}
+        outerStyle={[styles.backWrap, { top: insets.top + 4 }]}
+        style={styles.back}
+      >
+        <View style={styles.backFill} />
+        <ChevronLeft size={20} color={color.onSurface} />
+      </PressCard>
+      <View style={styles.bottom}>
+        <Text style={styles.title} numberOfLines={2} accessibilityRole="header">
+          {name}
+        </Text>
+        {chips.length ? (
+          <View style={styles.chips}>
+            {chips.map((c, i) => (
+              <View key={`${c}-${i}`} style={[styles.chip, i === 0 ? styles.chipMuscle : styles.chipNeutral]}>
+                <Text style={[styles.chipText, i === 0 ? styles.chipTextMuscle : null]} numberOfLines={1}>
+                  {c}
+                </Text>
+              </View>
+            ))}
           </View>
-        ))}
+        ) : null}
       </View>
-    ) : null}
-  </View>
-);
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   hero: {
     width: "100%",
     overflow: "hidden",
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    backgroundColor: color.surfaceContainerLow,
+    borderBottomLeftRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
+    backgroundColor: color.surfaceContainerLowest,
   },
-  heroImg: { width: "100%", height: "100%" },
+  img: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, width: "100%", height: "100%" },
+  backWrap: { position: "absolute", left: space.margin, zIndex: 2 },
   back: {
-    position: "absolute",
-    left: space.lg,
     width: 40,
     height: 40,
     borderRadius: radius.full,
@@ -73,33 +72,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
+    borderColor: color.surfaceContainerHighest,
   },
-  backScrim: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: color.surfaceContainerLowest,
-    opacity: 0.5,
+  backFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.surfaceContainerHigh, opacity: 0.9 },
+  bottom: { position: "absolute", left: space.margin, right: space.margin, bottom: space.lg, gap: 10 },
+  title: {
+    fontFamily: font.headline,
+    fontSize: type.headlineLg.size,
+    lineHeight: type.headlineLg.line,
+    letterSpacing: type.headlineLg.tracking * type.headlineLg.size,
+    color: color.onSurface,
   },
-  head: { gap: space.lg },
-  titleBlock: { gap: 6 },
-  eyebrow: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    textTransform: "uppercase",
-    color: color.primaryFixed,
-  },
-  title: { fontFamily: font.headline, fontSize: 28, lineHeight: 34, color: color.onSurface },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  chip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.full, borderWidth: 1 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  chip: { paddingHorizontal: 12, paddingVertical: space.xs, borderRadius: radius.full, borderWidth: 1 },
   chipMuscle: { backgroundColor: color.secondary, borderColor: color.secondary },
-  chipNeutral: { backgroundColor: color.surfaceContainerHigh, borderColor: color.surfaceContainerHigh },
-  chipText: { fontSize: 12, lineHeight: 16 },
-  chipTextMuscle: { fontFamily: font.headlineSemi, color: color.onSecondary },
-  chipTextNeutral: { fontFamily: font.bodyMedium, color: color.onSurface },
+  chipNeutral: { backgroundColor: color.surfaceContainerHigh, borderColor: color.surfaceContainerHighest },
+  chipText: {
+    fontFamily: font.labelBold,
+    fontSize: type.labelCaps.size,
+    lineHeight: type.labelCaps.line,
+    letterSpacing: type.labelCaps.tracking * type.labelCaps.size,
+    textTransform: "uppercase",
+    color: color.onSurface,
+  },
+  chipTextMuscle: { color: color.onSecondaryFixed },
 });

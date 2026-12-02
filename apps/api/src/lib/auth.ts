@@ -52,6 +52,13 @@ export const createAuth = (env: MirraEnv) => {
             },
           }
         : {},
+    // AMI-216: expose `users.banned` on session.user so requireAuth can refuse suspended accounts
+    // without an extra query. Never settable by the client (input: false).
+    user: {
+      additionalFields: {
+        banned: { type: "boolean", required: false, defaultValue: false, input: false },
+      },
+    },
     session: {
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,

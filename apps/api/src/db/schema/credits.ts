@@ -5,7 +5,8 @@ const nowMs = sql`(unixepoch() * 1000)`;
 
 /**
  * Rollup per (user, UTC month). Cheap PK read + the atomic guard for reserve.
- * Invariant: sum(ledger.delta for period) = granted + bonus - spent - reserved.
+ * Invariant: sum(ledger.delta for period) = granted + bonus + admin_bonus - spent - reserved.
+ * AMI-216: `admin_bonus` = credits given by the admin console (AdminOps), added on top of the absolute cap.
  */
 export const aiCreditPeriods = sqliteTable(
   "ai_credit_periods",
@@ -16,6 +17,7 @@ export const aiCreditPeriods = sqliteTable(
     bonus: integer("bonus").notNull().default(0),
     spent: integer("spent").notNull().default(0),
     reserved: integer("reserved").notNull().default(0),
+    adminBonus: integer("admin_bonus").notNull().default(0),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
   },
   (t) => [primaryKey({ columns: [t.userId, t.period] })],

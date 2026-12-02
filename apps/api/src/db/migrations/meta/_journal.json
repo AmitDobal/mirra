@@ -148,6 +148,13 @@
       "when": 1763578800000,
       "tag": "0021_goal_timeline",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1763665200000,
+      "tag": "0022_admin_ops",
+      "breakpoints": true
     }
   ]
 }

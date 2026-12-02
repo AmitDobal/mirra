@@ -57,11 +57,15 @@ export type PeriodRow = {
   bonus: number;
   spent: number;
   reserved: number;
+  /** AMI-216: admin console credits, on top of the absolute cap. Optional so older callers stay valid. */
+  adminBonus?: number;
 };
 
 export const readPeriod = async (db: AppDB, userId: string, period: string): Promise<PeriodRow | null> =>
   raw(db)
-    .prepare("SELECT granted, bonus, spent, reserved FROM ai_credit_periods WHERE user_id = ?1 AND period = ?2")
+    .prepare(
+      "SELECT granted, bonus, spent, reserved, admin_bonus AS adminBonus FROM ai_credit_periods WHERE user_id = ?1 AND period = ?2",
+    )
     .bind(userId, period)
     .first<PeriodRow>();
 
@@ -94,8 +98,9 @@ export const ensurePeriod = async (
   return row;
 };
 
+/** Grant + referral bonus up to the absolute ceiling, plus admin credits (AMI-216) on top. */
 export const effectiveCap = (row: PeriodRow, tier: AiTier): number =>
-  Math.min(row.granted + row.bonus, ABS_MONTHLY_CREDITS[tier]);
+  Math.min(row.granted + row.bonus, ABS_MONTHLY_CREDITS[tier]) + (row.adminBonus ?? 0);
 
 export const remainingOf = (row: PeriodRow, tier: AiTier): number =>
   Math.max(0, effectiveCap(row, tier) - row.spent - row.reserved);

@@ -66,6 +66,11 @@ export type MirraEnv = {
   /** Monthly provider-cost ceilings in USD micros (1_000_000 = $1). Defaults: free $0.50, pro $6. */
   AI_USD_CAP_FREE_MICROS?: string;
   AI_USD_CAP_PRO_MICROS?: string;
+  /**
+   * AMI-216: shared HMAC secret for AdminOps RPC (>= 32 chars). Same value on Worker `mirra-admin`.
+   * `wrangler secret put ADMIN_RPC_SIGNING_SECRET`. Unset = every admin write is refused.
+   */
+  ADMIN_RPC_SIGNING_SECRET?: string;
   /** `true` lets referral redemptions award bonus credits. Default off (stub). */
   REFERRAL_TOPUP_ENABLED?: string;
 };

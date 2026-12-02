@@ -54,6 +54,9 @@ export const checkoutCopy = {
     annualPrice: "$79.99",
     annualUnit: "/ year",
     annualPerMo: "7 days free, then $79.99/yr. · $6.67 / mo",
+    /** AMI-218: note built from the App Store price when RevenueCat offerings load. */
+    annualNoteStore: "7 days free, then {price}/yr.",
+    perMonthSuffix: " · {perMonth} / mo",
     best: "Best value · 58% off",
     monthly: "Monthly",
     monthlyPrice: "$12.99",

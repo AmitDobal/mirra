@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { getLocalUserId, reassignLocalUser, setLocalUserId } from "@/db";
 import { env } from "@/lib/config/env";
 import { errorMessage, logger } from "@/lib/logger";
+import { syncPurchasesUser } from "@/lib/purchases/instance";
 
 import { devTesterAllowed } from "./dev-tester";
 import { canDevTrialFor } from "./dev-tester-policy";
@@ -108,6 +109,8 @@ const setSession = async (
   }
   await Promise.all(writes);
   await syncLocalUser(userId);
+  // AMI-218: RevenueCat app_user_id = Mirra user id (webhooks key on it). Dev Tester never buys.
+  if (mode !== "dev") void syncPurchasesUser(userId);
   logger.info("auth.session_set", { mode, hasBearer: Boolean(cachedBearerToken) });
 };
 
@@ -152,5 +155,6 @@ export const clearSession = async (): Promise<void> => {
     deleteItem(AUTH_MODE_KEY),
     deleteItem(BEARER_TOKEN_KEY),
   ]);
+  void syncPurchasesUser(null);
   await syncLocalUser(getAuthUserId());
 };

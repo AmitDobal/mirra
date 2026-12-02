@@ -12,6 +12,7 @@ import { Hono } from "hono";
 import { createDb } from "../db";
 import { accounts, entitlements, preferences, profiles, users } from "../db/schema";
 import type { MirraEnv } from "../env";
+import { effectiveStatus } from "../lib/billing/entitlement-state";
 import { msToUnix } from "../lib/dates";
 import { getAppleIdentity } from "../lib/apple-identity";
 import { getObjectStore } from "../lib/object-store";
@@ -73,7 +74,8 @@ meRoutes.get("/v1/me", requireAuth, async (c) => {
     profile: profileOut,
     preferences: prefsOut,
     entitlement: {
-      status: (ent?.status as MeResponse["entitlement"]["status"]) ?? "none",
+      // AMI-218: a Pro row past its expiry (late / missed EXPIRATION webhook) reads as expired.
+      status: effectiveStatus(ent?.status, ent?.expiresAt?.getTime() ?? null, Date.now()) as MeResponse["entitlement"]["status"],
       expiresAt: msToUnix(ent?.expiresAt ?? null),
       productId: ent?.productId ?? null,
     },

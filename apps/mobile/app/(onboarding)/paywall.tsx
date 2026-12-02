@@ -9,6 +9,7 @@ import { PaywallFeatureList } from "@/features/onboarding/components/PaywallFeat
 import { PaywallHero } from "@/features/onboarding/components/PaywallHero";
 import { PaywallPlanCard } from "@/features/onboarding/components/PaywallPlanCard";
 import { completeOnboardingFunnel } from "@/features/onboarding/services/complete-funnel";
+import { resolvePaywallPlans } from "@/features/onboarding/services/paywall-prices";
 import { grantDevEntitlement } from "@/lib/api/credits";
 import {
   canDevTrial,
@@ -53,14 +54,9 @@ const PaywallScreen = () => {
     router.push("/(onboarding)/auth");
   };
 
-  const packageId =
-    offerings[0]?.packages.find((p) =>
-      plan === "annual"
-        ? /annual|year/i.test(p.identifier)
-        : /month/i.test(p.identifier),
-    )?.identifier ??
-    offerings[0]?.packages[0]?.identifier ??
-    (plan === "annual" ? "$rc_annual" : "$rc_monthly");
+  // AMI-218: App Store prices from RevenueCat offerings; copy prices only as the fallback.
+  const plans = resolvePaywallPlans(offerings, c);
+  const packageId = plan === "annual" ? plans.annual.packageId : plans.monthly.packageId;
 
   const ensureGoogleForPurchase = (
     intent: "paywall" | "restore" = "paywall",
@@ -246,8 +242,8 @@ const PaywallScreen = () => {
         <View style={sx("gap-space-sm")}>
           <PaywallPlanCard
             title={c.annual}
-            note={c.annualPerMo}
-            price={c.annualPrice}
+            note={plans.annual.note}
+            price={plans.annual.price}
             unit={c.annualUnit}
             badge={c.best}
             selected={plan === "annual"}
@@ -255,8 +251,8 @@ const PaywallScreen = () => {
           />
           <PaywallPlanCard
             title={c.monthly}
-            note={c.monthlyNote}
-            price={c.monthlyPrice}
+            note={plans.monthly.note}
+            price={plans.monthly.price}
             unit={c.monthlyUnit}
             selected={plan === "monthly"}
             onSelect={() => setPaywallPlan("monthly")}

@@ -30,7 +30,8 @@ Feature / route
 | `ExerciseTagger` (unknown plan lifts → muscles, scoring, pattern; AMI-161) | `getExerciseTagger(env, db)` | OpenAI (strict `json_schema`, one batched call per plan, results cached in D1 `exercise_tags`, usage logged as system cost with `user_id` null) | Heuristic keyword table (no key, API error, or per-item Zod fail: unknown muscle id, pcts not 100 ±2) |
 | `ObjectStore` | `getObjectStore(env)` | R2 (when wired) | Stub |
 | `AppleIdentityPort` (AMI-217: code exchange at sign-in, token revoke on account deletion) | `getAppleIdentity(env)` | Apple REST (`adapters/apple-identity-rest.ts`, ES256 client secret) | `null` when any `APPLE_*` secret is missing → exchange/revoke skipped + logged. Token verification itself lives in `lib/apple-id-token.ts` (Better Auth provider hook). See `docs/09-runbooks/mirra-apple-signin.md` |
-| `PurchasesPort` (mobile) | `getPurchases()` / `createPurchases()` | RevenueCat | Stub |
+| `PurchasesPort` (mobile) | `getPurchases()` / `createPurchases()` | RevenueCat (`react-native-purchases`, needs `EXPO_PUBLIC_REVENUECAT_ENABLED=true` + key, dev/EAS build) | Stub (Expo Go, tests, no key; never grants Pro) |
+| `SubscriptionReconciler` (API, AMI-218) | `getSubscriptionReconciler(env)` | RevenueCat REST `GET /v1/subscribers/{id}` (`REVENUECAT_SECRET_API_KEY`) | Stub (`configured=false`). Pro itself is written only by `POST /v1/webhooks/revenuecat` + this port. Runbook: `docs/09-runbooks/mirra-revenuecat.md` |
 
 ## Adding a provider (example: Anthropic for plans)
 

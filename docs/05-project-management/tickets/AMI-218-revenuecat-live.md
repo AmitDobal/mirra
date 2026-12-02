@@ -16,3 +16,18 @@
 - Sandbox purchase on a TestFlight build grants Pro within one webhook; restore on a fresh install restores Pro.
 - Credits: Pro monthly credit allowance applies once entitlement is active.
 - Runbook `docs/09-runbooks/mirra-revenuecat.md`: App Store Connect products, RC entitlement `pro`, offering, webhook URL + secret, sandbox testers.
+
+## Build notes (builder, 2026-12-03)
+
+- API: `POST /v1/webhooks/revenuecat` (`routes/webhooks.ts` → `services/revenuecat-webhook.ts`, mapping `lib/billing/entitlement-state.ts`), `POST /v1/me/subscription/sync` (server asks RevenueCat; client sends no status), migration `0023_revenuecat_events`. `/v1/me` reports `expired` once `expires_at` passes.
+- Port: `SubscriptionReconciler` (`ports/subscription-reconciler.ts`, adapter `adapters/revenuecat-subscription-reconciler.ts`, factory `lib/subscription-reconciler.ts`).
+- Mobile: `react-native-purchases` installed; identity sync (`lib/purchases/identity.ts`) on session set / clear; paywall prices from offerings (`features/onboarding/services/paywall-prices.ts`); purchase/restore → `/v1/me/subscription/sync` + `/v1/me` re-read.
+- Tests: `npm run test:revenuecat -w @mirra/api`; mobile `node --test` on `revenuecat-map`, `identity`, `server-confirm`, `paywall-prices`.
+
+### Admin seat (`../mirra-web/apps/admin`, AdminOps RPC)
+
+Call these services from the AdminOps entrypoint (no new tables needed):
+
+- **Subscription panel**: `getSubscriptionSnapshot(env.DB, userId)` (`services/entitlement-sync.ts`) → effective status, stored status, product, expires at, will renew, environment (SANDBOX/PRODUCTION), store, last event type + time, last 10 `payment_events` (id, type, outcome, times).
+- **Re-sync from RevenueCat** button: `resyncSubscription(env.DB, getSubscriptionReconciler(env), userId)` → `{ configured, status, expiresAtMs, changed }`. `configured=false` = `REVENUECAT_SECRET_API_KEY` unset (show a hint). Audit-log the action.
+- Highlight `unknown_user` events (purchase before logIn) and SANDBOX rows on production users.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { FUEL_COPY, LOG_MEAL_COPY } from "./fuel";
+import { HISTORY_COPY } from "./history";
 import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScreenId } from "./visual-budget";
 import { COMPLETE_COPY, LIVE_COPY } from "./workout-copy";
 
@@ -14,6 +15,7 @@ const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
   logMeal: LOG_MEAL_COPY,
   liveWorkout: LIVE_COPY,
   workoutComplete: COMPLETE_COPY,
+  nutritionHistory: HISTORY_COPY,
 };
 
 test("visualWords ignores numbers, units and symbols", () => {

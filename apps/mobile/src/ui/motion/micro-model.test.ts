@@ -20,3 +20,9 @@ test("clampPct bounds and sanitises", () => {
 test("micro timings stay within spec", () => {
   assert.ok(MICRO.fillMs <= 500 && MICRO.digitRollMs <= 400 && MICRO.countUpMs <= 600);
 });
+
+// Regression (AMI-215 sweep): useCountUp calls this on the UI thread. Without the directive the
+// worklet call aborts the app (Fuel tab and check-in result crashed on open).
+test("countUpValue is a worklet", () => {
+  assert.match(countUpValue.toString(), /["']worklet["']/);
+});

@@ -8,7 +8,7 @@ appId: ${APP_ID}
 name: onboarding-v3-you
 ---
 - runFlow: subflows/wait-for-app.yaml
-- tapOn: "Continue →"
+- tapOn: "Let's go"
 
 # ── A ──────────────────────────────────────────────────────────────────
 - assertVisible: "Question 1 of \\d+, You"

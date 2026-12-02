@@ -31,11 +31,9 @@ export const FuelHero = ({ hero }: { readonly hero: HeroView }) => {
   const { width } = useWindowDimensions();
   const compact = width < 380;
   return (
-    <Pressable
-      accessibilityActions={[{ name: "longpress", label: "Describe a meal" }]}
-      onAccessibilityAction={openDescribe}
-      onLongPress={openDescribe}
-    >
+    // Not an a11y element: an accessible wrapper would swallow Snap / Log / (i) into one VoiceOver
+    // stop. Describe stays reachable for VoiceOver via Log meal -> Describe meal.
+    <Pressable accessible={false} onLongPress={openDescribe}>
       <HeroCard
         compact={compact}
         chip={hero.over ? FUEL.over : FUEL.left}

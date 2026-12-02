@@ -1,0 +1,73 @@
+# Persona C (AMI-198): get consistent / prefer not / New / 16 = 14 questions
+# (YOU 6, TRAINING 4, PLAN 4) + 4 give-backs (R0 rhythm, R1 burn, R4 week, R5 fuel).
+# No target/pace/physique/focus/baseline/cycle/mirror. Un-onboarded user.
+appId: ${APP_ID}
+name: onboarding-persona-consistent
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "Let's go"
+
+- assertVisible: "Question 1 of \\d+, You"
+- tapOn:
+    text: "Get consistent"
+    retryTapIfNoChange: false
+- assertVisible: "Question 2 of \\d+, You"
+- tapOn:
+    text: "New"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Question 3 of \\d+, You"
+    timeout: 15000
+- tapOn:
+    text: "Prefer not"
+    retryTapIfNoChange: false
+
+- assertVisible: "Question 4 of \\d+, You"
+- tapOn: "26"
+- tapOn: "24"
+- tapOn: "22"
+- tapOn: "20"
+- tapOn: "18"
+- tapOn: "16"
+- assertVisible: "16 years"
+- tapOn: "Next"
+- assertVisible: "Question 5 of 14, You"
+- tapOn: "Next"
+- assertVisible: "Question 6 of 14, You"
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: false
+
+# R1 burn then straight to TRAINING (no target, pace, physique, focus).
+- extendedWaitUntil:
+    visible: "Question 7 of 14, Training"
+    timeout: 15000
+- tapOn: "Next"
+- assertVisible: "Question 8 of 14, Training"
+- tapOn: "Next"
+- assertVisible: "Question 9 of 14, Training"
+- tapOn:
+    text: "30 min"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Question 10 of 14, Training"
+    timeout: 15000
+- tapOn: "Skip"
+
+- extendedWaitUntil:
+    visible: "Question 11 of 14, Plan"
+    timeout: 15000
+- tapOn: "Next"
+- assertVisible: "Question 12 of 14, Plan"
+- tapOn:
+    text: "Nothing"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Question 13 of 14, Plan"
+    timeout: 15000
+- tapOn: "American"
+- tapOn: "Next"
+- assertVisible: "Question 14 of 14, Plan"
+- tapOn: "Next"
+
+- runFlow: subflows/commit-tail.yaml

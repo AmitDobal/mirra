@@ -1,6 +1,6 @@
 import { TriangleAlert, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { cacheMediaContent, type Meal } from "@/lib/api";
 import { formatLocalDateTime } from "@/lib/datetime";
@@ -50,16 +50,15 @@ export const MealLogDetailSheet = ({ meal, onClose }: Props) => {
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss meal details"
-        onPress={onClose}
-        style={sx("flex-1 justify-end bg-black/40")}
-      >
+      {/* Backdrop beside the sheet, not around it: an accessible parent hides the sheet from VoiceOver. */}
+      <View style={sx("flex-1 justify-end")}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={[sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg"), { maxHeight: "88%" }]}
-        >
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss meal details"
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+        />
+        <View style={[sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg"), { maxHeight: "88%" }]}>
           <View style={sx("mb-space-sm flex-row items-center justify-between")}>
             <CapsLabel tone="lime">{slotLabelOf(meal)}</CapsLabel>
             <Pressable
@@ -139,8 +138,8 @@ export const MealLogDetailSheet = ({ meal, onClose }: Props) => {
               </View>
             ) : null}
           </ScrollView>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };

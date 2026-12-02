@@ -29,14 +29,19 @@ export const PerkRow = ({ line, blurb }: Props) => {
         <ChevronRight size={20} color={color.onSurfaceVariant} />
       </PressCard>
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={sx("flex-1 justify-end bg-black/40")}>
-          <Pressable onPress={(e) => e.stopPropagation()}>
-            <View style={sx("gap-space-md rounded-t-lg bg-surface-container-low p-space-md pb-space-xl")}>
-              <Text style={styles.sheetTitle}>{line}</Text>
-              <Text style={sx("font-body-medium text-body-lg text-on-surface-variant")}>{blurb}</Text>
-            </View>
-          </Pressable>
-        </Pressable>
+        {/* Backdrop as a sibling so VoiceOver can reach the sheet text (see ui/visual/InfoButton). */}
+        <View style={sx("flex-1 justify-end")}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={close}
+            style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
+          />
+          <View style={sx("gap-space-md rounded-t-lg bg-surface-container-low p-space-md pb-space-xl")}>
+            <Text style={styles.sheetTitle}>{line}</Text>
+            <Text style={sx("font-body-medium text-body-lg text-on-surface-variant")}>{blurb}</Text>
+          </View>
+        </View>
       </Modal>
     </>
   );

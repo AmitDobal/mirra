@@ -7,7 +7,7 @@
  *   npm run e2e:android                 # Maestro on a -no-window emulator
  *   node e2e/scripts/e2e.mjs --platform android --driver native --flows smoke-core
  */
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
@@ -23,9 +23,31 @@ import { seed } from "./seed.mjs";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_DIR = path.join(ROOT, "e2e/maestro");
 // onboarding flows need the un-seeded user; the rest run on the seeded user.
-const FLOW_ORDER = ["onboarding-fresh", "onboarding-v3-you", "onboarding-v3-plan", "smoke-core", "exercise-hub"];
-const DEFAULT_FLOWS = ["onboarding-fresh", "smoke-core", "exercise-hub"];
-const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub"]);
+const FLOW_ORDER = [
+  "onboarding-fresh",
+  "onboarding-v3-you",
+  "onboarding-v3-plan",
+  "onboarding-persona-consistent",
+  "smoke-core",
+  "exercise-hub",
+  "smoke-visual",
+];
+// smoke-visual (AMI-215) runs via `npm run e2e:visual`; the default run keeps the functional flows.
+const DEFAULT_FLOWS = FLOW_ORDER.filter((f) => f !== "smoke-visual");
+const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "smoke-visual"]);
+
+/** `<flow>.expect.json`: dotted paths in GET /v1/me that must equal the given values. */
+const expectMe = async (api, user, flow) => {
+  const file = path.join(FLOW_DIR, `${flow}.expect.json`);
+  if (!existsSync(file)) return null;
+  const me = await (await fetch(`${api}/v1/me`, { headers: { "x-mirra-user-id": user } })).json();
+  for (const [k, want] of Object.entries(JSON.parse(readFileSync(file, "utf8")))) {
+    const got = k.split(".").reduce((o, key) => o?.[key], me);
+    if (got !== want) return `GET /v1/me ${k}: want ${JSON.stringify(want)}, got ${JSON.stringify(got)}`;
+  }
+  log(`  /v1/me matches ${flow}.expect.json`);
+  return null;
+};
 
 const { values } = parseArgs({
   options: {
@@ -35,6 +57,8 @@ const { values } = parseArgs({
     sim: { type: "string", default: process.env.E2E_IOS_SIM ?? "mirra-e2e" },
     avd: { type: "string", default: process.env.E2E_AVD ?? "Medium_Phone_API_36" },
     keep: { type: "boolean", default: false }, // leave device booted
+    // Dev-only EXPO_PUBLIC_FORCE_REDUCED_MOTION=1 (AMI-202) for the Metro bundle; never via host UI.
+    "reduced-motion": { type: "boolean", default: false },
   },
 });
 const platform = values.platform;
@@ -46,7 +70,8 @@ const driverKind = values.driver ?? (platform === "ios" ? "native" : "maestro");
 const flows = FLOW_ORDER.filter((f) => values.flows.split(",").includes(f));
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const runId = `e2e-${platform}-${Date.now().toString(36)}`;
-const outDir = path.join(ROOT, "e2e/artifacts", `${platform}-${stamp}`);
+if (values["reduced-motion"]) process.env.EXPO_PUBLIC_FORCE_REDUCED_MOTION = "1";
+const outDir = path.join(ROOT, "e2e/artifacts", `${platform}-${stamp}${values["reduced-motion"] ? "-rm" : ""}`);
 mkdirSync(outDir, { recursive: true });
 const log = (m) => console.log(`[e2e] ${m}`);
 
@@ -125,6 +150,10 @@ try {
       await seed({ api: apiUrl, user: runId, log: (m) => log(m) });
       seeded = true;
     }
+    if (flow.startsWith("onboarding") && flow !== flows[0]) {
+      // PUT /v1/onboarding is 409 for an onboarded user: hard-delete the account so the next persona starts fresh.
+      await fetch(`${apiUrl}/v1/me`, { method: "DELETE", headers: { "x-mirra-user-id": runId } });
+    }
     await reset();
     const stopVideo = video(flow);
     await openApp(expoUrl);
@@ -135,7 +164,8 @@ try {
         ? await runMaestro({ device, file, env, outDir: path.join(outDir, flow), log })
         : (await runFlows({ platform, device, files: [file], env, outDir }))[0];
     await stopVideo();
-    results.push({ ...res, flow, ms: Date.now() - t0 });
+    const check = res.ok ? await expectMe(apiUrl, runId, flow) : null;
+    results.push({ ...res, ...(check ? { ok: false, error: check } : {}), flow, ms: Date.now() - t0 });
   }
 } catch (e) {
   log(`ERROR ${e.message}`);

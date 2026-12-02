@@ -4,7 +4,7 @@ appId: ${APP_ID}
 name: exercise-hub
 ---
 - runFlow: subflows/wait-for-app.yaml
-- tapOn: "I already have an account"
+- tapOn: "I have an account"
 - tapOn: "Day-test only: Dev Tester.*"
 - runFlow:
     when:
@@ -54,7 +54,7 @@ name: exercise-hub
 # Detail -> add to today's workout
 - tapOn: "Open Kettlebell Gorilla Row"
 - extendedWaitUntil:
-    visible: "MUSCLES WORKED"
+    visible: "Muscles worked.*|MUSCLES WORKED"
     timeout: 20000
 - takeScreenshot: 05-detail
 - tapOn: "Add to session"
@@ -73,7 +73,7 @@ name: exercise-hub
     text: "Open .* from today"
     index: 0
 - extendedWaitUntil:
-    visible: "MUSCLES WORKED"
+    visible: "Muscles worked.*|MUSCLES WORKED"
     timeout: 20000
 - tapOn: "Swap"
 - extendedWaitUntil:

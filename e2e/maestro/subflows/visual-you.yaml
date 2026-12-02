@@ -1,0 +1,52 @@
+# You tab: You, Details, Goal, Strength map, muscle sheet, tier ladder, Rank.
+appId: ${APP_ID}
+---
+- tapOn: "You"
+- extendedWaitUntil:
+    visible: "Goal timeline.*"
+    timeout: 20000
+- takeScreenshot: 17-you
+
+- tapOn: ".*Open details"
+- extendedWaitUntil:
+    visible: "Details"
+    timeout: 20000
+- takeScreenshot: 18-personalDetails
+- tapOn: "Back"
+
+- tapOn: "Goal timeline.*"
+- extendedWaitUntil:
+    visible: "Weight trend|WEIGHT TREND"
+    timeout: 20000
+- takeScreenshot: 19-goal
+- tapOn: "Go back"
+
+- tapOn: "Strength: .*"
+- extendedWaitUntil:
+    visible: "All tiers"
+    timeout: 30000
+- takeScreenshot: 20-strengthMap
+# Grid tile ("Chest, Unranked"); the body map region reads "Chest, unranked" and is not a button.
+- tapOn: "Chest, [A-Z].*"
+- extendedWaitUntil:
+    visible: "Rest never lowers a tier\\."
+    timeout: 20000
+- takeScreenshot: 21-muscleDetail
+# index 0 is the full-screen backdrop (its centre lies under the sheet); 1 is the X.
+- tapOn:
+    text: "Close"
+    index: 1
+- tapOn: "All tiers"
+- extendedWaitUntil:
+    visible: "Tiers"
+    timeout: 20000
+- takeScreenshot: 22-tierLadder
+- tapOn: "Go back"
+- tapOn: "Go back"
+
+- tapOn: "Rank: .*"
+- extendedWaitUntil:
+    visible: "Train today"
+    timeout: 30000
+- takeScreenshot: 23-rank
+- tapOn: "Go back"

@@ -7,6 +7,7 @@ import type { AuthVars } from "./middleware/auth";
 import { requestIdMiddleware } from "./middleware/request-id";
 import { aiRoutes } from "./routes/ai";
 import { attendanceRoutes } from "./routes/attendance";
+import { appleTokenRoutes } from "./routes/apple-token";
 import { authRoutes } from "./routes/auth";
 import { checkInRoutes } from "./routes/check-ins";
 import { coachRoutes } from "./routes/coach";
@@ -68,6 +69,7 @@ export const createApp = () => {
   app.route("/", devAuthRoutes);
   app.route("/", healthRoutes);
   app.route("/", meRoutes);
+  app.route("/", appleTokenRoutes);
   app.route("/", meProfileRoutes);
   app.route("/", onboardingRoutes);
   app.route("/", planRoutes);

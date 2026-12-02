@@ -5,10 +5,12 @@ import { bearer } from "better-auth/plugins";
 
 import { createDb, schema } from "../db";
 import type { MirraEnv } from "../env";
+import { accountOptions, buildSocialProviders } from "./auth-providers";
 
 /**
  * Better Auth instance (per-request — D1 binding is request-scoped).
  * Google is enabled only when GOOGLE_CLIENT_ID + SECRET are set.
+ * Apple (native id-token) only when all APPLE_* secrets are set — see auth-providers.ts.
  * Expo plugin copies `expo-origin` onto Origin for native cookie flows.
  * Bearer plugin exposes `set-auth-token` for React Native Authorization headers.
  */
@@ -20,9 +22,6 @@ export const createAuth = (env: MirraEnv) => {
     env.BETTER_AUTH_SECRET?.trim() ||
     // Local-only fallback so `/api/auth/*` mounts without secrets; never ship this in prod.
     "mirra-dev-better-auth-secret-change-me";
-
-  const googleId = env.GOOGLE_CLIENT_ID?.trim();
-  const googleSecret = env.GOOGLE_CLIENT_SECRET?.trim();
 
   return betterAuth({
     appName: env.APP_NAME || "Mirra",
@@ -42,16 +41,8 @@ export const createAuth = (env: MirraEnv) => {
       usePlural: true,
       schema,
     }),
-    socialProviders:
-      googleId && googleSecret
-        ? {
-            google: {
-              clientId: googleId,
-              clientSecret: googleSecret,
-              prompt: "select_account",
-            },
-          }
-        : {},
+    socialProviders: buildSocialProviders(env),
+    account: accountOptions,
     session: {
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,

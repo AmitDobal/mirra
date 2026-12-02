@@ -47,3 +47,21 @@ export type EntitlementStatus = z.infer<typeof EntitlementStatusSchema>;
 /** DELETE /v1/me — hard-delete the signed-in account and all personal data. */
 export const DeleteMeResponseSchema = z.object({ ok: z.literal(true) });
 export type DeleteMeResponse = z.infer<typeof DeleteMeResponseSchema>;
+
+/** GET /api/auth/providers — which sign-in buttons the app may show (no secrets). */
+export const AuthProvidersResponseSchema = z.object({
+  google: z.boolean(),
+  apple: z.boolean(),
+});
+export type AuthProvidersResponse = z.infer<typeof AuthProvidersResponseSchema>;
+
+/**
+ * POST /v1/me/apple-token — one-time Apple `authorizationCode` from the native
+ * sheet. The API exchanges it for a refresh token so account deletion can revoke it.
+ */
+export const AppleTokenBodySchema = z.object({
+  authorizationCode: z.string().min(8).max(4096),
+});
+export type AppleTokenBody = z.infer<typeof AppleTokenBodySchema>;
+export const AppleTokenResponseSchema = z.object({ ok: z.literal(true), stored: z.boolean() });
+export type AppleTokenResponse = z.infer<typeof AppleTokenResponseSchema>;

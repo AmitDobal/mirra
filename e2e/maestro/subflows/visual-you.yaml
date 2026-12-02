@@ -26,12 +26,16 @@ appId: ${APP_ID}
     visible: "All tiers"
     timeout: 30000
 - takeScreenshot: 20-strengthMap
-- tapOn: "Chest, .*"
+# Grid tile ("Chest, Unranked"); the body map region reads "Chest, unranked" and is not a button.
+- tapOn: "Chest, [A-Z].*"
 - extendedWaitUntil:
     visible: "Rest never lowers a tier\\."
     timeout: 20000
 - takeScreenshot: 21-muscleDetail
-- tapOn: "Close"
+# index 0 is the full-screen backdrop (its centre lies under the sheet); 1 is the X.
+- tapOn:
+    text: "Close"
+    index: 1
 - tapOn: "All tiers"
 - extendedWaitUntil:
     visible: "Tiers"

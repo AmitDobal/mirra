@@ -31,13 +31,13 @@ const CHROME = new Set([
 const TABS = new Set(["Today", "Exercise", "Fuel", "Progress", "You"]);
 // Icon-only controls (label is VoiceOver text, nothing drawn) and SF Symbol names.
 const ICON_ONLY =
-  /^(Increase|Decrease|Less|More) \w+$|^(More info|About .+|Dictate a message|Send message|Pause|Previous day|Next day|Open nutrition history|Dismiss.*|Notifications.*|Open profile|More goal options)$|\.fill$/;
+  /^(Increase|Decrease|Less|More) \w+$|^(More info|About .+|Dictate a message|Send message|Pause|Previous day|Next day|Open nutrition history|Dismiss.*|Notifications.*|Open profile|More goal options|Tier rules|Jump to today|Previous period|Next period|What the .+ means?)$|\.fill$|^[MTWFS]$/;
 // VoiceOver hints appended to a drawn label: count only the drawn part.
-const HINT = /(, tap to (type|edit)|, skip rest|\. Adjust portion|\. Open [\w ]+|\. (Choose and )?[Pp]lay voice|\. Tap adds .*)$/;
+const HINT = /(, tap to (type|edit)|, skip rest|\. Adjust portion|\. Open [\w ]+|\. (Choose and )?[Pp]lay voice|\. Tap adds .*|\. Edit)$/;
 // Pure a11y summaries (charts, rings) and catalog / user content (food chips, ingredients,
 // number chips read as "RPE n"): not counted by §2.
 const SUMMARY =
-  /^(Projected weight from|Muscles worked: |Water [\d.]+ \/|RPE \d+$|(Add|Remove) .+, [\d.]+ grams protein$|.+, [\d.]+ grams\. Adjust portion$)/;
+  /^(Projected weight from|Muscles worked: |Water [\d.]+ \/|RPE \d+$|Energy \d of 5$|(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) [a-z ]+, |.+, \d+ days, locked$|Daily calories|N\/A$|[A-Z][\w ]*, (unranked|[a-z]+( [ivx]+)?)$|(Add|Remove) .+, [\d.]+ grams protein$|.+, [\d.]+ grams\. Adjust portion$)/;
 // Drawn text is shorter than the label: set chips draw only the numbers, action icons one word.
 const DRAWN = [
   [/^Set \d+, ([\d–-]+) reps$/, "$1"], // upcoming chip draws the range only
@@ -46,8 +46,15 @@ const DRAWN = [
 
   [/^(Swap|Skip) exercise$/, "$1"],
   [/^Finish workout$/, "Finish"],
+  [/^(Day|Week|Month) history$/, "$1"], // segmented range control
+  [/^(Protein|Carbs|Fat) .+$/, "$1"], // macro row: label + value
+  [/^(Sex|Age|Height|Weight|Goal|Pace), .+$/, "$1"], // details tile: label + user value
+  [/^(Chest|Back|Shoulders|Arms|Legs|Core), .+$/, "$1"], // strength tile: group + tier caption
+  [/^Overall .+$/, "Overall"], // strength hero: eyebrow + tier caption
+  [/^Division [IVX]+$/, ""], // tier ladder draws a roman numeral, not a word
+  [/^Add (note|photo)$/, "$1"], // check-in action pills draw one word
 ];
-const LEGAL = /^(By continuing|Terms|Privacy|Restore purchases)/;
+const LEGAL = /^(By continuing|Terms|Privacy|Restore purchases)|Auto-renews until cancelled/i;
 
 export const countWords = (text) =>
   String(text)

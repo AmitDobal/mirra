@@ -6,22 +6,26 @@ import { useEntitlementStore } from "@/stores/entitlement-store";
 import { useMeStore } from "@/stores/me-store";
 
 import { getPurchases, syncPurchasesUser } from "./instance";
-import type { Offering, PackageIdentifier, PurchasesError } from "./types";
+import type { Offering, PackageIdentifier, PurchasesError, TrialEligibilityMap } from "./types";
 import { fallbackEntitlementStatus } from "./refresh-entitlement-fallback";
 import { hasProEntitlement, restoreWithLogin } from "./restore-flow";
 import { confirmProWithServer } from "./server-confirm";
+import { fetchTrialEligibility } from "./trial-eligibility";
 import { MIRRA_PRO_ENTITLEMENT } from "./types";
 
 type PurchaseState = {
   readonly loading: boolean;
   readonly error: PurchasesError | null;
   readonly offerings: readonly Offering[];
+  /** AMI-220: per product id; empty = unknown → the paywall makes no trial claim. */
+  readonly trialEligibility: TrialEligibilityMap;
 };
 
 const initial: PurchaseState = {
   loading: false,
   error: null,
   offerings: [],
+  trialEligibility: {},
 };
 
 /** AMI-218: Pro is the API's call (webhook / server REST sync). Re-read /v1/me after the store. */
@@ -58,15 +62,21 @@ export const usePurchases = () => {
 
   const loadOfferings = useCallback(async () => {
     setState((s) => ({ ...s, loading: true, error: null }));
-    const result = await getPurchases().getOfferings();
+    const port = getPurchases();
+    const result = await port.getOfferings();
     if (!result.ok) {
       setState((s) => ({ ...s, loading: false, error: result.error }));
       return;
     }
+    // AMI-220: prices and trial eligibility land in one render (no "trial" → "no trial" flip).
+    // Bounded by TRIAL_ELIGIBILITY_TIMEOUT_MS; the paywall stays usable on fallback copy meanwhile.
+    const productIds = (result.value[0]?.packages ?? []).map((p) => p.productIdentifier);
+    const trialEligibility = await fetchTrialEligibility(port, productIds);
     setState((s) => ({
       ...s,
       loading: false,
       offerings: result.value,
+      trialEligibility,
     }));
   }, []);
 

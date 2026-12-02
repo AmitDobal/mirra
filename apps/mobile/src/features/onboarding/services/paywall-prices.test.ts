@@ -26,7 +26,18 @@ const copy = {
   trialCtaMonth: "Start {n}-month free trial",
   subscribe: "Subscribe",
   perMonth: "{perMonth}/mo",
+  legalTrial: "Free for {trial}, then {price} per {period}. Auto-renews until cancelled. Cancel in Apple ID settings at least 24 hours before the trial ends. See Terms and Privacy.",
+  legalPaid: "{price} per {period}. Auto-renews until cancelled. Cancel in Apple ID settings at least 24 hours before renewal. See Terms and Privacy.",
+  trialForDay: "1 day",
+  trialForDays: "{n} days",
+  trialForMonth: "1 month",
+  trialForMonths: "{n} months",
+  periodYear: "year",
+  periodMonth: "month",
 };
+
+/** This Apple ID is confirmed eligible for the annual trial (AMI-220). */
+const eligible = { mirra_pro_annual: "eligible", mirra_pro_monthly: "no_intro_offer" } as const;
 
 const week = { price: 0, periodUnit: "WEEK", periodNumberOfUnits: 1, cycles: 1 };
 const annual = (over: Partial<PurchasablePackage> = {}): PurchasablePackage => ({
@@ -51,7 +62,7 @@ const offer = (...packages: PurchasablePackage[]): Offering[] => [{ identifier: 
 
 test("runbook offering: store prices, 7-day annual trial, honest 48% saving (not 58%)", () => {
   const plans = resolvePaywallPlans(offer(annual(), monthly()), copy);
-  const l = paywallLabels(plans, "annual", copy);
+  const l = paywallLabels(plans, "annual", copy, eligible);
   assert.equal(plans.annual.price, "$79.99");
   assert.equal(l.annualNote, "7 days free");
   assert.equal(l.annualPerMonth, "$6.67/mo");
@@ -62,7 +73,7 @@ test("runbook offering: store prices, 7-day annual trial, honest 48% saving (not
 });
 
 test("monthly has no intro offer → CTA never promises a trial", () => {
-  const l = paywallLabels(resolvePaywallPlans(offer(annual(), monthly()), copy), "monthly", copy);
+  const l = paywallLabels(resolvePaywallPlans(offer(annual(), monthly()), copy), "monthly", copy, eligible);
   assert.equal(l.plan, "monthly");
   assert.equal(l.cta, "Subscribe");
 });
@@ -81,13 +92,16 @@ test("localized store prices win and the discount uses store numbers", () => {
   assert.equal(l.badge, "Best value · 49% off");
 });
 
-test("offerings failed / empty → copy plans, copy trial, discount from copy numbers", () => {
+test("offerings failed / empty → copy plans, no trial claim (eligibility unknowable), copy discount", () => {
   const plans = resolvePaywallPlans([], copy);
-  const l = paywallLabels(plans, "annual", copy);
+  const l = paywallLabels(plans, "annual", copy, eligible);
   assert.ok(!plans.annual.fromStore && plans.annual.available && plans.monthly.available);
   assert.equal(plans.annual.price, "$79.99");
   assert.equal(plans.monthly.packageId, "$rc_monthly");
-  assert.equal(l.annualNote, "7 days free");
+  assert.equal(plans.annual.productId, null);
+  assert.equal(l.annualNote, null);
+  assert.equal(l.cta, "Subscribe");
+  assert.match(l.legal, /^\$79\.99 per year\. Auto-renews until cancelled\./);
   assert.equal(l.badge, "Best value · 48% off");
   assert.equal(paywallLabels(plans, "monthly", copy).cta, "Subscribe");
 });
@@ -104,7 +118,7 @@ test("Expo Go stub ('—' price, weekly only) → copy fallback", () => {
 test("only one package → the other card hides, no badge, CTA buys the shown plan", () => {
   const plans = resolvePaywallPlans(offer(annual()), copy);
   assert.equal(plans.monthly.available, false);
-  const l = paywallLabels(plans, "monthly", copy);
+  const l = paywallLabels(plans, "monthly", copy, eligible);
   assert.equal(l.plan, "annual");
   assert.equal(l.badge, null);
   assert.equal(l.cta, "Start 7-day free trial");
@@ -116,7 +130,7 @@ test("only one package → the other card hides, no badge, CTA buys the shown pl
 });
 
 test("annual without an intro offer → no trial note, Subscribe CTA", () => {
-  const l = paywallLabels(resolvePaywallPlans(offer(annual({ introOffer: undefined }), monthly()), copy), "annual", copy);
+  const l = paywallLabels(resolvePaywallPlans(offer(annual({ introOffer: undefined }), monthly()), copy), "annual", copy, eligible);
   assert.equal(l.annualNote, null);
   assert.equal(l.cta, "Subscribe");
 });
@@ -130,11 +144,13 @@ test("trial lengths: days, weeks, months, singular, unknown unit", () => {
   assert.deepEqual(trialFromIntro({ ...week, periodNumberOfUnits: 2 }), { count: 14, unit: "day" });
   assert.equal(trialFromIntro({ price: 0, periodUnit: "LIFETIME", periodNumberOfUnits: 1, cycles: 1 }), null);
   const month = resolvePaywallPlans(offer(annual({ introOffer: { price: 0, periodUnit: "MONTH", periodNumberOfUnits: 1, cycles: 1 } }), monthly()), copy);
-  const l = paywallLabels(month, "annual", copy);
+  const l = paywallLabels(month, "annual", copy, eligible);
   assert.equal(l.annualNote, "1 month free");
   assert.equal(l.cta, "Start 1-month free trial");
+  assert.match(l.legal, /^Free for 1 month, then \$79\.99 per year\./);
   const day = resolvePaywallPlans(offer(annual({ introOffer: { price: 0, periodUnit: "DAY", periodNumberOfUnits: 1, cycles: 1 } }), monthly()), copy);
-  assert.equal(paywallLabels(day, "annual", copy).annualNote, "1 day free");
+  assert.equal(paywallLabels(day, "annual", copy, eligible).annualNote, "1 day free");
+  assert.match(paywallLabels(day, "annual", copy, eligible).legal, /^Free for 1 day, then/);
 });
 
 test("discount: missing numbers, annual not cheaper, floor never over-claims", () => {

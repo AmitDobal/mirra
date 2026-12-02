@@ -38,6 +38,15 @@ export type IntroOffer = {
   readonly cycles: number;
 };
 
+/**
+ * Free-trial / intro-offer eligibility of one product for the current store account (AMI-220).
+ * Only `eligible` may show trial copy; `unknown` never does (RevenueCat guidance).
+ */
+export type TrialEligibility = "eligible" | "ineligible" | "unknown" | "no_intro_offer";
+
+/** Keyed by store product id (`PurchasablePackage.productIdentifier`). Missing id = unknown. */
+export type TrialEligibilityMap = Readonly<Record<string, TrialEligibility>>;
+
 export type Offering = {
   readonly identifier: string;
   readonly packages: readonly PurchasablePackage[];
@@ -79,6 +88,11 @@ export interface PurchasesPort {
   /** Pro gate — stub always false. */
   hasEntitlement(entitlementId: string): Promise<boolean>;
   getCustomerInfo(): Promise<PurchasesResult<CustomerInfo>>;
+  /**
+   * AMI-220: can this Apple ID still get each product's free trial / intro price? Optional so
+   * older adapters and test fakes stay valid; callers treat a missing method as all-unknown.
+   */
+  checkTrialEligibility?(productIds: readonly string[]): Promise<PurchasesResult<TrialEligibilityMap>>;
 }
 
 export const MIRRA_PRO_ENTITLEMENT = "pro" as const;

@@ -14,7 +14,7 @@ API: `https://mirra-api.amit-dobalwork.workers.dev` (swap for the prod Worker UR
 
 1. App → **Subscriptions** → create subscription group **Mirra Pro**.
 2. Products in that group (same group = upgrade/downgrade works):
-   - `mirra_pro_annual` — 1 year, $79.99, **Introductory offer: Free, 1 week** (paywall copy says "7 days free").
+   - `mirra_pro_annual` — 1 year, $79.99, **Introductory offer: Free, 1 week** (paywall copy says "7 days free" only when `checkTrialOrIntroductoryPriceEligibility` returns eligible for this Apple ID; otherwise "Subscribe" and a paid legal line, AMI-220).
    - `mirra_pro_monthly` — 1 month, $12.99.
 3. Fill localization + review screenshot for each product; submit them with the app build.
 4. **App Store Server Notifications**: set the V2 URL to the one RevenueCat shows (Project → App → Apple App Store → "Apple Server to Server notification URL"), both Production and Sandbox.
@@ -60,6 +60,7 @@ Optional Worker vars: `REVENUECAT_ENTITLEMENT_ID` (default `pro`), `REVENUECAT_I
 1. Fresh install → sign in → paywall shows store prices (not "$79.99" copy if the store price differs).
 2. Buy annual with a sandbox tester. Within one webhook (seconds) `GET /v1/me` → `entitlement.status: "trial"` (intro offer) and `/v1/credits` → `tier: "pro"`, `granted: 400`.
 3. Delete app, reinstall, sign in with the same account → **Restore** → Pro.
+3a. AMI-220: after the sandbox subscription expires, open the paywall again with the same sandbox Apple ID → annual shows no "7 days free", CTA "Subscribe", legal line "$79.99 per year. Auto-renews…". A fresh sandbox tester sees the trial copy.
 4. Sandbox renewals are accelerated (1 year ≈ 1 hour, 1 week ≈ 3 minutes); expect `RENEWAL` rows, then `EXPIRATION` after 6 renewals.
 5. Check rows: `npx wrangler d1 execute mirra-db --remote --command "SELECT id,type,outcome,environment FROM payment_events ORDER BY created_at DESC LIMIT 10"`.
 

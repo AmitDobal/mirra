@@ -5,7 +5,8 @@ import { storeCopy } from "./store-copy";
 export const checkoutCopy = {
   paywall: {
     ...paywallV3Copy,
-    legal: storeCopy.legal,
+    legalTrial: storeCopy.legalTrial,
+    legalPaid: storeCopy.legalPaid,
     restoreNoneTitle: "No purchases found",
     restoreNoneBody: storeCopy.restoreNoneBody,
     restoreErrorTitle: "Couldn't restore purchases",
@@ -13,9 +14,9 @@ export const checkoutCopy = {
     devTrialFailedBody: "The API dev entitlement route is off (ALLOW_DEV_USER_HEADER). Check the API and try again.",
     restoreErrorFallback: "Something went wrong. Check your connection and try again.",
     purchaseErrorFallback: "That purchase didn't go through. Please try again.",
-    blockedTitle: "Start your trial to continue",
-    blockedBody:
-      "Mirra needs an active trial or plan to open your week. Start the free trial or restore a purchase.",
+    // AMI-220: no trial promise here; this Apple ID may not be eligible for one.
+    blockedTitle: "Choose a plan to continue",
+    blockedBody: "Mirra needs an active plan to open your week. Choose a plan or restore a purchase.",
   },
   auth: {
     wordmark: "Mirra",

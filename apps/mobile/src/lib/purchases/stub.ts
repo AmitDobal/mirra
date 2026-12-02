@@ -6,6 +6,7 @@ import type {
   PurchasesPort,
   PurchasesResult,
   PurchaseResult,
+  TrialEligibilityMap,
 } from "./types";
 
 const emptyCustomer = (): CustomerInfo => ({
@@ -78,6 +79,13 @@ export const createStubPurchases = (): PurchasesPort => {
         ...emptyCustomer(),
         originalAppUserId: appUserId,
       });
+    },
+
+    /** No store: eligibility is never known, so the paywall makes no trial claim (AMI-220). */
+    async checkTrialEligibility(productIds: readonly string[]) {
+      const map: Record<string, "unknown"> = {};
+      for (const id of productIds) map[id] = "unknown";
+      return ok(map as TrialEligibilityMap);
     },
   };
 };

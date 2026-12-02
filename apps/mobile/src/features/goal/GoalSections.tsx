@@ -1,17 +1,25 @@
 import { router } from "expo-router";
 import { ChevronLeft, Ellipsis } from "lucide-react-native";
-import { useEffect } from "react";
-import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState, type ReactNode } from "react";
+import { BackHandler, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { goalCopy } from "@/content/goal";
-import { color, font, radius, space, type } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
+import { HeroRing } from "@/features/fuel/parts/HeroRing";
+import { sx } from "@/theme/sx";
+import { color, font, type } from "@/theme/tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
+import { HeroCard } from "@/ui/visual/HeroCard";
+import { InfoButton } from "@/ui/visual/InfoButton";
+import { PressCard } from "@/ui/visual/PressCard";
+import { StatTile } from "@/ui/visual/StatTile";
 
 import { GoalChart } from "./chart/GoalChart";
+import type { GoalHeroV3, StatTileV3 } from "./goal-v3";
 import type { GoalView } from "./goal-view";
-import { GoalStatusPill } from "./GoalStatusPill";
 
 const c = goalCopy.screen;
+const DRAW_MS = 600;
 
 /** Back with no history (cold deep link) → You tab, never an app exit. */
 const goBack = () => {
@@ -19,7 +27,13 @@ const goBack = () => {
   else router.replace("/(tabs)/you");
 };
 
-/** S44 56pt top bar: round back, caps GOAL, round more (restart). */
+const Round = ({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) => (
+  <PressCard accessibilityLabel={label} onPress={onPress} style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container-high")}>
+    {children}
+  </PressCard>
+);
+
+/** s57 56pt top bar: round back, `Goal`, round ⋯ (edit + restart). */
 export const GoalTopBar = ({ onMore }: { readonly onMore: (() => void) | null }) => {
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -30,165 +44,102 @@ export const GoalTopBar = ({ onMore }: { readonly onMore: (() => void) | null })
     return () => sub.remove();
   }, []);
   return (
-    <View style={styles.bar}>
-      <Pressable accessibilityRole="button" accessibilityLabel={c.back} hitSlop={8} onPress={goBack} style={styles.round}>
-        <ChevronLeft size={20} color={color.onSurface} />
-      </Pressable>
-      <CapsLabel style={styles.barTitle}>{c.title}</CapsLabel>
+    <View style={sx("h-14 flex-row items-center justify-between")}>
+      <Round label={c.back} onPress={goBack}>
+        <ChevronLeft size={22} color={color.onSurface} />
+      </Round>
+      <Text accessibilityRole="header" style={sx("font-label text-label-lg text-on-surface")}>
+        {c.title}
+      </Text>
       {onMore ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={c.more} hitSlop={8} onPress={onMore} style={styles.round}>
+        <Round label={c.more} onPress={onMore}>
           <Ellipsis size={20} color={color.onSurface} />
-        </Pressable>
+        </Round>
       ) : (
-        <View style={styles.spacer} />
+        <View style={sx("w-10")} />
       )}
     </View>
   );
 };
 
-/** S44 hero: lime eyebrow, "Around Feb 18" + status pill, range line, notices. */
-export const GoalHero = ({ view }: { readonly view: GoalView }) => (
-  <View>
-    <View style={styles.eyebrowRow}>
-      <View style={styles.eyebrowDot} />
-      <CapsLabel tone="lime">{view.eyebrow}</CapsLabel>
+/** s57 lime hero: `75 KG GOAL` chip, date, range, dark status pill, % ring (fills once per visit). */
+export const GoalHero = ({ hero, status }: { readonly hero: GoalHeroV3; readonly status: GoalView["status"] }) => {
+  const { width } = useWindowDimensions();
+  const compact = width < 380;
+  return (
+    <HeroCard
+      compact={compact}
+      chip={hero.chip}
+      topRight={
+        <View style={sx("rounded-full bg-on-primary-fixed px-3 py-1")} accessibilityLabel={status.label}>
+          <Text style={sx("font-label-bold text-label-md text-primary-fixed")}>{status.label}</Text>
+        </View>
+      }
+      title={hero.title}
+      sub={hero.sub}
+      right={hero.pct === null ? undefined : <HeroRing pct={hero.pct} label={`${hero.pct}%`} animate size={compact ? 96 : 120} stroke={11} />}
+    />
+  );
+};
+
+/** Left-to-right reveal: a card-coloured cover slides off once per visit (transform only). */
+const DrawCover = () => {
+  const reduced = useReducedMotion();
+  const [w, setW] = useState(0);
+  const x = useSharedValue(0);
+  useEffect(() => {
+    if (w > 0 && !reduced) x.value = withTiming(w, { duration: DRAW_MS, easing: Easing.out(Easing.cubic) });
+  }, [w, reduced, x]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  if (reduced) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      onLayout={(e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width))}
+      style={[StyleSheet.absoluteFill, sx("bg-surface-container-low"), style]}
+    />
+  );
+};
+
+/** s57 chart card: no title, no legend; `(i)` explains the lines (and holds the calibrating note). */
+export const GoalChartCard = ({ chart, info }: { readonly chart: NonNullable<GoalView["chart"]>; readonly info: string }) => (
+  <View style={sx("overflow-hidden rounded-md border border-surface-container-high bg-surface-container-low p-space-md")}>
+    <View style={[sx("absolute right-3 top-3"), styles.onTop]}>
+      <InfoButton text={info} accessibilityLabel={c.chartTitle} />
     </View>
-    <View style={styles.headRow}>
-      <Text style={styles.headline}>{view.headline}</Text>
-      <GoalStatusPill label={view.status.label} tone={view.status.tone} size="md" />
+    <View style={sx("overflow-hidden")}>
+      <GoalChart data={chart.data} variant="full" etaWeeks={chart.etaWeeks} height={168} accessibilityLabel={chart.a11y} />
+      <DrawCover />
     </View>
-    {view.sub ? <Text style={styles.sub}>{view.sub}</Text> : null}
-    {view.notices.map((n) => (
-      <Text key={n} style={styles.notice}>
-        {n}
-      </Text>
-    ))}
   </View>
 );
 
-/** S44 chart card: WEIGHT TREND + "Last 5 weeks", full chart, legend. */
-export const GoalChartCard = ({ chart }: { readonly chart: NonNullable<GoalView["chart"]> }) => (
-  <View style={[styles.card, styles.chartCard]}>
-    <View style={styles.between}>
-      <CapsLabel numberOfLines={1} style={[styles.bright, styles.titleShrink]}>
-        {c.chartTitle}
-      </CapsLabel>
-      <Text numberOfLines={1} style={styles.caption}>
-        {chart.caption}
-      </Text>
-    </View>
-    <View style={styles.chart}>
-      <GoalChart
-        data={chart.data}
-        variant="full"
-        etaWeeks={chart.etaWeeks}
-        todayCaps={c.todayCaps}
-        accessibilityLabel={chart.a11y}
+/** s57 Start / Now / To go: big number, small unit, Now in lime. */
+export const GoalStats = ({ tiles }: { readonly tiles: readonly StatTileV3[] }) => (
+  <View style={sx("flex-row gap-[10px]")}>
+    {tiles.map((t) => (
+      <StatTile
+        key={t.label}
+        label={t.label}
+        unit={t.unit}
+        value={
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.metric, t.lime && styles.lime]}>
+            {t.number}
+          </Text>
+        }
       />
-    </View>
-    <View style={styles.legend}>
-      <View style={styles.legendItem}>
-        <View style={styles.legendLine} />
-        <Text style={styles.legendText}>{c.legend.trend}</Text>
-      </View>
-      <View style={styles.legendItem}>
-        <View style={styles.legendDot} />
-        <Text style={styles.legendText}>{c.legend.weighIns}</Text>
-      </View>
-      <View style={styles.legendItem}>
-        <View style={styles.legendSquare} />
-        <Text style={styles.legendText}>{c.legend.range}</Text>
-      </View>
-    </View>
-  </View>
-);
-
-/** S44 three stat tiles: START / NOW / TO GO. */
-export const GoalStats = ({ stats }: { readonly stats: NonNullable<GoalView["stats"]> }) => (
-  <View style={styles.stats}>
-    {stats.map((s) => (
-      <View key={s.label} style={styles.stat}>
-        <CapsLabel>{s.label}</CapsLabel>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={styles.statValue}>
-          {s.value}
-        </Text>
-        <Text numberOfLines={1} style={styles.statDetail}>
-          {s.detail}
-        </Text>
-      </View>
     ))}
   </View>
 );
-
-const bodyMd = { fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: type.bodyMd.line } as const;
-const bodySm = { fontFamily: font.body, fontSize: type.bodySm.size, lineHeight: type.bodySm.line } as const;
 
 const styles = StyleSheet.create({
-  bar: { height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  round: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    backgroundColor: color.surfaceContainerHigh,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  barTitle: { color: color.onSurface },
-  spacer: { width: 40 },
-  eyebrowRow: { marginTop: space.md, flexDirection: "row", alignItems: "center", gap: 8 },
-  eyebrowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.primaryContainer },
-  headRow: { marginTop: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
-  headline: {
-    flexShrink: 1,
-    fontFamily: font.headline,
-    fontSize: type.headlineLg.size,
-    lineHeight: type.headlineLg.line,
-    letterSpacing: type.headlineLg.size * type.headlineLg.tracking,
+  metric: {
+    fontFamily: font.display,
+    fontSize: type.displayMetric.size,
+    lineHeight: type.displayMetric.line,
+    letterSpacing: type.displayMetric.size * type.displayMetric.tracking,
     color: color.onSurface,
   },
-  sub: { ...bodyMd, marginTop: 4, color: color.onSurfaceVariant },
-  notice: { ...bodySm, marginTop: 8, color: color.secondary },
-  card: {
-    backgroundColor: color.surfaceContainerLow,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-  },
-  chartCard: { marginTop: space.xl, padding: space.md },
-  between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
-  bright: { color: color.onSurface },
-  titleShrink: { flexShrink: 1 },
-  /** Never clipped (QA R17): the caption keeps its width; the title side shrinks. */
-  caption: { flexShrink: 0, fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.onSurfaceVariant },
-  chart: { marginTop: 12 },
-  legend: {
-    marginTop: space.md,
-    paddingTop: space.md,
-    borderTopWidth: 1,
-    borderTopColor: color.surfaceContainerHigh,
-    flexDirection: "row",
-    gap: space.md,
-  },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-  legendLine: { width: 16, height: 2.5, borderRadius: 2, backgroundColor: color.primaryContainer },
-  legendDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.onSurfaceVariant },
-  legendSquare: { width: 10, height: 10, borderRadius: 2, backgroundColor: color.secondary, opacity: 0.4 },
-  legendText: { ...bodySm, color: color.onSurfaceVariant },
-  stats: { marginTop: space.xl, flexDirection: "row", gap: 8 },
-  stat: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  statValue: {
-    marginTop: 6,
-    fontFamily: font.label,
-    fontSize: type.headlineSm.size,
-    lineHeight: type.headlineSm.line,
-    color: color.onSurface,
-  },
-  statDetail: { ...bodySm, marginTop: 2, color: color.onSurfaceVariant },
+  lime: { color: color.primaryFixed },
+  onTop: { zIndex: 1 },
 });

@@ -1,10 +1,12 @@
 import { Minus, Plus } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, TextInput, Text, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { CapsLabel } from "@/ui/CapsLabel";
 import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
+import { useDigitRoll } from "@/ui/motion";
 
 const HOLD_DELAY_MS = 400;
 const REPEAT_MS = 110;
@@ -25,6 +27,7 @@ const formatValue = (value: number) =>
 
 /** KG / REPS stepper: tap ± to step, hold to repeat, tap number to type. */
 export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: Props) => {
+  const roll = useDigitRoll(value);
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -63,9 +66,9 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
   const handleEndTyping = () => setTyping(false);
 
   return (
-    <View style={sx("flex-1 rounded-lg bg-surface-container-high p-space-sm")}>
+    <View style={sx("flex-1 rounded-lg border border-surface-container-high bg-surface-container-low p-space-md")}>
       <CapsLabel style={sx("text-center")}>{label}</CapsLabel>
-      <View style={sx("mt-1 flex-row items-center justify-between")}>
+      <View style={sx("mt-space-sm flex-row items-center justify-between")}>
         <StepButton
           Icon={Minus}
           label={`Decrease ${label}`}
@@ -83,7 +86,7 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
             onChangeText={handleChangeText}
             onBlur={handleEndTyping}
             onSubmitEditing={handleEndTyping}
-            style={sx("min-w-0 flex-1 text-center font-headline text-headline-md text-primary-fixed")}
+            style={sx("min-w-0 flex-1 text-center font-headline text-headline-lg text-primary-fixed")}
           />
         ) : (
           <Pressable
@@ -92,9 +95,9 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
             onPress={handleStartTyping}
             style={sx("min-w-0 flex-1 items-center")}
           >
-            <Text style={sx("font-headline text-headline-md text-on-surface")}>
+            <Animated.Text style={[sx("font-headline text-headline-lg text-on-surface"), roll]}>
               {formatValue(value)}
-            </Text>
+            </Animated.Text>
           </Pressable>
         )}
         <StepButton
@@ -125,7 +128,7 @@ const StepButton = ({
     onPressIn={onPressIn}
     onPressOut={onPressOut}
     style={({ pressed }) => [
-      sx("h-11 w-11 items-center justify-center rounded-full bg-surface-container-highest"),
+      sx("h-11 w-11 items-center justify-center rounded-full border border-surface-container-highest bg-surface-container-high"),
       { opacity: pressed ? 0.7 : 1 },
     ]}
   >

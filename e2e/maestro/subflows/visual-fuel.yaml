@@ -16,7 +16,12 @@ appId: ${APP_ID}
 - tapOn: "Describe meal"
 - tapOn: "Eggs on toast"
 - tapOn: "Analyze"
-- takeScreenshot: 12-mealScan
+# The heuristic estimator answers in <1 s: the analyzing state is captured only if still up.
+- runFlow:
+    when:
+      visible: "Reading plate…"
+    commands:
+      - takeScreenshot: 12-mealScan
 - extendedWaitUntil:
     visible: "Save meal"
     timeout: 60000

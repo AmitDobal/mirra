@@ -52,6 +52,8 @@ export const resetExpoGo = async (udid, appPath) => {
   await simctl(["install", udid, appPath], { timeout: 180_000 });
   for (const key of ["EXDevMenuIsOnboardingFinished", "ExpoGoOnboardingFinished", "expo.go.hasGrantedNetworkPermission"])
     await simctl(["spawn", udid, "defaults", "write", EXPO_GO_ID, key, "-bool", "YES"]);
+  // Expo Go's floating tools (gear) button sits over the app's top-right icons and eats taps.
+  await simctl(["spawn", udid, "defaults", "write", EXPO_GO_ID, "EXDevMenuShowFloatingActionButton", "-bool", "NO"]);
 };
 
 /** `simctl io recordVideo` (headless). Returns a stop() that finalizes the mp4. */

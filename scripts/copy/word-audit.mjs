@@ -9,8 +9,9 @@
  *   node scripts/copy/word-audit.mjs e2e/artifacts/ios-<ts>            # table, exit 1 if over
  *   node scripts/copy/word-audit.mjs e2e/artifacts/ios-<ts> --verbose  # plus counted strings
  *
- * Caveat: a11y labels can be longer than the visible text (e.g. a card read as one sentence),
- * so a FAIL here is a lead to check against the screenshot, not proof on its own.
+ * Caveat: a11y labels can differ from the drawn text. Icon-only controls, VoiceOver hints and
+ * chart summaries are dropped by pattern; anything left over budget is a lead to check against
+ * the screenshot, not proof on its own.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -25,6 +26,13 @@ const CHROME = new Set([
   "Close paywall", "Notifications", "Open profile", "More", "Settings",
 ]);
 const TABS = new Set(["Today", "Exercise", "Fuel", "Progress", "You"]);
+// Icon-only controls (label is VoiceOver text, nothing drawn) and SF Symbol names.
+const ICON_ONLY =
+  /^(Increase|Decrease|Less|More) \w+$|^(More info|About .+|Dictate a message|Send message|Pause|Previous day|Next day|Open nutrition history|Dismiss.*|Notifications.*|Open profile|More goal options)$|\.fill$/;
+// VoiceOver hints appended to a drawn label: count only the drawn part.
+const HINT = /(, tap to (type|edit)|, skip rest|\. Adjust portion|\. Open [\w ]+|\. (Choose and )?[Pp]lay voice|\. Tap adds .*)$/;
+// Pure a11y summaries (charts, rings): not drawn as text.
+const SUMMARY = /^(Projected weight from|Muscles worked: |Water [\d.]+ \/)/;
 const LEGAL = /^(By continuing|Terms|Privacy|Restore purchases)/;
 
 export const countWords = (text) =>
@@ -46,8 +54,9 @@ export const countScreen = ({ els }) => {
     const mid = e.y + e.h / 2;
     if (mid < STATUS_BAR || mid > FOLD) continue;
     if (/TextField|TextView|SearchField/.test(e.type)) continue; // user input
-    const label = e.label || "";
-    if (!label || CHROME.has(label) || LEGAL.test(label)) continue;
+    const raw = e.label || "";
+    if (!raw || CHROME.has(raw) || LEGAL.test(raw) || ICON_ONLY.test(raw) || SUMMARY.test(raw)) continue;
+    const label = raw.replace(HINT, "");
     if (TABS.has(label) && mid > FOLD - 140) continue;
     const w = countWords(label);
     if (!w) continue;

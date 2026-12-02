@@ -1,8 +1,11 @@
 /**
- * Strength Tier copy (S34 map, S35 muscle sheet, S37 ladder, You teaser).
- * Honest lines only: no percentile claims beyond "Top tier" for Legendary.
+ * Strength Tier copy (s58 map, s59 muscle sheet, s60 ladder, You teaser). Visual-first r4
+ * (spec §4.8): numbers and badges carry the meaning, explanations sit behind `(i)`.
+ * Honest lines only: no percentile claims.
  */
 import type { MuscleGroupId, MuscleId } from "@mirra/contracts";
+
+import type { VisualCopy } from "./visual-budget";
 
 export const GROUP_LABEL: Record<MuscleGroupId, string> = {
   chest: "Chest",
@@ -13,7 +16,7 @@ export const GROUP_LABEL: Record<MuscleGroupId, string> = {
   core: "Core",
 };
 
-/** S34 row order. */
+/** s58 grid order (row-major, 2 columns). */
 export const GROUP_ORDER: readonly MuscleGroupId[] = ["chest", "back", "shoulders", "arms", "legs", "core"];
 
 /** Mirrors contracts `MUSCLE_GROUP_OF` (type-checked; runtime contracts stay out of the bundle). */
@@ -27,47 +30,43 @@ export const GROUP_MUSCLES = {
 } as const satisfies Record<MuscleGroupId, readonly MuscleId[]>;
 
 export const strengthCopy = {
-  headerTitle: "Strength tier",
+  /** s58 map. */
+  headerTitle: "Strength",
+  ladderA11y: "All tiers",
   overallEyebrow: "Overall",
-  overallSub: (ranked: number, groups: number) =>
-    `From ${ranked} ranked ${ranked === 1 ? "lift" : "lifts"} across ${groups} ${groups === 1 ? "group" : "groups"}`,
+  /** "62% → Silver I". */
+  toNext: (pct: number, nextLabel: string) => `${pct}% → ${nextLabel}`,
+  topTier: "Top tier",
   lockedTitle: "Locked",
-  lockedSub: (rankedNeeded: number, groupsNeeded: number, progress: string) =>
-    `Rank ${rankedNeeded} lifts across ${groupsNeeded} groups to unlock · ${progress}`,
+  /** "3/8 lifts", "4/5 groups". */
+  lockedLifts: (ranked: number, needed: number) => `${ranked}/${needed} lifts`,
+  lockedGroups: (groups: number, needed: number) => `${groups}/${needed} groups`,
+  lockedInfo: (rankedNeeded: number, groupsNeeded: number) =>
+    `Rank ${rankedNeeded} lifts across ${groupsNeeded} muscle groups to unlock.`,
   emptyTitle: "Unranked",
-  emptySub: "Log a working set to start ranking your muscles.",
+  emptySub: "Log a set",
   bodyweightTitle: "Add your weight",
-  bodyweightSub: "Tiers compare you with lifters of your bodyweight. Add it to rank your lifts.",
+  bodyweightInfo: "Tiers compare you with lifters of your bodyweight.",
   bodyweightCta: "Add weight",
-  groupsTitle: "Muscle groups",
-  allTiers: "All tiers",
   unranked: "Unranked",
-  errorTitle: "Couldn't load your tiers",
+  /** Unranked grid tile: the empty hexagon says it; the label stays a dash. */
+  unrankedTile: "—",
+  errorTitle: "Couldn't load",
   retry: "Try again",
 
-  /** S35 sheet. */
-  progressTo: (label: string) => `Progress to ${label}`,
-  nextEyebrow: "Next division",
-  nextLine: (exercise: string, sessions: number, toLabel: string) =>
-    `${exercise} · ${sessions} ${sessions === 1 ? "session" : "sessions"} → ${toLabel}`,
-  contributorsTitle: "Contributing lifts",
-  contributorDetail: (pct: number, muscle: string, best: string | null) =>
-    best ? `${pct}% ${muscle} · best ${best}` : `${pct}% ${muscle}`,
-  unrankedMuscle: (muscle: string) => `Log a lift that trains ${muscle} to rank it.`,
-  topTier: "Top tier reached.",
-  footnote: "Rest days never lower a tier.",
+  /** s59 sheet. */
+  progressTo: (label: string) => `To ${label}`,
+  nextEyebrow: "Next",
+  liftsTitle: "Lifts",
+  best: (set: string) => `best ${set}`,
+  unrankedMuscle: "Log a lift to rank it.",
+  footnote: "Rest never lowers a tier.",
 
-  /** S37 ladder. */
+  /** s60 ladder. */
   ladderHeader: "Tiers",
-  ladderEyebrow: "Strength ladder",
-  ladderTitle: "Strength Tiers",
-  ladderIntro:
-    "Tiers come from your logged working sets, compared with lifters of your sex and bodyweight. Rest days never lower a tier.",
-  divisionsTitle: "Divisions",
-  divisionsNote: "Each tier has three divisions. III is the entry, I is the top.",
-  ladderDivisions: "III · II · I",
-  ladderTop: "Top tier",
-  ladderYou: (label: string) => `You · ${label}`,
+  ladderLine: "Ranked from your working sets.",
+  ladderInfo: "Compared with lifters of your sex and bodyweight. III is entry, I is top.",
+  ladderYou: (division: string | null) => (division ? `You · ${division}` : "You"),
 
   /** You tab teaser. */
   teaserEyebrow: "Strength tier",
@@ -75,3 +74,35 @@ export const strengthCopy = {
   teaserLine: "Every muscle ranked Iron → Legendary",
   teaserEmpty: "See your strength map",
 } as const;
+
+/** The anatomy toggle labels (owned by `features/anatomy`, counted here because they are on screen). */
+const TOGGLE = ["Front", "Back"];
+
+/**
+ * s58 worst case on the first 844 pt screen (no bodyweight: title + CTA). Tier labels
+ * ("Silver II") are badge captions, counted like numbers (not counted). The `(i)` sheet is behind a tap.
+ */
+export const STRENGTH_MAP_COPY: VisualCopy = [
+  strengthCopy.headerTitle,
+  strengthCopy.overallEyebrow,
+  strengthCopy.bodyweightTitle,
+  strengthCopy.bodyweightCta,
+  ...TOGGLE,
+  ...GROUP_ORDER.map((g) => GROUP_LABEL[g]),
+];
+
+/** s59 worst case: unranked muscle with lifts listed. Muscle and exercise names are content. */
+export const MUSCLE_DETAIL_COPY: VisualCopy = [
+  strengthCopy.unranked,
+  strengthCopy.unrankedMuscle,
+  strengthCopy.liftsTitle,
+  strengthCopy.best(""),
+  strengthCopy.footnote,
+];
+
+/** s60: one line + the `You` pill. Tier names and division numerals are badge captions. */
+export const TIER_LADDER_COPY: VisualCopy = [
+  strengthCopy.ladderHeader,
+  strengthCopy.ladderLine,
+  strengthCopy.ladderYou(null),
+];

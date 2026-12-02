@@ -1,4 +1,4 @@
-import { RANK_UNLOCK_COPY, rankCopy } from "@/content/rank";
+import { RANK_PERK, RANK_TITLE, RANK_UNLOCK_COPY, rankCopy } from "@/content/rank";
 import type { BadgeDefinition, BadgesResponse } from "@/lib/api/badges";
 
 export type RankIcon = "bolt" | "flame" | "forge" | "volt" | "apex";
@@ -21,9 +21,13 @@ export const rankVisualFor = (id: string): RankVisual => ({
   blurb: RANK_UNLOCK_COPY[id] ?? RANK_UNLOCK_COPY.rank_spark,
 });
 
+/** Display title (D1: `rank_volt` shows as Surge). Ids and server titles are untouched. */
+export const rankTitle = (def: Pick<BadgeDefinition, "id" | "title">): string => RANK_TITLE[def.id] ?? def.title;
+
 export const titleForRank = (defs: readonly BadgeDefinition[], id: string | null): string | null => {
   if (!id) return null;
-  return defs.find((d) => d.id === id)?.title ?? null;
+  const def = defs.find((d) => d.id === id);
+  return def ? rankTitle(def) : null;
 };
 
 export const unlockedSet = (unlocked: readonly { badgeId: string }[]): Set<string> =>
@@ -85,7 +89,7 @@ export const rankChipModel = (data: BadgesResponse | null): RankChipModel | null
   if (title && earned) return { label: title, locked: false, icon: rankVisualFor(earned).icon };
   const first = byTier(data.definitions)[0];
   const best = Math.min(data.bestStreak, first.thresholdDays);
-  return { label: `${first.title} ${best}/${first.thresholdDays}`, locked: true, icon: "bolt" };
+  return { label: `${rankTitle(first)} ${best}/${first.thresholdDays}`, locked: true, icon: "bolt" };
 };
 
 /** Plain-text share message: earned rank, streak, next tier. */
@@ -101,4 +105,69 @@ export const rankShareMessage = (input: {
     if (left > 0) lines.push(rankCopy.shareNext(input.next.title, left));
   }
   return lines.join("\n");
+};
+
+/** s61 path node: earned (check), your current tier (lime ring + glyph), or locked. */
+export type NodeState = "done" | "current" | "locked";
+
+export type RankNode = {
+  readonly id: string;
+  readonly title: string;
+  readonly days: number;
+  readonly state: NodeState;
+  readonly icon: RankIcon;
+};
+
+export type RankScreenView = {
+  /** Highest earned title, or "Unranked". */
+  readonly title: string;
+  /** "12/30 to Forge", or "Top rank" once every tier is earned. */
+  readonly chip: string;
+  /** Ring fill 0..100: current streak toward the next tier's threshold. */
+  readonly ringPct: number;
+  readonly nodes: readonly RankNode[];
+  /** Next tier's perk (the top tier's once complete). Null with no definitions. */
+  readonly perk: { readonly line: string; readonly blurb: string } | null;
+  /** 0 = nothing earned, n = tier n earned (drives the once-per-unlock pulse). */
+  readonly earnedLevel: number;
+};
+
+/**
+ * s61 model. Tiers come from the server's unlocked set (AMI-171). The award fires when the best
+ * streak crosses a threshold, and the best only moves while the current streak climbs, so the
+ * days still needed for the next tier are measured on the current streak.
+ */
+export const rankScreenView = (
+  defs: readonly BadgeDefinition[],
+  unlocked: ReadonlySet<string>,
+  currentStreak: number,
+): RankScreenView => {
+  const sorted = byTier(defs);
+  const earnedId = earnedRankId(sorted, unlocked);
+  const earnedIndex = earnedId ? sorted.findIndex((d) => d.id === earnedId) : -1;
+  const active = activeTier(sorted, unlocked);
+  const streak = Math.max(0, Math.floor(currentStreak));
+  const nodes = sorted.map((d, i): RankNode => ({
+    id: d.id,
+    title: rankTitle(d),
+    days: d.thresholdDays,
+    state: i === earnedIndex ? "current" : unlocked.has(d.id) ? "done" : "locked",
+    icon: rankVisualFor(d.id).icon,
+  }));
+  const perkDef = active?.def ?? sorted.at(-1) ?? null;
+  const need = active?.def.thresholdDays ?? 0;
+  const have = Math.min(streak, need);
+  return {
+    title: earnedId ? rankTitle(sorted[earnedIndex]) : rankCopy.unranked,
+    chip: active ? rankCopy.toNext(have, need, rankTitle(active.def)) : rankCopy.topRank,
+    ringPct: active ? (need > 0 ? Math.round((have / need) * 100) : 0) : 100,
+    nodes,
+    perk: perkDef
+      ? {
+          line: RANK_PERK[perkDef.id] ?? rankTitle(perkDef),
+          blurb: RANK_UNLOCK_COPY[perkDef.id] ?? RANK_UNLOCK_COPY.rank_spark ?? "",
+        }
+      : null,
+    earnedLevel: earnedIndex + 1,
+  };
 };

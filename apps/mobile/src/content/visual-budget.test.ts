@@ -4,6 +4,8 @@ import { test } from "node:test";
 import { FUEL_COPY, LOG_MEAL_COPY } from "./fuel";
 import { MEAL_RESULT_COPY, MEAL_SCAN_COPY } from "./meal-snap";
 import { HISTORY_COPY } from "./history";
+import { RANK_COPY } from "./rank";
+import { MUSCLE_DETAIL_COPY, STRENGTH_MAP_COPY, TIER_LADDER_COPY } from "./strength";
 import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScreenId } from "./visual-budget";
 import { COMPLETE_COPY, LIVE_COPY } from "./workout-copy";
 
@@ -19,6 +21,10 @@ const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
   mealScan: MEAL_SCAN_COPY,
   mealResult: MEAL_RESULT_COPY,
   nutritionHistory: HISTORY_COPY,
+  strengthMap: STRENGTH_MAP_COPY,
+  muscleDetail: MUSCLE_DETAIL_COPY,
+  tierLadder: TIER_LADDER_COPY,
+  rank: RANK_COPY,
 };
 
 test("visualWords ignores numbers, units and symbols", () => {

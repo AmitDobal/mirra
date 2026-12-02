@@ -112,6 +112,10 @@ export const checkoutCopy = {
     googleFailedBody:
       "Could not finish Google sign-in. Check your connection and try again.",
     googleConnecting: "Connecting Google…",
+    appleConnecting: "Connecting Apple…",
+    appleFailedTitle: "Apple sign-in failed",
+    appleFailedBody: "Could not finish Apple sign-in. Check your connection and try again.",
+    loadingBodyApple: "Stay here — connecting Apple securely.",
     loadingBadge: "Live AI",
     loadingTitle: "Signing you in…",
     loadingBody: "Stay here — connecting Google securely.",

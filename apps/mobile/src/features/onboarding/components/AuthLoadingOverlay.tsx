@@ -6,6 +6,8 @@ import { color, font, radius, space, type } from "@/theme/tokens";
 
 type Props = {
   readonly visible: boolean;
+  /** Provider-specific line; defaults to the Google copy. */
+  readonly body?: string;
 };
 
 const SPINNER = 64;
@@ -40,11 +42,11 @@ const Spinner = () => {
 };
 
 /**
- * S14b — blocking scrim while Google sign-in runs. A transparent `Modal` swallows
+ * S14b — blocking scrim while Google / Apple sign-in runs. A transparent `Modal` swallows
  * every touch and the Android back button (`onRequestClose` is a no-op), so the
  * user stays on the auth screen until the flow returns.
  */
-export const AuthLoadingOverlay = ({ visible }: Props) => {
+export const AuthLoadingOverlay = ({ visible, body }: Props) => {
   const c = onboardingCopy.auth;
   return (
     <Modal
@@ -66,7 +68,7 @@ export const AuthLoadingOverlay = ({ visible }: Props) => {
           </View>
           <Spinner />
           <Text style={styles.title}>{c.loadingTitle}</Text>
-          <Text style={styles.body}>{c.loadingBody}</Text>
+          <Text style={styles.body}>{body ?? c.loadingBody}</Text>
         </View>
       </View>
     </Modal>

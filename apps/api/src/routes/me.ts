@@ -13,6 +13,7 @@ import { createDb } from "../db";
 import { accounts, entitlements, preferences, profiles, users } from "../db/schema";
 import type { MirraEnv } from "../env";
 import { msToUnix } from "../lib/dates";
+import { getAppleIdentity } from "../lib/apple-identity";
 import { getObjectStore } from "../lib/object-store";
 import { toPreferencesOut } from "../lib/prefs-out";
 import { parseBody } from "../lib/validate";
@@ -82,10 +83,10 @@ meRoutes.get("/v1/me", requireAuth, async (c) => {
   return c.json(body);
 });
 
-/** Hard-delete the signed-in account: R2 media, D1 rows, auth sessions. userId comes from the session only. */
+/** Hard-delete the signed-in account: Apple token revoke, R2 media, D1 rows, auth sessions. userId comes from the session only. */
 meRoutes.delete("/v1/me", requireAuth, async (c) => {
   const userId = c.get("userId");
-  await deleteAccount(createDb(c.env.DB), getObjectStore(c.env), userId);
+  await deleteAccount(createDb(c.env.DB), getObjectStore(c.env), userId, getAppleIdentity(c.env));
   const body: DeleteMeResponse = { ok: true };
   return c.json(body);
 });

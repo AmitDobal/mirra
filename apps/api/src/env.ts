@@ -26,6 +26,18 @@ export type MirraEnv = {
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   /**
+   * Sign in with Apple (AMI-217). All four required to enable Apple; else the
+   * provider is off and `/api/auth/providers` reports `apple: false`.
+   * APPLE_CLIENT_ID = Services ID (web audience); native tokens use the bundle id.
+   */
+  APPLE_CLIENT_ID?: string;
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
+  /** Contents of the `.p8` Sign in with Apple key (PEM, `\n` escapes allowed). */
+  APPLE_PRIVATE_KEY?: string;
+  /** iOS bundle id (native `aud`). Default `ai.mirra.app`. */
+  APPLE_APP_BUNDLE_ID?: string;
+  /**
    * AI backend: `openai` | `heuristic` | `anthropic` | `workers-ai`.
    * Empty = auto (OpenAI key → openai, else heuristic). See integrations.md.
    */

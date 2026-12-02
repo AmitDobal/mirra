@@ -29,6 +29,7 @@ Feature / route
 | `MealEstimator` (v2: ingredients, fiber/sugar/sodium, warnings) | `getMealEstimator(env, db)` | OpenAI vision (strict `json_schema` structured output, `OPENAI_MODEL`) | Heuristic (no key, budget hit, or parse fail). `anthropic` source reserved |
 | `ExerciseTagger` (unknown plan lifts → muscles, scoring, pattern; AMI-161) | `getExerciseTagger(env, db)` | OpenAI (strict `json_schema`, one batched call per plan, results cached in D1 `exercise_tags`, usage logged as system cost with `user_id` null) | Heuristic keyword table (no key, API error, or per-item Zod fail: unknown muscle id, pcts not 100 ±2) |
 | `ObjectStore` | `getObjectStore(env)` | R2 (when wired) | Stub |
+| `AppleIdentityPort` (AMI-217: code exchange at sign-in, token revoke on account deletion) | `getAppleIdentity(env)` | Apple REST (`adapters/apple-identity-rest.ts`, ES256 client secret) | `null` when any `APPLE_*` secret is missing → exchange/revoke skipped + logged. Token verification itself lives in `lib/apple-id-token.ts` (Better Auth provider hook). See `docs/09-runbooks/mirra-apple-signin.md` |
 | `PurchasesPort` (mobile) | `getPurchases()` / `createPurchases()` | RevenueCat | Stub |
 
 ## Adding a provider (example: Anthropic for plans)

@@ -15,6 +15,7 @@
     "test:streaks": "tsx scripts/assert-streaks.ts",
     "test:badges": "tsx scripts/assert-badges.ts",
     "test:auth": "tsx scripts/assert-auth-harden.ts",
+    "test:apple": "tsx scripts/assert-apple-token.ts && tsx scripts/assert-apple-linking.ts",
     "test:meal-revise": "tsx scripts/assert-meal-revise.ts",
     "test:revise-caps": "tsx scripts/assert-revise-caps.ts",
     "test:revise-drafts": "tsx scripts/assert-revise-drafts.ts",
@@ -56,6 +57,7 @@
     "better-auth": "^1.7.14",
     "drizzle-orm": "^0.44.5",
     "hono": "^4.9.6",
+    "jose": "^6.2.19",
     "zod": "^3.25.76"
   },
   "devDependencies": {

@@ -40,6 +40,7 @@
     "test:credits-tokens": "tsx scripts/assert-credits-tokens.ts",
     "test:revenuecat": "tsx scripts/assert-revenuecat.ts",
     "test:admin-ops": "tsx scripts/assert-admin-ops.ts && tsx scripts/assert-admin-ops-subscription.ts",
+    "test:alert-copy": "tsx scripts/assert-alert-copy.ts",
     "smoke:meal-revise": "node scripts/smoke-meal-revise.mjs",
     "smoke:revise-caps": "node scripts/smoke-revise-caps.mjs",
     "smoke:streaks": "node scripts/smoke-streaks.mjs",

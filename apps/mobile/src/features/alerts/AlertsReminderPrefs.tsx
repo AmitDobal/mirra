@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { Switch, Text, View } from "react-native";
 
+import { ALERTS } from "@/content/alerts";
 import { sx } from "@/theme/sx";
 import { color } from "@/theme/tokens";
 
@@ -24,20 +26,29 @@ const PrefRow = ({ title, value, onChange }: RowProps) => (
   </View>
 );
 
-/** Inbox header card once alerts are on: which nudges may land here. */
+/**
+ * Reminder switches (streak, workout). Lives in You › Alerts since s69 (AMI-213 mounts it as-is:
+ * keep this name and the no-props signature). Loads prefs itself when mounted outside the inbox.
+ */
 export const AlertsReminderPrefs = () => {
   const prefs = useAlertsStore((s) => s.prefs);
+  const hydrate = useAlertsStore((s) => s.hydrate);
   const updatePrefs = useAlertsStore((s) => s.updatePrefs);
+
+  useEffect(() => {
+    if (!prefs) void hydrate();
+  }, [prefs, hydrate]);
+
   if (!prefs) return null;
   return (
     <View style={sx("mb-space-md rounded-lg bg-surface-container-low px-space-md py-space-sm")}>
       <PrefRow
-        title="Streak reminders"
+        title={ALERTS.reminders.streak}
         value={prefs.streakReminders}
         onChange={(v) => void updatePrefs({ streakReminders: v })}
       />
       <PrefRow
-        title="Workout reminders"
+        title={ALERTS.reminders.workout}
         value={prefs.workoutReminders}
         onChange={(v) => void updatePrefs({ workoutReminders: v })}
       />

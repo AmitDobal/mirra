@@ -1,221 +1,200 @@
-import { ArrowRight, Camera, Dumbbell, Moon, NotebookPen, X, Zap } from "lucide-react-native";
+import { Camera, Pencil } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { s20bDailyCheckInTap } from "../../../assets/stitch";
-import { color, space } from "@/theme/tokens";
+import { CHECKIN } from "@/content/checkin";
+import type { VoltState } from "@/features/volt";
+import { color, font, radius, space, type } from "@/theme/tokens";
 import { FormSheet } from "@/ui/FormSheet";
+import { useCheckPop, useReducedMotion } from "@/ui/motion";
+import { PressCard } from "@/ui/visual";
 
-import { AreaChips, EnergyTiles, RowHeader, Segmented } from "./CheckInRows";
-import {
-  ENERGY_LABEL,
-  SLEEP_LABEL,
-  SLEEP_OPTIONS,
-  SORENESS_OPTIONS,
-  sorenessCaption,
-} from "./checkin-logic";
+import { CloseButton, Section, VoltRow } from "./CheckInChrome";
+import { AreaChips, EnergyTiles, SleepTiles, SoreChips } from "./CheckInTiles";
 import { useCheckInStore } from "./checkin-store";
 import { pickCheckInPhoto } from "./pick-photo";
-import { PressScale } from "./PressScale";
-import { ScrimGradient } from "./ScrimGradient";
-import { styles } from "./CheckInScreen.styles";
 
-const NOTE_FIELDS = [
-  { key: "note", label: "Note (optional)", placeholder: "Anything Mirra should know?" },
-] as const;
+const NOTE_FIELDS = [{ key: "note", label: CHECKIN.noteSheetTitle, placeholder: CHECKIN.notePlaceholder }] as const;
+
+type ExtraProps = {
+  readonly Icon: typeof Pencil;
+  readonly label: string;
+  readonly a11y: string;
+  readonly added: boolean;
+  readonly onPress: () => void;
+};
+
+/** Note / Photo icon button; the icon turns lime and pops once when something is attached. */
+const ExtraPill = ({ Icon, label, a11y, added, onPress }: ExtraProps) => {
+  const pop = useCheckPop(added);
+  return (
+    <PressCard accessibilityLabel={a11y} onPress={onPress} outerStyle={styles.flex} style={styles.extra}>
+      <Animated.View style={added ? pop : null}>
+        <Icon size={16} color={added ? color.primaryFixed : color.onSurfaceVariant} strokeWidth={2} />
+      </Animated.View>
+      <Text style={styles.extraText}>{label}</Text>
+    </PressCard>
+  );
+};
 
 type Props = {
   readonly onClose: () => void;
 };
 
-/** S20b — three taps (Energy, Sleep, Soreness) + optional note/photo. */
+/** s67 — Volt asks, icons answer: energy batteries, sleep moons, soreness chips, note / photo. */
 export const CheckInScreen = ({ onClose }: Props) => {
   const insets = useSafeAreaInsets();
-  const energy = useCheckInStore((s) => s.energy);
-  const sleep = useCheckInStore((s) => s.sleep);
-  const soreness = useCheckInStore((s) => s.soreness);
-  const areas = useCheckInStore((s) => s.areas);
-  const note = useCheckInStore((s) => s.note);
-  const photoUri = useCheckInStore((s) => s.photoUri);
-  const busy = useCheckInStore((s) => s.busy);
-  const error = useCheckInStore((s) => s.error);
-  const setEnergy = useCheckInStore((s) => s.setEnergy);
-  const setSleep = useCheckInStore((s) => s.setSleep);
-  const setSoreness = useCheckInStore((s) => s.setSoreness);
-  const toggleArea = useCheckInStore((s) => s.toggleArea);
-  const setNote = useCheckInStore((s) => s.setNote);
-  const setPhotoUri = useCheckInStore((s) => s.setPhotoUri);
-  const submit = useCheckInStore((s) => s.submit);
-  const skip = useCheckInStore((s) => s.skip);
+  const reduced = useReducedMotion();
+  const s = useCheckInStore();
   const [noteOpen, setNoteOpen] = useState(false);
+  const [volt, setVolt] = useState<{ state: VoltState; n: number }>({ state: "idle", n: 0 });
+  const hasNote = s.note.trim().length > 0;
 
   const handlePhoto = useCallback(async () => {
-    if (photoUri) {
-      setPhotoUri(null);
+    if (s.photoUri) {
+      s.setPhotoUri(null);
       return;
     }
     const uri = await pickCheckInPhoto();
-    if (uri) setPhotoUri(uri);
-  }, [photoUri, setPhotoUri]);
+    if (uri) s.setPhotoUri(uri);
+  }, [s]);
+
+  const handleSubmit = async () => {
+    if (s.busy) return;
+    // Volt cheers while the day updates; the result screen takes over on success.
+    setVolt((v) => ({ state: "cheer", n: v.n + 1 }));
+    const ok = await s.submit();
+    if (!ok) setVolt((v) => ({ state: "idle", n: v.n + 1 }));
+  };
 
   const handleSkip = async () => {
-    if (await skip()) onClose();
+    if (await s.skip()) onClose();
   };
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingTop: insets.top + space.sm }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingTop: insets.top + space.md,
-          paddingBottom: insets.bottom + space.xl,
-          paddingHorizontal: space.margin,
-          gap: space.md,
-        }}
+        contentContainerStyle={styles.content}
       >
-        <View style={styles.topBar}>
-          <View style={styles.brand}>
-            <Text style={styles.brandText}>MIRRA</Text>
-            <View style={styles.brandDot} />
-          </View>
-          <PressScale
-            accessibilityRole="button"
-            accessibilityLabel="Close check-in"
-            onPress={onClose}
-            style={styles.closeBtn}
-          >
-            <X size={20} color={color.onSurface} />
-          </PressScale>
-        </View>
-
-        <View style={styles.hero}>
-          <View style={StyleSheet.absoluteFill}>
-            <Image
-              source={s20bDailyCheckInTap.hero}
-              accessibilityLabel="Athlete breathing at dawn"
-              style={styles.heroImg}
-              resizeMode="cover"
+        <CloseButton label={CHECKIN.close} onPress={onClose} />
+        <VoltRow text={CHECKIN.ask} state={volt.state} trigger={volt.n} />
+        <View style={styles.sections}>
+          <Section label={CHECKIN.energy}>
+            <EnergyTiles value={s.energy} onChange={s.setEnergy} />
+          </Section>
+          <Section label={CHECKIN.sleep}>
+            <SleepTiles value={s.sleep} onChange={s.setSleep} />
+          </Section>
+          <Section label={CHECKIN.sore}>
+            <SoreChips value={s.soreness} onChange={s.setSoreness} />
+            <AreaChips selected={s.areas} onToggle={s.toggleArea} enabled={s.soreness !== "none"} />
+          </Section>
+          <View style={styles.extras}>
+            <ExtraPill
+              Icon={Pencil}
+              label={CHECKIN.note}
+              a11y={CHECKIN.noteA11y(hasNote)}
+              added={hasNote}
+              onPress={() => setNoteOpen(true)}
+            />
+            <ExtraPill
+              Icon={Camera}
+              label={CHECKIN.photo}
+              a11y={CHECKIN.photoA11y(s.photoUri != null)}
+              added={s.photoUri != null}
+              onPress={() => void handlePhoto()}
             />
           </View>
-          <ScrimGradient id="s20b-hero" />
-          <View style={styles.heroText}>
-            <Text style={styles.heroTitle}>How are you today?</Text>
-            <Text style={styles.heroSub}>3 taps. We adjust the plan.</Text>
-          </View>
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.row}>
-            <RowHeader
-              Icon={Zap}
-              iconColor={color.primaryContainer}
-              label="Energy"
-              caption={ENERGY_LABEL[energy]}
-              captionColor={color.primaryContainer}
-            />
-            <EnergyTiles value={energy} onChange={setEnergy} />
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.row}>
-            <RowHeader
-              Icon={Moon}
-              iconColor={color.secondary}
-              label="Sleep"
-              caption={SLEEP_LABEL[sleep]}
-              captionColor={color.secondary}
-            />
-            <Segmented
-              label="Sleep"
-              options={SLEEP_OPTIONS}
-              value={sleep}
-              onChange={setSleep}
-              tone="lavender"
-            />
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.row}>
-            <RowHeader
-              Icon={Dumbbell}
-              iconColor={color.onSurface}
-              label="Soreness"
-              caption={sorenessCaption(soreness, areas)}
-              captionColor={color.onSurfaceVariant}
-            />
-            <Segmented
-              label="Soreness"
-              options={SORENESS_OPTIONS}
-              value={soreness}
-              onChange={setSoreness}
-              tone="neutral"
-            />
-            {soreness !== "none" ? <AreaChips selected={areas} onToggle={toggleArea} /> : null}
-          </View>
-        </View>
-
-        <View style={styles.extras}>
-          <PressScale
-            accessibilityRole="button"
-            accessibilityLabel={note.trim() ? "Edit note" : "Add note"}
-            onPress={() => setNoteOpen(true)}
-            style={styles.extraBtn}
-          >
-            <NotebookPen size={18} color={note.trim() ? color.primaryContainer : color.onSurfaceVariant} />
-            <Text style={styles.extraText}>{note.trim() ? "Note added" : "Add note"}</Text>
-          </PressScale>
-          <PressScale
-            accessibilityRole="button"
-            accessibilityLabel={photoUri ? "Remove photo" : "Add photo, optional"}
-            onPress={() => void handlePhoto()}
-            style={styles.extraBtn}
-          >
-            <Camera size={18} color={photoUri ? color.primaryContainer : color.onSurfaceVariant} />
-            <Text style={styles.extraText}>{photoUri ? "Photo added" : "Add photo"}</Text>
-            {photoUri ? null : <Text style={styles.extraOpt}>(Opt)</Text>}
-          </PressScale>
-        </View>
-
-        <PressScale
-          accessibilityRole="button"
-          accessibilityLabel="Update my day"
-          accessibilityState={{ disabled: busy, busy }}
-          onPress={() => void submit()}
-          style={[styles.cta, busy && styles.ctaBusy]}
-        >
-          <Text style={styles.ctaText}>{busy ? "Updating…" : "Update my day"}</Text>
-          {busy ? null : <ArrowRight size={20} color={color.onPrimaryFixed} />}
-        </PressScale>
-
-        {error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        ) : null}
-
-        <View style={styles.footer}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Skip, rest counts"
-            disabled={busy}
-            onPress={() => void handleSkip()}
-            hitSlop={8}
-          >
-            <Text style={styles.skip}>Skip — rest counts</Text>
-          </Pressable>
-          <Text style={styles.reassure}>Rest counts. No fallen streaks.</Text>
         </View>
       </ScrollView>
 
+      <View style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>
+        {s.error ? (
+          <Animated.Text
+            entering={reduced ? undefined : FadeIn.duration(160)}
+            accessibilityRole="alert"
+            style={styles.error}
+          >
+            {s.error}
+          </Animated.Text>
+        ) : null}
+        <PressCard
+          accessibilityLabel={CHECKIN.submit}
+          onPress={() => void handleSubmit()}
+          style={[styles.cta, s.busy && styles.ctaBusy]}
+        >
+          {s.busy ? <ActivityIndicator size="small" color={color.onPrimaryFixed} /> : null}
+          <Text style={styles.ctaText}>{s.busy ? CHECKIN.busy : CHECKIN.submit}</Text>
+        </PressCard>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={CHECKIN.skip}
+          accessibilityState={{ disabled: s.busy }}
+          disabled={s.busy}
+          onPress={() => void handleSkip()}
+          hitSlop={10}
+          style={({ pressed }) => [styles.skipHit, pressed && styles.pressed]}
+        >
+          <Text style={styles.skip}>{CHECKIN.skip}</Text>
+        </Pressable>
+      </View>
+
       <FormSheet
         visible={noteOpen}
-        title="Add note"
-        submitLabel="Save note"
+        title={CHECKIN.noteSheetTitle}
+        submitLabel={CHECKIN.noteSheetSave}
         fields={NOTE_FIELDS}
-        initial={{ note }}
+        initial={{ note: s.note }}
         onClose={() => setNoteOpen(false)}
-        onSubmit={(values) => setNote(values.note ?? "")}
+        onSubmit={(values) => s.setNote(values.note ?? "")}
       />
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: color.surface },
+  content: { paddingHorizontal: space.margin, paddingBottom: space.lg },
+  sections: { marginTop: space.lg, gap: space.md },
+  flex: { flex: 1 },
+  extras: { flexDirection: "row", gap: 12, paddingTop: space.xs },
+  extra: {
+    height: 52,
+    borderRadius: radius.full,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.sm,
+    backgroundColor: color.surfaceContainerLow,
+    borderWidth: 1,
+    borderColor: color.surfaceContainerHigh,
+  },
+  extraText: { fontFamily: font.label, fontSize: type.labelLg.size, lineHeight: type.labelLg.line, color: color.onSurface },
+  footer: { paddingHorizontal: space.margin, paddingTop: space.sm, alignItems: "stretch" },
+  error: {
+    marginBottom: space.sm,
+    textAlign: "center",
+    fontFamily: font.body,
+    fontSize: type.bodySm.size,
+    lineHeight: type.bodySm.line,
+    color: color.error,
+  },
+  cta: {
+    height: 56,
+    borderRadius: radius.full,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.sm,
+    backgroundColor: color.primaryFixed,
+  },
+  ctaBusy: { opacity: 0.7 },
+  ctaText: { fontFamily: font.labelBold, fontSize: type.labelLg.size, lineHeight: type.labelLg.line, color: color.onPrimaryFixed },
+  skipHit: { alignSelf: "center", marginTop: 12, paddingVertical: space.xs },
+  pressed: { opacity: 0.7 },
+  skip: { fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.onSurfaceVariant },
+});

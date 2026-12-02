@@ -1,4 +1,4 @@
 import { CheckInFlow } from "@/features/checkin/CheckInFlow";
 
-/** Daily check-in (S20b tap flow → S20c result). Route kept as `coach` for deep links. */
+/** Daily check-in (s67 taps → s68 result, AMI-211). Route kept as `coach` for deep links. */
 export default CheckInFlow;

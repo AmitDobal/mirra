@@ -11,6 +11,7 @@ import { RANK_COPY } from "./rank";
 import { MUSCLE_DETAIL_COPY, STRENGTH_MAP_COPY, TIER_LADDER_COPY } from "./strength";
 import { overBudget, VISUAL_BUDGET, visualWords, type VisualCopy, type VisualScreenId } from "./visual-budget";
 import { COMPLETE_COPY, LIVE_COPY } from "./workout-copy";
+import { CHECKIN_COPY, CHECKIN_RESULT_COPY } from "./checkin";
 
 /**
  * Registry: later r4 tickets (AMI-203..214) add their screen's copy strings here.
@@ -32,6 +33,8 @@ const REGISTRY: Partial<Record<VisualScreenId, VisualCopy>> = {
   tierLadder: TIER_LADDER_COPY,
   rank: RANK_COPY,
   exerciseDetail: EXERCISE_DETAIL_COPY,
+  checkIn: CHECKIN_COPY,
+  checkInResult: CHECKIN_RESULT_COPY,
 };
 
 test("visualWords ignores numbers, units and symbols", () => {

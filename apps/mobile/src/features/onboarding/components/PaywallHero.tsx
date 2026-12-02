@@ -1,133 +1,47 @@
-import { MotiView, type MotiTransition } from "moti";
-import {
-  Image,
-  StyleSheet,
-  Text,
-  View,
-  type ImageStyle,
-} from "react-native";
+import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { s13cPaywallHighlights } from "../../../../assets/stitch";
 import { onboardingCopy } from "@/content/onboarding";
-import { color } from "@/theme/tokens";
+import { PhotoScrim } from "@/features/fuel/snap/PhotoScrim";
 import { sx } from "@/theme/sx";
+import { font } from "@/theme/tokens";
 
-const GLOW: MotiTransition = {
-  type: "timing",
-  duration: 1600,
-  loop: true,
-  repeatReverse: true,
-} as MotiTransition;
+const SHORT_SCREEN = 700;
 
-const DOT: MotiTransition = {
-  type: "timing",
-  duration: 900,
-  loop: true,
-  repeatReverse: true,
-} as MotiTransition;
-
-const imageStyle: ImageStyle = {
-  width: 96,
-  height: 96,
-  borderRadius: 16,
-  borderWidth: 1,
-  borderColor: "rgba(203,241,80,0.4)",
-};
-
-/** S13c hero — unlock headline + coach tile with lime glow pulse + Live AI pill. */
+/**
+ * S72 hero: gym photo card (radius 24, 185 pt) under the s72 surface scrim
+ * (`from-surface/95 via-surface/40 to-transparent`), `Live coach` chip top-left,
+ * two-line promise bottom-left. Static: the paywall is press-only motion (spec §5).
+ * Short phones (iPhone SE) get a 120 pt hero so the annual price sits above the fold
+ * next to the sticky CTA (Guideline 3.1.2: price visible with the trial button).
+ */
 export const PaywallHero = () => {
   const c = onboardingCopy.paywall;
-
+  const short = useWindowDimensions().height < SHORT_SCREEN;
   return (
     <View
       style={sx(
-        "relative flex-row items-center overflow-hidden rounded-[24px] border border-outline-variant/20 bg-surface-container-low p-space-md",
+        `${short ? "h-[120px]" : "h-[185px]"} justify-between overflow-hidden rounded-[24px] border border-surface-container-high bg-surface-container-low p-space-md`,
       )}
     >
-      <MotiView
-        pointerEvents="none"
-        from={{ opacity: 0.25 }}
-        animate={{ opacity: 0.55 }}
-        transition={GLOW}
-        style={styles.halo}
+      <Image
+        source={s13cPaywallHighlights.coachHero}
+        accessibilityLabel={c.heroImageLabel}
+        resizeMode="cover"
+        style={StyleSheet.absoluteFill}
       />
-      <View style={[sx("min-w-0 flex-1 pr-space-sm"), styles.foreground]}>
-        <Text style={sx("font-headline text-headline-lg leading-tight text-primary")}>
-          {c.title}
-        </Text>
-        <Text
-          style={sx(
-            "mt-space-sm max-w-[210px] font-body text-body-sm leading-relaxed text-on-surface-variant",
-          )}
-        >
-          {c.subtitle}
-        </Text>
+      <PhotoScrim variant="hero" />
+      <View style={sx("self-start rounded-full border border-primary-fixed/30 bg-black/40 px-[10px] py-1")}>
+        <Text style={sx("font-label-bold text-label-caps uppercase text-primary-fixed")}>{c.heroChip}</Text>
       </View>
-      <View style={[sx("relative shrink-0"), styles.foreground]}>
-        <MotiView
-          pointerEvents="none"
-          from={{ opacity: 0.35 }}
-          animate={{ opacity: 0.75 }}
-          transition={GLOW}
-          style={styles.imageGlow}
-        />
-        <Image
-          source={s13cPaywallHighlights.coachHero}
-          accessibilityLabel="Mirra coach"
-          resizeMode="cover"
-          style={imageStyle}
-        />
-        <View style={styles.livePill}>
-          <MotiView
-            from={{ opacity: 0.35 }}
-            animate={{ opacity: 1 }}
-            transition={DOT}
-            style={styles.liveDot}
-          />
-          <Text style={sx("font-label-bold text-[9px] uppercase text-on-surface")}>
-            {c.liveBadge}
-          </Text>
-        </View>
-      </View>
+      <Text accessibilityRole="header" style={[sx("text-on-surface"), styles.title]}>
+        {c.heroTitle}
+      </Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  foreground: { zIndex: 10 },
-  halo: {
-    position: "absolute",
-    right: -24,
-    bottom: -24,
-    width: 144,
-    height: 144,
-    borderRadius: 72,
-    backgroundColor: color.primaryFixed,
-  },
-  imageGlow: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: 16,
-    backgroundColor: color.primaryFixed,
-    transform: [{ scale: 0.95 }],
-  },
-  livePill: {
-    position: "absolute",
-    bottom: -8,
-    left: -8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
-    backgroundColor: color.surface,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: color.primaryFixed,
-  },
+  // Stitch `text-2xl font-bold leading-tight` (24 / 30).
+  title: { fontFamily: font.headline, fontSize: 24, lineHeight: 30, letterSpacing: -0.24 },
 });

@@ -43,3 +43,23 @@ test("RevenueCat errors map to port codes", () => {
   assert.equal(mapRcError({ code: "5", message: "x" }, "unknown").code, "product_unavailable");
   assert.equal(mapRcError(new Error("boom"), "restore_failed").code, "restore_failed");
 });
+
+test("AMI-214: numeric price + free intro offer map through; malformed intro is dropped", () => {
+  const intro = { price: 0, priceString: "$0.00", period: "P1W", periodUnit: "WEEK", periodNumberOfUnits: 1, cycles: 1 };
+  const out = mapOfferings({
+    current: {
+      identifier: "main",
+      availablePackages: [
+        { identifier: "$rc_annual", packageType: "ANNUAL", product: { identifier: "a", priceString: "$79.99", price: 79.99, introPrice: intro } },
+        { identifier: "$rc_monthly", packageType: "MONTHLY", product: { identifier: "m", priceString: "$12.99", price: 12.99, introPrice: null } },
+        { identifier: "bad", packageType: "CUSTOM", product: { identifier: "b", introPrice: { ...intro, periodNumberOfUnits: 0 } } },
+      ],
+    },
+    all: {},
+  });
+  const [annual, monthly, bad] = out[0]?.packages ?? [];
+  assert.equal(annual?.price, 79.99);
+  assert.deepEqual(annual?.introOffer, { price: 0, periodUnit: "WEEK", periodNumberOfUnits: 1, cycles: 1 });
+  assert.equal(monthly?.introOffer, undefined);
+  assert.equal(bad?.introOffer, undefined);
+});

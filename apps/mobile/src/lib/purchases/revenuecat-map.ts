@@ -2,7 +2,7 @@
  * Pure RevenueCat SDK → port mappers (AMI-218). No RN imports, so they test in Node.
  * Shapes are the subset of `react-native-purchases` v12 the adapter reads.
  */
-import type { CustomerInfo, Offering, PurchasesError, PurchasesErrorCode } from "./types";
+import type { CustomerInfo, IntroOffer, Offering, PurchasesError, PurchasesErrorCode } from "./types";
 
 export type RcCustomerInfo = {
   readonly entitlements: { readonly active: Record<string, unknown> };
@@ -17,6 +17,8 @@ export type RcPackage = {
     readonly title?: string;
     readonly priceString?: string;
     readonly pricePerMonthString?: string | null;
+    readonly price?: number;
+    readonly introPrice?: IntroOffer | null;
   };
 };
 
@@ -32,6 +34,17 @@ export const mapCustomer = (info: RcCustomerInfo): CustomerInfo => ({
   originalAppUserId: info.originalAppUserId,
 });
 
+/** Keep only the fields the paywall reads; a malformed intro is dropped, never guessed. */
+const mapIntro = (intro: IntroOffer | null | undefined): IntroOffer | undefined =>
+  intro && Number.isFinite(intro.price) && intro.periodNumberOfUnits > 0
+    ? {
+        price: intro.price,
+        periodUnit: intro.periodUnit,
+        periodNumberOfUnits: intro.periodNumberOfUnits,
+        cycles: intro.cycles,
+      }
+    : undefined;
+
 const mapOffering = (offering: RcOffering): Offering => ({
   identifier: offering.identifier,
   packages: offering.availablePackages.map((pkg) => ({
@@ -42,6 +55,8 @@ const mapOffering = (offering: RcOffering): Offering => ({
     priceString: pkg.product.priceString,
     packageType: pkg.packageType,
     pricePerMonthString: pkg.product.pricePerMonthString ?? undefined,
+    price: pkg.product.price,
+    introOffer: mapIntro(pkg.product.introPrice),
   })),
 });
 

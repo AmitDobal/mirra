@@ -2,6 +2,7 @@ export type {
   CustomerInfo,
   Offering,
   PackageIdentifier,
+  IntroOffer,
   PurchasablePackage,
   PurchasesConfigureOptions,
   PurchasesError,

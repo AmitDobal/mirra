@@ -15,8 +15,9 @@ name: templates
     commands:
       - tapOn: "Dismiss alerts prompt"
 - extendedWaitUntil:
-    visible: "Start workout"
+    visible: "Start training|Start workout|Done for today.*"
     timeout: 60000
+- runFlow: subflows/dismiss-guide.yaml
 
 - scrollUntilVisible:
     element: "Open Exercise tab"

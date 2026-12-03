@@ -1,11 +1,10 @@
-# r6 first-run guide (AMI-238): opens once per user id on the first Today visit. Every flow
-# starts with an empty keychain, so every flow that reaches Today sees it once.
+# AMI-238 first-run guide ("Here is how I help"): every fresh install sees it once.
+# "Start training" only closes the sheet. No-op when the guide is not up.
 appId: ${APP_ID}
 ---
-- extendedWaitUntil:
-    visible: "Start training"
-    timeout: 60000
-- tapOn: "Start training"
-- extendedWaitUntil:
-    notVisible: "Start training"
-    timeout: 20000
+- runFlow:
+    when:
+      visible: "Start training"
+    commands:
+      - tapOn: "Start training"
+      - waitForAnimationToEnd

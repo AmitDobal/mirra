@@ -12,7 +12,12 @@ name: templates-free
     visible: "Close paywall|Start workout|Start training"
     timeout: 60000
 
+- runFlow: subflows/dismiss-guide.yaml
 - openLink: "${EXPO_URL}/--/templates"
+- extendedWaitUntil:
+    visible: "Ask Volt, Tell me what you want, Pro|Start training"
+    timeout: 30000
+- runFlow: subflows/dismiss-guide.yaml
 - extendedWaitUntil:
     visible: "Ask Volt, Tell me what you want, Pro"
     timeout: 30000

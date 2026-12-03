@@ -13,8 +13,6 @@ export const planChatCopy = {
     locked: "Reply after you decide…",
     inputLabel: "Message your coach",
     send: "Send message",
-    mic: "Dictate a message",
-    micHint: "Opens the keyboard. Tap the keyboard mic to dictate.",
   },
   preparing: "Preparing…",
   /** Screen-reader line for a proposal (the card itself carries no sentence). */
@@ -96,6 +94,5 @@ export const PLAN_CHAT_COPY: VisualCopy = [
   planChatCopy.card.change,
   planChatCopy.card.apply,
   planChatCopy.composer.locked,
-  planChatCopy.quota.left(0),
   planChatCopy.quota.out,
 ];

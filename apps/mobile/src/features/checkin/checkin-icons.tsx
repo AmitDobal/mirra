@@ -23,20 +23,3 @@ export const BatteryIcon = ({ color, level }: IconProps & { readonly level: numb
     ))}
   </Svg>
 );
-
-/** Small horizontal battery for the s68 energy status chip. */
-export const BatteryChipIcon = ({ color, size = 14 }: IconProps) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <Rect x={2} y={7} width={16} height={10} rx={2} stroke={color} strokeWidth={2} />
-    <Path d="M22 11v2" stroke={color} strokeWidth={2} strokeLinecap="round" />
-  </Svg>
-);
-
-const Line = ({ d, color, size = 14 }: IconProps & { readonly d: string }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <Path d={d} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-  </Svg>
-);
-
-export const LegsIcon = (p: IconProps) => <Line {...p} d="M7 4v16M17 4v16M7 14h10" />;
-export const BackIcon = (p: IconProps) => <Line {...p} d="M12 2v20M17 5H7M17 19H7" />;

@@ -17,6 +17,11 @@ appId: ${APP_ID}
     visible: "Start workout"
     timeout: 20000
 
+# r5 Today: the check-in row sits under the hero and the lifts rail (AMI-228).
+- scrollUntilVisible:
+    element: "Check-in due\\. Open check-in"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Check-in due\\. Open check-in"
 - extendedWaitUntil:
     visible: "How are you today\\?"
@@ -28,6 +33,7 @@ appId: ${APP_ID}
     timeout: 60000
 - takeScreenshot: 04-checkInResult
 - tapOn: "Looks good"
+# Today keeps its scroll position, so wait for the fixed header.
 - extendedWaitUntil:
-    visible: "Start workout"
+    visible: "Open profile"
     timeout: 20000

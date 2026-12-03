@@ -1,33 +1,19 @@
 import type { Flame } from "lucide-react-native";
-import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { memo, useEffect, useState, type ReactNode } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
 import { usePressScale } from "@/ui/motion";
 
-/** s63 HUD building blocks (split from LiveWorkoutScreen for the 300-line cap). */
-export const formatClock = (sec: number) => {
-  const m = Math.floor(sec / 60)
-    .toString()
-    .padStart(2, "0");
-  const s = Math.floor(sec % 60)
-    .toString()
-    .padStart(2, "0");
-  return `${m}:${s}`;
-};
+import { formatClock } from "./live-model";
+import { useWorkoutStore } from "./workout-store";
 
-/** 40 pt round header button (close / pause), 44 pt touch target. */
-export const RoundButton = ({
-  label,
-  onPress,
-  children,
-}: {
-  label: string;
-  onPress: () => void;
-  children: ReactNode;
-}) => {
+export { formatClock };
+
+/** 44 pt round header button (pause / resume). */
+export const RoundButton = ({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) => {
   const press = usePressScale();
   return (
     <Pressable
@@ -36,73 +22,73 @@ export const RoundButton = ({
       onPress={onPress}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
-      hitSlop={4}
     >
-      <Animated.View
-        style={[
-          sx(
-            "h-10 w-10 items-center justify-center rounded-full border border-surface-container-high bg-surface-container-low",
-          ),
-          press.style,
-        ]}
-      >
-        {children}
-      </Animated.View>
+      <Animated.View style={[styles.round, press.style]}>{children}</Animated.View>
     </Pressable>
   );
 };
 
-/** Time / kcal pill. */
-export const HudChip = ({ Icon, value, tint }: { Icon: typeof Flame; value: string; tint?: string }) => (
-  <View
-    style={sx(
-      "flex-row items-center gap-1.5 rounded-full border border-surface-container-high bg-surface-container-low px-3 py-1.5",
-    )}
-  >
-    <Icon size={14} color={tint ?? color.onSurfaceVariant} />
-    <Text style={[sx("font-label text-label-md text-on-surface"), { fontVariant: ["tabular-nums"] }]}>{value}</Text>
-  </View>
-);
+/**
+ * Elapsed time and energy as one quiet line. Owns its own 1 s tick, so the clock redraws
+ * this text only and never the steppers or the set row (no re-render storm mid-set).
+ */
+export const SessionClock = memo(() => {
+  const startedAt = useWorkoutStore((s) => s.startedAt);
+  const paused = useWorkoutStore((s) => s.paused);
+  const finished = useWorkoutStore((s) => s.finished);
+  const kcal = useWorkoutStore((s) => s.kcal);
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!startedAt || paused || finished) return;
+    const id = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [startedAt, paused, finished]);
+  const clock = formatClock(useWorkoutStore.getState().elapsedSec());
+  return (
+    <Txt role="bodySm" ink="muted" style={styles.tabular}>
+      {kcal > 0 ? `${clock} · ${kcal} kcal` : clock}
+    </Txt>
+  );
+});
+SessionClock.displayName = "SessionClock";
 
-/** Exercise n of N: one lime segment per exercise reached. */
-export const ExerciseSegments = ({ total, current }: { total: number; current: number }) => (
-  <View style={sx("flex-row items-center gap-1.5")} accessibilityLabel={`Exercise ${current} of ${total}`}>
-    {Array.from({ length: Math.max(1, total) }, (_, i) => (
-      <View
-        key={i}
-        style={sx(`h-1 w-5 rounded-full ${i < current ? "bg-primary-fixed" : "bg-surface-container-high"}`)}
-      />
-    ))}
-  </View>
-);
+type ActionProps = {
+  readonly Icon: typeof Flame;
+  readonly label: string;
+  readonly accessibilityLabel: string;
+  readonly onPress: () => void;
+  readonly disabled?: boolean;
+};
 
-/** Icon over a one-word label (Swap / Skip / Finish). */
-export const ActionIcon = ({
-  Icon,
-  label,
-  accessibilityLabel,
-  onPress,
-  disabled,
-}: {
-  Icon: typeof Flame;
-  label: string;
-  accessibilityLabel: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) => (
+/** Icon over a one-word label (Swap / Skip / Finish). Each is a third of the row, 48 pt tall. */
+export const ActionIcon = memo(({ Icon, label, accessibilityLabel, onPress, disabled }: ActionProps) => (
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={accessibilityLabel}
     accessibilityState={{ disabled: Boolean(disabled) }}
     disabled={disabled}
     onPress={onPress}
-    hitSlop={8}
-    style={({ pressed }) => [
-      sx("min-h-11 min-w-16 items-center justify-center gap-1 px-space-sm"),
-      { opacity: disabled ? 0.4 : pressed ? 0.6 : 1 },
-    ]}
+    style={({ pressed }) => [styles.action, disabled ? styles.off : pressed ? styles.dim : null]}
   >
-    <Icon size={20} color={color.onSurfaceVariant} />
-    <Text style={sx("font-label text-label-md text-on-surface-variant")}>{label}</Text>
+    <Icon size={20} color={tone.textMuted} />
+    <Txt role="bodySm" ink="muted">
+      {label}
+    </Txt>
   </Pressable>
-);
+));
+ActionIcon.displayName = "ActionIcon";
+
+const styles = StyleSheet.create({
+  round: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+  tabular: { fontVariant: ["tabular-nums"] },
+  action: { flex: 1, minHeight: layout.control, alignItems: "center", justifyContent: "center", gap: grid.x1 },
+  off: { opacity: 0.4 },
+  dim: { opacity: 0.6 },
+});

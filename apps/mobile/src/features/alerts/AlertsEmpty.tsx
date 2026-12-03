@@ -1,9 +1,7 @@
-import { StyleSheet, Text, View } from "react-native";
+import { View } from "react-native";
 
 import { ALERTS } from "@/content/alerts";
-import { Volt } from "@/features/volt";
-import { color, font, radius, space, type } from "@/theme/tokens";
-import { PressCard } from "@/ui/visual";
+import { EmptyState } from "@/ui/kit";
 
 import type { EmptyKind } from "./alert-model";
 
@@ -16,36 +14,26 @@ const LINE: Record<EmptyKind, string> = {
 
 type Props = {
   readonly kind: EmptyKind;
+  /** Alerts are off: a brand-new inbox offers the switch (spec §4.7 table). */
+  readonly canEnable: boolean;
+  readonly onEnable: () => void;
   readonly onRetry: () => void;
   readonly onShowAll: () => void;
 };
 
-/** Volt sm + ≤6 words + one action (spec §6). A brand-new inbox needs no action. */
-export const AlertsEmpty = ({ kind, onRetry, onShowAll }: Props) => {
+/** Volt at 160 pt, one line, one button (audit A-06). Volt looks sad only when the load failed. */
+export const AlertsEmpty = ({ kind, canEnable, onEnable, onRetry, onShowAll }: Props) => {
   const action =
     kind === "failed"
       ? { label: ALERTS.retry, onPress: onRetry }
       : kind === "none"
-        ? null
+        ? canEnable
+          ? { label: ALERTS.softAsk, onPress: onEnable }
+          : undefined
         : { label: ALERTS.showAll, onPress: onShowAll };
   return (
-    <View style={styles.root}>
-      <Volt size="sm" state="idle" />
-      <Text accessibilityLiveRegion="polite" style={styles.line}>
-        {LINE[kind]}
-      </Text>
-      {action ? (
-        <PressCard accessibilityLabel={action.label} onPress={action.onPress} style={styles.pill}>
-          <Text style={styles.pillText}>{action.label}</Text>
-        </PressCard>
-      ) : null}
+    <View accessibilityLiveRegion="polite" style={{ flex: 1 }}>
+      <EmptyState pose={kind === "failed" ? "sad" : "idle"} title={LINE[kind]} action={action} />
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  root: { alignItems: "center", gap: space.sm + 4, paddingVertical: space.xl },
-  line: { fontFamily: font.bodyMedium, fontSize: type.bodyMd.size, lineHeight: type.bodyMd.line, color: color.onSurfaceVariant },
-  pill: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.full, backgroundColor: color.primaryFixed },
-  pillText: { fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.onPrimaryFixed },
-});

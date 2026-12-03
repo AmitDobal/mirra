@@ -15,7 +15,6 @@ export const ALERTS = {
   dismissA11y: "Dismiss alerts prompt",
   /** The old footer sentence, behind the soft ask `(i)`. */
   softAskInfo: "Alerts stay inside Mirra. Phone push comes later.",
-  softAskInfoA11y: "About alerts",
   filters: {
     all: "All",
     unread: "Unread",
@@ -26,15 +25,14 @@ export const ALERTS = {
   filterA11y: (label: string) => `Show ${label}`,
   groups: { today: "Today", earlier: "Earlier" },
   loadOlder: "Load older",
-  loadingOlder: "Loading…",
   unreadA11y: "Unread",
   /** Empty and error lines: ≤6 words plus one action (rule 4, Volt empty state §6). */
-  emptyNone: "No alerts yet.",
-  emptyUnread: "You're all caught up.",
-  emptyFilter: "Nothing here.",
+  emptyNone: "No alerts yet",
+  emptyUnread: "All caught up",
+  emptyFilter: "Nothing here",
   showAll: "Show all",
-  failed: "Couldn't load alerts.",
-  retry: "Retry",
+  failed: "Could not load alerts",
+  retry: "Try again",
   reminders: {
     streak: "Streak reminders",
     workout: "Workout reminders",

@@ -14,6 +14,11 @@ export type ScreenLayoutInput = {
   readonly hasFooter: boolean;
   /** The floating tab dock is visible on this screen. */
   readonly dock: boolean;
+  /**
+   * The dock is a row of the tab layout under this screen (see `dockZone`), so the screen
+   * itself needs no dock clearance and no home-indicator padding. Default false.
+   */
+  readonly dockInFlow?: boolean;
 };
 
 export type ScreenLayout = {
@@ -31,12 +36,30 @@ const MARGIN = 20;
 const FOOTER_MIN = 16;
 const DOCK_CLEARANCE = 96;
 const BODY_END = 24;
+const DOCK_HEIGHT = 64;
+const DOCK_GAP_TOP = 12;
+const DOCK_GAP_BOTTOM = 20;
 
 const safe = (n: number): number => (Number.isFinite(n) && n > 0 ? n : 0);
 
-export const screenLayout = ({ insets, hasHeader, hasFooter, dock }: ScreenLayoutInput): ScreenLayout => {
+export const screenLayout = ({
+  insets,
+  hasHeader,
+  hasFooter,
+  dock,
+  dockInFlow = false,
+}: ScreenLayoutInput): ScreenLayout => {
   const top = safe(insets.top);
   const bottom = safe(insets.bottom);
+  if (dock && dockInFlow) {
+    // The dock row below owns the bottom edge: the body and the footer only need air.
+    return {
+      topPad: top,
+      bodyTop: hasHeader ? 0 : MARGIN,
+      bodyBottom: BODY_END,
+      footerBottom: hasFooter ? DOCK_GAP_TOP : 0,
+    };
+  }
   const dockPad = dock ? DOCK_CLEARANCE + bottom : 0;
   // Footer present: the body only needs breathing room; the footer owns the bottom edge.
   const bodyBottom = hasFooter ? BODY_END : dock ? dockPad : Math.max(bottom, FOOTER_MIN) + BODY_END;
@@ -47,6 +70,24 @@ export const screenLayout = ({ insets, hasHeader, hasFooter, dock }: ScreenLayou
     bodyBottom,
     footerBottom,
   };
+};
+
+export type DockZone = {
+  /** Height of the dock row in the tab layout. */
+  readonly height: number;
+  /** Space under the dock pill (home indicator or the minimum gap). */
+  readonly padBottom: number;
+  /** Space above the dock pill. */
+  readonly padTop: number;
+};
+
+/**
+ * The tab dock's own row (spec r5-revamp L-5). Tab content sits above this row in normal
+ * flow, so content and dock can never share pixels at any scroll position.
+ */
+export const dockZone = (insets: Insets): DockZone => {
+  const padBottom = Math.max(safe(insets.bottom), DOCK_GAP_BOTTOM);
+  return { height: DOCK_GAP_TOP + DOCK_HEIGHT + padBottom, padBottom, padTop: DOCK_GAP_TOP };
 };
 
 /** Smallest side that still meets the 44 pt tap target; grows a too-small control with hitSlop. */

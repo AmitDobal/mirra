@@ -139,6 +139,8 @@ export type TodayResponse = {
     done?: boolean;
   }[];
   readonly checkInDue: boolean;
+  /** AMI-228: yesterday's planned session was skipped. Absent on old servers and offline. */
+  readonly missedYesterday?: boolean;
   readonly summary?: Record<string, unknown>;
 };
 

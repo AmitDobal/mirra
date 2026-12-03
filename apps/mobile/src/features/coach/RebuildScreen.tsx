@@ -1,28 +1,45 @@
-import { router } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { Check } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, View } from "react-native";
 
 import { rebuildCopy as t } from "@/content/rebuild";
 import { openProUpsell } from "@/features/you/AiLimitSheet";
 import { localTodayIso } from "@/lib/datetime";
 import { usePlanStore } from "@/stores/plan-store";
 import { useIsPro } from "@/stores/pro-access";
-import { color, font, radius } from "@/theme/tokens";
+import { grid, layout } from "@/theme/r5";
+import {
+  Button,
+  Card,
+  Cutout,
+  EmptyState,
+  Enter,
+  Screen,
+  ScreenHeader,
+  StatTile,
+  Tag,
+  Txt,
+  Volt,
+  buttonInk,
+  cardInk,
+} from "@/ui/kit";
 import { useColdBackFallback } from "@/ui/nav/use-cold-back";
 
-import { CoachTopBar } from "./CoachTopBar";
 import { useCoachStore } from "./coach-store";
-import { RebuildHero } from "./RebuildHero";
-import { RebuildLoading } from "./RebuildLoading";
 import { RebuildSchedule } from "./RebuildSchedule";
-import { RebuildTiles } from "./RebuildTiles";
-import { movedCount, rebuildMetrics, rebuildTiles, scheduleRows, weekStrip } from "./rebuild-view";
+import { movedCount, rebuildMetrics, rebuildTiles, scheduleRows } from "./rebuild-view";
 
-/** s66 Rebuild: POST /v1/plans/rebuild/preview on open, old → new week, Apply commits. */
+const ink = cardInk("lime");
+const openChat = () => router.push("/(tabs)/plan-chat");
+
+/**
+ * Rebuild (r5, spec §8): one job, fix my week. Volt thinks while the preview loads, then
+ * the lime card says how many days moved, two numbers, and the week as rows. `Apply` is
+ * the one action in the sticky zone. Reached by an explicit tap, Pro only (AMI-224).
+ */
 export const RebuildScreen = () => {
-  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
   const preview = useCoachStore((s) => s.preview);
   const apply = useCoachStore((s) => s.apply);
   const keep = useCoachStore((s) => s.keep);
@@ -58,7 +75,6 @@ export const RebuildScreen = () => {
       metrics,
       tiles: rebuildTiles(metrics),
       moved: movedCount(after, before, today),
-      strip: weekStrip(before, after ?? before, today),
       next: scheduleRows(after, before, today),
       before: scheduleRows(before, after, today),
     };
@@ -85,93 +101,96 @@ export const RebuildScreen = () => {
   // No token = the preview failed (retry); a token + error = Apply failed (plan unchanged).
   const errorLine = error ? (token ? t.applyFailed : t.previewFailed) : null;
 
+  const header = <ScreenHeader variant="modal" title={t.title} onBack={() => void close()} />;
+
+  if (loading || (!booted && pro)) {
+    return (
+      <Screen header={header} scroll={false}>
+        <View style={styles.center} accessibilityLiveRegion="polite">
+          <Volt pose="think" size={160} paused={!focused} />
+          <Txt role="heading" header center>
+            {t.loading}
+          </Txt>
+        </View>
+      </Screen>
+    );
+  }
+
+  // The preview failed and there is nothing to show: the error is the whole screen.
+  if (!after && errorLine) {
+    return (
+      <Screen header={header} scroll={false}>
+        <EmptyState pose="sad" title={errorLine} action={{ label: t.retry, onPress: () => void preview() }} />
+      </Screen>
+    );
+  }
+
+  const { tiles, metrics } = view;
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <CoachTopBar title={t.title} icon="close" accessibilityLabel={t.close} onPress={() => void close()} />
-      {loading || (!booted && pro) ? (
-        <RebuildLoading />
-      ) : (
+    <Screen
+      header={header}
+      footer={
         <>
-          <ScrollView style={styles.flex} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-            {errorLine ? (
-              <View style={styles.error} accessibilityLiveRegion="polite">
-                <Text style={styles.errorText}>{errorLine}</Text>
-                {!token ? (
-                  <Pressable accessibilityRole="button" onPress={() => void preview()} style={styles.retry}>
-                    <Text style={styles.retryText}>{t.retry}</Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            ) : null}
-            {after ? (
-              <>
-                <RebuildHero moved={view.moved} days={view.strip} />
-                <RebuildTiles tiles={view.tiles} sets={view.metrics.sets} />
-              </>
-            ) : null}
-            <RebuildSchedule next={after ? view.next : []} before={view.before} />
-          </ScrollView>
-          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.apply}
-              accessibilityState={{ disabled: !canApply, busy }}
-              disabled={!canApply}
-              onPress={() => void handleApply()}
-              style={({ pressed }) => [styles.apply, !canApply && styles.disabled, pressed && styles.pressed]}
-            >
-              {busy ? (
-                <ActivityIndicator size="small" color={color.onPrimaryFixed} />
-              ) : (
-                <Check size={18} color={color.onPrimaryFixed} strokeWidth={3} />
-              )}
-              <Text style={styles.applyText}>{busy ? t.applying : t.apply}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.editDays}
-              onPress={() => router.push("/(tabs)/plan-chat")}
-              hitSlop={8}
-              style={styles.edit}
-            >
-              <Text style={styles.editText}>{t.editDays}</Text>
-            </Pressable>
-          </View>
+          <Button
+            label={t.apply}
+            loading={busy}
+            disabled={!token}
+            iconLeading
+            icon={<Check size={18} color={buttonInk("primary")} strokeWidth={3} />}
+            onPress={() => void handleApply()}
+          />
+          <Button variant="ghost" size="md" label={t.editDays} onPress={openChat} />
         </>
-      )}
-    </View>
+      }
+    >
+      <View style={styles.body}>
+        {errorLine ? (
+          <Card>
+            <Txt role="bodySm" ink="strong" style={styles.live}>
+              {errorLine}
+            </Txt>
+          </Card>
+        ) : null}
+        {after ? (
+          <>
+            <Enter index={0}>
+              <Card tone="lime" size="hero" style={styles.hero}>
+                <View style={styles.heroCopy}>
+                  <View style={styles.tagRow}>
+                    <Tag tone="ink" label={t.heroChip} />
+                  </View>
+                  <Txt role="title" header color={ink.strong} numberOfLines={2} fit>
+                    {view.moved > 0 ? t.moved(view.moved) : t.noMoves}
+                  </Txt>
+                </View>
+                <Cutout name="rest" size={104} style={styles.cutout} />
+              </Card>
+            </Enter>
+            <Enter index={1} style={styles.tiles}>
+              <StatTile label={t.volume} value={metrics.sets} unit={t.setsUnit} progress={tiles.volumePct / 100} />
+              {tiles.kcal != null ? (
+                <StatTile label={t.kcal} value={tiles.kcal} unit={t.kcalUnit} progress={tiles.kcalPct / 100} />
+              ) : tiles.recoveryHours != null ? (
+                <StatTile label={t.recovery} value={tiles.recoveryHours} unit={t.hoursUnit} progress={tiles.recoveryPct / 100} />
+              ) : null}
+            </Enter>
+          </>
+        ) : null}
+        <Enter index={2}>
+          <RebuildSchedule next={after ? view.next : []} before={view.before} />
+        </Enter>
+      </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.surface },
-  flex: { flex: 1 },
-  content: { gap: 20, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24 },
-  footer: { alignItems: "center", gap: 6, paddingHorizontal: 20, paddingTop: 12, backgroundColor: color.surface },
-  apply: {
-    alignSelf: "stretch",
-    height: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: radius.full,
-    backgroundColor: color.primaryFixed,
-  },
-  applyText: { fontFamily: font.headline, fontSize: 16, lineHeight: 20, color: color.onPrimaryFixed },
-  disabled: { opacity: 0.5 },
-  pressed: { transform: [{ scale: 0.98 }] },
-  edit: { paddingVertical: 8 },
-  editText: { fontFamily: font.headlineSemi, fontSize: 14, lineHeight: 18, color: color.onSurface },
-  error: { gap: 8, padding: 16, borderRadius: radius.md, backgroundColor: color.errorContainer },
-  errorText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onErrorContainer },
-  retry: { alignSelf: "flex-start", paddingVertical: 4 },
-  retryText: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    textTransform: "uppercase",
-    color: color.onErrorContainer,
-  },
+  body: { gap: layout.section },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: grid.x4 },
+  live: { textAlign: "center" },
+  hero: { flexDirection: "row", alignItems: "flex-end", gap: grid.x3 },
+  heroCopy: { minWidth: 0, flex: 1, gap: grid.x2 },
+  tagRow: { flexDirection: "row" },
+  cutout: { marginRight: -grid.x2, marginBottom: -grid.x5 },
+  tiles: { flexDirection: "row", gap: layout.gutter },
 });

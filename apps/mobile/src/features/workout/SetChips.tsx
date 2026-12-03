@@ -1,9 +1,10 @@
 import { Check } from "lucide-react-native";
-import { Pressable, Text, View } from "react-native";
+import { memo } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
 import { useCheckPop, useSelectSpring } from "@/ui/motion";
 
 import type { SetSlot } from "./workout-store";
@@ -29,14 +30,13 @@ const chipText = (s: SetSlot, targetReps: string, fmt: (kg: number) => string = 
   return s.weightKg ? `${fmt(s.weightKg)}×${reps}` : `${reps} reps`;
 };
 
-/** s63 set circle look: done = lime + check, active = lime ring, upcoming = dim card. */
-const circleTone = (done: boolean, active: boolean): string => {
-  if (done) return `bg-primary-fixed ${active ? "border-on-surface" : "border-primary-fixed"}`;
-  if (active) return "bg-surface border-primary-fixed";
-  return "bg-surface-container-low border-surface-container-high";
+/** Set circle look: done = lime + check, active = lime ring, upcoming = dim. */
+const circleLook = (done: boolean, active: boolean) => {
+  if (done) return active ? styles.doneEditing : styles.done;
+  return active ? styles.active : styles.upcoming;
 };
 
-const Circle = ({
+const Circle = memo(({
   slot,
   active,
   label,
@@ -47,7 +47,7 @@ const Circle = ({
   active: boolean;
   label: string;
   disabled: boolean;
-  onPress: () => void;
+  onPress: (n: number) => void;
 }) => {
   const pop = useCheckPop(slot.done);
   const spring = useSelectSpring(active);
@@ -57,29 +57,27 @@ const Circle = ({
       accessibilityLabel={label}
       accessibilityState={{ selected: active, disabled }}
       disabled={disabled}
-      onPress={onPress}
-      hitSlop={4}
+      onPress={() => onPress(slot.n)}
     >
-      <Animated.View
-        style={[sx(`h-11 w-11 items-center justify-center rounded-full border ${circleTone(slot.done, active)}`), spring]}
-      >
+      <Animated.View style={[styles.circle, circleLook(slot.done, active), spring]}>
         {slot.done ? (
           <Animated.View style={pop}>
-            <Check size={20} color={color.onPrimaryFixed} strokeWidth={3} />
+            <Check size={20} color={tone.onAccent} strokeWidth={3} />
           </Animated.View>
         ) : (
-          <Text style={sx(`font-label text-label-lg ${active ? "text-on-surface" : "text-on-surface-variant"}`)}>
+          <Txt role="button" ink={active ? "strong" : "muted"}>
             {slot.n}
-          </Text>
+          </Txt>
         )}
       </Animated.View>
     </Pressable>
   );
-};
+});
+Circle.displayName = "SetCircle";
 
 /** One circle per set: check = logged (tap to edit), ring = the one being logged. */
-export const SetChips = ({ sets, setIndex, editingSet, targetReps, onSelect, formatLoad }: Props) => (
-  <View style={sx("flex-row flex-wrap items-center justify-center gap-3")}>
+export const SetChips = memo(({ sets, setIndex, editingSet, targetReps, onSelect, formatLoad }: Props) => (
+  <View style={styles.row}>
     {sets.map((s) => {
       const active = editingSet === s.n || (editingSet === null && s.n === setIndex && !s.done);
       return (
@@ -89,9 +87,26 @@ export const SetChips = ({ sets, setIndex, editingSet, targetReps, onSelect, for
           active={active}
           disabled={!s.done && s.n !== setIndex}
           label={`Set ${s.n}, ${s.done ? `${chipText(s, targetReps, formatLoad)}, tap to edit` : `${targetReps} reps`}`}
-          onPress={() => onSelect(s.n)}
+          onPress={onSelect}
         />
       );
     })}
   </View>
-);
+));
+SetChips.displayName = "SetChips";
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: grid.x3 },
+  circle: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    borderWidth: 2,
+  },
+  done: { backgroundColor: tone.accent, borderColor: tone.accent },
+  doneEditing: { backgroundColor: tone.accent, borderColor: tone.text },
+  active: { backgroundColor: tone.canvas, borderColor: tone.accent },
+  upcoming: { backgroundColor: tone.card, borderColor: tone.field },
+});

@@ -1,25 +1,34 @@
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { CheckCheck } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeOut } from "react-native-reanimated";
 
 import { ALERTS } from "@/content/alerts";
-import { color, font, space, type } from "@/theme/tokens";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Button, Enter, Screen, ScreenHeader, Txt } from "@/ui/kit";
+import { DUR } from "@/ui/motion/motion-tokens";
 import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
-import { ScreenScroll } from "@/ui/ScreenScroll";
 
 import { AlertFilters } from "./AlertFilters";
 import { AlertsEmpty } from "./AlertsEmpty";
-import { AlertsHeader } from "./AlertsHeader";
-import { emptyKind, groupByDay, matchesFilter, type AlertFilter } from "./alert-model";
+import { emptyKind, groupByDay, matchesFilter, unreadLabel, type AlertFilter } from "./alert-model";
 import { useAlertsStore } from "./alerts-store";
 import { NotificationRow } from "./NotificationRow";
 import { SoftAskBanner } from "./SoftAskBanner";
 
+/** Rows that rise in on open (spec §7: banner + first 6 rows); later rows are just there. */
+const ENTER_ROWS = 6;
+
+const handleBack = () => {
+  if (router.canGoBack()) router.back();
+  else router.replace("/(tabs)/today");
+};
+
 /**
- * s69 Alerts inbox (AMI-212, data from AMI-155): header + `n new`, one-line soft ask, filter
- * chips, `Today` / `Earlier` rows, `Load older`. Reminder switches live in You › Alerts
- * (`AlertsReminderPrefs`, mounted by AMI-213). In-app only, no phone push yet.
+ * Alerts inbox (r5, spec §8): one job, what did I miss? Kit header, one soft-ask card while
+ * alerts are off, filter chips, `Today` / `Earlier` rows, `Load older`. An empty inbox is
+ * Volt, one line and one button. Reminder switches live in You (`AlertsReminderPrefs`).
  */
 export const AlertsScreen = () => {
   const items = useAlertsStore((s) => s.items);
@@ -47,79 +56,102 @@ export const AlertsScreen = () => {
   );
 
   const groups = useMemo(() => groupByDay(items.filter((n) => matchesFilter(filter, n))), [items, filter]);
-  const showBanner = prefs != null && prefs.inAppEnabled !== true && !bannerClosed;
+  const off = prefs != null && prefs.inAppEnabled !== true;
   const firstLoad = loading && items.length === 0 && !error;
+  const empty = !firstLoad && groups.length === 0;
+  // With rows on screen the soft ask is a card on top; on an empty inbox it is the empty state's button.
+  const showBanner = off && !bannerClosed && items.length > 0;
 
   const handleNotNow = () => {
     setBannerClosed(true);
     void dismissSoftAsk();
   };
 
+  const markAll =
+    unreadCount > 0 ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${ALERTS.markAll}, ${ALERTS.newChip(unreadLabel(unreadCount))}`}
+        onPress={markAllRead}
+        style={({ pressed }) => [styles.round, pressed ? styles.pressed : null]}
+      >
+        <CheckCheck size={22} color={tone.text} />
+      </Pressable>
+    ) : null;
+
+  let row = 0;
   return (
-    <ScreenScroll onRefresh={hydrate} refreshing={loading && items.length > 0}>
-      <AlertsHeader unreadCount={unreadCount} onMarkAll={markAllRead} />
+    <Screen
+      header={<ScreenHeader title={ALERTS.title} onBack={handleBack} trailing={markAll} />}
+      onRefresh={hydrate}
+      refreshing={loading && items.length > 0}
+    >
       <View style={styles.body}>
         {showBanner ? (
-          <Animated.View exiting={reduced ? undefined : FadeOut.duration(200)}>
-            <SoftAskBanner onEnable={() => void enable()} onNotNow={handleNotNow} />
-          </Animated.View>
+          <Enter index={0}>
+            <Animated.View exiting={reduced ? undefined : FadeOut.duration(DUR.quick)}>
+              <SoftAskBanner onEnable={() => void enable()} onNotNow={handleNotNow} />
+            </Animated.View>
+          </Enter>
         ) : null}
-        <AlertFilters value={filter} onChange={setFilter} />
+        {items.length > 0 ? <AlertFilters value={filter} onChange={setFilter} /> : null}
 
         {firstLoad ? (
-          <ActivityIndicator style={styles.spinner} color={color.primaryFixed} />
-        ) : groups.length === 0 ? (
+          <ActivityIndicator style={styles.spinner} color={tone.accent} />
+        ) : empty ? (
           <AlertsEmpty
             kind={emptyKind(error, items.length > 0, filter)}
+            canEnable={off}
+            onEnable={() => void enable()}
             onRetry={() => void hydrate()}
             onShowAll={() => setFilter("all")}
           />
         ) : (
           groups.map((g) => (
             <View key={g.id} style={styles.group}>
-              <Text accessibilityRole="header" style={styles.groupLabel}>
+              <Txt role="label" header>
                 {ALERTS.groups[g.id]}
-              </Text>
-              <View style={styles.rows}>
-                {g.items.map((item) => (
-                  <NotificationRow key={item.id} item={item} onRead={markRead} />
-                ))}
-              </View>
+              </Txt>
+              {g.items.map((item) => {
+                row += 1;
+                const node = <NotificationRow key={item.id} item={item} onRead={markRead} />;
+                return row <= ENTER_ROWS ? (
+                  <Enter key={item.id} index={row}>
+                    {node}
+                  </Enter>
+                ) : (
+                  node
+                );
+              })}
             </View>
           ))
         )}
 
-        {nextCursor && !firstLoad ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={ALERTS.loadOlder}
-            accessibilityState={{ busy: loadingMore }}
-            disabled={loadingMore}
+        {nextCursor && !firstLoad && !empty ? (
+          <Button
+            variant="ghost"
+            size="md"
+            label={ALERTS.loadOlder}
+            loading={loadingMore}
             onPress={() => void loadMore()}
-            style={({ pressed }) => [styles.older, pressed && styles.pressed]}
-          >
-            <Text style={styles.olderText}>{loadingMore ? ALERTS.loadingOlder : ALERTS.loadOlder}</Text>
-          </Pressable>
+          />
         ) : null}
       </View>
-    </ScreenScroll>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  body: { marginTop: space.sm, gap: space.md },
-  spinner: { paddingVertical: space.xl },
-  group: { gap: space.md, paddingTop: space.sm },
-  rows: { gap: space.sm },
-  groupLabel: {
-    fontFamily: font.labelBold,
-    fontSize: type.labelCaps.size,
-    lineHeight: type.labelCaps.line,
-    letterSpacing: 0.9,
-    textTransform: "uppercase",
-    color: color.onSurfaceVariant,
+  body: { flexGrow: 1, gap: layout.gutter },
+  spinner: { paddingVertical: grid.x8 },
+  group: { gap: grid.x2, paddingTop: grid.x2 },
+  round: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.card,
   },
-  older: { alignItems: "center", paddingVertical: space.md, minHeight: space.touch },
-  pressed: { opacity: 0.6 },
-  olderText: { fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.primaryFixed },
+  pressed: { backgroundColor: tone.cardRaised },
 });

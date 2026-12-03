@@ -64,9 +64,8 @@ export const shortDate = (iso: string): string => {
 /** "Feb 16 – Apr 26". */
 export const dateRange = (from: string, to: string): string => `${shortDate(from)} – ${shortDate(to)}`;
 
-/** "NOV" for chart axes. */
-export const monthCaps = (month1to12: number): string =>
-  (goalCopy.months[(month1to12 - 1 + 12) % 12] ?? "").toUpperCase();
+/** "Nov" for chart axes (sentence case, spec r5-revamp §9). */
+export const monthLabel = (month1to12: number): string => goalCopy.months[(month1to12 - 1 + 12) % 12] ?? "";
 
 /** "~18". */
 export const weeksApprox = (weeks: number): string => `~${Math.max(1, Math.round(weeks))}`;

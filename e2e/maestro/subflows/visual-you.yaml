@@ -12,7 +12,7 @@ appId: ${APP_ID}
     visible: "Details"
     timeout: 20000
 - takeScreenshot: 18-personalDetails
-# A tile opens its editor in the kit Sheet inside the Details page.
+# A tile opens its editor in the kit Sheet over the Details screen.
 - tapOn: "Age, .*"
 - extendedWaitUntil:
     visible: "Save"
@@ -26,14 +26,25 @@ appId: ${APP_ID}
     visible: "Weight trend|WEIGHT TREND"
     timeout: 20000
 - takeScreenshot: 19-goal
-# Known issue (AMI-229 report): the first sheet opened after the Details page and its nested
-# editor sheet reads as empty to the accessibility tree (idb); every later sheet reads fine.
-# Open and close one sheet by position here so the muscle sheet below can be asserted by text.
+# Open P2 (AMI-230): after workout complete -> Details -> a field editor sheet, the FIRST sheet
+# opened next has an empty accessibility tree on the simulator (sheet is on screen, idb sees no
+# elements). Closing and opening it again reads normally. Not caused by nested Modals (Details
+# is a route now), the workout presentation, or `accessibilityViewIsModal` (all three ruled out).
+# Until it is fixed: if the sheet does not read, close it by position once and open it again.
 - tapOn: "More goal options"
 - waitForAnimationToEnd
-- tapOn:
-    point: "50%,12%"
-- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "Goal options"
+    commands:
+      - tapOn:
+          point: "50%,12%"
+      - waitForAnimationToEnd
+      - tapOn: "More goal options"
+- extendedWaitUntil:
+    visible: "Goal options"
+    timeout: 20000
+- tapOn: "Close Goal options"
 - tapOn: "Go back"
 
 - tapOn: "Strength: .*"

@@ -130,8 +130,8 @@ export const paceEtas = (a: GoalSource, today: string): Record<PaceId, string | 
 
 // ── Physique art ─────────────────────────────────────────────────────────
 
-/** Genders with Stitch cut-out photos (s06g). Others fall back to icon tiles. */
-export const PHYSIQUE_PHOTO_GENDERS: readonly ("female" | "male")[] = ["female"];
+/** Genders with a cutout set (`physique-assets.ts`). A gender without one falls back to icon tiles. */
+export const PHYSIQUE_PHOTO_GENDERS: readonly ("female" | "male")[] = ["female", "male"];
 
 export type PhysiqueArt = { readonly kind: "photo"; readonly gender: "female" | "male" } | { readonly kind: "icon" };
 

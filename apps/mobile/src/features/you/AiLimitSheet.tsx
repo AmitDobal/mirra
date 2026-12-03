@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useRef } from "react";
 import { create } from "zustand";
 
 import { Button, Sheet, Tag, Txt } from "@/ui/kit";
@@ -78,8 +79,16 @@ export const AiLimitSheet = () => {
   const close = useAiLimitStore((s) => s.close);
   const gate = kind === "pro" ? PRO : kind === "activating" ? ACTIVATING : null;
 
+  // Open the paywall only after the sheet is gone (kit `Sheet.onClosed`): a push while the
+  // Modal is still closing breaks the next sheet for VoiceOver.
+  const toPaywall = useRef(false);
   const handleUpgrade = () => {
+    toPaywall.current = true;
     close();
+  };
+  const handleClosed = () => {
+    if (!toPaywall.current) return;
+    toPaywall.current = false;
     router.push("/(onboarding)/paywall");
   };
 
@@ -88,6 +97,7 @@ export const AiLimitSheet = () => {
       visible={visible}
       title={gate ? gate.title : "You're out of AI credits"}
       onClose={close}
+      onClosed={handleClosed}
       footer={
         <>
           <Button label={gate?.cta ?? PRO.cta} onPress={handleUpgrade} />

@@ -51,7 +51,7 @@ test("S41 rows: every section in screen order with real labels", () => {
     "Sex=Male", "Age=29", `Height=5'11"`, "Weight=181 lb", "Goal weight=172 lb", "Pace=Steady", "Units=Imperial",
   ]);
   assert.deepEqual(v.training.map((r) => `${r.title}=${r.value}`), [
-    "Goal=Lose fat, build muscle", "Physique=Athletic", "Experience=1–2 years", "Training days=Mon · Wed · Fri · Sat",
+    "Goal=Tone up", "Physique=Athletic", "Experience=1–2 years", "Training days=Mon · Wed · Fri · Sat",
     "Session length=45 min", "Equipment=Dumbbells · Barbell · Cables",
   ]);
   assert.equal(v.aboutDays, "Desk 9–6");

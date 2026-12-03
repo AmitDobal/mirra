@@ -13,6 +13,7 @@
     "motion:render": "node scripts/motion/render.mjs",
     "e2e:ios": "node e2e/scripts/e2e.mjs --platform ios",
     "e2e:visual": "node e2e/scripts/e2e.mjs --platform ios --flows smoke-visual",
+    "e2e:visual:se": "node e2e/scripts/e2e.mjs --platform ios --flows smoke-visual --device mirra-e2e-se",
     "e2e:android": "node e2e/scripts/e2e.mjs --platform android",
     "e2e:seed": "node e2e/scripts/seed.mjs"
   },

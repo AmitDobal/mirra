@@ -5,7 +5,7 @@
  */
 import { goalEngine } from "@mirra/contracts";
 
-import { monthCaps, weightNumber, type WeightUnit } from "../goal-format";
+import { monthLabel, weightNumber, type WeightUnit } from "../goal-format";
 
 export type GoalChartVariant = "full" | "onboarding" | "spark";
 
@@ -70,7 +70,7 @@ export const CHART_PAD = {
 export const MONTH_GAP = 30;
 /** Rough glyph width for 12 pt Space Grotesk labels (no text measuring in SVG). */
 export const GLYPH_W = 6.6;
-/** Half the width of an 11 pt caps month label ("APR" ~25 pt): keeps it inside the right edge. */
+/** Half the width of a 12 pt month label ("Apr" ~24 pt): keeps it inside the right edge. */
 export const MONTH_HALF_W = 13;
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -99,7 +99,7 @@ export const monthLabels = (
   y: number,
   /** Keeps the first label clear of the y-axis column. */
   minX = 0,
-  /** Chart width: a centered label never runs past it (iOS #78 "APR" clip). */
+  /** Chart width: a centered label never runs past it (iOS #78 "Apr" clip). */
   maxX = Number.POSITIVE_INFINITY,
 ): AxisLabel[] => {
   const startDay = goalEngine.dayNumber(start);
@@ -111,7 +111,7 @@ export const monthLabels = (
     const mid = Math.max(goalEngine.dayNumber(`${year}-${String(month).padStart(2, "0")}-15`), startDay);
     if (mid > endDay) break;
     const x = Math.max(xOf((mid - startDay) / 7), raw.length ? 0 : minX);
-    raw.push({ x: Math.min(x, maxX - MONTH_HALF_W), y, text: monthCaps(month) });
+    raw.push({ x: Math.min(x, maxX - MONTH_HALF_W), y, text: monthLabel(month) });
     month += 1;
     if (month > 12) {
       month = 1;

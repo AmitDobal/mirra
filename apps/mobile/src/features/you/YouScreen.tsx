@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 
 import { profileCopy } from "@/content/profile";
@@ -14,7 +15,6 @@ import { layout } from "@/theme/r5";
 import { Enter, Screen, ScreenHeader } from "@/ui/kit";
 
 import { CreditsTile } from "./CreditsTile";
-import { DetailsScreen } from "./DetailsScreen";
 import { GoalTimelineCard } from "./GoalTimelineCard";
 import { ProfileCard } from "./ProfileCard";
 import { ProfileListSheet } from "./ProfileListSheet";
@@ -32,7 +32,7 @@ import { YouTiles } from "./YouTiles";
 import { SectionTitle } from "./you-settings";
 import { bodyChips, foodChip, planLine, subscriptionChip, trainingChip } from "./you-view";
 
-type SheetId = "details" | "training" | "food" | "location" | "subscription" | "legal" | null;
+type SheetId = "training" | "food" | "location" | "subscription" | "legal" | null;
 
 /**
  * You (spec r5-revamp §8 "My account"): `You` title at the same y as every tab, profile card
@@ -50,6 +50,13 @@ export const YouScreen = () => {
   const choosePersona = usePersonaStore((s) => s.choose);
   const edit = useProfileEdit();
   const { deleting, confirm: confirmDelete } = useDeleteAccount();
+  // Details is its own route: pick up what it saved when You is on screen again.
+  const { reloadLocal } = data;
+  useFocusEffect(
+    useCallback(() => {
+      void reloadLocal();
+    }, [reloadLocal]),
+  );
   const actions = useYouActions({
     credits: data.credits,
     creditsFetchedAt: data.creditsFetchedAt,
@@ -104,7 +111,7 @@ export const YouScreen = () => {
               entitlement={data.entitlement}
               fallbackName={fallbackName}
               chips={bodyChips(profile, view.units)}
-              onPress={() => setSheet("details")}
+              onPress={() => router.push("/details")}
             />
             {edit.rebuild ? <RebuildRow title={workoutTitle} onPress={handleRebuild} /> : null}
             <GoalTimelineCard />
@@ -143,7 +150,6 @@ export const YouScreen = () => {
         </Enter>
       </View>
 
-      <DetailsScreen visible={sheet === "details"} units={view.units} profile={profile} prefs={prefs} onSave={handleSave} onClose={close} />
       <ProfileListSheet
         visible={sheet === "training"}
         title={profileCopy.you.training}

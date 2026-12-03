@@ -1,62 +1,64 @@
 import { Info } from "lucide-react-native";
-import { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable } from "react-native";
 
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
+import { tone as r5 } from "@/theme/r5";
+import { Button } from "@/ui/kit/Button";
+import { hitSlopFor } from "@/ui/kit/layout-model";
+import { Sheet } from "@/ui/kit/Sheet";
+import { Txt } from "@/ui/kit/Txt";
 
 type Props = {
   /** One sentence (≤12 words). */
   readonly text: string;
+  /** Names the button and titles the sheet (`How this number is set`). */
   readonly accessibilityLabel?: string;
-  /** `dark` on the lime hero, `light` on dark canvas. */
+  /** `dark` on a lime card, `light` on the dark canvas. */
   readonly tone?: "dark" | "light";
-  /** Optional lime pill under the sentence. */
+  /** Optional button under the sentence. */
   readonly action?: { readonly label: string; readonly onPress: () => void };
 };
 
-/** `(i)` icon: tap opens a small sheet with one sentence (P8: explanations live behind it). */
+const ICON = 18;
+
+/**
+ * `(i)` icon: tap opens the kit `Sheet` with one sentence (spec r5-revamp C-10).
+ * The action runs only after the sheet has left the screen. Pushing a route while a Modal
+ * is still closing left the next sheet with an empty accessibility tree (AMI-230).
+ */
 export const InfoButton = ({ text, accessibilityLabel = "More info", tone = "light", action }: Props) => {
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const pending = useRef<(() => void) | null>(null);
+
+  const runAction = () => {
+    pending.current = action?.onPress ?? null;
+    setOpen(false);
+  };
+  const handleClosed = () => {
+    const next = pending.current;
+    pending.current = null;
+    next?.();
+  };
+
   return (
     <>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        hitSlop={12}
+        hitSlop={hitSlopFor(ICON)}
         onPress={() => setOpen(true)}
       >
-        <Info size={18} color={tone === "dark" ? color.onPrimaryFixed : color.onSurfaceVariant} />
+        <Info size={ICON} color={tone === "dark" ? r5.onAccent : r5.textMuted} />
       </Pressable>
-      <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
-        {/* Backdrop is a sibling, not the sheet's parent: an accessible parent Pressable would
-            hide the sentence and the action from VoiceOver. */}
-        <View style={sx("flex-1 justify-end")}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            onPress={close}
-            style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
-          />
-          <View style={sx("gap-space-md rounded-t-lg bg-surface-container-low p-space-md pb-space-xl")}>
-            <Text style={sx("font-body-medium text-body-lg text-on-surface")}>{text}</Text>
-            {action ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={action.label}
-                onPress={() => {
-                  close();
-                  action.onPress();
-                }}
-                style={sx("h-11 items-center justify-center rounded-full bg-primary-fixed")}
-              >
-                <Text style={sx("font-label-bold text-label-lg text-on-primary-fixed")}>{action.label}</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        </View>
-      </Modal>
+      <Sheet
+        visible={open}
+        title={accessibilityLabel}
+        onClose={() => setOpen(false)}
+        onClosed={handleClosed}
+        footer={action ? <Button label={action.label} size="md" onPress={runAction} /> : undefined}
+      >
+        <Txt role="body">{text}</Txt>
+      </Sheet>
     </>
   );
 };

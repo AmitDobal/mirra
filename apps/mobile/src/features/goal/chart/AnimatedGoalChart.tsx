@@ -11,7 +11,7 @@ import Animated, {
 import Svg, { Circle, Path, Text as SvgText } from "react-native-svg";
 
 import { chartDrawPlan } from "@/features/onboarding/reveal-motion";
-import { color, font, type } from "@/theme/tokens";
+import { text, tone } from "@/theme/r5";
 
 import { buildGoalChartModel, type GoalChartData } from "./goal-chart-model";
 
@@ -108,11 +108,11 @@ export const AnimatedGoalChart = ({
     >
       {m ? (
         <Svg width={m.width} height={m.height}>
-          {m.band ? <APath d={m.band} fill={color.primaryFixed} animatedProps={bandProps} /> : null}
+          {m.band ? <APath d={m.band} fill={tone.accent} animatedProps={bandProps} /> : null}
           {m.expected ? (
             <APath
               d={m.expected}
-              stroke={color.primaryFixed}
+              stroke={tone.accent}
               strokeWidth={LINE_W}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -123,8 +123,8 @@ export const AnimatedGoalChart = ({
           ) : null}
           {start ? (
             <>
-              <ACircle cx={start.x} cy={start.y} r={START_R} fill={color.onSurface} animatedProps={startProps} />
-              <AnimatedLabel x={start.x} y={Math.max(12, start.y - LABEL_RISE)} anchor="middle" tint={color.onSurfaceVariant} bold={false} props={startProps}>
+              <ACircle cx={start.x} cy={start.y} r={START_R} fill={tone.textBody} animatedProps={startProps} />
+              <AnimatedLabel x={start.x} y={Math.max(12, start.y - LABEL_RISE)} anchor="middle" tint={tone.textMuted} bold={false} props={startProps}>
                 {startLabel}
               </AnimatedLabel>
             </>
@@ -134,13 +134,13 @@ export const AnimatedGoalChart = ({
               <ACircle
                 cx={end.x}
                 cy={end.y}
-                fill={color.surfaceContainerLow}
-                stroke={color.primaryFixed}
+                fill={tone.card}
+                stroke={tone.accent}
                 strokeWidth={2.5}
                 animatedProps={endProps}
               />
               {endLabel ? (
-                <AnimatedLabel x={end.x + END_R} y={Math.max(12, end.y - END_LABEL_RISE)} anchor="end" tint={color.primaryFixed} bold props={endLabelProps}>
+                <AnimatedLabel x={end.x + END_R} y={Math.max(12, end.y - END_LABEL_RISE)} anchor="end" tint={tone.accent} bold props={endLabelProps}>
                   {endLabel}
                 </AnimatedLabel>
               ) : null}
@@ -152,10 +152,9 @@ export const AnimatedGoalChart = ({
               x={l.x}
               y={l.y}
               textAnchor="middle"
-              fill={color.outline}
-              fontFamily={font.labelBold}
-              fontSize={type.labelCaps.size}
-              letterSpacing={type.labelCaps.size * type.labelCaps.tracking}
+              fill={tone.textMuted}
+              fontFamily={text.caption.fontFamily}
+              fontSize={text.caption.fontSize}
             >
               {l.text}
             </SvgText>
@@ -184,8 +183,8 @@ const AnimatedLabel = ({ x, y, anchor, tint, bold, props, children }: LabelProps
     y={y}
     textAnchor={anchor}
     fill={tint}
-    fontFamily={bold ? font.labelBold : font.label}
-    fontSize={type.labelMd.size}
+    fontFamily={bold ? text.buttonSm.fontFamily : text.caption.fontFamily}
+    fontSize={bold ? text.buttonSm.fontSize : text.caption.fontSize}
     animatedProps={props}
   >
     {children}

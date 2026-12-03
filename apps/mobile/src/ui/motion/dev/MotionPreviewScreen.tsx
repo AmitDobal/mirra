@@ -112,7 +112,7 @@ export const MotionPreviewScreen = () => {
           </View>
         </View>
 
-        <Chip label="Volt preview (AMI-192)" onPress={() => router.push("/dev/volt")} />
+        <Chip label="Volt preview" onPress={() => router.push("/dev/volt")} />
         <Chip label="Visual parts (AMI-202)" onPress={() => router.push("/dev/visual")} />
         <Chip
           label="Push another (blur test)"

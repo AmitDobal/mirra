@@ -6,7 +6,7 @@ import type { VisualCopy } from "./visual-budget";
  */
 export const planChatCopy = {
   title: "Plan chat",
-  /** Volt welcome; clipped to `VOLT_BUBBLE_MAX_WORDS` at render. */
+  /** Volt welcome; clipped to `VOLT_LINE_MAX_WORDS` at render. */
   welcome: "What should I change?",
   composer: {
     placeholder: "Type a change…",

@@ -1,20 +1,10 @@
 import { Image, StyleSheet, View } from "react-native";
 
-import { s09bTrainers } from "../../../assets/stitch";
 import {
   getTrainerPersonaOption,
   type TrainerPersonaId,
 } from "@/content/trainer-personas";
 import { radii, tone } from "@/theme/r5";
-
-const PORTRAITS: Record<TrainerPersonaId, number> = {
-  drill: s09bTrainers.drill,
-  honey: s09bTrainers.honey,
-  wit: s09bTrainers.wit,
-  spark: s09bTrainers.spark,
-  zen: s09bTrainers.zen,
-  rival: s09bTrainers.rival,
-};
 
 /**
  * r5 coach cutouts (spec §5): transparent head-and-shoulders WebP, 320 px (2x the largest
@@ -29,10 +19,6 @@ const CUTOUTS: Record<TrainerPersonaId, number> = {
   rival: require("../../../assets/trainers/rival.webp"),
 };
 
-/** Opaque photo portrait for a persona id (screens not yet on the cutout set). */
-export const personaPortrait = (personaId: string): number =>
-  PORTRAITS[getTrainerPersonaOption(personaId).id];
-
 /** Transparent coach cutout for a persona id (unknown ids fall back like `getTrainerPersonaOption`). */
 export const personaCutout = (personaId: string): number =>
   CUTOUTS[getTrainerPersonaOption(personaId).id];
@@ -43,6 +29,8 @@ type Props = {
   readonly selected?: boolean;
   /** Accent corner dot — off for head-and-shoulders cards. */
   readonly showAccentDot?: boolean;
+  /** Inside a labelled button: hide the picture from VoiceOver. */
+  readonly decorative?: boolean;
 };
 
 /** Coach cutout on a lilac disc (lime when selected). The disc clips the shoulders. */
@@ -51,14 +39,17 @@ export const PersonaAvatar = ({
   size = 80,
   selected = false,
   showAccentDot = true,
+  decorative = false,
 }: Props) => {
   const persona = getTrainerPersonaOption(personaId);
   const showDot = showAccentDot && size >= 40;
   const dot = Math.max(10, Math.round(size * 0.18));
   return (
     <View
-      accessible
-      accessibilityLabel={`${persona.name} avatar`}
+      accessible={!decorative}
+      accessibilityElementsHidden={decorative}
+      importantForAccessibility={decorative ? "no-hide-descendants" : "auto"}
+      accessibilityLabel={decorative ? undefined : `${persona.name} avatar`}
       style={{ width: size, height: size }}
     >
       <View style={[styles.disc, selected ? styles.on : null, { width: size, height: size }]}>

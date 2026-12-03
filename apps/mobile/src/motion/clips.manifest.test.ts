@@ -10,19 +10,11 @@ const ASSETS = join(HERE, "../../assets/motion");
 const GENERATED = join(HERE, "clips.generated.ts");
 
 /**
- * Clip ids still shipped. v2 brand clips (splash-sting, welcome-hero, goal-*,
- * generating-blueprint) were retired by AMI-197; tier-sweep stays for S38 (arch v2 §3).
+ * Clip ids still shipped: only tier-sweep (S38). The v2 brand clips were retired by AMI-197
+ * and the four Volt clips by AMI-230 (the app draws Volt with `<Volt pose />`).
  */
-const DOC_IDS = [
-  "tier-sweep",
-  // Volt brand clips (docs/03-engineering/onboarding-v3-volt.md §4.5, §5). Every other
-  // Volt state is the live <Volt> component.
-  "volt-splash",
-  "volt-welcome",
-  "volt-think",
-  "volt-celebrate",
-];
-/** v2 clips retired by AMI-197: no asset on disk, no require in the bundle. */
+const DOC_IDS = ["tier-sweep"];
+/** Retired clips (AMI-197 v2 set, AMI-230 Volt set): no asset on disk, no require in the bundle. */
 const RETIRED_IDS = [
   "splash-sting",
   "welcome-hero",
@@ -32,9 +24,11 @@ const RETIRED_IDS = [
   "goal-strength",
   "goal-consistency",
   "generating-blueprint",
+  "volt-splash",
+  "volt-welcome",
+  "volt-think",
+  "volt-celebrate",
 ];
-/** Arch v3 §4.5: the four Volt brand clips together stay under 820 KB (clips + posters). */
-const VOLT_BUDGET = 820 * 1024;
 const TOTAL_BUDGET = 2_500_000;
 const POSTER_BUDGET = 35 * 1024;
 
@@ -84,9 +78,6 @@ test("budgets: per clip, per poster, and 2.5 MB total", () => {
     total += c.bytes + c.posterBytes;
   }
   assert.equal(manifest.totalBytes, total);
-  const volt = manifest.clips.filter((c) => c.id.startsWith("volt-"));
-  const voltBytes = volt.reduce((sum, c) => sum + c.bytes + c.posterBytes, 0);
-  assert.ok(voltBytes <= VOLT_BUDGET, `Volt clips ${voltBytes} B > ${VOLT_BUDGET} B`);
   assert.ok(total <= TOTAL_BUDGET, `total ${total} B > ${TOTAL_BUDGET} B`);
 });
 
@@ -110,7 +101,7 @@ test("clips.generated.ts has a literal require for every mp4 and poster", () => 
   }
 });
 
-test("retired v2 clips are gone from disk and from the bundle", () => {
+test("retired clips are gone from disk and from the bundle", () => {
   for (const id of RETIRED_IDS) {
     assert.ok(!existsSync(join(ASSETS, `${id}.mp4`)), `${id}.mp4 still shipped`);
     assert.ok(!existsSync(join(ASSETS, `${id}.poster.webp`)), `${id} poster still shipped`);

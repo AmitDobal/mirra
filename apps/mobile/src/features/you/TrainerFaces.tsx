@@ -1,13 +1,17 @@
 import { Check } from "lucide-react-native";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { TRAINER_PERSONA_OPTIONS, type TrainerPersonaId } from "@/content/trainer-personas";
-import { personaPortrait } from "@/features/trainer/PersonaAvatar";
+import { PersonaAvatar } from "@/features/trainer/PersonaAvatar";
 import { grid, layout, radii, tone } from "@/theme/r5";
 import { useCheckPop, usePressScale, useSelectSpring } from "@/ui/motion/micro";
 
+/** Ring 3 + gap 2 on each side of the 54 pt disc. */
 const FACE = 64;
+const RING = 3;
+const GAP = 2;
+const DISC = FACE - 2 * (RING + GAP);
 
 type FaceProps = {
   readonly id: TrainerPersonaId;
@@ -17,7 +21,7 @@ type FaceProps = {
   readonly onPress: () => void;
 };
 
-/** One 56 pt portrait: press scale, selection spring, check pop on the chosen face. */
+/** One coach cutout on a lilac disc (lime when chosen): press scale, selection spring, check pop on the chosen face. */
 const Face = ({ id, name, selected, disabled, onPress }: FaceProps) => {
   const press = usePressScale();
   const spring = useSelectSpring(selected);
@@ -34,7 +38,7 @@ const Face = ({ id, name, selected, disabled, onPress }: FaceProps) => {
         onPressOut={press.onPressOut}
         style={[styles.face, selected ? styles.ringOn : styles.ringOff, disabled && !selected ? styles.dim : null]}
       >
-        <Image source={personaPortrait(id)} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
+        <PersonaAvatar personaId={id} size={DISC} selected={selected} showAccentDot={false} decorative />
       </Pressable>
       {selected ? (
         <Animated.View style={[styles.check, pop]} pointerEvents="none">
@@ -80,16 +84,15 @@ const styles = StyleSheet.create({
   face: {
     width: FACE,
     height: FACE,
-    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radii.pill,
-    backgroundColor: tone.cardRaised,
+    borderWidth: RING,
   },
   dim: { opacity: 0.6 },
-  ringOff: { borderWidth: 1, borderColor: tone.hairline },
-  ringOn: { borderWidth: 3, borderColor: tone.accent, padding: 2 },
-  photo: { width: "100%", height: "100%", borderRadius: radii.pill },
+  // Same box in both states, so the ring appears without moving the face.
+  ringOff: { borderColor: tone.canvas },
+  ringOn: { borderColor: tone.accent },
   // Badge on the avatar corner: part of the avatar drawing, not page content.
   check: {
     position: "absolute",

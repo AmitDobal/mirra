@@ -21,7 +21,7 @@ export const targetCopy: Record<Direction, { title: string; sub: string }> = {
   up: { title: "Your target", sub: "Pick a goal weight and how fast to gain." },
   hold: {
     title: "Hold and rebuild",
-    sub: "Recomp keeps your weight close. Adjust a little if you want.",
+    sub: "Toning up keeps your weight close. Adjust a little if you want.",
   },
 };
 
@@ -107,7 +107,7 @@ export const lifestylePlaceholder: Partial<Record<GoalId, string>> = {
 export const mirrorLine: Partial<Record<GoalId, string>> & { default: string } = {
   default: "Optional. Used for shape progress — not a medical body-fat reading.",
   lose_fat: "Photos show change the scale misses.",
-  recomp: "Recomp shows in photos first.",
+  recomp: "Toning up shows in photos first.",
 };
 
 export const mirrorLineFor = (goal: GoalId): string => mirrorLine[goal] ?? mirrorLine.default;

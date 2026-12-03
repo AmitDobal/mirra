@@ -3,7 +3,7 @@ import { View, type LayoutChangeEvent } from "react-native";
 import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
 
 import { goalCopy } from "@/content/goal";
-import { color, font, type } from "@/theme/tokens";
+import { text, tone } from "@/theme/r5";
 
 import {
   buildGoalChartModel,
@@ -21,7 +21,7 @@ export type GoalChartProps = {
   /** Defaults: full 180, onboarding 140, spark 56 (arch §7). */
   readonly height?: number;
   readonly accessibilityLabel: string;
-  /** S44 caps label on the today hairline (full variant). */
+  /** Label on the today hairline (full variant). Drawn as written, sentence case. */
   readonly todayCaps?: string;
 };
 
@@ -60,14 +60,14 @@ export const GoalChart = ({ data, variant, etaWeeks = null, height, accessibilit
     >
       {m ? (
         <Svg width={m.width} height={m.height}>
-          {m.band ? <Path d={m.band} fill={color.secondary} fillOpacity={0.16} /> : null}
+          {m.band ? <Path d={m.band} fill={tone.accent2} fillOpacity={0.16} /> : null}
           {m.target ? (
             <Line
               x1={m.target.x1}
               x2={m.target.x2}
               y1={m.target.y}
               y2={m.target.y}
-              stroke={color.outlineVariant}
+              stroke={tone.field}
               strokeWidth={1}
               strokeDasharray="3 3"
             />
@@ -78,30 +78,29 @@ export const GoalChart = ({ data, variant, etaWeeks = null, height, accessibilit
               x2={m.todayLine}
               y1={m.todayCaps ? 16 : 0}
               y2={variant === "spark" ? h : h - 24}
-              stroke={color.outlineVariant}
+              stroke={tone.field}
               strokeWidth={1}
             />
           ) : null}
           {m.expected ? (
-            <Path d={m.expected} stroke={color.secondary} strokeWidth={2} strokeDasharray="4 4" fill="none" />
+            <Path d={m.expected} stroke={tone.accent2} strokeWidth={2} strokeDasharray="4 4" fill="none" />
           ) : null}
-          {m.expectedEnd ? <Circle cx={m.expectedEnd.x} cy={m.expectedEnd.y} r={3.5} fill={color.secondary} /> : null}
-          {m.trend ? <Path d={m.trend} stroke={color.primaryContainer} strokeWidth={2.5} fill="none" /> : null}
+          {m.expectedEnd ? <Circle cx={m.expectedEnd.x} cy={m.expectedEnd.y} r={3.5} fill={tone.accent2} /> : null}
+          {m.trend ? <Path d={m.trend} stroke={tone.accent} strokeWidth={2.5} fill="none" /> : null}
           {m.dots.map((d, i) => (
-            <Circle key={`d${i}`} cx={d.x} cy={d.y} r={2} fill={color.onSurfaceVariant} />
+            <Circle key={`d${i}`} cx={d.x} cy={d.y} r={2} fill={tone.textMuted} />
           ))}
-          {m.trendEnd ? <Circle cx={m.trendEnd.x} cy={m.trendEnd.y} r={4} fill={color.primaryContainer} /> : null}
+          {m.trendEnd ? <Circle cx={m.trendEnd.x} cy={m.trendEnd.y} r={4} fill={tone.accent} /> : null}
           {m.todayCaps ? (
             <SvgText
               x={m.todayCaps.x}
               y={m.todayCaps.y}
               textAnchor="middle"
-              fill={color.onSurfaceVariant}
-              fontFamily={font.labelBold}
-              fontSize={type.labelCaps.size}
-              letterSpacing={type.labelCaps.size * type.labelCaps.tracking}
+              fill={tone.textMuted}
+              fontFamily={text.caption.fontFamily}
+              fontSize={text.caption.fontSize}
             >
-              {m.todayCaps.text.toUpperCase()}
+              {m.todayCaps.text}
             </SvgText>
           ) : null}
           {m.target?.label ? (
@@ -109,9 +108,9 @@ export const GoalChart = ({ data, variant, etaWeeks = null, height, accessibilit
               x={m.target.label.x}
               y={m.target.label.y}
               textAnchor="end"
-              fill={color.onSurfaceVariant}
-              fontFamily={font.label}
-              fontSize={type.bodySm.size}
+              fill={tone.textMuted}
+              fontFamily={text.caption.fontFamily}
+              fontSize={text.caption.fontSize}
             >
               {m.target.label.text}
             </SvgText>
@@ -122,9 +121,9 @@ export const GoalChart = ({ data, variant, etaWeeks = null, height, accessibilit
               x={l.x}
               y={l.y}
               textAnchor="end"
-              fill={color.onSurfaceVariant}
-              fontFamily={font.label}
-              fontSize={type.bodySm.size}
+              fill={tone.textMuted}
+              fontFamily={text.caption.fontFamily}
+              fontSize={text.caption.fontSize}
             >
               {l.text}
             </SvgText>
@@ -135,10 +134,9 @@ export const GoalChart = ({ data, variant, etaWeeks = null, height, accessibilit
               x={l.x}
               y={l.y}
               textAnchor="middle"
-              fill={color.onSurfaceVariant}
-              fontFamily={font.labelBold}
-              fontSize={type.labelCaps.size}
-              letterSpacing={type.labelCaps.size * type.labelCaps.tracking}
+              fill={tone.textMuted}
+              fontFamily={text.caption.fontFamily}
+              fontSize={text.caption.fontSize}
             >
               {l.text}
             </SvgText>
@@ -149,14 +147,14 @@ export const GoalChart = ({ data, variant, etaWeeks = null, height, accessibilit
                 <SvgText
                   x={m.todayDot.label.x}
                   y={m.todayDot.label.y}
-                  fill={color.onSurfaceVariant}
-                  fontFamily={font.label}
-                  fontSize={10}
+                  fill={tone.textMuted}
+                  fontFamily={text.caption.fontFamily}
+                  fontSize={text.caption.fontSize}
                 >
                   {m.todayDot.label.text}
                 </SvgText>
               ) : null}
-              <Circle cx={m.todayDot.x} cy={m.todayDot.y} r={4} fill={color.primaryContainer} />
+              <Circle cx={m.todayDot.x} cy={m.todayDot.y} r={4} fill={tone.accent} />
             </>
           ) : null}
         </Svg>

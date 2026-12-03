@@ -159,7 +159,7 @@ export const goalCopy = {
     cancel: "Cancel",
     restartLimited: "You already restarted today. Try again tomorrow.",
     restartFailed: "Couldn't restart. Try again.",
-    errorTitle: "Couldn't load your goal.",
+    errorTitle: "Couldn't load your goal",
     retry: "Try again",
     emptyTitle: "No goal yet",
     emptyBody: "Finish onboarding to see your timeline.",

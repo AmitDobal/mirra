@@ -11,9 +11,13 @@ export const putOnboarding = (body: OnboardingPutBody) => {
   return apiFetch<{ ok: true }>("/v1/onboarding", { method: "PUT", body });
 };
 
-export const generatePlan = (idempotencyKey?: string) =>
+/**
+ * AMI-224: default = deterministic preview (no AI; onboarding, post-auth and Today ensure use it).
+ * `personalize: true` = the one AI plan after purchase (Pro only, server dedupes per week).
+ */
+export const generatePlan = (idempotencyKey?: string, opts: { readonly personalize?: boolean } = {}) =>
   apiFetch<PlanGenerateResponse>("/v1/plans/generate", {
     method: "POST",
-    body: {},
+    body: opts.personalize ? { personalize: true } : {},
     idempotencyKey,
   });

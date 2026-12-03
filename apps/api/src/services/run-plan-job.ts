@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import type { AppDB } from "../db";
-import { planJobs, preferences, profiles } from "../db/schema";
+import { planJobs, plans, preferences, profiles } from "../db/schema";
 import type { MirraEnv } from "../env";
 import { resolveAiProvider } from "../lib/ai/resolve-provider";
 import { localDateIn, mondayOf } from "../lib/dates";
@@ -19,6 +19,28 @@ type RunOpts = {
   env: MirraEnv;
   userId: string;
   weekStart?: string;
+  /** AMI-224: true = AI plan (route checked Pro). Omitted = deterministic preview, no AI. */
+  personalize?: boolean;
+};
+
+/** `plans.source` of an AI-personalised plan (AMI-224: at most one per user per week). */
+export const PERSONALIZED_SOURCE = "personalized";
+
+/** The ready plan for `weekStart` if it is already personalised (repeat call → no AI). */
+const findPersonalized = async (db: AppDB, userId: string, weekStart: string): Promise<string | null> => {
+  const [row] = await db
+    .select({ id: plans.id })
+    .from(plans)
+    .where(
+      and(
+        eq(plans.userId, userId),
+        eq(plans.status, "ready"),
+        eq(plans.weekStart, weekStart),
+        eq(plans.source, PERSONALIZED_SOURCE),
+      ),
+    )
+    .limit(1);
+  return row?.id ?? null;
 };
 
 /** Create plan_job + PlanGenerator fill of plans/days/workouts. */
@@ -27,7 +49,8 @@ export const runPlanGenerateJob = async ({
   env,
   userId,
   weekStart: weekStartOpt,
-}: RunOpts): Promise<{ jobId: string }> => {
+  personalize = false,
+}: RunOpts): Promise<{ jobId: string; reused?: boolean }> => {
   const [profile] = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
   const [prefs] = await db
     .select()
@@ -43,17 +66,35 @@ export const runPlanGenerateJob = async ({
   const jobId = newId();
   const now = new Date();
 
+  const kind = personalize ? "personalize" : "generate";
+  const existing = personalize ? await findPersonalized(db, userId, weekStart) : null;
+  if (existing) {
+    await db.insert(planJobs).values({
+      id: jobId,
+      userId,
+      kind,
+      status: "done",
+      planId: existing,
+      inputJson: JSON.stringify({ weekStart, reused: true }),
+      createdAt: now,
+      finishedAt: now,
+    });
+    return { jobId, reused: true };
+  }
+
   await db.insert(planJobs).values({
     id: jobId,
     userId,
-    kind: "generate",
+    kind,
     status: "running",
     inputJson: JSON.stringify({ weekStart }),
     createdAt: now,
   });
 
   try {
-    const generator = getPlanGenerator(env, { db, userId });
+    // AMI-224: preview = heuristic adapter over the exercise catalog (templates, train days,
+    // starting loads, equipment fit). Only `personalize` may reach a paid provider.
+    const generator = getPlanGenerator(env, { db, userId, forceHeuristic: !personalize });
     const context = await getPersonalizationContext(env, db).build({
       userId,
       feature: "workout_plan",
@@ -64,7 +105,7 @@ export const runPlanGenerateJob = async ({
       { env, db, userId },
       {
         feature: "plan_gen",
-        paid: resolveAiProvider(env) === "openai",
+        paid: personalize && resolveAiProvider(env) === "openai",
         wasPaid: (r) => r.summary.generator === "openai",
       },
       () =>
@@ -83,9 +124,10 @@ export const runPlanGenerateJob = async ({
       db,
       userId,
       weekStart,
-      source: "onboarding",
+      source: personalize ? PERSONALIZED_SOURCE : "onboarding",
       generated,
-      env,
+      // Preview: heuristic exercise tagger (env omitted) so no AI runs before payment.
+      env: personalize ? env : undefined,
       trainDays: parseJson<number[]>(prefs.trainDaysJson, []),
     });
 

@@ -13,7 +13,7 @@ import { Hono } from "hono";
 
 import { createDb } from "../db";
 import type { MirraEnv } from "../env";
-import { requirePro } from "../lib/entitlement";
+import { requireAiAccess } from "../lib/entitlement";
 import { parseBody } from "../lib/validate";
 import type { AuthVars } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
@@ -24,7 +24,9 @@ import {
   type MealPlanCtx,
   rebalancePlan,
   swapPlannedMeal,
+  wantsAiMealPlan,
 } from "../services/meal-plan";
+import { withAiDedupe } from "../services/ai-dedupe";
 import { createPlannedItem, deletePlannedItem, updatePlannedItem } from "../services/meal-plan-items";
 import { dateOrUserToday } from "../services/user-day";
 
@@ -45,12 +47,12 @@ const readJson = async (req: Request): Promise<unknown> => req.json().catch(() =
 
 mealPlanRoutes.post("/v1/meal-plan/generate", requireAuth, async (c) => {
   const body = parseBody(GenerateMealPlanBodySchema, await readJson(c.req.raw));
-  // Free: first generate / cache hit. Pro: unlimited force regenerate.
-  if (body.force) {
-    const ctx = ctxOf(c);
-    await requirePro(ctx.db, ctx.userId);
-  }
-  return c.json(await generatePlan(ctxOf(c), body));
+  const ctx = ctxOf(c);
+  // AMI-224: default = deterministic plan (any user, no AI). `ai` / `force` = a tap → Pro + dedupe.
+  if (!wantsAiMealPlan(body)) return c.json(await generatePlan(ctx, body));
+  await requireAiAccess(ctx.db, ctx.userId, "meal_plan");
+  const dedupe = { userId: ctx.userId, feature: "meal_plan", idempotencyKey: c.req.header("Idempotency-Key"), body };
+  return c.json(await withAiDedupe(ctx.db, dedupe, () => generatePlan(ctx, body)));
 });
 
 mealPlanRoutes.get("/v1/meal-plan/today", requireAuth, async (c) => {
@@ -76,7 +78,11 @@ mealPlanRoutes.post("/v1/meal-plan/:id/swap", requireAuth, async (c) => {
 
 mealPlanRoutes.post("/v1/meal-plan/:id/rebalance", requireAuth, async (c) => {
   const body = parseBody(RebalanceBodySchema, await readJson(c.req.raw));
-  return c.json(await rebalancePlan(ctxOf(c), c.req.param("id"), body));
+  const ctx = ctxOf(c);
+  await requireAiAccess(ctx.db, ctx.userId, "meal_plan");
+  const dayId = c.req.param("id");
+  const dedupe = { userId: ctx.userId, feature: "meal_rebalance", idempotencyKey: c.req.header("Idempotency-Key"), body: { dayId, ...body } };
+  return c.json(await withAiDedupe(ctx.db, dedupe, () => rebalancePlan(ctx, dayId, body)));
 });
 
 // User-authored planned meals (no AI). `:itemId` is the planned meal id (`meals[].id`).

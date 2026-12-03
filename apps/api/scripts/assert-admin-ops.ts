@@ -72,7 +72,7 @@ const creditCases = async () => {
   check(checkCreditsDelta("support", 101, 0).ok === false && checkCreditsDelta("owner", 500, 0).ok, "policy: support 100 / owner 500 per op");
 
   const r1 = await adjustCredits(deps, { userId: "u1", delta: 300, reason: "launch goodwill", actor: await token("adjustCredits", "u1") });
-  check(r1.ok && r1.adminBonus === 300 && r1.remaining === 500, "credits: owner +300 on top of the 200 grant", JSON.stringify(r1));
+  check(r1.ok && r1.adminBonus === 300 && r1.remaining === 300, "credits: owner +300 on top of the free grant (0 since AMI-224)", JSON.stringify(r1));
   check(count("SELECT COUNT(*) n FROM ai_credit_ledger WHERE user_id='u1' AND kind='admin' AND delta=300") === 1, "credits: ledger row kind admin");
   check(count("SELECT COUNT(*) n FROM audit_log WHERE user_id='u1' AND action='admin.credits_adjust'") === 1, "credits: audit row written");
 
@@ -101,13 +101,14 @@ const creditCases = async () => {
   // Reserve guard (enforce): grant + bonus spent past the absolute cap, admin credits still spendable.
   seed("u2");
   await adjustCredits(deps, { userId: "u2", delta: 2, reason: "guard", actor: await token("adjustCredits", "u2") });
-  exec("UPDATE ai_credit_periods SET bonus = 50, spent = 220 WHERE user_id='u2' AND period=?", period);
+  // AMI-224: free users never reach reserve (gate first), so the guard is exercised on the Pro ceiling.
+  exec("UPDATE ai_credit_periods SET bonus = 650, spent = 600 WHERE user_id='u2' AND period=?", period);
   // The memory D1 shim reports batch meta.changes = 0, so reserveCredits always throws here; count the
   // reservation rows the guarded INSERT actually wrote instead (coach costs 1 credit).
-  const reserve = () => reserveCredits(db, env, { userId: "u2", feature: "coach", tier: "free", mode: "enforce" }).catch(() => null);
+  const reserve = () => reserveCredits(db, env, { userId: "u2", feature: "coach", tier: "pro", mode: "enforce" }).catch(() => null);
   for (let i = 0; i < 3; i++) await reserve();
   const held = count("SELECT COUNT(*) n FROM ai_credit_reservations WHERE user_id='u2'");
-  check(held === 2, "reserve: admin credits sit on top of the 220 ceiling, then enforce blocks", `held ${held}`);
+  check(held === 2, "reserve: admin credits sit on top of the 600 Pro ceiling, then enforce blocks", `held ${held}`);
 };
 
 const accountCases = async () => {

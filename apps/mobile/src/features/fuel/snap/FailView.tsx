@@ -13,6 +13,7 @@ import { failActions, type SnapFailure } from "./snap-errors";
 const ICONS = {
   permission: CameraOff,
   credits: TriangleAlert,
+  pro: TriangleAlert,
   network: CloudOff,
   unreadable: ScanSearch,
   timeout: Timer,

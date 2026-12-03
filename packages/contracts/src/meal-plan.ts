@@ -58,6 +58,12 @@ export const GenerateMealPlanBodySchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
   force: z.boolean().optional(),
+  /**
+   * AMI-224: true only from a user tap ("Build with AI" / Rebuild). Pro-only (403 `pro_required`).
+   * Absent = deterministic plan from the vetted catalog (no AI, safe for mount / focus paths).
+   * `force: true` is a tap too and also selects AI.
+   */
+  ai: z.boolean().optional(),
 });
 
 export const LogPlannedMealBodySchema = z.object({

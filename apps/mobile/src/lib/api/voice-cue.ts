@@ -9,5 +9,6 @@ export type VoiceCue = {
   readonly remaining: number;
 };
 
-export const getTodayVoiceCue = (date?: string) =>
-  apiFetch<VoiceCue>("/v1/voice/cue/today", { query: { date }, quiet: true });
+/** AMI-224: `audio` (a tap) asks for cloud TTS, Pro only. Default is text only (device TTS, $0). */
+export const getTodayVoiceCue = (date?: string, opts: { readonly audio?: boolean } = {}) =>
+  apiFetch<VoiceCue>("/v1/voice/cue/today", { query: { date, audio: opts.audio ? 1 : undefined }, quiet: true });

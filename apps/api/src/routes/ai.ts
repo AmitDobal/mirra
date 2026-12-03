@@ -33,7 +33,9 @@ aiRoutes.get("/v1/voice/cue/today", requireAuth, async (c) => {
   // No date: the service uses the user's profile-timezone today (AMI-183).
   const date = c.req.query("date")?.match(/^\d{4}-\d{2}-\d{2}$/)?.[0];
   try {
-    const cue = await getTodayVoiceCue({ env: c.env, db: createDb(c.env.DB), userId: c.get("userId") }, date);
+    // AMI-224: `audio=1` (user tap) asks for ElevenLabs audio, Pro only; default is text only.
+    const audio = c.req.query("audio") === "1";
+    const cue = await getTodayVoiceCue({ env: c.env, db: createDb(c.env.DB), userId: c.get("userId") }, date, { audio });
     return c.json(cue);
   } catch (err) {
     // Rate limit stays 429; schema/migrate gaps become a silent text cue.

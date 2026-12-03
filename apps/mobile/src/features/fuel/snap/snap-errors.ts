@@ -2,7 +2,7 @@
  * Scan failure copy (r4 §3.4 / §4.4: titles ≤5 words, bodies ≤8). Pure: no RN or API-client
  * imports, so it runs under `tsx --test`. API errors are matched by shape (`status`), not class.
  */
-export type SnapFailKind = "permission" | "credits" | "network" | "unreadable" | "timeout" | "generic";
+export type SnapFailKind = "permission" | "credits" | "pro" | "network" | "unreadable" | "timeout" | "generic";
 
 export type SnapFailure = {
   readonly kind: SnapFailKind;
@@ -13,6 +13,8 @@ export type SnapFailure = {
 export const FAILURES: Readonly<Record<SnapFailKind | "empty", SnapFailure>> = {
   permission: { kind: "permission", title: "Camera access is off", body: "Allow camera or photos in Settings." },
   credits: { kind: "credits", title: "AI scans used up", body: "Log it manually. It still counts." },
+  // AMI-224 hard paywall (403 pro_required): scans need Pro; manual logging stays free.
+  pro: { kind: "pro", title: "Scans are part of Pro", body: "Log it manually. It still counts." },
   network: { kind: "network", title: "No connection", body: "Check your signal and try again." },
   unreadable: { kind: "unreadable", title: "Couldn't read that photo", body: "Try a closer, brighter shot." },
   empty: { kind: "unreadable", title: "No food found", body: "Try a closer shot, or describe it." },
@@ -64,6 +66,7 @@ export const toSnapFailure = (err: unknown): SnapFailure => {
   if (err instanceof SnapTimeoutError) return FAILURES.timeout;
   const status = statusOf(err);
   if (status === 402 || status === 429) return FAILURES.credits;
+  if (status === 403) return FAILURES.pro;
   if (status === 400 || status === 413 || status === 422) return FAILURES.unreadable;
   if (status === 408 || status === 504) return FAILURES.timeout;
   if (status !== null) return FAILURES.generic;
@@ -75,6 +78,6 @@ export const toSnapFailure = (err: unknown): SnapFailure => {
 
 /** Which fail-view buttons apply (labels unchanged from r3). */
 export const failActions = (kind: SnapFailKind) => ({
-  retry: kind !== "credits" && kind !== "permission",
-  describe: kind !== "credits",
+  retry: kind !== "credits" && kind !== "pro" && kind !== "permission",
+  describe: kind !== "credits" && kind !== "pro",
 });

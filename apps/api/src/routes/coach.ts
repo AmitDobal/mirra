@@ -19,6 +19,8 @@ import { loadCycleAware } from "../services/coach-cycle";
 import { buildGoalContextSafe } from "../services/goal-context";
 import { resolveAiProvider } from "../lib/ai/resolve-provider";
 import { applyDraft, revisePlans } from "../services/plan-revise";
+import { requireAiAccess } from "../lib/entitlement";
+import { withAiDedupe } from "../services/ai-dedupe";
 
 export const coachRoutes = new Hono<{
   Bindings: MirraEnv;
@@ -48,6 +50,8 @@ coachRoutes.post("/v1/coach/advise", requireAuth, async (c) => {
   const body = parseBody(CoachAdviseBodySchema, await c.req.json());
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
+  // AMI-224: AI coach is Pro-only, even in forced-heuristic mode.
+  await requireAiAccess(db, userId, "coach");
   const forceHeuristic = c.req.header("x-mirra-ai-mode")?.toLowerCase() === "heuristic";
   const advisor = getCoachAdvisor(c.env, db, { forceHeuristic });
   const [prefs] = await db
@@ -56,7 +60,8 @@ coachRoutes.post("/v1/coach/advise", requireAuth, async (c) => {
     .where(eq(preferences.userId, userId))
     .limit(1);
   const [goal, cycleAware] = await Promise.all([buildGoalContextSafe(db, userId), loadCycleAware(db, userId)]);
-  const result = await withAiCredits(
+  const dedupe = { userId, feature: "coach", idempotencyKey: c.req.header("Idempotency-Key"), body };
+  const result = await withAiDedupe(db, dedupe, () => withAiCredits(
     { env: c.env, db, userId },
     {
       feature: "coach",
@@ -75,7 +80,7 @@ coachRoutes.post("/v1/coach/advise", requireAuth, async (c) => {
         goal,
         ...(cycleAware && { cycleAware }),
       }),
-  );
+  ));
   const response: CoachAdviseResponse = {
     message: result.message,
     vectors: result.vectors,
@@ -88,10 +93,11 @@ coachRoutes.post("/v1/coach/advise", requireAuth, async (c) => {
 /** Plan chat: revise the existing meal/workout plans from a chat message. */
 coachRoutes.post("/v1/coach/revise", requireAuth, async (c) => {
   const body = parseBody(CoachReviseBodySchema, await c.req.json().catch(() => ({})));
-  const response = await revisePlans(
-    { env: c.env, db: createDb(c.env.DB), userId: c.get("userId") },
-    body,
-  );
+  const db = createDb(c.env.DB);
+  const userId = c.get("userId");
+  await requireAiAccess(db, userId, "revise");
+  const dedupe = { userId, feature: "revise", idempotencyKey: c.req.header("Idempotency-Key"), body };
+  const response = await withAiDedupe(db, dedupe, () => revisePlans({ env: c.env, db, userId }, body));
   return c.json(response);
 });
 

@@ -162,6 +162,8 @@ const today = new Date().toISOString().slice(0, 10);
 const seedUser = async (env: MirraEnv, prefs: { cuisine: string[]; diet?: string[] }) => {
   const userId = newId();
   await db.insert(schema.users).values({ id: userId });
+  // AMI-224: AI paths need Pro; these users are paying (the gate itself is test:ai-paywall).
+  await db.insert(schema.entitlements).values({ userId, status: "active", updatedAt: new Date() });
   await db.insert(schema.profiles).values({ userId, timezone: "UTC" });
   await db.insert(schema.preferences).values({
     userId, primaryGoal: "build_muscle", experience: "months", equipmentJson: '["full_gym"]',
@@ -197,7 +199,7 @@ const openAiCases = async () => {
   const sent = mockOpenAi(() => beefDraft);
   try {
     const ctx = await seedUser(env, { cuisine: ["indian"] });
-    const plan = await generatePlan(ctx, { date: today });
+    const plan = await generatePlan(ctx, { date: today, ai: true });
     const ids = plan.meals.flatMap((m) => m.items.map((i) => i.foodId));
     say(plan.meals.length > 0 && !ids.includes("lean_beef_cooked"), `mocked OpenAI returns beef → stored plan has none (${plan.meals.map((m) => m.title).join(" | ")})`);
     say(plan.meals.every((m) => !/beef|steak/i.test(m.title)), "mocked OpenAI beef titles rewritten");

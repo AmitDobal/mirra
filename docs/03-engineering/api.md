@@ -93,7 +93,7 @@
 - Every `/v1/*` except health, auth, RC webhook requires session
 - Webhook: signature only, no user session
 - Row access: `user_id = session.userId` always
-- Pro gates (server): `force` meal-plan regenerate, rebuild apply — `requirePro` / `entitlements`. Matrix: `api-auth-matrix.md`
+- Pro gates (server, AMI-224 hard AI paywall): every AI endpoint → 403 `pro_required` for non-Pro. Matrix: `api-auth-matrix.md`, design: `ai-paywall.md`
 
 ## Idempotency
 

@@ -5,6 +5,7 @@ import { createDb } from "../db";
 import { checkIns } from "../db/schema";
 import type { MirraEnv } from "../env";
 import { getCoachAdvisor, hasOpenAi } from "../lib/coach-advisor";
+import { getEntitlementTier } from "../services/ai-budget";
 import { msToUnix } from "../lib/dates";
 import { newId } from "../lib/id";
 import { parseBody } from "../lib/validate";
@@ -55,7 +56,8 @@ checkInRoutes.post("/v1/check-ins", requireAuth, async (c) => {
   await refreshGoalSafe(db, userId, "check_in");
 
   let coachMessage: string | undefined;
-  if (hasOpenAi(c.env)) {
+  // AMI-224: the AI coach line is Pro-only; free check-ins save without it.
+  if (hasOpenAi(c.env) && (await getEntitlementTier(db, userId)) === "pro") {
     try {
       // AMI-184: same persona + GoalContext as POST /v1/coach/advise (after the goal refresh).
       // AMI-188: plus the cycle flag (ask how she feels; never track or infer).

@@ -24,11 +24,16 @@ export const CREDIT_COSTS: Record<AiFeature, number> = {
   voice_tts: 1,
 };
 
-/** Default monthly grant per tier (AMI-199: free 40 → 200). RevenueCat `pro` entitlement maps to the `pro` row. */
-export const DEFAULT_MONTHLY_GRANT: Record<AiTier, number> = { free: 200, pro: 400 };
+/**
+ * Default monthly grant per tier. RevenueCat `pro` entitlement maps to the `pro` row.
+ * AMI-224 hard AI paywall: free = 0 (AMI-199 had 200). Free users cannot call AI at all; the
+ * gate checks the entitlement before credits, so this only matters for display.
+ */
+export const DEFAULT_MONTHLY_GRANT: Record<AiTier, number> = { free: 0, pro: 400 };
 
 /** Absolute monthly ceiling (grant + bonus can never be spent past this). */
-export const ABS_MONTHLY_CREDITS: Record<AiTier, number> = { free: 220, pro: 600 };
+/** AMI-224: free 0, so a stale free row (granted 200 before the paywall) reads as 0 left. */
+export const ABS_MONTHLY_CREDITS: Record<AiTier, number> = { free: 0, pro: 600 };
 
 /** Referral bonus per month, all tiers. */
 export const BONUS_CAP_PER_MONTH = 20;
@@ -36,7 +41,7 @@ export const REFERRAL_AWARD_CREDITS = 10;
 
 /** Monthly provider-cost ceiling in USD micros (1_000_000 = $1). */
 export const DEFAULT_USD_CAP_MICROS: Record<AiTier, number> = {
-  free: 500_000,
+  free: 0,
   pro: 6_000_000,
 };
 
@@ -46,7 +51,7 @@ export const DEFAULT_USD_CAP_MICROS: Record<AiTier, number> = {
  * (one meal plan a day, weekly plan refresh) once credits rose to 200. Sized to ~1-2 per day.
  */
 export const MONTHLY_ACTION_CAPS: Record<AiTier, Partial<Record<AiFeature, number>>> = {
-  free: { meal_plan: 60, plan_gen: 8 },
+  free: { meal_plan: 0, plan_gen: 0 },
   pro: { meal_plan: 120, plan_gen: 16 },
 };
 

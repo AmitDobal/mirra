@@ -76,7 +76,9 @@ export const playTodayVoiceCueOnce = async (opts: PlayOpts = {}): Promise<void> 
     if (opts.force) await clearCuePlayed(date);
     else if (await hasPlayedCueOn(date)) return;
     try {
-      const cue = await getTodayVoiceCue(date);
+      // AMI-224: the focus path is automatic → text only (device TTS, $0). Cloud audio (Pro only)
+      // is asked for only on the explicit replay tap (`force`).
+      const cue = await getTodayVoiceCue(date, { audio: opts.force === true });
       if (cue.audioBase64) {
         await playAudio(cue.audioBase64, date);
         await markCuePlayed(date);

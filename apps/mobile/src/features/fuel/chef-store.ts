@@ -11,6 +11,7 @@ import {
   type RecipeDetail,
 } from "@/lib/api";
 import { openAiLimitSheet } from "@/features/you/AiLimitSheet";
+import { handleAiGateError } from "@/features/you/ai-gate-ui";
 import { errorMessage, logger } from "@/lib/logger";
 
 /** A message row. `local` rows exist only on this device (guard / refusal notices, unsent text). */
@@ -101,7 +102,8 @@ export const useChefStore = create<ChefState>((set, get) => ({
       set({ detail, generating: false });
     } catch (err) {
       logger.warn("chef.generate_failed", { message: errorMessage(err) });
-      if (isOutOfCredits(err)) {
+      if (handleAiGateError(err, "chef.generate")) set({ generating: false });
+      else if (isOutOfCredits(err)) {
         openAiLimitSheet();
         set({ generating: false, outOfCredits: true });
       } else set({ generating: false, error: err instanceof MirraApiError ? RETRY : OFFLINE });
@@ -126,7 +128,9 @@ export const useChefStore = create<ChefState>((set, get) => ({
       });
     } catch (err) {
       logger.warn("chef.send_failed", { message: errorMessage(err) });
-      if (isOutOfCredits(err)) {
+      if (handleAiGateError(err, "chef.send")) {
+        set({ sending: false, messages: withoutPending(), pendingMessage: message });
+      } else if (isOutOfCredits(err)) {
         openAiLimitSheet();
         set({ sending: false, messages: withoutPending(), outOfCredits: true, pendingMessage: message });
       } else if (err instanceof MirraApiError && err.code === "thread_capped") {

@@ -1,5 +1,5 @@
 /**
- * AMI-199: credits 200/month (free), mid-month top-up, token soft cap tied to credits, and an
+ * AMI-199 (+ AMI-224: free 0, Pro 400): credits, mid-month top-up, token soft cap tied to credits, and an
  * explicit max_tokens + per-feature model on every OpenAI call. Runs against LOCAL D1.
  *   npm run db:migrate:local -w @mirra/api   # once
  *   npm run test:credits-tokens -w @mirra/api
@@ -25,10 +25,11 @@ const check = (ok: boolean, label: string, detail = "") => {
 };
 
 const pureCases = () => {
-  check(DEFAULT_MONTHLY_GRANT.free === 200 && DEFAULT_MONTHLY_GRANT.pro === 400, "grant: free 200, pro 400");
-  check(ABS_MONTHLY_CREDITS.free >= DEFAULT_MONTHLY_GRANT.free + 20, "absolute cap leaves room for the referral bonus");
-  check((MONTHLY_ACTION_CAPS.free.meal_plan ?? 0) >= 30 && (MONTHLY_ACTION_CAPS.free.plan_gen ?? 0) >= 5, "free action caps allow a daily meal plan and weekly plans");
-  check(AI_QUOTAS.free.monthlyTokens === 200 * TOKENS_PER_CREDIT && AI_QUOTAS.pro.monthlyTokens === 400 * TOKENS_PER_CREDIT, "token soft cap = credits x TOKENS_PER_CREDIT");
+  // AMI-224 hard AI paywall: free = 0 everywhere; Pro keeps the AMI-199 pool.
+  check(DEFAULT_MONTHLY_GRANT.free === 0 && DEFAULT_MONTHLY_GRANT.pro === 400, "grant: free 0 (AMI-224), pro 400");
+  check(ABS_MONTHLY_CREDITS.pro >= DEFAULT_MONTHLY_GRANT.pro + 20, "Pro absolute cap leaves room for the referral bonus");
+  check((MONTHLY_ACTION_CAPS.pro.meal_plan ?? 0) >= 30 && (MONTHLY_ACTION_CAPS.pro.plan_gen ?? 0) >= 5, "Pro action caps allow a daily meal plan and weekly plans");
+  check(AI_QUOTAS.free.monthlyTokens === 0 && AI_QUOTAS.pro.monthlyTokens === 400 * TOKENS_PER_CREDIT, "token soft cap = credits x TOKENS_PER_CREDIT (free 0)");
   check(Object.values(AI_CALL_CONFIG).every((c) => c.maxOutputTokens >= 200 && c.maxOutputTokens <= 4000), "every feature has a max_tokens cap");
   const env = { OPENAI_MODEL: "gpt-4.1-mini", OPENAI_MODEL_COACH: "gpt-4.1-nano" } as unknown as MirraEnv;
   check(openAiModelFor(env, "coach") === "gpt-4.1-nano" && openAiModelFor(env, "meal_plan") === "gpt-4.1-mini", "per-feature model env → OPENAI_MODEL fallback");
@@ -56,15 +57,23 @@ const run = async () => {
     for (const u of [user, old]) await d1.prepare("INSERT INTO users (id) VALUES (?1)").bind(u).run();
 
     const fresh = await getCredits(db, env, user);
-    check(fresh.granted === 200 && fresh.remaining === 200, `new free user gets 200 credits (${fresh.granted})`);
+    check(fresh.granted === 0 && fresh.remaining === 0, `new free user gets 0 credits (${fresh.granted})`);
+    // The OpenAI adapter checks below need a paying user (free never reaches a paid call).
+    await d1.prepare("INSERT INTO entitlements (user_id, status, updated_at) VALUES (?1, 'active', ?2)").bind(user, Date.now()).run();
+    const pro = await getCredits(db, env, user);
+    check(pro.granted === 400 && pro.remaining === 400, `upgrade to Pro tops up to 400 (${pro.granted})`);
 
     // A period granted 40 before AMI-199 (old idempotency key) tops up to 200 exactly once.
     const period = periodOf();
     await raw(db).prepare("INSERT INTO ai_credit_periods (user_id, period, updated_at) VALUES (?1, ?2, ?3)").bind(old, period, Date.now()).run();
     await applyCredit(db, { userId: old, period, amount: 40, bucket: "granted", kind: "monthly_grant", idempotencyKey: `monthly_grant:${period}:free` });
     await ensurePeriod(db, env, old, "free", period);
-    const again = await ensurePeriod(db, env, old, "free", period);
-    check(again.granted === 200, `legacy 40-credit period topped up to 200 once (${again.granted})`);
+    await ensurePeriod(db, env, old, "free", period);
+    const legacy = await getCredits(db, env, old);
+    check(legacy.granted === 40 && legacy.remaining === 0, `legacy free grant reads 0 left under the paywall (${legacy.granted}/${legacy.remaining})`);
+    const again = await ensurePeriod(db, env, old, "pro", period);
+    await ensurePeriod(db, env, old, "pro", period);
+    check(again.granted === 400, `legacy period tops up to the Pro grant once (${again.granted})`);
 
     mock(JSON.stringify({ meals: [] }));
     const macros = { kcal: 2000, proteinG: 150, carbsG: 200, fatG: 60 };
@@ -91,6 +100,7 @@ const run = async () => {
       for (const t of ["ai_usage_events", "ai_usage_daily", "ai_credit_ledger", "ai_credit_reservations", "ai_credit_periods"]) {
         await d1.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(u).run();
       }
+      await d1.prepare("DELETE FROM entitlements WHERE user_id = ?1").bind(u).run();
       await d1.prepare("DELETE FROM users WHERE id = ?1").bind(u).run();
     }
     await proxy.dispose();

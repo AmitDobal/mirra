@@ -24,7 +24,7 @@ mirra-admin  ──service binding MIRRA_API (entrypoint AdminOps)──▶  mir
 
 | Method | Token `act` | Roles | Effect |
 | --- | --- | --- | --- |
-| `health()` | none | any | `{ signing, creditsMode, production, subscriptionSync, methods }` |
+| `health()` | none | any | `{ signing, creditsMode, production, subscriptionSync, aiGate, methods }` (AMI-224 `aiGate`: `{ mode: "pro_only", freeMonthlyGrant, proMonthlyGrant }`) |
 | `adjustCredits({ userId, delta, reason })` | `adjustCredits` | owner ±500, support ±100 per op | `ai_credit_periods.admin_bonus` + ledger row kind `admin`, current UTC month |
 | `resetOnboarding({ userId, reason })` | `resetOnboarding` | owner, support | `profiles.onboarding_completed_at = null` |
 | `setSuspended({ userId, suspended, reason })` | `suspendUser` / `unsuspendUser` | owner, support | `users.banned`; suspend deletes sessions |

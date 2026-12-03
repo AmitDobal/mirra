@@ -41,7 +41,7 @@ type Props = {
  * Quiz step shell (r5 spec §8 "Quiz step"): one `Screen` column. Header = back + progress
  * bar; body = Volt and the question, then the answers; footer = `Next` (56 pt, sticky)
  * and one ghost link. On a step with room to spare Volt stands above the question as the
- * trainer (88 to 128 pt, `quizVoltSize`); on a full step he stays beside it at 56 pt.
+ * trainer (88 to 160 pt, `quizVoltSize`); on a full step he stays beside it at 56 pt.
  * Volt thinks while the user chooses, cheers when an answer lands and when a new section
  * starts. The question is the screen's first header for screen readers.
  */

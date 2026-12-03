@@ -1,7 +1,7 @@
 /**
  * How big Volt stands on a quiz step (AMI-233, docs/02-design/r6-sex-imagery.md §4). Steps
  * with few answers left the screen half empty, so Volt moves to the top as "your trainer"
- * and grows into the spare room. He never costs an answer its place: a size is used only
+ * and grows into the spare room (88 to 160 pt). He never costs an answer its place: a size is used only
  * when Volt, the question and every answer still end above the sticky button without
  * scrolling. Pure (no React Native import), so `node --test` covers every step × phone.
  */
@@ -9,25 +9,28 @@
 /** Volt beside the question: the size every step had before, and the fallback. */
 export const VOLT_INLINE = 56;
 /** Sizes for Volt above the question, largest first. */
-export const VOLT_TOP_SIZES: readonly number[] = [128, 104, 88];
+export const VOLT_TOP_SIZES: readonly number[] = [160, 128, 104, 88];
 
 /**
  * Height in pt of the answers under the question, read off the 16 Pro and SE screenshots
- * (rows 64 + 12 gap, tiles and rulers as built). A step that is not listed is already
- * full (grids, pickers, the mirror card) and keeps the inline Volt.
+ * (rows 64 + 12 gap, tiles and rulers as built). A step that is not listed keeps the
+ * inline Volt: it is already full (physique, focus, trainer, the mirror card), or it has a
+ * text field that the keyboard must not push under a tall header (lifestyle, avoid, cuisine).
  */
 export const QUIZ_BODY_PT: Readonly<Record<string, number>> = {
   goal: 368,
   experience: 292,
   sex: 216,
   age: 300,
-  height: 330,
-  weight: 330,
-  target: 330,
+  height: 280,
+  weight: 280,
+  target: 280,
   pace: 200,
   schedule: 150,
+  equipment: 348,
   session: 300,
   cycle: 144,
+  diet: 348,
 };
 
 /** Fixed parts of the quiz shell, in pt (kit `Screen`, `FlowHeader`, `Button`). */

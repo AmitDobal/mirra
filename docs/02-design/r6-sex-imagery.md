@@ -8,7 +8,7 @@ Owner brief, 2026-12-03:
 3. Bare screens inside the app get a cutout, on a brand-colour surface.
 
 Scope: `apps/mobile` only. No API change, no new AI call, no new limit or flag (so nothing to
-add to the admin console). Cost: zero at run time; six new WebP files, about 150 KB in the bundle.
+add to the admin console). Cost: zero at run time; six new WebP files, 126 KB in the bundle.
 Builds on `r5-revamp.md` (§5 imagery, §6 Volt, §7.3 motion table).
 
 ## 1. The rule
@@ -70,20 +70,21 @@ give-backs, generating, timeline, auth) show Volt only.
 ## 3. New images
 
 Generated with the `chatgpt-image` skill, transparent PNG, sources kept in
-`~/Downloads/chatgpt-images/` (not in git). Then `scripts/cutout/cutout.mjs --size 640`
+`~/Downloads/chatgpt-images/` (not in git). Then `scripts/cutout/cutout.mjs --size 512 --trim --pad 2 --quality 80`
 (alpha speckle cleared, 2 px edge erode, lanczos3, WebP) and checked on lime, near-black and
 lilac. Same pose, framing and light as the other half of each pair.
 
 | File | Pair of | Notes |
 |---|---|---|
-| `cutouts/squat-male.webp` | `squat-female.webp` (was `squat.webp`) | kettlebell goblet squat, three-quarter right |
-| `cutouts/curl-female.webp` | `curl-male.webp` (was `curl.webp`) | one dumbbell up, one down |
-| `cutouts/run-male.webp` | `run-female.webp` (was `run.webp`) | running toward the camera |
-| `cutouts/rest-female.webp` | `rest-male.webp` (was `rest.webp`) | sitting on a box, towel on the shoulder |
-| `cutouts/press-male.webp` | new pair | dumbbells overhead |
-| `cutouts/press-female.webp` | new pair | dumbbells overhead |
+| `cutouts/squat-male.webp` (24.8 KB) | `squat-female.webp` (was `squat.webp`) | kettlebell goblet squat, three-quarter right |
+| `cutouts/curl-female.webp` (17.9 KB) | `curl-male.webp` (was `curl.webp`) | one dumbbell up, one down |
+| `cutouts/run-male.webp` (19.7 KB) | `run-female.webp` (was `run.webp`) | running toward the camera |
+| `cutouts/rest-female.webp` (23.5 KB) | `rest-male.webp` (was `rest.webp`) | sitting on a box, towel on the shoulder |
+| `cutouts/press-male.webp` (21.0 KB) | new pair | dumbbells overhead |
+| `cutouts/press-female.webp` (18.9 KB) | new pair | dumbbells overhead |
 
-Budget: 640 px, ≤ 50 KB each (test-enforced). Largest drawn size is 152 pt, so 640 px covers 3x.
+New files: 512 px, each ≤ 25 KB. The four older halves stay at 640 px (24 to 44 KB). Test budget:
+≤ 50 KB, alpha required. Largest drawn size is 152 pt, so 512 px covers 3x.
 
 ## 4. Onboarding Volt
 
@@ -115,7 +116,7 @@ under reduced motion. One Volt per screen, on canvas, never on lime.
 
 | Where | What | Surface |
 |---|---|---|
-| Check-in result, plan kept or 20 min | `press` athlete (the card had a picture only on a lighter day) | lime plan card |
+| Check-in result, plan kept or 20 min | `press` athlete (the card had a picture only on a lighter day); cross-fades 160 ms with `rest` when the pick changes | lime plan card |
 | You, plan row | athlete thumbnail by workout type, replaces a dark gym photo | lime tile, 48 pt |
 | Muscle detail, lift rows | athlete thumbnail by lift type, replaces dark gym photos | lime tile, 48 pt |
 

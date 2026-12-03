@@ -46,7 +46,7 @@ test("every step × phone × buttons: a top Volt always fits above the sticky bu
 });
 
 test("full steps keep the inline Volt on every phone", () => {
-  const full = ["physique", "focus", "strength-baseline", "equipment", "lifestyle", "diet", "avoid", "cuisine", "trainer", "mirror"];
+  const full = ["physique", "focus", "strength-baseline", "lifestyle", "avoid", "cuisine", "trainer", "mirror"];
   for (const step of full) {
     for (const phone of Object.values(PHONES)) {
       assert.equal(quizVoltSize({ step, ...phone, hasCta: true, hasSecondary: false }), VOLT_INLINE, step);
@@ -57,10 +57,12 @@ test("full steps keep the inline Volt on every phone", () => {
 test("roomy steps get the trainer on top: big on a tall phone, and on the SE where it fits", () => {
   const auto = { hasCta: false, hasSecondary: false };
   const next = { hasCta: true, hasSecondary: false };
-  assert.equal(quizVoltSize({ step: "sex", ...PHONES.pro, ...auto }), 128);
-  assert.equal(quizVoltSize({ step: "sex", ...PHONES.se, ...auto }), 128);
-  assert.equal(quizVoltSize({ step: "cycle", ...PHONES.se, ...auto }), 128);
-  assert.equal(quizVoltSize({ step: "schedule", ...PHONES.se, ...next }), 128);
+  assert.equal(quizVoltSize({ step: "sex", ...PHONES.pro, ...auto }), 160);
+  assert.equal(quizVoltSize({ step: "sex", ...PHONES.se, ...auto }), 160);
+  assert.equal(quizVoltSize({ step: "cycle", ...PHONES.se, ...auto }), 160);
+  assert.equal(quizVoltSize({ step: "schedule", ...PHONES.se, ...next }), 160);
+  assert.equal(quizVoltSize({ step: "equipment", ...PHONES.pro, ...next }), 128);
+  assert.equal(quizVoltSize({ step: "equipment", ...PHONES.se, ...next }), VOLT_INLINE);
   assert.ok(isTopVolt(quizVoltSize({ step: "goal", ...PHONES.pro, ...auto })));
   assert.ok(isTopVolt(quizVoltSize({ step: "age", ...PHONES.pro, ...next })));
   // The wheel and the rulers do not scroll: on the SE Volt stays small beside the question.
@@ -89,5 +91,5 @@ test("unknown step or broken numbers fall back to the inline Volt", () => {
   assert.equal(quizVoltSize({ step: "sex", ...ok, height: 0 }), VOLT_INLINE);
   assert.equal(quizVoltSize({ step: "sex", ...ok, height: Number.NaN }), VOLT_INLINE);
   assert.equal(quizVoltSize({ step: "sex", ...ok, height: 320 }), VOLT_INLINE);
-  assert.equal(quizVoltSize({ step: "sex", ...ok, insets: { top: Number.NaN, bottom: -4 } }), 128);
+  assert.equal(quizVoltSize({ step: "sex", ...ok, insets: { top: Number.NaN, bottom: -4 } }), 160);
 });

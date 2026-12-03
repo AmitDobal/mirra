@@ -1,13 +1,14 @@
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated from "react-native-reanimated";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { CHECKIN_RESULT } from "@/content/checkin";
 import { haptics } from "@/lib/haptics";
 import { grid, text, tone } from "@/theme/r5";
 import { PersonCutout } from "@/features/person/PersonCutout";
 import { Card, Chip, Tag, Txt, cardInk } from "@/ui/kit";
-import { useDigitRoll } from "@/ui/motion";
+import { useDigitRoll, useReducedMotion } from "@/ui/motion";
+import { DUR } from "@/ui/motion/motion-tokens";
 
 import type { AdjustMode, WorkoutDiff } from "./checkin-logic";
 import { MODE_ORDER, modeLabel } from "./result-model";
@@ -20,6 +21,8 @@ const ink = cardInk("lime");
  */
 export const ChangeCard = memo(({ diff, lighter }: { diff: WorkoutDiff; lighter: boolean }) => {
   const roll = useDigitRoll(diff.afterMin);
+  const reduced = useReducedMotion();
+  const pose = lighter ? "rest" : "press";
   const changed = diff.afterMin !== diff.beforeMin;
   return (
     <Card tone="lime" size="hero" style={styles.card}>
@@ -46,7 +49,10 @@ export const ChangeCard = memo(({ diff, lighter }: { diff: WorkoutDiff; lighter:
           ) : null}
         </View>
       </View>
-      <PersonCutout name={lighter ? "rest" : "press"} size={104} style={styles.cutout} />
+      {/* The athlete follows the pick: resting on a lighter day, pressing otherwise. Keyed, so a new pose fades in. */}
+      <Animated.View key={pose} entering={reduced ? undefined : FadeIn.duration(DUR.quick)} style={styles.cutout}>
+        <PersonCutout name={pose} size={104} />
+      </Animated.View>
     </Card>
   );
 });

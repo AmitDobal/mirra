@@ -10,6 +10,7 @@ import { PaywallHero } from "@/features/onboarding/components/PaywallHero";
 import { PaywallPlanCard } from "@/features/onboarding/components/PaywallPlanCard";
 import { completeOnboardingFunnel } from "@/features/onboarding/services/complete-funnel";
 import { createSingleFlight, purchaseFailureText } from "@/features/onboarding/services/paywall-flow";
+import { personalizePlanAfterPurchase } from "@/features/onboarding/services/personalize-plan";
 import { paywallLabels, resolvePaywallPlans } from "@/features/onboarding/services/paywall-prices";
 import { grantDevEntitlement } from "@/lib/api/credits";
 import {
@@ -45,6 +46,8 @@ const PaywallScreen = () => {
   }, [loadOfferings]);
 
   const finishPro = () => {
+    // AMI-224: the purchase is the one trigger for the AI-personalised plan (non-blocking).
+    void personalizePlanAfterPurchase();
     void completeOnboardingFunnel().then(() => {
       if (!shouldReplaceFunnelDest("/(tabs)/today")) return;
       router.replace("/(tabs)/today");

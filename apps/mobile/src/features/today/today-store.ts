@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { resumePendingPersonalize } from "@/features/onboarding/services/personalize-plan";
 
 import {
   getCurrentPlan as getLocalPlan,
@@ -176,8 +177,11 @@ export const useTodayStore = create<TodayState>((set, get) => ({
       const today = await getApiToday();
       let plan = await getApiPlan();
       if (!plan?.days?.length) {
+        // AMI-224: deterministic preview only (server default); never AI on a Today load.
         plan = await ensureCurrentWeekPlan();
       }
+      // AMI-224: only a purchase-pending personalise (webhook was late) retries here.
+      void resumePendingPersonalize();
       if (plan?.days?.length) {
         usePlanStore.getState().setPlan(plan);
         void mirrorPlanToLocal(plan);

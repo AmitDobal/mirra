@@ -6,8 +6,11 @@ import { sx } from "@/theme/sx";
 import { CapsLabel } from "@/ui/CapsLabel";
 import { LimeCta } from "@/ui/LimeCta";
 
-/** `credits`: AI 402 / exhausted pool. `pro`: a Pro-only feature (rebuild, AMI-183). */
-type LimitKind = "credits" | "pro";
+/**
+ * `credits`: AI 402 / exhausted pool. `pro`: AI is Pro-only (AMI-224 hard paywall, 403 `pro_required`).
+ * `activating`: the app holds a Pro receipt but the server has not confirmed it yet (webhook late).
+ */
+type LimitKind = "credits" | "pro" | "activating";
 
 type LimitState = {
   readonly visible: boolean;
@@ -32,6 +35,9 @@ export const openAiLimitSheet = (resetsAt?: string | null) =>
 /** Free user hit a Pro-only feature: same sheet, Pro copy, "See plans" → paywall. */
 export const openProUpsell = () => useAiLimitStore.getState().open(null, "pro");
 
+/** AMI-224: paid in the store, server not confirmed yet. Restore lives on the paywall. */
+export const openProActivating = () => useAiLimitStore.getState().open(null, "activating");
+
 const formatReset = (iso: string | null): string => {
   if (!iso) return "next month";
   const d = new Date(iso);
@@ -41,9 +47,17 @@ const formatReset = (iso: string | null): string => {
 
 const PRO = {
   eyebrow: "Mirra Pro",
-  title: "Plan rebuilds are part of Pro",
+  title: "AI coaching is part of Pro",
   // AMI-220: no trial promise; this Apple ID may not be eligible for one.
-  body: "Go Pro and your coach rebuilds the rest of your week around missed days and check-ins. Your current plan stays as it is.",
+  body: "Go Pro for meal scans, Chef, plan chat and rebuilds around missed days. Your current plan stays as it is.",
+  cta: "See plans",
+} as const;
+
+const ACTIVATING = {
+  eyebrow: "Mirra Pro",
+  title: "Turning on your Pro",
+  body: "Your purchase went through. AI unlocks in a moment. Try again shortly, or restore your purchase.",
+  cta: "Restore purchase",
 } as const;
 
 /** Bottom sheet: out of AI credits / Pro-only feature → paywall. Clear English only. */
@@ -52,6 +66,7 @@ export const AiLimitSheet = () => {
   const resetsAt = useAiLimitStore((s) => s.resetsAt);
   const kind = useAiLimitStore((s) => s.kind);
   const close = useAiLimitStore((s) => s.close);
+  const gate = kind === "pro" ? PRO : kind === "activating" ? ACTIVATING : null;
 
   const handleUpgrade = () => {
     close();
@@ -69,17 +84,17 @@ export const AiLimitSheet = () => {
           style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
         />
         <View style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}>
-          <CapsLabel>{kind === "pro" ? PRO.eyebrow : "AI credits"}</CapsLabel>
+          <CapsLabel>{gate ? gate.eyebrow : "AI credits"}</CapsLabel>
           <Text style={sx("mt-space-sm font-headline-semi text-headline-sm text-on-surface")}>
-            {kind === "pro" ? PRO.title : "You're out of AI credits"}
+            {gate ? gate.title : "You're out of AI credits"}
           </Text>
           <Text style={sx("mt-space-sm font-body text-body-md text-on-surface-variant")}>
-            {kind === "pro"
-              ? PRO.body
+            {gate
+              ? gate.body
               : `Credits refill on ${formatReset(resetsAt)}. Free tips and manual edits still work. Upgrade for a larger monthly pool.`}
           </Text>
           <View style={sx("mt-space-md gap-space-sm")}>
-            <LimeCta label="See plans" onPress={handleUpgrade} />
+            <LimeCta label={gate?.cta ?? PRO.cta} onPress={handleUpgrade} />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Not now"

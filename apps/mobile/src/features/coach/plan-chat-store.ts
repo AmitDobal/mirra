@@ -1,5 +1,6 @@
 import { localTodayIso } from "@/lib/datetime";
 import { create } from "zustand";
+import { handleAiGateError } from "@/features/you/ai-gate-ui";
 
 import { planChatCopy } from "@/content/plan-chat";
 import { useFuelStore } from "@/features/fuel/fuel-store";
@@ -188,6 +189,10 @@ export const usePlanChatStore = create<PlanChatState>((set, get) => {
         message: errorMessage(err),
         status: err instanceof MirraApiError ? err.status : undefined,
       });
+      if (handleAiGateError(err, "plan_chat.revise")) {
+        set({ loading: false, lastFailed: null });
+        return;
+      }
       set({ loading: false, error: friendlyError(err), lastFailed: retryable(err) ? text : null });
       if (isLimit(err)) await get().loadUsage();
     }

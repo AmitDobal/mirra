@@ -55,7 +55,8 @@ export const getTodayMealPlan = (date?: string) =>
     query: date ? { date } : undefined,
   });
 
-export const generateMealPlan = (body: { date?: string; force?: boolean } = {}) =>
+/** AMI-224: `ai: true` only from a tap (Pro only). Omitted = deterministic plan, safe on mount. */
+export const generateMealPlan = (body: { date?: string; force?: boolean; ai?: boolean } = {}) =>
   apiFetch<DayMealPlan>("/v1/meal-plan/generate", { method: "POST", body });
 
 export const logPlannedMeal = (

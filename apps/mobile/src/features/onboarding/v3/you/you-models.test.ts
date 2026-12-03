@@ -99,11 +99,12 @@ test("pace tiles show an engine ETA per pace; faster lands first", () => {
   assert.deepEqual(paceEtas({ ...SOURCE, goalWeightKg: null }, "2026-11-04"), { steady: null, aggressive: null });
 });
 
-test("physique art: female photos; male and prefer_not fall back to icons as a set", () => {
-  assert.ok(physiqueArt("female", 5).every((a) => a.kind === "photo"));
-  assert.ok(physiqueArt("male", 5).every((a) => a.kind === "icon"));
-  assert.ok(physiqueArt("prefer_not", 5).every((a) => a.kind === "icon"));
-  assert.ok(physiqueArt(null, 5).every((a) => a.kind === "icon"));
+test("physique art: a cutout set for every sex answer; prefer_not and no answer alternate", () => {
+  assert.deepEqual(physiqueArt("female", 5), Array(5).fill({ kind: "photo", gender: "female" }));
+  assert.deepEqual(physiqueArt("male", 5), Array(5).fill({ kind: "photo", gender: "male" }));
+  for (const sex of ["prefer_not", null] as const) {
+    assert.deepEqual(physiqueArt(sex, 5).map((a) => (a.kind === "photo" ? a.gender : "icon")), ["female", "male", "female", "male", "female"]);
+  }
 });
 
 test("figure taps map to focus areas; back-only areas flip the figure", () => {

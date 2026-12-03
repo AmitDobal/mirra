@@ -1,24 +1,14 @@
 import { Activity, Check, Dumbbell, Shield, Sparkles, Zap, type LucideIcon } from "lucide-react-native";
-import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
-import { tone } from "@/theme/r5";
-import { font, radius } from "@/theme/tokens";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
 
 import type { PhysiqueId } from "../../types";
+import { PHYSIQUE_CUTOUTS } from "./physique-assets";
 import type { PhysiqueArt } from "./you-models";
 
 import { PickPressable } from "../PickPressable";
-
-/** Stitch s06g cut-outs (female set). Male / mixed sets wait for their Stitch export (icons meanwhile). */
-const PHOTOS: Record<"female", Record<PhysiqueId, ImageSourcePropType>> = {
-  female: {
-    toned: require("../../../../../assets/stitch/s06g_physique_volt/female/toned.jpg"),
-    lean_cut: require("../../../../../assets/stitch/s06g_physique_volt/female/lean-cut.jpg"),
-    athletic: require("../../../../../assets/stitch/s06g_physique_volt/female/athletic.jpg"),
-    strong: require("../../../../../assets/stitch/s06g_physique_volt/female/strong.jpg"),
-    muscular: require("../../../../../assets/stitch/s06g_physique_volt/female/muscular.jpg"),
-  },
-};
 
 const ICONS: Record<PhysiqueId, LucideIcon> = {
   lean_cut: Zap,
@@ -28,6 +18,10 @@ const ICONS: Record<PhysiqueId, LucideIcon> = {
   strong: Shield,
 };
 
+const TILE = 150;
+const MEDIA = 110;
+const BADGE = 20;
+
 type Props = {
   readonly order: readonly PhysiqueId[];
   readonly art: readonly PhysiqueArt[];
@@ -36,7 +30,10 @@ type Props = {
   readonly onPick: (id: PhysiqueId) => void;
 };
 
-/** Stitch s06g: 2-col photo tiles (150 pt, photo 110 pt), the odd last tile spans the row. */
+/**
+ * Physique tiles (spec r5-revamp §5): a transparent athlete cutout standing on a lilac
+ * card, lime when picked. Two columns; the odd last tile spans the row.
+ */
 export const PhysiqueTiles = ({ order, art, labels, selected, onPick }: Props) => {
   const rows: PhysiqueId[][] = [];
   for (let i = 0; i < order.length; i += 2) rows.push(order.slice(i, i + 2));
@@ -72,14 +69,7 @@ type TileProps = {
 
 const Tile = ({ id, label, art, wide, selected, onPress }: TileProps) => {
   const Icon = ICONS[id];
-  const media =
-    art.kind === "photo" && art.gender === "female" ? (
-      <Image source={PHOTOS.female[id]} resizeMode="cover" style={styles.photo} accessibilityIgnoresInvertColors />
-    ) : (
-      <View style={[styles.disc, selected ? styles.discOn : null]}>
-        <Icon size={28} color={selected ? tone.onAccent : tone.textMuted} />
-      </View>
-    );
+  const ink = selected ? tone.onAccent : tone.onAccent2;
   return (
     <PickPressable
       selected={selected}
@@ -87,59 +77,77 @@ const Tile = ({ id, label, art, wide, selected, onPress }: TileProps) => {
       accessibilityLabel={label}
       accessibilityState={{ selected, checked: selected }}
       onPress={onPress}
-      style={[styles.tile, wide ? styles.wide : null, selected ? styles.on : null]}
+      style={[styles.tile, wide ? styles.wide : null]}
     >
-      <View style={wide ? styles.mediaWide : styles.media}>{media}</View>
-      <View style={wide ? styles.labelWide : styles.labelBox}>
-        <Text style={styles.label}>{label}</Text>
+      <View
+        style={[
+          styles.media,
+          wide ? styles.mediaWide : null,
+          art.kind === "icon" ? styles.mediaIcon : null,
+          selected ? styles.mediaOn : null,
+        ]}
+      >
+        {art.kind === "photo" ? (
+          <Image
+            source={PHYSIQUE_CUTOUTS[art.gender][id]}
+            resizeMode="contain"
+            fadeDuration={0}
+            accessibilityIgnoresInvertColors
+            style={styles.cutout}
+          />
+        ) : (
+          <Icon size={32} color={ink} />
+        )}
+        {selected ? (
+          // Badge on the picture corner: part of the tile drawing, not page content.
+          <View style={styles.badge}>
+            <Check size={12} color={tone.accent} strokeWidth={3.5} />
+          </View>
+        ) : null}
       </View>
-      {selected ? (
-        <View style={styles.badge}>
-          <Check size={13} color={tone.onAccent} strokeWidth={3} />
-        </View>
-      ) : null}
+      <View style={wide ? styles.labelWide : styles.labelBox}>
+        <Txt role="subhead" ink={selected ? "strong" : "body"} numberOfLines={1} fit>
+          {label}
+        </Txt>
+      </View>
     </PickPressable>
   );
 };
 
 const styles = StyleSheet.create({
-  grid: { gap: 12 },
-  row: { flexDirection: "row", gap: 12 },
+  grid: { gap: layout.gutter },
+  row: { flexDirection: "row", gap: layout.gutter },
   tile: {
     flex: 1,
-    height: 150,
+    height: TILE,
     overflow: "hidden",
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderColor: tone.card,
+    borderRadius: radii.tile,
     backgroundColor: tone.card,
   },
-  wide: { flexDirection: "row", alignItems: "center" },
-  on: { borderColor: tone.accent },
-  media: { height: 110, alignItems: "center", justifyContent: "center" },
-  mediaWide: { width: "50%", height: "100%", alignItems: "center", justifyContent: "center" },
-  photo: { width: "100%", height: "100%" },
-  disc: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.full,
+  wide: { flexDirection: "row", alignItems: "center", height: MEDIA },
+  // The figure stands on the bottom edge of its colour card; the card clips it at the thigh.
+  media: {
+    height: MEDIA,
     alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: tone.cardRaised,
+    justifyContent: "flex-end",
+    overflow: "hidden",
+    backgroundColor: tone.accent2,
   },
-  discOn: { backgroundColor: tone.accent },
-  labelBox: { flex: 1, justifyContent: "center", paddingHorizontal: 12 },
-  labelWide: { flex: 1, paddingHorizontal: 16 },
-  label: { fontFamily: font.headlineSemi, fontSize: 16, lineHeight: 20, color: tone.textBody },
+  mediaWide: { width: "50%" },
+  mediaIcon: { justifyContent: "center" },
+  mediaOn: { backgroundColor: tone.accent },
+  cutout: { width: "100%", height: MEDIA - grid.x2 },
+  labelBox: { flex: 1, justifyContent: "center", paddingHorizontal: grid.x3 },
+  labelWide: { flex: 1, minWidth: 0, paddingHorizontal: grid.x4 },
   badge: {
     position: "absolute",
-    top: 12,
-    right: 12,
-    width: 20,
-    height: 20,
-    borderRadius: radius.full,
+    top: grid.x2,
+    right: grid.x2,
+    width: BADGE,
+    height: BADGE,
+    borderRadius: radii.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: tone.accent,
+    backgroundColor: tone.onAccent,
   },
 });

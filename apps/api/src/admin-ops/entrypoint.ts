@@ -12,7 +12,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { createDb } from "../db";
 import type { MirraEnv } from "../env";
 import { secretUsable } from "../lib/admin-ops/actor-token";
-import { resolveCreditsMode } from "../lib/ai-credits";
+import { monthlyGrantFor, resolveCreditsMode } from "../lib/ai-credits";
 import { getObjectStore } from "../lib/object-store";
 import { isProductionEnv } from "../lib/runtime-env";
 import { getSubscriptionReconciler } from "../lib/subscription-reconciler";
@@ -35,6 +35,11 @@ export type AdminOpsHealth = {
   production: boolean;
   /** AMI-219: false = REVENUECAT_SECRET_API_KEY unset; `resyncSubscription` refuses with `not_configured`. */
   subscriptionSync: boolean;
+  /**
+   * AMI-224 hard AI paywall: AI needs a live Pro entitlement (`pro_only`). Grants are the Worker's
+   * env config (`AI_CREDITS_FREE_GRANT` default 0, `AI_CREDITS_PRO_GRANT` default 400), read-only here.
+   */
+  aiGate: { mode: "pro_only"; freeMonthlyGrant: number; proMonthlyGrant: number };
   methods: string[];
 };
 
@@ -73,6 +78,11 @@ export class AdminOps extends WorkerEntrypoint<MirraEnv> {
       creditsMode: resolveCreditsMode(this.env),
       production: isProductionEnv(this.env),
       subscriptionSync: getSubscriptionReconciler(this.env).configured,
+      aiGate: {
+        mode: "pro_only",
+        freeMonthlyGrant: monthlyGrantFor(this.env, "free"),
+        proMonthlyGrant: monthlyGrantFor(this.env, "pro"),
+      },
       methods: METHODS,
     };
   }

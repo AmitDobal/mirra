@@ -5,7 +5,8 @@ import Animated from "react-native-reanimated";
 import { CHECKIN_RESULT } from "@/content/checkin";
 import { haptics } from "@/lib/haptics";
 import { grid, text, tone } from "@/theme/r5";
-import { Card, Chip, Cutout, Tag, Txt, cardInk } from "@/ui/kit";
+import { PersonCutout } from "@/features/person/PersonCutout";
+import { Card, Chip, Tag, Txt, cardInk } from "@/ui/kit";
 import { useDigitRoll } from "@/ui/motion";
 
 import type { AdjustMode, WorkoutDiff } from "./checkin-logic";
@@ -45,7 +46,7 @@ export const ChangeCard = memo(({ diff, lighter }: { diff: WorkoutDiff; lighter:
           ) : null}
         </View>
       </View>
-      {lighter ? <Cutout name="rest" size={104} style={styles.cutout} /> : null}
+      <PersonCutout name={lighter ? "rest" : "press"} size={104} style={styles.cutout} />
     </Card>
   );
 });

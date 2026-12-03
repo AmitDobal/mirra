@@ -5,7 +5,8 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "re
 import { loadText, railCardWidth, setsLine } from "@/features/today/today-model";
 import type { PlanExercise } from "@/lib/api";
 import { grid, layout, radii, tone } from "@/theme/r5";
-import { Card, Cutout, EmptyState, Tag, Txt, cardInk } from "@/ui/kit";
+import { PersonCutout } from "@/features/person/PersonCutout";
+import { Card, EmptyState, Tag, Txt, cardInk } from "@/ui/kit";
 
 export const SectionLabel = memo(({ left, right }: { readonly left: string; readonly right?: string }) => (
   <View style={styles.section}>
@@ -55,7 +56,7 @@ export const TodayRow = memo(({ title, minutes, exercises, onOpen, onAdd }: Toda
             {stats}
           </Txt>
         </View>
-        <Cutout name="squat" size={96} style={styles.cutout} />
+        <PersonCutout name="squat" size={96} style={styles.cutout} />
       </Card>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.cards}>
         {exercises.map((e, i) => {

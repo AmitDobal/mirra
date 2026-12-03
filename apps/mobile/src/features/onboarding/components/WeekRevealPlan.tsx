@@ -1,7 +1,8 @@
 import { StyleSheet, View } from "react-native";
 
 import { grid, layout, radii, tone } from "@/theme/r5";
-import { Card, Cutout, Tag, Txt, cardInk } from "@/ui/kit";
+import { PersonCutout } from "@/features/person/PersonCutout";
+import { Card, Tag, Txt, cardInk } from "@/ui/kit";
 
 import type { WeekHero, WeekRow } from "../week-reveal-view";
 import { RevealRise } from "./RevealRise";
@@ -41,7 +42,7 @@ export const WeekRevealPlan = ({ hero, rows, delays, durationMs, rise }: Props) 
               </Txt>
             </View>
           </View>
-          <Cutout name="run" size={HERO_H} style={styles.cutout} />
+          <PersonCutout name="run" size={HERO_H} style={styles.cutout} />
         </Card>
       </RevealRise>
     ) : null}

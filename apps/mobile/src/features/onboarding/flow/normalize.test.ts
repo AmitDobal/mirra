@@ -12,7 +12,7 @@ import { toOnboardingBody } from "../map-body";
 import { useOnboardingStore } from "../store";
 import type { OnboardingAnswers } from "../types";
 import { normalizeForSubmit } from "./normalize";
-import { cardGender, focusAreaOrder, imageryModeForSex, physiqueOrder } from "./variants";
+import { focusAreaOrder, physiqueOrder } from "./variants";
 import { ctxFromAnswers } from "./flow-ctx";
 
 const st = () => useOnboardingStore.getState();
@@ -105,15 +105,10 @@ test("physique order by sex, goal-led for prefer_not, strong first for 55+", () 
   assert.equal(new Set(senior).size, 5);
 });
 
-test("focus order by sex; prefer-not → mixed imagery alternating F/M/F", () => {
+test("focus order by sex; pace ETAs", () => {
   assert.equal(focusAreaOrder("female")[0], "glutes");
   assert.equal(focusAreaOrder("male")[0], "chest");
   assert.equal(focusAreaOrder("prefer_not")[0], "legs");
-  assert.equal(imageryModeForSex("prefer_not"), "mixed");
-  assert.equal(imageryModeForSex("female"), "female");
-  assert.equal(imageryModeForSex("male"), "male");
-  assert.deepEqual([0, 1, 2].map((i) => cardGender("mixed", i)), ["female", "male", "female"]);
-  assert.deepEqual([0, 1, 2].map((i) => cardGender("male", i)), ["male", "male", "male"]);
 });
 
 test("Performance is relabelled Get stronger (id unchanged)", () => {

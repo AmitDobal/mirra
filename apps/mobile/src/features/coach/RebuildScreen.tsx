@@ -8,11 +8,11 @@ import { openProUpsell } from "@/features/you/AiLimitSheet";
 import { localTodayIso } from "@/lib/datetime";
 import { usePlanStore } from "@/stores/plan-store";
 import { useIsPro } from "@/stores/pro-access";
+import { PersonCutout } from "@/features/person/PersonCutout";
 import { grid, layout } from "@/theme/r5";
 import {
   Button,
   Card,
-  Cutout,
   EmptyState,
   Enter,
   Screen,
@@ -163,7 +163,7 @@ export const RebuildScreen = () => {
                     {view.moved > 0 ? t.moved(view.moved) : t.noMoves}
                   </Txt>
                 </View>
-                <Cutout name="rest" size={104} style={styles.cutout} />
+                <PersonCutout name="rest" size={104} style={styles.cutout} />
               </Card>
             </Enter>
             <Enter index={1} style={styles.tiles}>

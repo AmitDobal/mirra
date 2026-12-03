@@ -1,8 +1,9 @@
 import { StyleSheet, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
+import { PersonCutout } from "@/features/person/PersonCutout";
 import { grid } from "@/theme/r5";
-import { Card, Cutout, Txt, cardInk } from "@/ui/kit";
+import { Card, Txt, cardInk } from "@/ui/kit";
 
 const ink = cardInk("lime");
 
@@ -23,7 +24,7 @@ export const PaywallHero = ({ short }: Props) => (
         {onboardingCopy.paywall.heroTitle}
       </Txt>
     </View>
-    <Cutout name="curl" size={short ? 88 : 152} decorative={false} style={styles.cutout} />
+    <PersonCutout name="curl" size={short ? 88 : 152} decorative={false} style={styles.cutout} />
   </Card>
 );
 

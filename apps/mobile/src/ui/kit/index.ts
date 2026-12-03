@@ -6,7 +6,8 @@
 export { Button, buttonInk, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card, cardInk, type CardSize, type CardTone } from "./Card";
 export { Chip, Tag, type TagTone } from "./Chip";
-export { Cutout, CUTOUTS, type CutoutName } from "./Cutout";
+export { Cutout, type CutoutName } from "./Cutout";
+export { artSex, personArt, type ArtSex, type PersonSlot } from "./person-art";
 export { EmptyState } from "./EmptyState";
 export { Field } from "./Field";
 export { ListRow } from "./ListRow";

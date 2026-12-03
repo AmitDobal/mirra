@@ -5,12 +5,11 @@ import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { profileCopy } from "@/content/profile";
-import { exercisePhoto } from "@/features/today/exercise-photo";
+import { PersonThumb } from "@/features/person/PersonCutout";
 import { grid, layout, radii, tone } from "@/theme/r5";
 import { Button, Card, ListRow, Tag, Txt } from "@/ui/kit";
 import { DUR } from "@/ui/motion/motion-tokens";
 import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
-import { PhotoThumb } from "@/ui/visual/PhotoThumb";
 
 import { SectionTitle } from "./you-settings";
 
@@ -85,7 +84,7 @@ export const YouPlanSection = ({ planText, workoutTitle, locationLabel, training
     <SectionTitle>{c.plan}</SectionTitle>
     <View style={styles.list}>
       <ListRow
-        leading={<PhotoThumb source={exercisePhoto(workoutTitle, 0)} size={layout.control} shape="tile" accessibilityLabel="Workout photo" />}
+        leading={<PersonThumb lift={workoutTitle} size={layout.control} />}
         title={planText}
         accessibilityLabel={`${c.plan}: ${planText}. Open coach`}
         onPress={() => router.push("/(tabs)/coach")}

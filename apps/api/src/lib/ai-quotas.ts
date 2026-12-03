@@ -15,7 +15,7 @@ export type AiFeature =
   | "chef_chat";
 
 export type TierQuota = {
-  /** AMI-199: soft cap tied to credits (grant x TOKENS_PER_CREDIT): free 500k, pro 1M. Past it, adapters fall back to the heuristic. */
+  /** AMI-199: soft cap tied to credits (grant x TOKENS_PER_CREDIT): free 0 (AMI-224), pro 1M. Past it, adapters fall back to the heuristic. */
   monthlyTokens: number;
   /** Per-feature daily call caps. Features not listed are bounded by monthly tokens only. */
   dailyCalls: Partial<Record<AiFeature, number>>;
@@ -24,7 +24,7 @@ export type TierQuota = {
 export const AI_QUOTAS: Record<AiTier, TierQuota> = {
   free: {
     monthlyTokens: DEFAULT_MONTHLY_GRANT.free * TOKENS_PER_CREDIT,
-    dailyCalls: { revise: 8, coach: 15, voice_tts: 3, meal_plan: 5 },
+    dailyCalls: { revise: 0, coach: 0, voice_tts: 0, meal_plan: 0 },
   },
   pro: {
     monthlyTokens: DEFAULT_MONTHLY_GRANT.pro * TOKENS_PER_CREDIT,

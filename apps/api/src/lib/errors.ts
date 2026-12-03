@@ -21,6 +21,8 @@ export type ApiErrorCode =
   | "already_onboarded"
   /** AMI-216: the admin console suspended this account (users.banned). */
   | "account_suspended"
+  /** AMI-224: AI feature for a user without a live Pro entitlement (403, `paywall: true`). */
+  | "pro_required"
   | "internal";
 
 export class ApiError extends Error {
@@ -64,3 +66,10 @@ export const badRequest = (message: string) =>
 /** AMI-216: admin-suspended account (`users.banned`). */
 export const accountSuspended = () =>
   new ApiError("account_suspended", "This account is suspended. Contact support.", 403);
+
+/** AMI-224: the hard AI paywall. One code for every AI endpoint and `requirePro`. */
+export const proRequired = (feature?: string) =>
+  new ApiError("pro_required", "Mirra Pro unlocks AI coaching", 403, {
+    paywall: true,
+    ...(feature ? { feature } : {}),
+  });

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import type { AppDB } from "../db";
 import { planJobs, plans, preferences, profiles } from "../db/schema";
@@ -12,6 +12,7 @@ import { getPersonalizationContext } from "../lib/personalization-context";
 import { getPlanGenerator } from "../lib/plan-generator";
 import { withAiCredits } from "./credits-gate";
 import { persistGeneratedPlan } from "./persist-plan";
+import { PREVIEW_SOURCE } from "./plan-edit-mark";
 import { buildPlanPrefsJson, buildPlanProfileJson } from "./plan-input";
 
 type RunOpts = {
@@ -23,24 +24,31 @@ type RunOpts = {
   personalize?: boolean;
 };
 
-/** `plans.source` of an AI-personalised plan (AMI-224: at most one per user per week). */
+/** `plans.source` of an AI-personalised plan (AMI-224/231: at most one per user, ever). */
 export const PERSONALIZED_SOURCE = "personalized";
 
-/** The ready plan for `weekStart` if it is already personalised (repeat call → no AI). */
-const findPersonalized = async (db: AppDB, userId: string, weekStart: string): Promise<string | null> => {
-  const [row] = await db
+/**
+ * AMI-231: personalise only once, and only over the untouched onboarding preview. Returns the
+ * current plan id to keep (no AI, nothing superseded) when the user was ever personalised, or the
+ * current plan is not the pristine preview (edited, coach rebuild, later regenerate). Null = run.
+ * Restore / repeat purchase in a later week therefore never replaces a personalised or edited plan.
+ */
+export const planToKeepOnPersonalize = async (db: AppDB, userId: string): Promise<string | null> => {
+  const [current] = await db
+    .select({ id: plans.id, source: plans.source })
+    .from(plans)
+    .where(and(eq(plans.userId, userId), eq(plans.status, "ready")))
+    .orderBy(desc(plans.version))
+    .limit(1);
+  // No current plan: nothing to replace, the paid AI plan is the user's first real plan.
+  if (!current) return null;
+  if (current.source !== PREVIEW_SOURCE) return current.id;
+  const [before] = await db
     .select({ id: plans.id })
     .from(plans)
-    .where(
-      and(
-        eq(plans.userId, userId),
-        eq(plans.status, "ready"),
-        eq(plans.weekStart, weekStart),
-        eq(plans.source, PERSONALIZED_SOURCE),
-      ),
-    )
+    .where(and(eq(plans.userId, userId), eq(plans.source, PERSONALIZED_SOURCE)))
     .limit(1);
-  return row?.id ?? null;
+  return before ? current.id : null;
 };
 
 /** Create plan_job + PlanGenerator fill of plans/days/workouts. */
@@ -67,7 +75,7 @@ export const runPlanGenerateJob = async ({
   const now = new Date();
 
   const kind = personalize ? "personalize" : "generate";
-  const existing = personalize ? await findPersonalized(db, userId, weekStart) : null;
+  const existing = personalize ? await planToKeepOnPersonalize(db, userId) : null;
   if (existing) {
     await db.insert(planJobs).values({
       id: jobId,
@@ -124,7 +132,7 @@ export const runPlanGenerateJob = async ({
       db,
       userId,
       weekStart,
-      source: personalize ? PERSONALIZED_SOURCE : "onboarding",
+      source: personalize ? PERSONALIZED_SOURCE : PREVIEW_SOURCE,
       generated,
       // Preview: heuristic exercise tagger (env omitted) so no AI runs before payment.
       env: personalize ? env : undefined,

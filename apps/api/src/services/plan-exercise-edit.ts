@@ -14,6 +14,7 @@ import { badRequest, notFound } from "../lib/errors";
 import { newId } from "../lib/id";
 import { getEntitlementTier } from "./ai-budget";
 import { libraryFocus, musclesForCanonicalIds, resolveExerciseNames } from "./exercise-resolve";
+import { markPreviewEdited } from "./plan-edit-mark";
 
 /**
  * User-authored plan edits (S27 swap / add, routine edit). No AI writes the row: the
@@ -106,6 +107,7 @@ export const addPlanExercise = async (
     canonicalId: focus.canonicalId,
   };
   await ctx.db.insert(workoutExercises).values(row);
+  await markPreviewEdited(ctx.db, { workoutId });
   return toResponse(row, focus);
 };
 
@@ -140,6 +142,7 @@ export const patchPlanExercise = async (
       canonicalId: next.canonicalId,
     })
     .where(eq(workoutExercises.id, exerciseId));
+  await markPreviewEdited(ctx.db, { workoutId });
   return toResponse(next, focus);
 };
 
@@ -151,5 +154,6 @@ export const deletePlanExercise = async (
   await assertOwnedWorkout(ctx, workoutId);
   await loadExercise(ctx.db, workoutId, exerciseId);
   await ctx.db.delete(workoutExercises).where(eq(workoutExercises.id, exerciseId));
+  await markPreviewEdited(ctx.db, { workoutId });
   return { ok: true };
 };

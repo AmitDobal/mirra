@@ -1,13 +1,17 @@
 /**
  * AMI-231: r5 code-review fixes on the AI paywall, offline (in-memory D1, no network).
  *   npm run test:ai-review -w @mirra/api
- * Covers: dedupe compare-and-delete on a stale pending claim (no double run), dedupe state token.
+ * Covers: dedupe compare-and-delete on a stale pending claim (no double run), dedupe state token,
+ * personalise once (never over a personalised / edited / rebuilt plan).
  */
 import assert from "node:assert/strict";
 
+import { createApp } from "../src/app";
 import { createDb } from "../src/db";
+import type { MirraEnv } from "../src/env";
 import { dedupeKeyOf, withAiDedupe } from "../src/services/ai-dedupe";
 import { mealDayStateToken, workoutPlanStateToken } from "../src/services/ai-state-token";
+import { addPlanExercise } from "../src/services/plan-exercise-edit";
 import { createMemoryD1 } from "./lib/memory-d1";
 
 type Stmt = { bind: (...a: unknown[]) => Stmt; run: () => Promise<unknown> } & Record<string, unknown>;
@@ -113,6 +117,69 @@ const run = async () => {
     sqlite.exec("UPDATE workout_exercises SET target_sets = 4 WHERE id = 'e1'");
     assert.notEqual(await workoutPlanStateToken(db, "u-state"), p1, "plan token changes after an in-place exercise edit");
     console.log("ok  #5 dedupe state token: stale body-hash replay avoided; header key still idempotent");
+  }
+
+  // ── #2 personalise once, never over a personalised / edited / rebuilt plan ──
+  {
+    const { d1, sqlite } = createMemoryD1();
+    const db = createDb(d1);
+    const app = createApp();
+    const env = { DB: d1, ALLOW_DEV_USER_HEADER: "true", MIRRA_ENV: "local", AI_PROVIDER: "heuristic" } as unknown as MirraEnv;
+    const call = (user: string, method: string, path: string, body?: unknown) =>
+      app.request(path, { method, headers: { "content-type": "application/json", "x-mirra-user-id": user }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, env);
+    const ready = (u: string) =>
+      sqlite.prepare("SELECT id, source FROM plans WHERE user_id = ? AND status = 'ready'").get(u) as { id: string; source: string } | undefined;
+    const personalizedCount = (u: string) =>
+      Number((sqlite.prepare("SELECT COUNT(*) AS n FROM plans WHERE user_id = ? AND source = 'personalized'").get(u) as { n: number }).n);
+    const setup = async (u: string) => {
+      const onb = await call(u, "PUT", "/v1/onboarding", {
+        profile: { sex: "male", ageYears: 30, heightCm: 180, weightKg: 80, goalWeightKg: 76, pace: "steady", timezone: "UTC" },
+        preferences: { primaryGoal: "lose_fat", experience: "months", trainDays: [1, 3, 5], sessionMinutes: 45, cuisineStyles: ["american"] },
+      });
+      assert.equal(onb.status, 200, `onboarding ${onb.status}`);
+      sqlite.prepare("INSERT INTO entitlements (user_id, status, product_id, expires_at, updated_at) VALUES (?, 'active', 'mirra_pro', ?, ?)").run(u, Date.now() + 30 * 86_400_000, Date.now());
+      assert.equal((await call(u, "POST", "/v1/plans/generate", {})).status, 201);
+      assert.equal(ready(u)?.source, "onboarding");
+    };
+    const personalize = async (u: string, weekStart?: string) => {
+      const r = await call(u, "POST", "/v1/plans/generate", { personalize: true, ...(weekStart ? { weekStart } : {}) });
+      assert.equal(r.status, 201, `personalize ${r.status}`);
+    };
+
+    // Purchase on the pristine preview: AI plan. Restore in a later week: kept, nothing superseded.
+    await setup("p-once");
+    await personalize("p-once");
+    const first = ready("p-once");
+    assert.equal(first?.source, "personalized");
+    await personalize("p-once", "2026-12-14");
+    assert.equal(ready("p-once")?.id, first?.id, "later-week restore keeps the personalised plan");
+    assert.equal(personalizedCount("p-once"), 1);
+
+    // Edited preview (exercise add): restore keeps the user's edits.
+    await setup("p-edit");
+    const w = sqlite.prepare("SELECT w.id FROM workouts w JOIN plans p ON p.id = w.plan_id WHERE p.user_id = ? AND p.status = 'ready' LIMIT 1").get("p-edit") as { id: string };
+    await addPlanExercise({ db, userId: "p-edit" }, w.id, { name: "Plank", targetSets: 3, targetReps: "30s" });
+    const edited = ready("p-edit");
+    assert.equal(edited?.source, "onboarding_edited");
+    await personalize("p-edit");
+    assert.equal(ready("p-edit")?.id, edited?.id, "edited preview is never replaced");
+    assert.equal(personalizedCount("p-edit"), 0);
+
+    // Coach rebuild is current: kept.
+    await setup("p-rebuild");
+    sqlite.prepare("UPDATE plans SET source = 'rebuild' WHERE user_id = ? AND status = 'ready'").run("p-rebuild");
+    const rebuilt = ready("p-rebuild");
+    await personalize("p-rebuild");
+    assert.equal(ready("p-rebuild")?.id, rebuilt?.id, "coach rebuild is never replaced");
+
+    // Personalised once, then a fresh preview (onboarding redo): still only once.
+    assert.equal((await call("p-once", "POST", "/v1/plans/generate", {})).status, 201);
+    const redo = ready("p-once");
+    assert.equal(redo?.source, "onboarding");
+    await personalize("p-once");
+    assert.equal(ready("p-once")?.id, redo?.id, "personalise runs once per user");
+    assert.equal(personalizedCount("p-once"), 1);
+    console.log("ok  #2 personalise once: later week, edited preview, rebuild, redo all keep the current plan");
   }
 
   console.log("\nassert-ai-review-fixes: ok");

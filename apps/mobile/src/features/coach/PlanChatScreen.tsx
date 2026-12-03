@@ -4,6 +4,7 @@ import { type ScrollViewInstance, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { planChatCopy } from "@/content/plan-chat";
+import { ChatDraftCard } from "@/features/templates/DraftCard";
 import { grid, layout } from "@/theme/r5";
 import { Button, Screen, ScreenHeader, Txt, Volt } from "@/ui/kit";
 import { entrance, useReducedMotion } from "@/ui/motion";
@@ -152,6 +153,7 @@ const Message = ({ message, welcome, volt, fresh, live, applying, onApply, onCha
       ) : (
         <CoachText text={welcome ? WELCOME : message.text} header={welcome} />
       )}
+      {message.action?.kind === "template_draft" ? <ChatDraftCard action={message.action} /> : null}
       <CoachNotes notes={message.warnings} />
     </CoachRow>
   );

@@ -1,99 +1,102 @@
-import { ChevronRight } from "lucide-react-native";
-import { Fragment, useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useCallback, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { strengthCopy } from "@/content/strength";
 import { TierBadge } from "@/features/strength-ui";
-import { color, font, radius, space } from "@/theme/tokens";
-import { ScreenScroll } from "@/ui/ScreenScroll";
-import { InfoButton } from "@/ui/visual";
+import { grid, layout } from "@/theme/r5";
+import { Card, Enter, ProgressFill, Screen, Txt } from "@/ui/kit";
+import { useCheckPop } from "@/ui/motion/micro";
+import { DUR } from "@/ui/motion/motion-tokens";
+import { InfoButton } from "@/ui/visual/InfoButton";
 
 import { useStrength } from "./strength-store";
 import { StrengthTopBar } from "./StrengthTopBar";
-import { DIVISION_LEGEND, ladderRows } from "./strength-view";
-import { ROW_GAP, TierLadderRow } from "./TierLadderRow";
+import { ladderRows, overallView, type OverallView } from "./strength-view";
+import { TierLadderRow } from "./TierLadderRow";
 
-/** Three 5 pt pips, `lit` of them bright (s60 legend). */
-const Pips = ({ lit }: { readonly lit: number }) => (
-  <View style={styles.pips}>
-    {[0, 1, 2].map((i) => (
-      <View key={i} style={[styles.pip, { backgroundColor: i < lit ? color.onSurface : color.surfaceContainerHighest }]} />
-    ))}
-  </View>
-);
-
-/** s60 division legend drawn with badges: III → II → I. */
-const DivisionLegend = () => (
-  <View style={styles.legend}>
-    {DIVISION_LEGEND.map((d, i) => (
-      <Fragment key={d.division}>
-        {i > 0 ? <ChevronRight size={16} color={color.outline} style={styles.chevron} /> : null}
-        <View style={styles.legendItem} accessible accessibilityLabel={`Division ${d.division}`}>
-          <TierBadge tier="gold" size="md" pips="none" />
-          <Pips lit={d.lit} />
-          <Text style={styles.numeral}>{d.division}</Text>
+/** Top card: your tier in words with its badge (pops once when the data lands) and the bar to the next step. */
+const CurrentTier = ({ view }: { readonly view: OverallView | null }) => {
+  const ranked = view?.kind === "ranked";
+  const pop = useCheckPop(ranked);
+  const title = ranked ? view.title : strengthCopy.ladderEmpty;
+  return (
+    <Card tone="raised" size="hero">
+      <View accessible accessibilityRole="text" accessibilityLabel={`${strengthCopy.yourTier}: ${title}${ranked && view.line ? `. ${view.line}` : ""}`} style={styles.current}>
+        <Animated.View style={pop}>
+          <TierBadge tier={view?.place?.tier ?? null} division={view?.place?.division ?? null} size="lg" pt={72} />
+        </Animated.View>
+        <View style={styles.copy}>
+          <Txt role="label">{strengthCopy.yourTier}</Txt>
+          <Txt role="heading" numberOfLines={2}>
+            {title}
+          </Txt>
+          {ranked && view.line ? (
+            <Txt role="bodySm" ink="accent" numberOfLines={1}>
+              {view.line}
+            </Txt>
+          ) : null}
         </View>
-      </Fragment>
-    ))}
-  </View>
-);
+      </View>
+      {ranked ? (
+        <View style={styles.bar}>
+          <ProgressFill value={view.pct} target={100} delayMs={DUR.enter} />
+        </View>
+      ) : null}
+    </Card>
+  );
+};
 
-/** s60 Tier ladder: one line + `(i)`, division legend, Legendary → Iron track with a `You` row. */
+/**
+ * Tier ladder (spec r5-revamp §8): "What comes next?". Your tier card first, one line that
+ * explains the three steps in words (the old card showed three identical gold badges, audit
+ * P-05), then Legendary → Iron. Read-only: no action on this screen.
+ */
 export const TierLadderScreen = () => {
-  const insets = useSafeAreaInsets();
   const { data, refresh } = useStrength();
   const [refreshing, setRefreshing] = useState(false);
   const rows = ladderRows(data?.overall ?? null);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refresh();
-    setRefreshing(false);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
   }, [refresh]);
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StrengthTopBar title={strengthCopy.ladderHeader} />
-      <ScreenScroll refreshing={refreshing} onRefresh={onRefresh} dockPad={false} insetTop={false} style={styles.root}>
-        <View style={styles.lineRow}>
-          <Text style={styles.line}>{strengthCopy.ladderLine}</Text>
-          <InfoButton text={strengthCopy.ladderInfo} accessibilityLabel="Tier rules" />
-        </View>
-        <DivisionLegend />
-        <View style={styles.track}>
-          {rows.map((row, i) => (
-            <TierLadderRow
-              key={row.tier}
-              row={row}
-              segment={i < rows.length - 1 ? "next" : row.lime ? "tail" : "none"}
-            />
-          ))}
-        </View>
-      </ScreenScroll>
-    </View>
+    <Screen refreshing={refreshing} onRefresh={onRefresh} header={<StrengthTopBar title={strengthCopy.ladderHeader} />}>
+      <View style={styles.sections}>
+        <Enter index={0}>
+          <CurrentTier view={data ? overallView(data) : null} />
+        </Enter>
+        <Enter index={1}>
+          <View style={styles.line}>
+            <Txt role="bodySm" ink="muted" style={styles.flex}>
+              {strengthCopy.divisions}
+            </Txt>
+            <InfoButton text={strengthCopy.ladderInfo} accessibilityLabel="Tier rules" />
+          </View>
+        </Enter>
+        <Enter index={2}>
+          <Card>
+            {rows.map((row, i) => (
+              <TierLadderRow key={row.tier} row={row} first={i === 0 || rows[i - 1]?.state === "current"} />
+            ))}
+          </Card>
+        </Enter>
+      </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.background },
-  lineRow: { marginTop: -space.md, flexDirection: "row", alignItems: "center", gap: space.sm },
-  line: { flexShrink: 1, fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onSurfaceVariant },
-  legend: {
-    marginTop: 14,
-    height: 88,
-    paddingHorizontal: space.md,
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  legendItem: { flex: 1, alignItems: "center" },
-  chevron: { marginTop: -12 },
-  pips: { marginTop: space.xs, flexDirection: "row", gap: 6 },
-  pip: { width: 5, height: 5, borderRadius: 3 },
-  numeral: { marginTop: 2, fontFamily: font.headlineSemi, fontSize: 12, lineHeight: 16, color: color.onSurface },
-  track: { marginTop: 14, gap: ROW_GAP, paddingBottom: space.lg },
+  sections: { gap: layout.section },
+  current: { flexDirection: "row", alignItems: "center", gap: grid.x4 },
+  copy: { minWidth: 0, flex: 1, gap: grid.x1 },
+  bar: { marginTop: grid.x4 },
+  line: { minHeight: layout.tapMin, flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  flex: { minWidth: 0, flex: 1 },
 });

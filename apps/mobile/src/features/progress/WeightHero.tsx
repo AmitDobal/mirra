@@ -74,6 +74,11 @@ export const WeightHero = () => {
             <Txt role="title" color={ink.strong} numberOfLines={2}>
               {PROGRESS.firstWeight}
             </Txt>
+          ) : view.kind === "change" && view.scaled === 0 ? (
+            // Same weight as the first weigh-in: say it, a lone 0 reads as missing data.
+            <Txt role="title" color={ink.strong} numberOfLines={1}>
+              No change
+            </Txt>
           ) : (
             <BigNumber view={view} />
           )}

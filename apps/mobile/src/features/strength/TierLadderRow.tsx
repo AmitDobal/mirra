@@ -1,84 +1,45 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 
 import { TIER_LABEL, TierBadge } from "@/features/strength-ui";
-import { color, font, radius, space } from "@/theme/tokens";
+import { grid, radii, tone } from "@/theme/r5";
+import { Tag, Txt } from "@/ui/kit";
 
 import type { LadderRow } from "./strength-view";
 
-/** s60 row height + gap; the track segment spans centre to centre. */
-export const ROW_H = 60;
-export const ROW_GAP = 2;
-const BADGE = 48;
-/** Track x: row padding 8 + half the badge − half the 2 pt line. */
-const TRACK_X = space.sm + BADGE / 2 - 1;
+const BADGE = 44;
 
-type Props = {
-  readonly row: LadderRow;
-  /** Draw the segment down to the next row (or the tail under the last row). */
-  readonly segment: "next" | "tail" | "none";
-};
+type Props = { readonly row: LadderRow; readonly first: boolean };
 
-/** s60 track row: 48 pt badge on the track + tier name. Above you = dimmed; your row = lime card + You pill. */
-export const TierLadderRow = ({ row, segment }: Props) => {
+/**
+ * One tier on the ladder. Every row is at full strength (dimmed rows read as disabled, audit
+ * P-05): tiers you passed carry a check, your tier is the raised row with the lime `You` tag,
+ * tiers ahead are plain.
+ */
+export const TierLadderRow = ({ row, first }: Props) => {
   const current = row.state === "current";
+  const spoken =
+    row.state === "current" ? `${TIER_LABEL[row.tier]}, ${row.pill}` : row.state === "reached" ? `${TIER_LABEL[row.tier]}, passed` : TIER_LABEL[row.tier];
   return (
-    <View style={styles.wrap}>
-      {segment !== "none" ? (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.segment,
-            { height: segment === "tail" ? BADGE : ROW_H + ROW_GAP },
-            { backgroundColor: row.lime ? color.primaryFixed : color.surfaceContainerHighest },
-          ]}
-        />
-      ) : null}
-      <View
-        style={[styles.row, current && styles.current, row.state === "ahead" && styles.ahead]}
-        accessible
-        accessibilityLabel={row.pill ? `${TIER_LABEL[row.tier]}, ${row.pill}` : TIER_LABEL[row.tier]}
-      >
-        <View style={styles.left}>
-          <TierBadge tier={row.tier} size="md" pt={BADGE} pips="none" />
-          <Text style={[styles.name, current && styles.nameCurrent]}>{TIER_LABEL[row.tier]}</Text>
-        </View>
-        {row.pill ? (
-          <View style={styles.pill}>
-            <Text style={styles.pillText}>{row.pill}</Text>
-          </View>
-        ) : null}
-      </View>
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={spoken}
+      style={[styles.row, current ? styles.current : null, !first && !current ? styles.rule : null]}
+    >
+      <TierBadge tier={row.tier} size="md" pt={BADGE} pips="none" />
+      <Txt role="subhead" ink={row.state === "ahead" ? "body" : "strong"} numberOfLines={1} style={styles.flex}>
+        {TIER_LABEL[row.tier]}
+      </Txt>
+      {row.pill ? <Tag tone="lime" label={row.pill} /> : null}
+      {row.state === "reached" ? <Check size={20} color={tone.accent} strokeWidth={3} /> : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  wrap: { height: ROW_H, justifyContent: "center" },
-  segment: { position: "absolute", left: TRACK_X, top: ROW_H / 2, width: 2 },
-  row: {
-    height: ROW_H,
-    paddingHorizontal: space.sm,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  ahead: { opacity: 0.45 },
-  current: {
-    height: 64,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: color.primaryFixed,
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  left: { flexDirection: "row", alignItems: "center", gap: space.md },
-  name: { fontFamily: font.headlineSemi, fontSize: 17, lineHeight: 22, letterSpacing: 0.3, color: color.onSurface },
-  nameCurrent: { fontFamily: font.headline, fontSize: 18 },
-  pill: {
-    marginRight: space.sm,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: radius.full,
-    backgroundColor: color.primaryFixed,
-  },
-  pillText: { fontFamily: font.headline, fontSize: 13, lineHeight: 16, color: color.onPrimaryFixed },
+  row: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: grid.x3, paddingHorizontal: grid.x3 },
+  rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tone.hairline },
+  current: { borderRadius: radii.thumb, backgroundColor: tone.cardRaised },
+  flex: { minWidth: 0, flex: 1 },
 });

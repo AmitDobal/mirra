@@ -12,6 +12,15 @@ appId: ${APP_ID}
     visible: "Details"
     timeout: 20000
 - takeScreenshot: 18-personalDetails
+# A tile opens its editor in the kit Sheet inside the Details page.
+- tapOn: "Age, .*"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 20000
+- takeScreenshot: 18b-detailsEdit
+- tapOn:
+    text: "Close Age"
+    index: 1
 - tapOn: "Back"
 
 - tapOn: "Goal timeline.*"
@@ -26,15 +35,16 @@ appId: ${APP_ID}
     visible: "All tiers"
     timeout: 30000
 - takeScreenshot: 20-strengthMap
-# Grid tile ("Chest, Unranked"); the body map region reads "Chest, unranked" and is not a button.
+# Grid tile ("Chest, Not ranked yet" / "Chest, Gold III"); the body map region reads "Chest, unranked" and is not a button.
 - tapOn: "Chest, [A-Z].*"
 - extendedWaitUntil:
     visible: "Rest never lowers a tier\\."
     timeout: 20000
 - takeScreenshot: 21-muscleDetail
-# index 0 is the full-screen backdrop (its centre lies under the sheet); 1 is the X.
+# Kit Sheet: the backdrop and the X share "Close <title>"; index 0 is the full-screen
+# backdrop (its centre lies under the sheet), 1 is the X.
 - tapOn:
-    text: "Close"
+    text: "Close .*"
     index: 1
 - tapOn: "All tiers"
 - extendedWaitUntil:

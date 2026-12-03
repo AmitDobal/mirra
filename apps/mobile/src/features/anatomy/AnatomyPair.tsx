@@ -3,9 +3,14 @@
  * `layout="toggle"`: one figure under a Front / Back segmented control (S34).
  */
 import { memo, useState } from "react";
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { color, font, radius, space } from "@/theme/tokens";
+import { grid } from "@/theme/r5";
+import { color, font, space } from "@/theme/tokens";
+import { Chip } from "@/ui/kit";
+import { DUR } from "@/ui/motion/motion-tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 
 import { AnatomyFigure } from "./AnatomyFigure";
 import type { MuscleId } from "./muscle-ids";
@@ -40,31 +45,36 @@ export const AnatomyPair = memo(function AnatomyPair({
   style,
 }: AnatomyPairProps) {
   const [side, setSide] = useState<AnatomySide>(initialSide);
+  const reduced = useReducedMotion();
+  const o = useSharedValue(1);
+  const fade = useAnimatedStyle(() => ({ opacity: o.value }));
+  /** Front / Back: the new figure fades in over 160 ms (reduced motion: swaps at once). */
+  const pick = (next: AnatomySide) => {
+    if (next === side) return;
+    setSide(next);
+    if (reduced) return;
+    o.value = 0;
+    o.value = withTiming(1, { duration: DUR.quick });
+  };
 
   if (layout === "toggle") {
     return (
       <View style={[styles.toggleWrap, style]}>
         <View style={styles.track} accessibilityRole="tablist">
-          {SIDES.map((s) => {
-            const active = s === side;
-            return (
-              <Pressable
-                key={s}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                onPress={() => setSide(s)}
-                style={[styles.segment, active && styles.segmentActive]}
-              >
-                <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
-                  {SIDE_LABEL[s]}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {SIDES.map((s) => (
+            <View key={s} style={styles.segment}>
+              <Chip
+                label={SIDE_LABEL[s]}
+                accessibilityLabel={`${SIDE_LABEL[s]} of body`}
+                selected={s === side}
+                onPress={() => pick(s)}
+              />
+            </View>
+          ))}
         </View>
-        <View style={[styles.stage, { height }]}>
+        <Animated.View style={[styles.stage, { height }, fade]}>
           <AnatomyFigure sex={sex} side={side} mode={mode} height={height} onPressMuscle={onPressMuscle} />
-        </View>
+        </Animated.View>
       </View>
     );
   }
@@ -95,29 +105,7 @@ const styles = StyleSheet.create({
     color: color.onSurfaceVariant,
   },
   toggleWrap: { width: "100%", gap: 12 },
-  track: {
-    height: space.touch,
-    flexDirection: "row",
-    alignItems: "center",
-    padding: space.xs,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  segment: {
-    flex: 1,
-    height: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.full,
-  },
-  segmentActive: { backgroundColor: color.primary },
-  segmentText: {
-    fontFamily: font.bodyMedium,
-    fontSize: 14,
-    lineHeight: 20,
-    color: color.onSurfaceVariant,
-  },
-  segmentTextActive: { fontFamily: font.bodySemi, color: color.background },
+  /** Two equal lime-when-picked chips, the same switch as every other screen (audit P-04). */
+  track: { flexDirection: "row", gap: grid.x2 },
+  segment: { flex: 1 },
 });

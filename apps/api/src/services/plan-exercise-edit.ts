@@ -12,6 +12,7 @@ import type { MirraEnv } from "../env";
 import { getExerciseTagger } from "../lib/exercise-tagger";
 import { badRequest, notFound } from "../lib/errors";
 import { newId } from "../lib/id";
+import { getEntitlementTier } from "./ai-budget";
 import { libraryFocus, musclesForCanonicalIds, resolveExerciseNames } from "./exercise-resolve";
 
 /**
@@ -36,9 +37,11 @@ const assertOwnedWorkout = async ({ db, userId }: EditCtx, workoutId: string): P
 };
 
 /** Library → cache → tagger. Never fails the edit: an unresolved name stores null. */
-const resolveFocus = async ({ db, env }: EditCtx, name: string): Promise<Focus> => {
+const resolveFocus = async ({ db, env, userId }: EditCtx, name: string): Promise<Focus> => {
   try {
-    const { byName } = await resolveExerciseNames({ db, tagger: getExerciseTagger(env, db), names: [name] });
+    // AMI-224: the AI tagger only for Pro; free gets library + cache + heuristic ($0).
+    const aiEnv = env && (await getEntitlementTier(db, userId)) === "pro" ? env : undefined;
+    const { byName } = await resolveExerciseNames({ db, tagger: getExerciseTagger(aiEnv, db), names: [name] });
     const hit = byName.get(name.trim());
     if (hit) return { canonicalId: hit.canonicalId, muscles: hit.muscles };
   } catch (err) {

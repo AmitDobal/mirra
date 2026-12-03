@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+import { users } from "./auth";
+
 const nowMs = sql`(unixepoch() * 1000)`;
 
 /** One row per paid (or zero-cost metered) AI call. `estimated_micros` = USD micros. */
@@ -38,6 +40,25 @@ export const aiUsageDaily = sqliteTable(
     estimatedMicros: integer("estimated_micros").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.userId, t.day, t.feature] })],
+);
+
+/**
+ * AMI-224: dedupe repeated identical AI requests (retries never charge twice).
+ * status: pending | done. Rows past 10 minutes are swept lazily. FK cascade on account deletion.
+ */
+export const aiRequestDedupe = sqliteTable(
+  "ai_request_dedupe",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    dedupeKey: text("dedupe_key").notNull(),
+    feature: text("feature").notNull(),
+    status: text("status").notNull(),
+    responseJson: text("response_json"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.dedupeKey] }), index("ai_request_dedupe_created_idx").on(t.createdAt)],
 );
 
 /** TTS cache: key = sha256(voiceId|text). Audio bytes live in R2 at `r2_key`. */

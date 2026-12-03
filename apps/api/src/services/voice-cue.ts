@@ -3,7 +3,8 @@ import type { MirraEnv } from "../env";
 import { sanitizeAiCopy } from "../lib/ai-copy";
 import { estimateMicros } from "../lib/ai-pricing";
 import { getSpeechSynthesizer } from "../lib/speech";
-import { assertCanSpend, recordUsage } from "./ai-budget";
+import { stubSpeechSynthesizer } from "../adapters/stub-speech-synthesizer";
+import { assertCanSpend, getEntitlementTier, recordUsage } from "./ai-budget";
 import { buildTodayActions } from "./today-actions";
 import { dateOrUserToday } from "./user-day";
 import { loadTodayActionsInput } from "./today-actions-inputs";
@@ -37,9 +38,16 @@ const cloudTtsEnabled = (env: MirraEnv): boolean =>
  * Today's spoken coach cue. Text from today actions (no LLM).
  * Cloud TTS (ElevenLabs) is metered; text-only (device TTS on mobile) is free and uncapped.
  */
-export const getTodayVoiceCue = async (ctx: VoiceCueCtx, dateArg?: string): Promise<VoiceCue> => {
+export const getTodayVoiceCue = async (
+  ctx: VoiceCueCtx,
+  dateArg?: string,
+  opts: { audio?: boolean } = {},
+): Promise<VoiceCue> => {
   const date = await dateOrUserToday(ctx.db, ctx.userId, dateArg);
-  const paid = cloudTtsEnabled(ctx.env);
+  // AMI-224: cloud audio only when asked for (a tap) AND the user is Pro. Otherwise text only:
+  // the app speaks it with device TTS ($0). Free users get text, never an error.
+  const paid =
+    opts.audio === true && cloudTtsEnabled(ctx.env) && (await getEntitlementTier(ctx.db, ctx.userId)) === "pro";
   const summary = paid ? await assertCanSpend(ctx.db, ctx.userId, "voice_tts") : null;
 
   const input = await loadTodayActionsInput(ctx.db, ctx.userId, date);
@@ -48,7 +56,8 @@ export const getTodayVoiceCue = async (ctx: VoiceCueCtx, dateArg?: string): Prom
     buildVoiceCueText(buildTodayActions(input), input.facts.hourLocal, persona),
   );
 
-  const result = await getSpeechSynthesizer(ctx.env, ctx.db).synthesize({ text, userId: ctx.userId });
+  const synth = paid ? getSpeechSynthesizer(ctx.env, ctx.db) : stubSpeechSynthesizer;
+  const result = await synth.synthesize({ text, userId: ctx.userId });
   const hasAudio = result.audioBytes != null && result.audioBytes.length > 0;
 
   // Only burn voice_tts when we actually return paid audio (incl. cache hits).

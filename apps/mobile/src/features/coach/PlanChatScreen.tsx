@@ -4,14 +4,13 @@ import { type ScrollViewInstance, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { planChatCopy } from "@/content/plan-chat";
-import { VOLT_BUBBLE_MAX_WORDS } from "@/features/volt";
 import { grid, layout } from "@/theme/r5";
 import { Button, Screen, ScreenHeader, Txt, Volt } from "@/ui/kit";
 import { entrance, useReducedMotion } from "@/ui/motion";
 
 import { ChatComposer } from "./chat/ChatComposer";
 import { CoachNotes, CoachRow, CoachText, CoachTyping, UserBubble } from "./chat/ChatBubbles";
-import { clipWords, lastCoachIndex, quotaView } from "./chat/plan-chat-view";
+import { VOLT_LINE_MAX_WORDS, clipWords, lastCoachIndex, quotaView } from "./chat/plan-chat-view";
 import { QuickAsks } from "./chat/QuickAsks";
 import { ProposalCard } from "./proposal/ProposalCard";
 import { usePlanChatStore, type PlanChatMessage } from "./plan-chat-store";
@@ -21,7 +20,7 @@ const handleBack = () => {
   else router.replace("/(tabs)/coach");
 };
 
-const WELCOME = clipWords(planChatCopy.welcome, VOLT_BUBBLE_MAX_WORDS);
+const WELCOME = clipWords(planChatCopy.welcome, VOLT_LINE_MAX_WORDS);
 
 /**
  * Plan chat (r5, spec §8): one job, ask for a change. Before the first message Volt and the

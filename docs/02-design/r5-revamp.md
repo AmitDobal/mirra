@@ -225,8 +225,8 @@ Placement rules: Volt stands on canvas, a dark card or a lilac card. **Never on 
 lime). One Volt per screen. Sizes 48–72 beside a line of text, 160–220 as the subject of the
 screen. He is decorative for VoiceOver unless he is the only content (`spoken`).
 
-The r4 SVG Volt (`features/volt/`) and the `volt-*.mp4` clips stay until wave 2 moves the
-quiz, splash, generating and check-in to the new component.
+The r4 SVG Volt (`features/volt/`) and the four `volt-*.mp4` clips were removed in AMI-230.
+Every screen draws Volt with `<Volt pose />`; the only shipped clip is `tier-sweep`.
 
 ## 7. Motion
 
@@ -414,7 +414,7 @@ rest. `@/ui/Button`, `LimeCta`, `Card`, `Chip`, `ScreenScroll`, `ui/visual/HeroC
 Open questions for the owner:
 
 1. **Canvas colour.** Stay on `#131313` (matches the site and the shipped clips) or go to a true near-black (`#0b0b0b`)? Going darker means updating the site and re-rendering or dropping the five MP4 clips.
-2. **Old Volt clips.** Splash, generating, celebrate and tier-sweep still show the old blob. Replace all four with the new Volt in wave 2 (recommended), or re-render clips of the new character?
+2. **Old Volt clips.** Closed in AMI-230: the four Volt clips and the SVG Volt are gone. `tier-sweep` (a badge sweep, no character) stays.
 3. **Paywall promise.** Proposed headline `A coach that plans every day` instead of `Your week, adaptive.` Needs owner sign-off (and the site should match).
 4. **Trainer avatars.** Six photo avatars break the cutout rule. Generate six cutout portraits on lilac discs?
 5. **Missed-day Volt.** The API does not report "missed yesterday's planned session". `todayCoach` accepts it; a small API field is needed before `sad` can show on Today.

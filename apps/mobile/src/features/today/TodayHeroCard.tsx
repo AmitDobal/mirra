@@ -82,7 +82,7 @@ export const TodayHeroCard = ({ title, minutes, totalSets, hasWorkout, workoutDo
 const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   body: { flexDirection: "row", alignItems: "flex-end", gap: grid.x3, marginTop: grid.x3 },
-  copy: { minWidth: 0, flex: 1, gap: grid.x1, paddingBottom: grid.x4 },
+  copy: { minWidth: 0, flex: 1, gap: grid.x1, alignSelf: "center" },
   // The cutout stands on the action row: no gap under its feet.
   cutout: { marginRight: -grid.x1 },
   actions: { flexDirection: "row", gap: grid.x2 },

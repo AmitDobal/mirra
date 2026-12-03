@@ -14,6 +14,9 @@ const voltSize = (height: number): number => (height < 700 ? 160 : 220);
  * line. Volt rises in, the line follows, then Volt hops once to say hi. The headline is
  * the screen header for screen readers; Volt is decorative beside it.
  */
+/** Two sentences read as two lines (`Hi, I'm Volt.` / `Your coach.`) instead of an orphan word. */
+const headline = brandCopy.welcome.bubble.replace(". ", ".\n");
+
 export const WelcomeHero = () => {
   const { height } = useWindowDimensions();
   const [hi, setHi] = useState(0);
@@ -30,7 +33,7 @@ export const WelcomeHero = () => {
       </Enter>
       <Enter index={1} style={styles.copy}>
         <Txt role="display" header center>
-          {brandCopy.welcome.bubble}
+          {headline}
         </Txt>
       </Enter>
     </View>

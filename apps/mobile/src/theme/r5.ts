@@ -23,6 +23,9 @@ export const tone = {
   accent2: color.secondary,
   onAccent2: color.onSecondaryFixed,
   danger: color.error,
+  /** Streak flame (badge only, spec §1 rule 3): one flat crimson, no gradient. */
+  flame: color.streakFire,
+  flameOff: color.outline,
   scrim: `${color.shadowInk}99`,
 } as const;
 

@@ -1,42 +1,40 @@
-import { useEffect, useState } from "react";
-import { Animated, StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { color } from "@/theme/tokens";
+import { radii, tone } from "@/theme/r5";
+import { DUR } from "@/ui/motion/motion-tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 
 import { FlameIcon } from "./FlameIcon";
 import type { DayMarker as Marker } from "./week-strip-model";
 
-/** Slot keeps the old 6pt dot height so the strip never changes size (S42: 98pt card unchanged). */
+/** The slot is 6 pt tall whatever it shows, so the week strip never changes height. */
 const SLOT = 6;
 const DOT = 6;
-/** S42: filled crimson flame, 10–12pt. Centered on the 6pt slot; overflows into the card's 4pt bottom pad. */
+/** The flame is centred on the slot and spills 2 pt above and below it. */
 const FLAME = 10;
-const FADE_MS = 220;
 
 type Props = {
   readonly marker: Marker;
 };
 
-/** S42 week-strip marker: streak flame for a completed workout, muted dot for presence only. */
+/** Week-strip marker: streak flame for a finished workout, muted dot for a planned one. */
 export const DayMarker = ({ marker }: Props) => {
-  const [opacity] = useState(() => new Animated.Value(0));
+  const reduced = useReducedMotion();
   const visible = marker !== "none";
+  const opacity = useSharedValue(visible ? 1 : 0);
 
+  // A day gains its flame when the workout is saved: fade in, never pop.
   useEffect(() => {
-    Animated.timing(opacity, {
-      toValue: visible ? 1 : 0,
-      duration: FADE_MS,
-      useNativeDriver: true,
-    }).start();
-  }, [opacity, visible]);
+    opacity.value = withTiming(visible ? 1 : 0, { duration: reduced ? 0 : DUR.quick });
+  }, [opacity, visible, reduced]);
+
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
   return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={styles.slot}
-    >
-      <Animated.View style={[styles.center, { opacity }]}>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.slot}>
+      <Animated.View style={[styles.center, fade]}>
         {marker === "flame" ? <FlameIcon size={FLAME} /> : marker === "dot" ? <View style={styles.dot} /> : null}
       </Animated.View>
     </View>
@@ -44,13 +42,8 @@ export const DayMarker = ({ marker }: Props) => {
 };
 
 const styles = StyleSheet.create({
-  slot: {
-    height: SLOT,
-    width: FLAME,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "visible",
-  },
+  slot: { height: SLOT, width: FLAME, alignItems: "center", justifyContent: "center", overflow: "visible" },
+  // The marker is a badge on its own day cell, not page content.
   center: {
     position: "absolute",
     top: (SLOT - FLAME) / 2,
@@ -60,10 +53,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  dot: {
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-    backgroundColor: color.onSurfaceVariant,
-  },
+  dot: { width: DOT, height: DOT, borderRadius: radii.pill, backgroundColor: tone.textMuted },
 });

@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import { Switch, Text, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
 
 import { ALERTS } from "@/content/alerts";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
+import { grid, layout, tone } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
 
 import { useAlertsStore } from "./alerts-store";
 
@@ -13,15 +13,19 @@ type RowProps = {
   readonly onChange: (v: boolean) => void;
 };
 
+/** One reminder: title on one line, lime switch that never shrinks (layout rule L-9). */
 const PrefRow = ({ title, value, onChange }: RowProps) => (
-  <View style={sx("flex-row items-center justify-between py-space-xs")}>
-    <Text style={sx("font-body-medium text-body-md text-on-surface")}>{title}</Text>
+  <View style={styles.row}>
+    <Txt role="body" ink="body" numberOfLines={1} style={styles.title}>
+      {title}
+    </Txt>
     <Switch
       accessibilityLabel={title}
+      accessibilityState={{ checked: value }}
       value={value}
       onValueChange={onChange}
-      trackColor={{ false: color.surfaceContainerHighest, true: color.primaryFixedDim }}
-      thumbColor={value ? color.onPrimaryFixed : color.onSurfaceVariant}
+      trackColor={{ false: tone.field, true: tone.accent }}
+      thumbColor={value ? tone.onAccent : tone.textMuted}
     />
   </View>
 );
@@ -29,6 +33,7 @@ const PrefRow = ({ title, value, onChange }: RowProps) => (
 /**
  * Reminder switches (streak, workout). Lives in You › Alerts since s69 (AMI-213 mounts it as-is:
  * keep this name and the no-props signature). Loads prefs itself when mounted outside the inbox.
+ * It draws no card of its own: the rows sit inside the You settings card.
  */
 export const AlertsReminderPrefs = () => {
   const prefs = useAlertsStore((s) => s.prefs);
@@ -41,7 +46,7 @@ export const AlertsReminderPrefs = () => {
 
   if (!prefs) return null;
   return (
-    <View style={sx("mb-space-md rounded-lg bg-surface-container-low px-space-md py-space-sm")}>
+    <View style={styles.group}>
       <PrefRow
         title={ALERTS.reminders.streak}
         value={prefs.streakReminders}
@@ -55,3 +60,9 @@ export const AlertsReminderPrefs = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  group: { paddingBottom: grid.x2 },
+  row: { minHeight: layout.tapMin, flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  title: { flex: 1, minWidth: 0 },
+});

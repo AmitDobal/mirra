@@ -1,83 +1,58 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { EXERCISE_DETAIL as T } from "@/content/exercise-detail";
 import { TierBadge } from "@/features/strength-ui";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { grid } from "@/theme/r5";
+import { Card, ProgressFill, Txt } from "@/ui/kit";
 import { InfoButton } from "@/ui/visual";
 
 import { tierRow } from "./detail-model";
 import type { StrengthState } from "./use-exercise-detail";
 
-/** s62 tier row (72 pt): badge, tier label, `→ next` and one thin bar. Explanations behind `(i)`. */
+const ROW = 72;
+
+/** Tier row (72 pt): badge, tier label, what is left to the next tier, one bar. Explanations behind `(i)`. */
 export const ExerciseTierCard = ({ strength }: { readonly strength: StrengthState }) => {
   const row = tierRow(strength);
   if (row.kind === "hidden") return null;
   if (row.kind === "loading") {
-    return <View style={styles.card} accessibilityLabel={`${T.tierLabel}: loading`} />;
+    return (
+      <Card style={styles.card}>
+        <View accessible accessibilityLabel={`${T.tierLabel}: loading`} style={styles.loading} />
+      </Card>
+    );
   }
 
   const ranked = row.kind === "ranked";
-  const pct = ranked ? row.pct : 0;
   return (
-    <View style={styles.card}>
-      <TierBadge tier={ranked ? row.place.tier : null} division={ranked ? row.place.division : null} size="md" />
-      <View style={styles.body}>
-        <View style={styles.head}>
-          <Text style={styles.label} numberOfLines={1}>
-            {row.label}
-          </Text>
-          <View style={styles.right}>
+    <Card style={styles.card}>
+      <View style={styles.row}>
+        <TierBadge tier={ranked ? row.place.tier : null} division={ranked ? row.place.division : null} size="md" />
+        <View style={styles.body}>
+          <View style={styles.head}>
+            <Txt role="subhead" numberOfLines={1} style={styles.label}>
+              {row.label}
+            </Txt>
             {ranked ? (
-              <Text style={styles.toNext} numberOfLines={1}>
+              <Txt role="bodySm" ink="muted" numberOfLines={1}>
                 {row.toNext}
-              </Text>
+              </Txt>
             ) : null}
             {row.info ? <InfoButton text={row.info} accessibilityLabel={T.tierInfoLabel} /> : null}
           </View>
-        </View>
-        <View
-          style={styles.track}
-          accessibilityRole="progressbar"
-          accessibilityLabel={T.tierLabel}
-          accessibilityValue={{ min: 0, max: 100, now: pct }}
-        >
-          <View style={[styles.fill, { width: `${pct}%` }]} />
+          {/* The bar fills once, after the card has entered (spec §7.3, Exercise detail). */}
+          <ProgressFill value={ranked ? row.pct : 0} target={100} height={6} delayMs={260} accessibilityLabel={T.tierLabel} />
         </View>
       </View>
-    </View>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    height: 72,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  body: { flex: 1, minWidth: 0, gap: 6 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
-  label: {
-    flexShrink: 1,
-    fontFamily: font.label,
-    fontSize: type.labelLg.size,
-    lineHeight: type.labelLg.line,
-    letterSpacing: type.labelLg.tracking * type.labelLg.size,
-    color: color.onSurface,
-  },
-  right: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  toNext: {
-    fontFamily: font.label,
-    fontSize: type.labelMd.size,
-    lineHeight: type.labelMd.line,
-    letterSpacing: type.labelMd.tracking * type.labelMd.size,
-    color: color.onSurfaceVariant,
-  },
-  track: { height: 6, borderRadius: radius.full, overflow: "hidden", backgroundColor: color.surfaceVariant },
-  fill: { height: 6, borderRadius: radius.full, backgroundColor: color.primaryFixed },
+  card: { minHeight: ROW, justifyContent: "center" },
+  loading: { height: ROW - 2 * grid.x4 },
+  row: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  body: { flex: 1, minWidth: 0, gap: grid.x2 },
+  head: { flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  label: { flex: 1, minWidth: 0 },
 });

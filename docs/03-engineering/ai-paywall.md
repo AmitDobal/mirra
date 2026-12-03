@@ -54,6 +54,7 @@ Pro users keep the monthly credit pool, per-feature token caps and daily caps.
 | `GET /v1/voice/cue/today` | text only | text; `?audio=1` → ElevenLabs |
 | `POST /v1/check-ins` | saved, no coach message | saved + AI coach message |
 | `POST /v1/workouts/:id/exercises` (custom name tag) | heuristic tagger | AI tagger |
+| `POST /v1/meals` with `analyzeAsync` | job row only (no consumer ships today) | same; gate the consumer when it lands |
 
 ## Onboarding
 

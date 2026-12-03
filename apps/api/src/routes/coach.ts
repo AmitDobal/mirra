@@ -21,6 +21,8 @@ import { resolveAiProvider } from "../lib/ai/resolve-provider";
 import { applyDraft, revisePlans } from "../services/plan-revise";
 import { requireAiAccess } from "../lib/entitlement";
 import { withAiDedupe } from "../services/ai-dedupe";
+import { mealDayStateToken, workoutPlanStateToken } from "../services/ai-state-token";
+import { dateOrUserToday } from "../services/user-day";
 
 export const coachRoutes = new Hono<{
   Bindings: MirraEnv;
@@ -96,7 +98,10 @@ coachRoutes.post("/v1/coach/revise", requireAuth, async (c) => {
   const db = createDb(c.env.DB);
   const userId = c.get("userId");
   await requireAiAccess(db, userId, "revise");
-  const dedupe = { userId, feature: "revise", idempotencyKey: c.req.header("Idempotency-Key"), body };
+  const date = await dateOrUserToday(db, userId, body.date);
+  const [planState, mealState] = await Promise.all([workoutPlanStateToken(db, userId), mealDayStateToken(db, userId, { date })]);
+  const stateToken = `${planState}#${mealState}`;
+  const dedupe = { userId, feature: "revise", idempotencyKey: c.req.header("Idempotency-Key"), body, stateToken };
   const response = await withAiDedupe(db, dedupe, () => revisePlans({ env: c.env, db, userId }, body));
   return c.json(response);
 });

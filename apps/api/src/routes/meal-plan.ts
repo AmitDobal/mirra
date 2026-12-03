@@ -27,6 +27,7 @@ import {
   wantsAiMealPlan,
 } from "../services/meal-plan";
 import { withAiDedupe } from "../services/ai-dedupe";
+import { mealDayStateToken } from "../services/ai-state-token";
 import { createPlannedItem, deletePlannedItem, updatePlannedItem } from "../services/meal-plan-items";
 import { dateOrUserToday } from "../services/user-day";
 
@@ -51,7 +52,9 @@ mealPlanRoutes.post("/v1/meal-plan/generate", requireAuth, async (c) => {
   // AMI-224: default = deterministic plan (any user, no AI). `ai` / `force` = a tap → Pro + dedupe.
   if (!wantsAiMealPlan(body)) return c.json(await generatePlan(ctx, body));
   await requireAiAccess(ctx.db, ctx.userId, "meal_plan");
-  const dedupe = { userId: ctx.userId, feature: "meal_plan", idempotencyKey: c.req.header("Idempotency-Key"), body };
+  const date = await dateOrUserToday(ctx.db, ctx.userId, body.date);
+  const stateToken = await mealDayStateToken(ctx.db, ctx.userId, { date });
+  const dedupe = { userId: ctx.userId, feature: "meal_plan", idempotencyKey: c.req.header("Idempotency-Key"), body, stateToken };
   return c.json(await withAiDedupe(ctx.db, dedupe, () => generatePlan(ctx, body)));
 });
 
@@ -81,7 +84,8 @@ mealPlanRoutes.post("/v1/meal-plan/:id/rebalance", requireAuth, async (c) => {
   const ctx = ctxOf(c);
   await requireAiAccess(ctx.db, ctx.userId, "meal_plan");
   const dayId = c.req.param("id");
-  const dedupe = { userId: ctx.userId, feature: "meal_rebalance", idempotencyKey: c.req.header("Idempotency-Key"), body: { dayId, ...body } };
+  const stateToken = await mealDayStateToken(ctx.db, ctx.userId, { dayId });
+  const dedupe = { userId: ctx.userId, feature: "meal_rebalance", idempotencyKey: c.req.header("Idempotency-Key"), body: { dayId, ...body }, stateToken };
   return c.json(await withAiDedupe(ctx.db, dedupe, () => rebalancePlan(ctx, dayId, body)));
 });
 

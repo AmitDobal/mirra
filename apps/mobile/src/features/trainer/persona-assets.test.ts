@@ -4,7 +4,11 @@ import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { TRAINER_PERSONA_OPTIONS } from "@/content/trainer-personas";
+import {
+  DEFAULT_TRAINER_PERSONA,
+  TRAINER_PERSONA_OPTIONS,
+  getTrainerPersonaOption,
+} from "@/content/trainer-personas";
 
 const DIR = path.resolve(import.meta.dirname, "../../../assets/trainers");
 /** 320 px (2x the 160 pt slot) cutouts stay small: six of them ship in the first bundle. */
@@ -21,4 +25,8 @@ test("every persona ships a WebP cutout with alpha, inside 30 KB", () => {
     assert.ok((head[20] ?? 0) & 0x10, `${p.id} has no alpha`);
     assert.ok(statSync(file).size <= MAX_BYTES, `${p.id} is ${statSync(file).size} bytes`);
   }
+});
+
+test("unknown, empty and null persona ids fall back to the default coach", () => {
+  for (const id of ["nope", "", null, undefined]) assert.equal(getTrainerPersonaOption(id).id, DEFAULT_TRAINER_PERSONA);
 });

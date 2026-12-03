@@ -26,6 +26,14 @@ appId: ${APP_ID}
     visible: "Weight trend|WEIGHT TREND"
     timeout: 20000
 - takeScreenshot: 19-goal
+# Known issue (AMI-229 report): the first sheet opened after the Details page and its nested
+# editor sheet reads as empty to the accessibility tree (idb); every later sheet reads fine.
+# Open and close one sheet by position here so the muscle sheet below can be asserted by text.
+- tapOn: "More goal options"
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%,12%"
+- waitForAnimationToEnd
 - tapOn: "Go back"
 
 - tapOn: "Strength: .*"
@@ -34,6 +42,11 @@ appId: ${APP_ID}
     timeout: 30000
 - takeScreenshot: 20-strengthMap
 # Grid tile ("Chest, Not ranked yet" / "Chest, Gold III"); the body map region reads "Chest, unranked" and is not a button.
+# The grid starts under the sticky "Start workout" footer: bring the tile clear of it first.
+- scrollUntilVisible:
+    element: "Chest, [A-Z].*"
+    direction: DOWN
+    timeout: 30000
 - tapOn: "Chest, [A-Z].*"
 - extendedWaitUntil:
     visible: "Rest never lowers a tier\\."

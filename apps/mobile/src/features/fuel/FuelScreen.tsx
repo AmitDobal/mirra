@@ -93,7 +93,7 @@ export const FuelScreen = () => {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Open nutrition history"
-              onPress={() => router.push("/(tabs)/history")}
+              onPress={() => router.push({ pathname: "/(tabs)/history", params: { tab: "meals" } })}
               style={({ pressed }) => [styles.round, pressed ? styles.pressed : null]}
             >
               <BarChart3 size={20} color={tone.text} />

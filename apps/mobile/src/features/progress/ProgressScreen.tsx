@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { BarChart3 } from "lucide-react-native";
+import { History } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -22,8 +22,8 @@ const openHistory = () => router.push("/(tabs)/history");
 
 /**
  * Progress (spec r5-revamp §8): "Am I changing?". Lilac weight hero with the one action
- * (`Log weight`), the goal row, the user's own photos (R2, cached on device), and one row to
- * the nutrition history. Sections rise in once; the hero counts and the trend line draws.
+ * (`Log weight`), the `History` row right under it (r6: workouts, meals, weight, check-ins),
+ * the goal row and the user's own photos (R2, cached on device). Sections rise in once; the hero counts and the trend line draws.
  */
 export const ProgressScreen = () => {
   const photos = useProgressStore((s) => s.photos);
@@ -57,9 +57,22 @@ export const ProgressScreen = () => {
           <WeightHero />
         </Enter>
         <Enter index={1}>
-          <GoalTimelineCard variant="row" />
+          <ListRow
+            leading={
+              <View style={styles.icon}>
+                <History size={22} color={tone.text} />
+              </View>
+            }
+            title={PROGRESS.history}
+            sub={PROGRESS.historySub}
+            accessibilityLabel={PROGRESS.history}
+            onPress={openHistory}
+          />
         </Enter>
         <Enter index={2}>
+          <GoalTimelineCard variant="row" />
+        </Enter>
+        <Enter index={3}>
           <PhotosSection
             baseline={pair.baseline}
             current={pair.current}
@@ -69,19 +82,6 @@ export const ProgressScreen = () => {
             onEndReached={() => void loadMore()}
             onCompare={openCompare}
             onAdd={() => void add()}
-          />
-        </Enter>
-        <Enter index={3}>
-          <ListRow
-            leading={
-              <View style={styles.icon}>
-                <BarChart3 size={22} color={tone.text} />
-              </View>
-            }
-            title={PROGRESS.history}
-            sub={PROGRESS.historySub}
-            accessibilityLabel={PROGRESS.history}
-            onPress={openHistory}
           />
         </Enter>
       </View>

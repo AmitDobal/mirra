@@ -10,7 +10,7 @@ import { usePressScale } from "@/ui/motion/micro";
 import { voltBarLabel, type CoachLine as Line } from "./today-coach";
 
 /** iPhone SE and other short phones: smaller Volt, one line (spec r6-discoverability §2). */
-const SHORT_SCREEN = 700;
+export const SHORT_SCREEN = 700;
 
 type Props = {
   readonly coach: Line;

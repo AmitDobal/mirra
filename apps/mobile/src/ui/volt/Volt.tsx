@@ -47,7 +47,17 @@ export const Volt = ({ pose = "idle", size = 120, bump = 0, paused = false, spok
   const sy = useSharedValue(1);
   const y = useSharedValue(0);
   const firstBump = useRef(bump);
+  // AMI-231: the pose the parent wants now, and whether a squash is mid-flight. A→B→A inside the
+  // squash used to land on B (stale callback) and stop the breathing.
+  const latest = useRef(pose);
+  const swapping = useRef(false);
   const hop = voltHop(size);
+
+  /** JS side of the swap point: always the latest pose, never the one the squash started for. */
+  const land = () => {
+    swapping.current = false;
+    setShown(latest.current);
+  };
 
   const jump = () => {
     y.value = withSequence(withTiming(-hop, { duration: M.hopUpMs, easing: out }), withSpring(0, SPRING.bouncy));
@@ -55,11 +65,23 @@ export const Volt = ({ pose = "idle", size = 120, bump = 0, paused = false, spok
 
   // Pose swap: squash, change the image at the lowest point, stretch, settle.
   useEffect(() => {
-    if (pose === shown) return;
+    latest.current = pose;
+    if (pose === shown) {
+      // Back to the shown pose before the swap point: drop the squash (its callback gets done=false).
+      if (swapping.current) {
+        swapping.current = false;
+        cancelAnimation(sx);
+        cancelAnimation(sy);
+        sx.value = withSpring(1, SPRING.bouncy);
+        sy.value = withSpring(1, SPRING.bouncy);
+      }
+      return;
+    }
     if (reduced) {
       setShown(pose);
       return;
     }
+    swapping.current = true;
     cancelAnimation(sx);
     cancelAnimation(sy);
     sx.value = withSequence(
@@ -69,13 +91,13 @@ export const Volt = ({ pose = "idle", size = 120, bump = 0, paused = false, spok
     );
     sy.value = withSequence(
       withTiming(M.squash.scaleY, { duration: M.squash.ms, easing: out }, (done) => {
-        if (done) runOnJS(setShown)(pose);
+        if (done) runOnJS(land)();
       }),
       withTiming(M.stretch.scaleY, { duration: M.stretch.ms, easing: out }),
       withSpring(1, SPRING.bouncy),
     );
     // Interrupted before the swap point: still land on the right pose.
-    const id = setTimeout(() => setShown(pose), M.squash.ms + M.stretch.ms);
+    const id = setTimeout(land, M.squash.ms + M.stretch.ms);
     if (POSE_META[pose].hopsOnEnter) jump();
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,6 +1,23 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { AccessibilityInfo, AppState } from "react-native";
 import { useReducedMotion as useReanimatedReducedMotion } from "react-native-reanimated";
+
+import { createReducedMotionStore } from "./reduced-motion-store";
+
+/** One AccessibilityInfo + AppState listener pair for every caller (AMI-231). */
+const store = createReducedMotionStore({
+  read: () => AccessibilityInfo.isReduceMotionEnabled(),
+  onChange: (cb) => {
+    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", cb);
+    return () => sub.remove();
+  },
+  onForeground: (cb) => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") cb();
+    });
+    return () => sub.remove();
+  },
+});
 
 /**
  * Dev-only `EXPO_PUBLIC_FORCE_REDUCED_MOTION=1` forces true (headless screenshot runs).
@@ -10,31 +27,7 @@ import { useReducedMotion as useReanimatedReducedMotion } from "react-native-rea
  */
 export const useReducedMotion = (): boolean => {
   const forced = __DEV__ && process.env.EXPO_PUBLIC_FORCE_REDUCED_MOTION === "1";
-  const initial = useReanimatedReducedMotion() || forced;
-  const [reduced, setReduced] = useState(initial);
-
-  useEffect(() => {
-    let alive = true;
-    const read = () => {
-      AccessibilityInfo.isReduceMotionEnabled()
-        .then((value) => {
-          if (alive) setReduced(value || forced);
-        })
-        .catch(() => undefined);
-    };
-    read();
-    const change = AccessibilityInfo.addEventListener("reduceMotionChanged", (value) => {
-      if (alive) setReduced(value || forced);
-    });
-    const app = AppState.addEventListener("change", (state) => {
-      if (state === "active") read();
-    });
-    return () => {
-      alive = false;
-      change.remove();
-      app.remove();
-    };
-  }, []);
-
+  const initial = useReanimatedReducedMotion();
+  const reduced = useSyncExternalStore(store.subscribe, () => store.get(initial));
   return reduced || forced;
 };

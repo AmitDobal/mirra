@@ -19,6 +19,17 @@ export const addDays = (isoDate: string, days: number): string => {
   return toDateString(d);
 };
 
+/**
+ * AMI-231: the app's local "today" (`?date=` from the device) when it is a real calendar date in
+ * YYYY-MM-DD; else `fallback` (the profile-timezone today). Lets "yesterday" follow the device
+ * after travel or a stale profile timezone. A bad value never fails the request.
+ */
+export const clientDateOr = (raw: string | null | undefined, fallback: string): string => {
+  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return fallback;
+  const ms = Date.parse(`${raw}T00:00:00.000Z`);
+  return Number.isNaN(ms) || toDateString(new Date(ms)) !== raw ? fallback : raw;
+};
+
 /** Start/end ms for a UTC calendar day. */
 export const dayBoundsMs = (isoDate: string): { start: number; end: number } => {
   const start = Date.parse(`${isoDate}T00:00:00.000Z`);

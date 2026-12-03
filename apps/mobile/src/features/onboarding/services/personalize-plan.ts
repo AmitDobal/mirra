@@ -17,7 +17,8 @@ import { usePlanStore } from "@/stores/plan-store";
  * Before payment the user saw the deterministic preview. After purchase / restore / dev trial
  * the paywall calls `personalizePlanAfterPurchase()`. If the server is not entitled yet (webhook
  * late → 403) the pending mark stays and Today retries it while the account reads Pro.
- * The server returns the existing personalised plan for a repeat call in the same week (no AI).
+ * The server personalises once per user, only over the untouched preview; any other call keeps
+ * the current plan (personalised, edited or rebuilt) and runs no AI (AMI-231).
  */
 const PENDING_KEY = "ai:personalize-pending";
 const POLL_MS = 500;

@@ -1,13 +1,11 @@
 import type { TodayResponse } from "@mirra/contracts";
-import { TodayQuerySchema } from "@mirra/contracts";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { createDb } from "../db";
 import { checkIns, meals } from "../db/schema";
 import type { MirraEnv } from "../env";
-import { dayBoundsIn, localDateIn } from "../lib/dates";
-import { parseBody } from "../lib/validate";
+import { clientDateOr, dayBoundsIn, localDateIn } from "../lib/dates";
 import type { AuthVars } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
 import { loadMissedYesterday } from "../services/missed-day";
@@ -20,13 +18,12 @@ export const todayRoutes = new Hono<{
 }>();
 
 todayRoutes.get("/v1/today", requireAuth, async (c) => {
-  const query = parseBody(TodayQuerySchema, {
-    date: c.req.query("date") || undefined,
-  });
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
   const tz = await userTz(db, userId);
-  const date = query.date ?? localDateIn(tz);
+  // AMI-231: the app sends its device date so `missedYesterday` matches the day the user sees.
+  // Missing / bad format / not a real date → profile timezone (never a 400 on Today).
+  const date = clientDateOr(c.req.query("date"), localDateIn(tz));
   const current = await loadCurrentPlan(db, userId);
   // Prefer exact date; else same weekday in the stored week (plan kept until rebuild).
   const utcDay = new Date(`${date}T12:00:00.000Z`).getUTCDay();

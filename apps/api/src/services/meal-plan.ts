@@ -35,9 +35,12 @@ export type { MealPlanCtx };
 
 const view = async (db: AppDB, day: DayRow): Promise<DayMealPlan> => buildDayPlan(db, day);
 
-/** AMI-224: a meal-plan generate may use AI only when the user tapped for it. */
+/**
+ * AMI-224: a meal-plan generate may use AI only when the user tapped for it. `force` alone still
+ * means AI (old builds); `force` + `ai: false` = deterministic rebuild for any user (AMI-231).
+ */
 export const wantsAiMealPlan = (body: Pick<GenerateMealPlanBody, "ai" | "force">): boolean =>
-  body.ai === true || body.force === true;
+  body.ai === true || (body.ai !== false && body.force === true);
 
 export const getTodayPlan = async (
   ctx: MealPlanCtx,

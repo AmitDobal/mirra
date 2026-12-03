@@ -58,3 +58,17 @@ export const shouldResumePersonalize = (input: {
 
 /** Idempotency key for the one post-purchase personalised plan (server also dedupes per week). */
 export const personalizeKey = (userId: string, weekStart: string): string => `personalize:${userId}:${weekStart}`;
+
+/**
+ * `POST /v1/meal-plan/generate` body (AMI-231). `ai` defaults to true (an explicit tap). The server
+ * reads `force` alone as AI, so a rebuild without AI must send `ai: false` next to `force`;
+ * otherwise a free account gets 403 and its new prefs never reach the plan.
+ */
+export const mealPlanGenerateBody = (
+  date: string,
+  force?: boolean,
+  ai = true,
+): { date: string; force?: true; ai?: boolean } => ({
+  date,
+  ...(force ? { force: true as const, ai } : ai ? { ai } : {}),
+});

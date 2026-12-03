@@ -525,3 +525,14 @@ row, Dynamic Type 1.3× on the action tiles (labels wrap, never clip), long work
    bar say the chosen trainer's name instead?
 8. **Credit cost of an AI workout** (design assumes 2) and whether the monthly 400 is shown
    as a number or only as `left`.
+
+
+## Owner and lead decisions (2026-12-03, final)
+
+- Free users get into the app (tabs). Non-AI features work: plan preview, live workout logging, manual meal logging, history, hand-made templates. Every AI entry (Ask Volt, AI meal plan, Rebuild week, meal scan, AI workout) shows a lilac `Pro` tag and opens the paywall on tap, with no request sent. The paywall close (X) after onboarding lands on Today as a free user. Never show `0 credits` to a free user.
+- Hand-made templates are free for everyone. AI templates are Pro only, 2 credits, one template per call (a multi-day split is the plan rebuild, not a template).
+- Starting a template is an extra session; the weekly plan is never changed; finishing it marks the day active.
+- Typed chat requests ("make me a push workout") must work for Pro: the coach/plan-chat AI may return a template draft action, rendered as a draft card with `Save workout`. Chips teach the phrasing.
+- Entry label: `Ask Volt`. Existing users see the first-run guide once after the update.
+- Templates use catalog lifts only (no custom `tag:*` lifts) and store no planned weight (the live workout suggests weight from history).
+- Ticket order: AMI-236 (API + contracts + admin) and AMI-238 (home IA, guide, history, free-in-tabs) build in parallel; AMI-237 (templates mobile) starts when AMI-236 contracts are merged.

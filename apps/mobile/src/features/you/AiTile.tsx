@@ -1,50 +1,54 @@
 import { StyleSheet, View } from "react-native";
 
-import { profileCopy } from "@/content/profile";
-import { creditsPool, type CreditsSnapshot } from "@/lib/api/credits";
 import { grid } from "@/theme/r5";
-import { Card, Ring, Txt } from "@/ui/kit";
+import { Card, Ring, Tag, Txt, Volt } from "@/ui/kit";
 import { DUR } from "@/ui/motion/motion-tokens";
 
-import { creditsView } from "./you-view";
+import type { AiTileView } from "./you-view";
 
 type Props = {
-  readonly credits: CreditsSnapshot | null;
-  /** Existing refresh alert, or the AI limit sheet when out of credits. */
+  readonly view: AiTileView;
   readonly onPress: () => void;
 };
 
 /**
- * AI credits row: a ring that fills once to the share left this month, the count inside it,
- * and the reset date. Before the first load the ring is empty and the line says what to do.
+ * You → AI tile (spec r6-discoverability §4). Pro: a lilac ring that fills once to the share
+ * left this month, the count inside it, and `312 left · resets Jan 1`. Free or activating:
+ * Volt in the ring's place, `AI coach`, one line, and a `Pro` tag. No number, no ring and no
+ * reset date for a free account (a lone `0` read as "AI is broken").
  */
-export const CreditsTile = ({ credits, onPress }: Props) => {
-  const v = creditsView(credits, credits ? creditsPool(credits) : 0);
-  const title = profileCopy.you.credits;
-  return (
-    <Card onPress={onPress} accessibilityLabel={credits ? `${title}: ${v.value} left. ${v.sub}` : `${title}. ${v.sub}`}>
-      <View style={styles.row}>
-        <Ring value={v.pct} target={100} size={56} stroke={6} tone="lilac" delayMs={DUR.enter}>
-          {credits ? (
+export const AiTile = ({ view, onPress }: Props) => (
+  <Card onPress={onPress} accessibilityLabel={`${view.title}. ${view.line}${view.tag ? `. ${view.tag}` : ""}`}>
+    <View style={styles.row}>
+      {view.ring ? (
+        <Ring value={view.ring.pct} target={100} size={56} stroke={6} tone="lilac" delayMs={DUR.enter}>
+          {view.ring.value ? (
             <Txt role="buttonSm" numberOfLines={1} fit>
-              {v.value}
+              {view.ring.value}
             </Txt>
           ) : null}
         </Ring>
-        <View style={styles.copy}>
-          <Txt role="subhead" numberOfLines={1}>
-            {title}
-          </Txt>
-          <Txt role="bodySm" ink={v.exhausted ? "danger" : "muted"} numberOfLines={1}>
-            {v.sub}
-          </Txt>
+      ) : (
+        <View style={styles.volt}>
+          <Volt pose="idle" size={48} paused />
         </View>
+      )}
+      <View style={styles.copy}>
+        <Txt role="subhead" numberOfLines={1}>
+          {view.title}
+        </Txt>
+        <Txt role="bodySm" ink={view.danger ? "danger" : "muted"} numberOfLines={1}>
+          {view.line}
+        </Txt>
       </View>
-    </Card>
-  );
-};
+      {view.tag ? <Tag tone="lilac" label={view.tag} /> : null}
+    </View>
+  </Card>
+);
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: grid.x4 },
+  // Same 56 pt slot as the ring, so the copy starts at the same x in every state.
+  volt: { width: 56, height: 56, alignItems: "center", justifyContent: "center" },
   copy: { minWidth: 0, flex: 1, gap: 2 },
 });

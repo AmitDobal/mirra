@@ -1,15 +1,15 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EXERCISE_DETAIL as T } from "@/content/exercise-detail";
 import { useTodayStore } from "@/features/today/today-store";
 import { useLoadUnit } from "@/features/workout/use-load-units";
 import { useWorkoutStore } from "@/features/workout/workout-store";
-import { color, font, space, type } from "@/theme/tokens";
-import { LimeCta } from "@/ui/LimeCta";
+import { layout, text, tone } from "@/theme/r5";
+import { Button, EmptyState, Enter, Screen, ScreenHeader, Volt } from "@/ui/kit";
+import { DUR } from "@/ui/motion/motion-tokens";
 import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 
 import type { PlanExercise } from "@/lib/api";
@@ -40,10 +40,12 @@ const sameLift = (e: PlanExercise, entry: CatalogEntry): boolean =>
   findCatalogByName(e.name)?.id === entry.id ||
   norm(e.name) === norm(entry.name);
 
+const goBack = () => router.back();
+
 /**
- * s62 Exercise detail v3 (AMI-208): photo hero with name + chips, four-number prescription,
- * anatomy with % legend, tier row, `How to` step rail (cue behind `(i)`), Swap / Start lift
- * (in session) or Add to session (library). Motion: press only (spec §5).
+ * Exercise detail (r5, spec §8): one job, how do I do this lift? Header with back, the lift
+ * name and tags, demo photo in a dark frame, the numbers, anatomy, tier, `How to` rail.
+ * The one action sits in the sticky zone: Add to session, or Start lift (+ Swap) in session.
  */
 export const ExerciseDetailScreen = () => {
   const { exerciseId, catalogId, libraryId } = useLocalSearchParams<{
@@ -51,7 +53,6 @@ export const ExerciseDetailScreen = () => {
     catalogId?: string;
     libraryId?: string;
   }>();
-  const insets = useSafeAreaInsets();
   const workout = useTodayStore((s) => s.workout);
   const openExercise = useWorkoutStore((s) => s.openExercise);
   const { notice, show } = useNotice();
@@ -75,18 +76,19 @@ export const ExerciseDetailScreen = () => {
 
   if (!entry && lib.status === "loading") {
     return (
-      <View accessibilityLabel={T.loading} style={[styles.root, styles.missing, { paddingTop: insets.top + space.lg }]}>
-        <ActivityIndicator color={color.primaryFixed} />
-      </View>
+      <Screen header={<ScreenHeader onBack={goBack} />} scroll={false}>
+        <View accessible accessibilityLabel={T.loading} style={styles.center}>
+          <Volt pose="think" size={120} />
+        </View>
+      </Screen>
     );
   }
 
   if (!entry) {
     return (
-      <View style={[styles.root, styles.missing, { paddingTop: insets.top + space.lg }]}>
-        <Text style={styles.missingTitle}>{T.notFound}</Text>
-        <LimeCta label={T.back} onPress={() => router.back()} style={styles.missingBtn} />
-      </View>
+      <Screen header={<ScreenHeader onBack={goBack} />} scroll={false}>
+        <EmptyState pose="sad" title={T.notFound} action={{ label: T.back, onPress: goBack }} />
+      </Screen>
     );
   }
 
@@ -111,69 +113,49 @@ export const ExerciseDetailScreen = () => {
   });
 
   return (
-    <View style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 112 + insets.bottom }} showsVerticalScrollIndicator={false}>
-        <DetailHero source={heroSource(entry)} name={entry.name} chips={chips} />
-        <View style={styles.body}>
+    <Screen
+      header={<ScreenHeader onBack={goBack} />}
+      footer={
+        <>
+          {notice ? (
+            <Animated.Text
+              key={notice}
+              entering={reduced ? undefined : FadeIn.duration(DUR.quick)}
+              accessibilityLiveRegion="polite"
+              style={[text.bodySm, styles.notice]}
+            >
+              {notice}
+            </Animated.Text>
+          ) : null}
+          <DetailDock
+            inSession={inSession != null}
+            onSwap={() => inSession && openSwap(inSession)}
+            onStart={handleStartLift}
+            onAdd={() => void addEntry(entry)}
+          />
+        </>
+      }
+    >
+      <View style={styles.body}>
+        <Enter index={0}>
+          <DetailHero source={heroSource(entry)} name={entry.name} chips={chips} />
+        </Enter>
+        <Enter index={1}>
           <PrescriptionStrip metrics={metrics} />
+        </Enter>
+        <Enter index={2} style={styles.body}>
           <ExerciseAnatomySection muscles={muscles} />
           <ExerciseTierCard strength={strength} />
           <HowToRail steps={steps} cue={inSession?.cue?.trim() || entry.cue.trim()} />
-        </View>
-      </ScrollView>
-
-      <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
-        <View style={styles.dockFill} />
-        {notice ? (
-          <Animated.Text
-            key={notice}
-            entering={reduced ? undefined : FadeIn.duration(200)}
-            accessibilityLiveRegion="polite"
-            style={styles.notice}
-          >
-            {notice}
-          </Animated.Text>
-        ) : null}
-        <DetailDock
-          inSession={inSession != null}
-          onSwap={() => inSession && openSwap(inSession)}
-          onStart={handleStartLift}
-          onAdd={() => void addEntry(entry)}
-        />
+        </Enter>
       </View>
       {sheet}
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.background },
-  body: { paddingHorizontal: space.margin, paddingTop: space.lg + space.xs, gap: space.lg + space.xs },
-  missing: { alignItems: "center", justifyContent: "center", gap: space.md },
-  missingTitle: {
-    fontFamily: font.headline,
-    fontSize: type.headlineLg.size,
-    lineHeight: type.headlineLg.line,
-    color: color.onSurface,
-  },
-  missingBtn: { alignSelf: "stretch", marginHorizontal: space.margin },
-  dock: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingTop: 12,
-    paddingHorizontal: space.margin,
-    gap: space.sm,
-    borderTopWidth: 1,
-    borderTopColor: color.surfaceContainerHigh,
-  },
-  dockFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.background, opacity: 0.9 },
-  notice: {
-    textAlign: "center",
-    fontFamily: font.bodyMedium,
-    fontSize: type.bodySm.size,
-    lineHeight: type.bodySm.line,
-    color: color.primaryFixed,
-  },
+  body: { gap: layout.section },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  notice: { textAlign: "center", color: tone.accent },
 });

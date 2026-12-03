@@ -4,7 +4,8 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { planChatCopy } from "@/content/plan-chat";
-import { color, font } from "@/theme/tokens";
+import { grid, radii, text, tone } from "@/theme/r5";
+import { Tag } from "@/ui/kit";
 import { useCheckPop } from "@/ui/motion";
 
 import type { PlanProposal } from "../plan-chat-store";
@@ -32,7 +33,7 @@ const GroupView = ({ group, impact }: { readonly group: ProposalGroup; readonly 
     <View style={styles.group}>
       <View>
         <View style={styles.head}>
-          <Icon size={14} color={color.secondary} strokeWidth={2} />
+          <Icon size={16} color={tone.accent2} strokeWidth={2} />
           <Text style={styles.headText}>{group.title}</Text>
         </View>
         {group.subtitle ? (
@@ -56,7 +57,7 @@ const GroupView = ({ group, impact }: { readonly group: ProposalGroup; readonly 
   );
 };
 
-/** Stitch s65 proposal: caps group header, before → after mini cards, `−` chips, impact chip, actions. */
+/** Proposal (r5): caps group header, before → after mini cards, `−` chips, impact chip, actions. */
 export const ProposalCard = ({ proposal, applying, onApply, onChange }: Props) => {
   const { status } = proposal;
   const groups = useMemo(
@@ -74,11 +75,12 @@ export const ProposalCard = ({ proposal, applying, onApply, onChange }: Props) =
   return (
     <View accessibilityLabel={planChatCopy.card.title} style={[styles.card, muted && styles.muted]}>
       {status !== "pending" ? (
-        <Animated.View style={[styles.status, status === "applied" && styles.statusApplied, status === "applied" && pop]}>
-          {status === "applied" ? <Check size={12} color={color.onPrimaryFixed} strokeWidth={3} /> : null}
-          <Text style={[styles.statusText, status === "applied" && styles.statusTextApplied]}>
-            {planChatCopy.card.status[status]}
-          </Text>
+        <Animated.View style={[styles.status, status === "applied" && pop]}>
+          <Tag
+            tone={status === "applied" ? "lime" : "neutral"}
+            label={planChatCopy.card.status[status]}
+            icon={status === "applied" ? <Check size={12} color={tone.onAccent} strokeWidth={3} /> : undefined}
+          />
         </Animated.View>
       ) : null}
       {groups.map((g, i) => (
@@ -93,33 +95,18 @@ export const ProposalCard = ({ proposal, applying, onApply, onChange }: Props) =
 const styles = StyleSheet.create({
   card: {
     width: "100%",
-    gap: 14,
-    padding: 16,
-    borderRadius: 24,
-    borderWidth: 1.5,
-    borderColor: color.primaryFixed,
-    backgroundColor: color.surfaceContainerLow,
+    gap: grid.x4,
+    padding: grid.x4,
+    borderRadius: radii.hero,
+    borderWidth: 1,
+    borderColor: tone.accent,
+    backgroundColor: tone.card,
   },
-  muted: { opacity: 0.6, borderColor: color.surfaceContainerHigh },
-  group: { gap: 12 },
-  head: { flexDirection: "row", alignItems: "center", gap: 6 },
-  headText: { fontFamily: font.labelBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.88, color: color.secondary },
-  subtitle: { marginTop: 2, fontFamily: font.body, fontSize: 12, lineHeight: 16, color: color.onSurfaceVariant },
-  chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  status: {
-    position: "absolute",
-    top: 12,
-    right: 12,
-    zIndex: 1,
-    height: 24,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  statusApplied: { backgroundColor: color.primaryFixed },
-  statusText: { fontFamily: font.label, fontSize: 11, lineHeight: 14, color: color.onSurfaceVariant },
-  statusTextApplied: { color: color.onPrimaryFixed },
+  muted: { opacity: 0.6, borderColor: tone.hairline },
+  group: { gap: grid.x3 },
+  head: { flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  headText: { ...text.label, color: tone.accent2 },
+  subtitle: { ...text.bodySm, marginTop: 2, color: tone.textMuted },
+  chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: grid.x2 },
+  status: { alignSelf: "flex-start" },
 });

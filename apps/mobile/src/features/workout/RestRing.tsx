@@ -1,18 +1,17 @@
 import { useEffect } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { useCheckPop, useReducedMotion } from "@/ui/motion";
+import { tone } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
+import { useReducedMotion } from "@/ui/motion";
 
-import { formatClock } from "./HudParts";
+import { formatClock } from "./live-model";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-/** s63: `w-44` ring (176 pt), 9 / 160 stroke. */
-export const RING_PT = 176;
-const STROKE = 10;
+export const RING_PT = 132;
+const STROKE = 8;
 /** Matches the 250 ms tick so the drain reads as one linear sweep. */
 const DRAIN_MS = 250;
 
@@ -29,15 +28,15 @@ type Props = {
   readonly size?: number;
 };
 
-/** s63 centrepiece: lime ring that drains linearly while resting; `REST` flips to `GO` at zero. */
+/**
+ * The rest countdown (r5): a lime ring that drains linearly. It is a real timer and is only
+ * on screen while a rest is running (audit W-01); tap it to skip the rest.
+ */
 export const RestRing = ({ left, pct, word, resting, onSkip, size = RING_PT }: Props) => {
   const r = (size - STROKE) / 2;
   const c = 2 * Math.PI * r;
   const reduced = useReducedMotion();
-  const go = word === "GO";
   const t = useSharedValue(pct);
-  // GO: one check pop on the word + success haptic (rest is over).
-  const pop = useCheckPop(go);
   useEffect(() => {
     // A refill (new rest) jumps; only the drain animates.
     t.value = reduced || pct > t.value ? pct : withTiming(pct, { duration: DRAIN_MS, easing: Easing.linear });
@@ -53,12 +52,12 @@ export const RestRing = ({ left, pct, word, resting, onSkip, size = RING_PT }: P
       style={[styles.box, { width: size, height: size }]}
     >
       <Svg width={size} height={size} style={styles.svg}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={color.surfaceContainerHigh} strokeWidth={STROKE} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={tone.field} strokeWidth={STROKE} fill="none" />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={color.primaryFixed}
+          stroke={tone.accent}
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -68,14 +67,12 @@ export const RestRing = ({ left, pct, word, resting, onSkip, size = RING_PT }: P
           origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
-      <Text style={[sx("font-display text-display-metric text-on-surface"), styles.tabular]}>{formatClock(left)}</Text>
-      <Animated.View style={go ? pop : undefined}>
-        <Text
-          style={sx(`mt-1 font-label-bold text-label-caps ${go ? "text-primary-fixed" : "text-on-surface-variant"}`)}
-        >
-          {word}
-        </Text>
-      </Animated.View>
+      <Txt role="metric" ink="strong" style={styles.tabular}>
+        {formatClock(left)}
+      </Txt>
+      <Txt role="label" ink="muted">
+        {word}
+      </Txt>
     </Pressable>
   );
 };

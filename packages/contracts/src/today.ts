@@ -38,6 +38,8 @@ export const TodayResponseSchema = z.object({
   fuel: TodayFuelSchema,
   weekStrip: z.array(TodayWeekDaySchema),
   checkInDue: z.boolean(),
+  /** Yesterday had a planned workout and no finished session (AMI-228). Old servers omit it. */
+  missedYesterday: z.boolean().default(false),
   summary: PlanSummarySchema.nullable(),
 });
 

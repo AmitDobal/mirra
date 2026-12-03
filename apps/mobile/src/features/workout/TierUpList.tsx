@@ -1,14 +1,13 @@
 import { ArrowUp } from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { COMPLETE } from "@/content/workout-copy";
 import { orderTierChanges, placeOf, transitionCopy } from "@/features/exercise/tier-format";
 import { TierBadge, TIER_BADGE_PT } from "@/features/strength-ui";
 import type { ApiTierChange } from "@/lib/api/strength-exercise";
 import { MOTION_CLIPS } from "@/motion/clips.generated";
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { CapsLabel } from "@/ui/CapsLabel";
+import { grid, radii, tone } from "@/theme/r5";
+import { Card, Txt } from "@/ui/kit";
 import { MotionClip } from "@/ui/motion";
 
 /** s64 draws 56 pt hex badges; TierBadge md is 40 pt. */
@@ -37,13 +36,13 @@ const Badge = ({ change, sweep }: { readonly change: ApiTierChange; readonly swe
           </View>
         ) : null}
         <TierBadge tier={place.tier} division={place.division} size="md" pips="none" style={styles.scaled} />
-        <View style={sx("absolute -right-1 -top-1 h-5 w-5 items-center justify-center rounded-full bg-primary-fixed")}>
-          <ArrowUp size={12} color={color.onPrimaryFixed} strokeWidth={3} />
+        <View style={styles.up}>
+          <ArrowUp size={12} color={tone.onAccent} strokeWidth={3} />
         </View>
       </View>
-      <Text numberOfLines={1} style={sx("mt-2 font-label text-label-md text-on-surface")}>
+      <Txt role="bodySm" ink="strong" numberOfLines={1} center>
         {change.name}
-      </Text>
+      </Txt>
     </View>
   );
 };
@@ -55,22 +54,42 @@ export const TierUpList = ({ changes }: { readonly changes: readonly ApiTierChan
   const shown = rows.slice(0, MAX_BADGES);
   const more = rows.length - shown.length;
   return (
-    <View style={sx("rounded-md border border-primary-fixed bg-surface-container-low p-4")}>
-      <View style={sx("mb-3 flex-row items-center justify-between")}>
-        <CapsLabel tone="lime">{COMPLETE.tierUp}</CapsLabel>
-        {more > 0 ? <Text style={sx("font-label text-label-md text-on-surface-variant")}>+{more}</Text> : null}
+    <Card>
+      <View style={styles.head}>
+        <Txt role="subhead" color={tone.accent}>
+          {COMPLETE.tierUp}
+        </Txt>
+        {more > 0 ? (
+          <Txt role="bodySm" ink="muted">
+            +{more} more
+          </Txt>
+        ) : null}
       </View>
-      <View style={sx("flex-row")}>
+      <View style={styles.badges}>
         {shown.map((c, i) => (
           <Badge key={`${c.scope}:${c.refId}`} change={c} sweep={i === 0} />
         ))}
       </View>
-    </View>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  cell: { flex: 1, alignItems: "center" },
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: grid.x3 },
+  badges: { flexDirection: "row", gap: grid.x2 },
+  cell: { minWidth: 0, flex: 1, alignItems: "center", gap: grid.x2 },
+  // A badge on its own icon: the one allowed absolute element (rule L-1).
+  up: {
+    position: "absolute",
+    top: -grid.x1,
+    right: -grid.x1,
+    width: grid.x5,
+    height: grid.x5,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.accent,
+  },
   badgeBox: { width: BADGE_PT, height: BADGE_PT, alignItems: "center", justifyContent: "center" },
   scaled: { transform: [{ scale: BADGE_SCALE }] },
   sweep: {

@@ -33,13 +33,19 @@ name: exercise-hub
 # Filter: muscle chip narrows the same query
 - hideKeyboard
 - tapOn: "Filter Back"
-- extendedWaitUntil:
-    visible: "Open Seated Cable Row"
+# r5 rows are 64 pt + gaps, so the cable row sits below the first screen (AMI-228).
+- scrollUntilVisible:
+    element: "Open Seated Cable Row"
+    direction: DOWN
     timeout: 20000
 - assertNotVisible: "Open Rowing Machine"
 - takeScreenshot: 03-filter-back
 
 # Paginate: Back alone has 60 lifts; the gorilla row sits on cursor page 2 (index 30)
+- scrollUntilVisible:
+    element: "Clear search"
+    direction: UP
+    timeout: 20000
 - tapOn: "Clear search"
 - hideKeyboard
 - extendedWaitUntil:

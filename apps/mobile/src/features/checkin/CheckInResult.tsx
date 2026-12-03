@@ -1,49 +1,42 @@
-import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useIsFocused } from "expo-router";
+import { CalendarDays } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 
 import { CHECKIN_RESULT } from "@/content/checkin";
 import { openRebuild } from "@/features/coach/open-rebuild";
 import { useTodayStore } from "@/features/today/today-store";
-import { color, font, radius, space, type } from "@/theme/tokens";
-import { entrance, useReducedMotion } from "@/ui/motion";
-import { CountUpText, PressCard, StatTile } from "@/ui/visual";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Button, Enter, ListRow, Screen, ScreenHeader, StatTile, Txt, Volt } from "@/ui/kit";
 
-import { CloseButton, VoltRow } from "./CheckInChrome";
 import { SHORT_MINUTES } from "./checkin-logic";
 import { useCheckInStore } from "./checkin-store";
-import { ChangeCard, ModePills, StatusChips } from "./ResultParts";
-import { fatigueBarPct, isAutoApplied, resultLine, signedPct, statusChips } from "./result-model";
+import { ChangeCard, ModePills } from "./ResultParts";
+import { fatigueBarPct, resultLine, resultLineId, resultPose, signedPct } from "./result-model";
 
 type Props = {
   /** Leave the flow (Today). Looks good, Keep original and the X all end here. */
   readonly onDone: () => void;
 };
 
-const pct = (n: number) => `${n}%`;
+const openWeek = () => openRebuild("/(tabs)/rebuild");
 
-/** s68 — Volt says the change in 2 words; before → after, three options, two impact tiles. */
+/**
+ * Check-in result (r5, spec §8): one job, what changed? Volt and the verdict, the plan on
+ * the lime card, three picks, two numbers. Everything is in the screen column, so Volt can
+ * never be cut by the edge (audit C-01). `Looks good` is the one action in the sticky zone.
+ */
 export const CheckInResult = ({ onDone }: Props) => {
-  const insets = useSafeAreaInsets();
-  const reduced = useReducedMotion();
+  const focused = useIsFocused();
   const result = useCheckInStore((s) => s.result);
   const chooseMode = useCheckInStore((s) => s.chooseMode);
   const keepOriginal = useCheckInStore((s) => s.keepOriginal);
   const planned = useTodayStore((s) => s.workout?.durationMin ?? null);
-  const line = result ? resultLine(result.mode, result.diff) : "";
-  // Volt celebrates on arrival and again when a pick changes the outcome line.
-  const [cheer, setCheer] = useState(0);
-  const lastLine = useRef(line);
-  useEffect(() => {
-    if (line === lastLine.current) return;
-    lastLine.current = line;
-    setCheer((n) => n + 1);
-  }, [line]);
 
   if (!result) return null;
-  const { inputs, mode, suggested, diff } = result;
+  const { mode, diff } = result;
+  const verdict = resultLineId(mode, diff);
   const shortMin = planned != null ? Math.min(SHORT_MINUTES, planned) : SHORT_MINUTES;
+  const changed = diff != null && diff.afterMin !== diff.beforeMin;
 
   const handleKeepOriginal = () => {
     keepOriginal();
@@ -51,100 +44,71 @@ export const CheckInResult = ({ onDone }: Props) => {
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space.sm }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <CloseButton label={CHECKIN_RESULT.close} onPress={onDone} />
-        <VoltRow text={line} state="celebrate" trigger={cheer} />
-        <Animated.View entering={entrance(0, reduced)}>
-          <StatusChips chips={statusChips(inputs)} auto={isAutoApplied(mode, suggested, diff)} />
-        </Animated.View>
+    <Screen
+      header={<ScreenHeader variant="modal" onBack={onDone} />}
+      footer={
+        <>
+          <Button label={CHECKIN_RESULT.done} onPress={onDone} />
+          {changed ? (
+            <Button variant="ghost" size="md" label={CHECKIN_RESULT.keepOriginal} onPress={handleKeepOriginal} />
+          ) : null}
+        </>
+      }
+    >
+      <View style={styles.body}>
+        <Enter index={0} style={styles.verdict}>
+          <Volt pose={resultPose(verdict)} size={72} paused={!focused} />
+          <Txt role="display" header numberOfLines={2} fit style={styles.flex}>
+            {resultLine(mode, diff)}
+          </Txt>
+        </Enter>
         {diff ? (
           <>
-            <Animated.View entering={entrance(1, reduced)} style={styles.gapLg}>
-              <ChangeCard diff={diff} />
-            </Animated.View>
-            <Animated.View entering={entrance(2, reduced)} style={styles.gap}>
+            <Enter index={1}>
+              <ChangeCard diff={diff} lighter={verdict === "lighter" || verdict === "short"} />
+            </Enter>
+            <Enter index={2}>
               <ModePills mode={mode} shortMin={shortMin} onChange={chooseMode} />
-            </Animated.View>
-            <Animated.View entering={entrance(3, reduced)} style={[styles.gap, styles.tiles]}>
+            </Enter>
+            <Enter index={3} style={styles.tiles}>
+              <StatTile label={CHECKIN_RESULT.volume} value={`${Math.round(diff.volumeMatchPct)}%`} progress={diff.volumeMatchPct / 100} />
               <StatTile
-                label={CHECKIN_RESULT.volume}
-                value={<CountUpText value={diff.volumeMatchPct} format={pct} style={styles.metric} />}
-                unit=""
-                pct={diff.volumeMatchPct}
-              />
-              <StatTile
+                tone="surface"
                 label={CHECKIN_RESULT.fatigue}
-                value={<CountUpText value={diff.fatiguePct} format={signedPct} style={styles.metric} />}
-                unit=""
-                pct={fatigueBarPct(diff.fatiguePct)}
-                barTone="lilac"
+                value={signedPct(diff.fatiguePct)}
+                progress={fatigueBarPct(diff.fatiguePct) / 100}
               />
-            </Animated.View>
+            </Enter>
           </>
         ) : null}
-      </ScrollView>
-
-      <View style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>
-        <PressCard accessibilityLabel={CHECKIN_RESULT.done} onPress={onDone} style={styles.cta}>
-          <Text style={styles.ctaText}>{CHECKIN_RESULT.done}</Text>
-        </PressCard>
-        <View style={styles.links}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={CHECKIN_RESULT.keepOriginal}
-            onPress={handleKeepOriginal}
-            hitSlop={10}
-            style={({ pressed }) => pressed && styles.pressed}
-          >
-            <Text style={styles.keep}>{CHECKIN_RESULT.keepOriginal}</Text>
-          </Pressable>
-          {/* Week preview → rebuild preview (S66); free users get the Pro upsell (AMI-183). */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={CHECKIN_RESULT.week}
-            onPress={() => openRebuild("/(tabs)/rebuild")}
-            hitSlop={10}
-            style={({ pressed }) => pressed && styles.pressed}
-          >
-            <Text style={styles.week}>{CHECKIN_RESULT.week}</Text>
-          </Pressable>
-        </View>
+        <Enter index={4}>
+          {/* Week preview → rebuild preview; free users get the Pro sheet, never free AI (AMI-224). */}
+          <ListRow
+            title={CHECKIN_RESULT.week}
+            leading={
+              <View style={styles.icon}>
+                <CalendarDays size={22} color={tone.accent2} />
+              </View>
+            }
+            onPress={openWeek}
+          />
+        </Enter>
       </View>
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.surface },
-  content: { paddingHorizontal: space.margin, paddingBottom: space.lg, gap: space.md },
-  gap: { marginTop: -space.xs },
-  gapLg: { marginTop: space.xs },
-  tiles: { flexDirection: "row", gap: 12 },
-  metric: {
-    fontFamily: font.display,
-    fontSize: type.headlineLg.size,
-    lineHeight: type.headlineLg.line,
-    color: color.onSurface,
-    fontVariant: ["tabular-nums"],
-  },
-  footer: { paddingHorizontal: space.margin, paddingTop: space.sm },
-  cta: {
-    height: 56,
-    borderRadius: radius.full,
+  flex: { minWidth: 0, flex: 1 },
+  body: { gap: layout.gutter },
+  verdict: { flexDirection: "row", alignItems: "center", gap: grid.x3, marginBottom: grid.x2 },
+  tiles: { flexDirection: "row", gap: layout.gutter },
+  icon: {
+    width: layout.tapMin,
+    height: layout.tapMin,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.primaryFixed,
+    borderRadius: radii.thumb,
+    backgroundColor: tone.cardRaised,
   },
-  ctaText: { fontFamily: font.labelBold, fontSize: 16, lineHeight: 22, color: color.onPrimaryFixed },
-  links: {
-    marginTop: 12,
-    paddingHorizontal: space.sm,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  pressed: { opacity: 0.7 },
-  keep: { fontFamily: font.body, fontSize: type.bodySm.size, lineHeight: type.bodySm.line, color: color.onSurfaceVariant },
-  week: { fontFamily: font.labelBold, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.primaryFixed },
 });

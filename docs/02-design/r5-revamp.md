@@ -95,7 +95,7 @@ Constants in `theme/r5.ts` (`grid`, `layout`). 4 pt grid: 4, 8, 12, 16, 20, 24, 
 | L-2 | **One scroll container per screen.** The body scrolls; the header and footer do not. No nested vertical scroll. Horizontal rails are allowed (L-7). |
 | L-3 | **Header** = `ScreenHeader`: one 44 pt row under the status bar, same y on every screen. Tab root: `title` left + one trailing control. Pushed: back, centred `subhead`, one trailing control. Modal: close on the left. |
 | L-4 | **Sticky CTA zone** = `Screen footer`: the one primary `Button` (56 pt), optionally one ghost button under it, optionally one caption line. It rides above the keyboard. Bottom padding = max(home indicator, 16). |
-| L-5 | **Tab dock**: tab screens pass `dock`. The body then ends 96 pt + home indicator above the bottom; a footer on a tab screen sits above the dock. Pure math in `ui/kit/layout-model.ts` (tested). |
+| L-5 | **Tab dock**: the dock is a row of the tab layout, under the screen, in normal flow (AMI-228). It is 12 + 64 + max(home indicator, 20) pt tall (`dockZone`), so no screen can draw under it. `DockFlowContext` tells `Screen` and `ScreenScroll` to drop the old 96 pt clearance; tab screens still pass `dock`. Pure math in `ui/kit/layout-model.ts` (tested). |
 | L-6 | Side margin 20. Gap inside a group 12. Gap between sections 24. Card padding 16 (tile) or 20 (hero). |
 | L-7 | A horizontal rail shows 40% of the next item at the right edge. Never a rail of chips for a choice of ≤ 4; wrap them instead. |
 | L-8 | **Tap targets ≥ 44 × 44 pt.** A smaller glyph gets `hitSlopFor(size)`. Two targets are ≥ 8 pt apart. |

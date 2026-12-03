@@ -1,8 +1,9 @@
 import { router, useFocusEffect, useIsFocused, useRoute } from "expo-router";
 import { Info } from "lucide-react-native";
 import { useCallback, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useShallow } from "zustand/react/shallow";
 
 import { haptics } from "@/lib/haptics";
@@ -15,6 +16,7 @@ import { FlowHeader } from "../components/FlowHeader";
 import { quizHeaderFor, startsSection } from "../quiz-v2-model";
 import { useOnboardingStore } from "../store";
 import { quizVolt, useQuizVoltStore } from "./quiz-volt";
+import { VOLT_INLINE, isTopVolt, quizVoltSize } from "./quiz-volt-layout";
 
 export type QuizAction = {
   readonly label: string;
@@ -35,13 +37,13 @@ type Props = {
   readonly scroll?: boolean;
 };
 
-const VOLT = 56;
-
 /**
  * Quiz step shell (r5 spec §8 "Quiz step"): one `Screen` column. Header = back + progress
- * bar; body = Volt beside the question, then the answers; footer = `Next` (56 pt, sticky)
- * and one ghost link. Volt thinks while the user chooses, cheers when an answer lands and
- * when a new section starts. The question is the screen's first header for screen readers.
+ * bar; body = Volt and the question, then the answers; footer = `Next` (56 pt, sticky)
+ * and one ghost link. On a step with room to spare Volt stands above the question as the
+ * trainer (88 to 128 pt, `quizVoltSize`); on a full step he stays beside it at 56 pt.
+ * Volt thinks while the user chooses, cheers when an answer lands and when a new section
+ * starts. The question is the screen's first header for screen readers.
  */
 export const QuizScreen = ({ bubble, info, children, cta, secondary, scroll = true }: Props) => {
   const step = useRoute().name;
@@ -51,6 +53,10 @@ export const QuizScreen = ({ bubble, info, children, cta, secondary, scroll = tr
     useShallow((s) => ({ goal: s.goal, sex: s.sex, experience: s.experience, age: s.age })),
   );
   const header = quizHeaderFor(step, answers);
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const size = quizVoltSize({ step, height, insets, hasCta: Boolean(cta), hasSecondary: Boolean(secondary) });
+  const top = isTopVolt(size);
   const volt = useQuizVoltStore();
   const [open, setOpen] = useState(false);
   const milestone = header ? startsSection(header) : false;
@@ -89,15 +95,25 @@ export const QuizScreen = ({ bubble, info, children, cta, secondary, scroll = tr
         ) : undefined
       }
     >
-      <Enter index={0} style={styles.ask}>
-        <Volt pose={focused ? volt.pose : "think"} bump={focused ? volt.bump : 0} size={VOLT} paused={!focused} />
+      {top ? (
+        <Enter index={0} style={styles.trainer}>
+          <Volt pose={focused ? volt.pose : "think"} bump={focused ? volt.bump : 0} size={size} paused={!focused} />
+        </Enter>
+      ) : null}
+      <Enter index={top ? 1 : 0} style={[styles.ask, top ? styles.askTop : null]}>
+        {top ? (
+          // Balances the info button so the question stays centred under Volt.
+          info ? <View style={styles.info} /> : null
+        ) : (
+          <Volt pose={focused ? volt.pose : "think"} bump={focused ? volt.bump : 0} size={VOLT_INLINE} paused={!focused} />
+        )}
         <View style={styles.question}>
-          <Txt role="heading" header>
+          <Txt role="heading" header center={top}>
             {bubble}
           </Txt>
           {info && open ? (
             <Animated.View entering={reduced ? undefined : FadeIn.duration(DUR.quick)}>
-              <Txt role="bodySm" ink="muted">
+              <Txt role="bodySm" ink="muted" center={top}>
                 {info}
               </Txt>
             </Animated.View>
@@ -118,7 +134,7 @@ export const QuizScreen = ({ bubble, info, children, cta, secondary, scroll = tr
           </Pressable>
         ) : null}
       </Enter>
-      <Enter index={1} style={styles.answers}>
+      <Enter index={top ? 2 : 1} style={styles.answers}>
         {children}
       </Enter>
     </Screen>
@@ -126,7 +142,9 @@ export const QuizScreen = ({ bubble, info, children, cta, secondary, scroll = tr
 };
 
 const styles = StyleSheet.create({
-  ask: { minHeight: VOLT, flexDirection: "row", alignItems: "center", gap: grid.x3, paddingTop: grid.x2 },
+  trainer: { alignItems: "center", paddingTop: grid.x2 },
+  ask: { minHeight: VOLT_INLINE, flexDirection: "row", alignItems: "center", gap: grid.x3, paddingTop: grid.x2 },
+  askTop: { minHeight: 0, paddingTop: grid.x3 },
   question: { minWidth: 0, flex: 1, gap: grid.x1 },
   info: { width: layout.tapMin, height: layout.tapMin, alignItems: "center", justifyContent: "center" },
   answers: { flexGrow: 1, marginTop: layout.section },

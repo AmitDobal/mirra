@@ -1,5 +1,7 @@
 import { CHECKIN, CHECKIN_RESULT, type ResultLineId } from "@/content/checkin";
 
+import type { VoltPose } from "@/ui/volt/volt-poses";
+
 import type { TodayAdjustment } from "./adjust-store";
 import type { AdjustMode, CheckInInputs, WorkoutDiff } from "./checkin-logic";
 
@@ -14,6 +16,9 @@ export const resultLineId = (mode: AdjustMode, diff: WorkoutDiff | null): Result
   if (mode === "keep" || diff.afterMin === diff.beforeMin) return "keep";
   return mode;
 };
+
+/** Volt follows the verdict (spec §7.3): he rests when the day got lighter, stands ready when it stays. */
+export const resultPose = (id: ResultLineId): VoltPose => (id === "keep" ? "idle" : "rest");
 
 export const resultLine = (mode: AdjustMode, diff: WorkoutDiff | null): string =>
   CHECKIN_RESULT.line[resultLineId(mode, diff)];

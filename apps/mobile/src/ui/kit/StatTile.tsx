@@ -13,8 +13,8 @@ type Props = {
   readonly value: number | string;
   /** Small unit after the number (`kcal`, `min`, `g`). */
   readonly unit?: string;
-  /** Target for the progress bar; omit for no bar. */
-  readonly target?: number;
+  /** 0..1 for the progress bar; omit for no bar. */
+  readonly progress?: number;
   readonly tone?: CardTone;
   readonly onPress?: () => void;
   /** Full sentence for VoiceOver (`1,180 kcal left of 2,400`). */
@@ -32,7 +32,7 @@ const BAR: Record<CardTone, "lime" | "lilac" | "ink"> = {
  * Stat tile (spec r5-revamp §4.3): caps label, big number + unit on one baseline, optional
  * bar. Half width in a row of two; the number shrinks before it wraps.
  */
-export const StatTile = ({ label, value, unit, target, tone = "surface", onPress, accessibilityLabel }: Props) => {
+export const StatTile = ({ label, value, unit, progress, tone = "surface", onPress, accessibilityLabel }: Props) => {
   const ink = cardInk(tone);
   const numeric = typeof value === "number";
   return (
@@ -55,7 +55,7 @@ export const StatTile = ({ label, value, unit, target, tone = "surface", onPress
             </Text>
           ) : null}
         </View>
-        {numeric && target !== undefined ? <ProgressFill value={value} target={target} tone={BAR[tone]} height={6} /> : null}
+        {progress === undefined ? null : <ProgressFill value={progress} target={1} tone={BAR[tone]} height={6} />}
       </View>
     </Card>
   );

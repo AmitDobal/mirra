@@ -5,13 +5,13 @@ import Animated from "react-native-reanimated";
 import { layout, radii, text, tone } from "@/theme/r5";
 import { usePressScale } from "@/ui/motion/micro";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "ink";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "ink" | "inkSoft";
 export type ButtonSize = "lg" | "md";
 
 type Props = {
   readonly label: string;
   readonly onPress: () => void;
-  /** primary = lime (one per screen). secondary = raised dark. ghost = text only. ink = dark pill on a lime card. */
+  /** primary = lime (one per screen). secondary = raised dark. ghost = text only. ink / inkSoft = primary / secondary on a lime card. */
   readonly variant?: ButtonVariant;
   /** lg = 56 pt sticky CTA. md = 48 pt in-card button. */
   readonly size?: ButtonSize;
@@ -31,6 +31,7 @@ const SKIN: Record<ButtonVariant, { readonly bg: string; readonly fg: string }> 
   secondary: { bg: tone.cardRaised, fg: tone.text },
   ghost: { bg: "transparent", fg: tone.textMuted },
   ink: { bg: tone.onAccent, fg: tone.accent },
+  inkSoft: { bg: tone.hairlineInk, fg: tone.onAccent },
 };
 
 /** Foreground colour for icons passed to a button of this variant. */

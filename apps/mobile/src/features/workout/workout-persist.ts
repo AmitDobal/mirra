@@ -16,6 +16,8 @@ import type { ApiTierChange } from "@/lib/api/strength-exercise";
 import { errorMessage, logger } from "@/lib/logger";
 import { invalidateGoal } from "@/features/goal/goal-store";
 
+import { localWorkoutId, type SessionTarget } from "./start-target";
+
 /** Where the active session row lives. */
 export type SessionSource = "api" | "local" | "none";
 
@@ -77,12 +79,12 @@ const OPEN_TIMEOUT_MS = 8000;
 
 /** API session first, local SQLite when the API is unreachable or slow. */
 export const openSession = async (
-  workoutId: string,
+  target: SessionTarget,
 ): Promise<{ sessionId: string | null; sessionSource: SessionSource }> => {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), OPEN_TIMEOUT_MS);
   try {
-    const sess = await apiStartSession({ workoutId }, abort.signal);
+    const sess = await apiStartSession(target, abort.signal);
     return { sessionId: sess.id, sessionSource: "api" };
   } catch (err) {
     logger.warn("workout.start.api_failed_using_local", { message: errorMessage(err) });
@@ -90,7 +92,7 @@ export const openSession = async (
     clearTimeout(timer);
   }
   try {
-    const sess = await dbStartSession({ workoutId });
+    const sess = await dbStartSession({ workoutId: localWorkoutId(target) });
     return { sessionId: sess.id, sessionSource: "local" };
   } catch (err) {
     logger.error("workout.start.local_failed", { message: errorMessage(err) });

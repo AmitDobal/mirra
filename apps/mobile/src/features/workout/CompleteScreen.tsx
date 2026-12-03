@@ -5,6 +5,7 @@ import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { COMPLETE } from "@/content/workout-copy";
+import { SaveSessionButton } from "@/features/templates/SaveSessionButton";
 import { useTodayStore } from "@/features/today/today-store";
 import { haptics } from "@/lib/haptics";
 import { grid, layout, radii, text, tone } from "@/theme/r5";
@@ -74,7 +75,12 @@ export const CompleteScreen = () => {
   return (
     <Screen
       header={<ScreenHeader variant="modal" onBack={handleDone} />}
-      footer={<Button label={COMPLETE.done} onPress={handleDone} />}
+      footer={
+        <>
+          <Button label={COMPLETE.done} onPress={handleDone} />
+          <SaveSessionButton />
+        </>
+      }
     >
       <View style={styles.stack}>
         <Enter index={0} style={styles.volt}>

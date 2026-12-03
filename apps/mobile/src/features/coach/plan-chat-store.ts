@@ -51,6 +51,8 @@ export type PlanChatMessage = {
   readonly changes?: readonly CoachReviseChange[];
   readonly warnings?: readonly string[];
   readonly proposal?: PlanProposal;
+  /** AMI-237: a workout draft the reply carries (`Save workout` on the card; nothing stored yet). */
+  readonly action?: CoachReviseResponse["action"];
   /** s65: Volt cheers once on this entry (the "Done" reply after Apply). */
   readonly mood?: "cheer";
 };
@@ -160,6 +162,7 @@ export const usePlanChatStore = create<PlanChatState>((set, get) => {
             role: "coach",
             text: previewReplyText(res.message, proposes, planChatCopy.preview),
             warnings: res.warnings,
+            ...(res.action ? { action: res.action } : {}),
             ...(proposes
               ? {
                   proposal: {

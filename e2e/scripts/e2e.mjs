@@ -34,15 +34,17 @@ const FLOW_ORDER = [
   "exercise-hub",
   "discover-pro",
   "history",
+  "templates",
   "smoke-visual",
-  // Free flows run last: the same seeded user with the entitlement taken away.
+  // Free flows run last: the same seeded user with the entitlement taken away (AMI-238, AMI-237).
   "discover-free",
+  "templates-free",
 ];
 // smoke-visual (AMI-215) runs via `npm run e2e:visual`; the default run keeps the functional flows.
 const DEFAULT_FLOWS = FLOW_ORDER.filter((f) => f !== "smoke-visual");
-const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "discover-pro", "history", "smoke-visual", "discover-free"]);
-// AMI-238: seeded, onboarded, no entitlement. The paywall shows once, its X lands on Today.
-const FREE_FLOWS = new Set(["discover-free"]);
+const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "discover-pro", "history", "templates", "smoke-visual", "discover-free", "templates-free"]);
+// Seeded, onboarded, no entitlement (dev entitlement `expired`). The paywall shows once, its X lands on Today.
+const FREE_FLOWS = new Set(["discover-free", "templates-free"]);
 
 /** `<flow>.expect.json`: dotted paths in GET /v1/me that must equal the given values. */
 const expectMe = async (api, user, flow) => {

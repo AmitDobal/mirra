@@ -1,4 +1,4 @@
-import type { GoalImpact } from "@mirra/contracts";
+import type { CoachChatAction, GoalImpact } from "@mirra/contracts";
 
 import { apiFetch } from "./client";
 import type { DayMealPlan } from "./meal-plan";
@@ -130,6 +130,8 @@ export type CoachReviseResponse = {
   readonly items?: readonly ReviseItem[];
   /** AMI-181: deterministic goal-estimate line for the proposal (null when no goal). */
   readonly goalImpact?: GoalImpact | null;
+  /** AMI-236: "make me a push workout" (Pro) → a workout draft to save; `items` is empty then. */
+  readonly action?: CoachChatAction;
 };
 
 /** POST /v1/coach/revise — chat message that edits the existing meal + workout plans. */

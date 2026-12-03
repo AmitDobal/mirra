@@ -8,6 +8,7 @@ import { planChatCopy } from "@/content/plan-chat";
 import { localTodayIso } from "@/lib/datetime";
 import { usePlanStore } from "@/stores/plan-store";
 import { useIsPro } from "@/stores/pro-access";
+import { ChatDraftCard } from "@/features/templates/DraftCard";
 import { grid, layout } from "@/theme/r5";
 import { Button, Screen, ScreenHeader, Txt, Volt } from "@/ui/kit";
 import { entrance, useReducedMotion } from "@/ui/motion";
@@ -174,6 +175,7 @@ const Message = ({ message, welcome, volt, fresh, live, applying, onApply, onCha
       ) : (
         <CoachText text={welcome ? WELCOME : message.text} header={welcome} />
       )}
+      {message.action?.kind === "template_draft" ? <ChatDraftCard action={message.action} /> : null}
       <CoachNotes notes={message.warnings} />
     </CoachRow>
   );

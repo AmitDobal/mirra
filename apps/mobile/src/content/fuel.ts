@@ -5,7 +5,7 @@ export const FUEL = {
   title: "Fuel",
   left: "Left today",
   over: "Over today",
-  snapMeal: "Snap meal",
+  snapMeal: "Snap a meal",
   log: "Log",
   protein: "Protein",
   carbs: "Carbs",
@@ -14,8 +14,8 @@ export const FUEL = {
   logged: "Logged",
   planMeals: "Plan my meals",
   building: "Building…",
-  emptyMeals: "No meals yet.",
-  snapOne: "Snap one",
+  emptyMeals: "No meals yet",
+  snapOne: "Snap a meal",
   info: "Estimate from your plan and logged meals.",
   signInTitle: "Sign in first",
   signInBody: "Then Mirra plans your meals.",
@@ -32,8 +32,8 @@ export const LOG_MEAL = {
   kcal: "Kcal",
   protein: "Protein",
   quickAdd: "Quick add",
-  save: "Save",
   saveMeal: "Save meal",
+  saved: "Saved",
   saving: "Saving…",
   saveFailed: "Couldn't save. Try again.",
 } as const;
@@ -53,7 +53,6 @@ export const FUEL_COPY: VisualCopy = [
 
 export const LOG_MEAL_COPY: VisualCopy = [
   LOG_MEAL.title,
-  LOG_MEAL.save,
   ...LOG_MEAL.slots,
   LOG_MEAL.snap,
   LOG_MEAL.photo,

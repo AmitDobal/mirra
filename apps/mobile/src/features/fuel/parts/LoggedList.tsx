@@ -1,96 +1,12 @@
 import { useIsFocused } from "expo-router";
-import { Check } from "lucide-react-native";
-import { Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { Utensils } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 
 import { FUEL } from "@/content/fuel";
-import { Volt } from "@/features/volt";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { PhotoThumb } from "@/ui/visual/PhotoThumb";
-import { entrance } from "@/ui/motion/entrance";
-import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
-import { PressCard } from "@/ui/visual/PressCard";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Button, Card, Enter, ListRow, Txt, Volt } from "@/ui/kit";
 
 import type { LocalMeal } from "../fuel-store";
-import { MEAL_PHOTO } from "./meal-photo";
-
-type RowProps = {
-  readonly meal: LocalMeal;
-  readonly onPress: () => void;
-  readonly onLongPress: () => void;
-};
-
-const Row = ({ meal, onPress, onLongPress }: RowProps) => (
-  <PressCard
-    accessibilityLabel={`${meal.name}, ${meal.calories} kcal. Tap for details, long press to edit or delete`}
-    onPress={onPress}
-    onLongPress={onLongPress}
-    outerStyle={sx("mb-space-sm")}
-    style={sx(
-      "flex-row items-center gap-3 rounded-[24px] border border-surface-container-high bg-surface-container-low p-3",
-    )}
-  >
-    <PhotoThumb
-      source={MEAL_PHOTO}
-      size={48}
-      shape="tile"
-      accessibilityLabel={meal.name}
-    />
-    <View style={sx("min-w-0 flex-1")}>
-      <Text
-        style={sx("font-body-semi text-body-lg text-on-surface")}
-        numberOfLines={1}
-      >
-        {meal.name}
-      </Text>
-      <Text
-        style={sx("font-body text-body-sm text-on-surface-variant")}
-        numberOfLines={1}
-      >
-        {meal.slot} · {meal.time} · {Math.round(meal.proteinG)}g P
-      </Text>
-    </View>
-    <Text style={sx("font-label-bold text-label-lg text-on-surface")}>
-      {meal.calories}
-    </Text>
-    <View
-      style={sx(
-        "h-6 w-6 items-center justify-center rounded-full bg-primary-fixed",
-      )}
-    >
-      <Check size={14} color={color.onPrimaryFixed} strokeWidth={3} />
-    </View>
-  </PressCard>
-);
-
-/** Empty day: Volt sm (idle, paused off-screen), `No meals yet.` + lime `Snap one`. */
-const Empty = ({ onSnap }: { readonly onSnap: () => void }) => {
-  const focused = useIsFocused();
-  return (
-    <PressCard
-      accessibilityLabel={`${FUEL.emptyMeals} ${FUEL.snapOne}`}
-      onPress={onSnap}
-      style={sx(
-        "flex-row items-center gap-3 rounded-[24px] border border-surface-container-high bg-surface-container-low p-3",
-      )}
-    >
-      <Volt size="sm" state="idle" paused={!focused} />
-      <Text
-        style={sx(
-          "min-w-0 flex-1 font-body-medium text-body-md text-on-surface-variant",
-        )}
-        numberOfLines={1}
-      >
-        {FUEL.emptyMeals}
-      </Text>
-      <View style={sx("rounded-full bg-primary-fixed px-3 py-1.5")}>
-        <CapsLabel tone="dark">{FUEL.snapOne}</CapsLabel>
-      </View>
-    </PressCard>
-  );
-};
 
 type Props = {
   readonly meals: readonly LocalMeal[];
@@ -99,33 +15,81 @@ type Props = {
   readonly onSnap: () => void;
 };
 
-/** S50 `Logged` list: tile thumb, name, slot line, kcal, check. Empty → Volt + one line + `Snap one`. */
-export const LoggedList = ({ meals, onOpen, onActions, onSnap }: Props) => {
-  const reduced = useReducedMotion();
+const Thumb = () => (
+  <View style={styles.thumb}>
+    <Utensils size={20} color={tone.textMuted} />
+  </View>
+);
+
+/** Empty day: Volt, one line, one button (spec §4.7). Volt stops breathing off-screen. */
+const Empty = ({ onSnap }: { readonly onSnap: () => void }) => {
+  const focused = useIsFocused();
   return (
-    <View>
-      <View style={sx("mb-3 flex-row items-center justify-between")}>
-        <Text style={sx("font-headline text-headline-md text-on-surface")}>
-          {FUEL.logged}
-        </Text>
-        <Text style={sx("font-label-bold text-label-lg text-secondary")}>
-          {meals.length}
-        </Text>
+    <Card>
+      <View style={styles.empty}>
+        <Volt pose="idle" size={72} paused={!focused} />
+        <Txt role="subhead" header center>
+          {FUEL.emptyMeals}
+        </Txt>
+        <Button variant="secondary" size="md" inline label={FUEL.snapOne} onPress={onSnap} style={styles.center} />
       </View>
-      {meals.length === 0 ? (
-        <Empty onSnap={onSnap} />
-      ) : (
-        meals.map((meal, i) => (
-          // New rows (a meal logged from Log meal / Snap) rise in; first 6 only, none under reduced motion.
-          <Animated.View key={meal.id} entering={entrance(i, reduced)}>
-            <Row
-              meal={meal}
-              onPress={() => onOpen(meal)}
-              onLongPress={() => onActions(meal)}
-            />
-          </Animated.View>
-        ))
-      )}
-    </View>
+    </Card>
   );
 };
+
+/**
+ * Logged meals (spec §7.3 Fuel): same-height rows, name + `Lunch · 12:30`, kcal on the right.
+ * A new meal rises in at the top; only the first six rows animate. Long press = edit / delete.
+ */
+export const LoggedList = ({ meals, onOpen, onActions, onSnap }: Props) => (
+  <View style={styles.group}>
+    <View style={styles.head}>
+      <Txt role="heading" header style={styles.flex}>
+        {FUEL.logged}
+      </Txt>
+      {meals.length > 0 ? (
+        <Txt role="subhead" ink="muted">
+          {meals.length}
+        </Txt>
+      ) : null}
+    </View>
+    {meals.length === 0 ? (
+      <Empty onSnap={onSnap} />
+    ) : (
+      meals.map((meal, i) => (
+        <Enter key={meal.id} index={i}>
+          <ListRow
+            leading={<Thumb />}
+            title={meal.name}
+            sub={`${meal.slot} · ${meal.time} · ${Math.round(meal.proteinG)} g protein`}
+            trailing={
+              <Txt role="subhead" numberOfLines={1}>
+                {Math.round(meal.calories).toLocaleString("en-US")} kcal
+              </Txt>
+            }
+            accessibilityLabel={`${meal.name}, ${meal.calories} kcal`}
+            accessibilityHint="Opens details. Long press to edit or delete"
+            onPress={() => onOpen(meal)}
+            onLongPress={() => onActions(meal)}
+          />
+        </Enter>
+      ))
+    )}
+  </View>
+);
+
+const styles = StyleSheet.create({
+  group: { gap: layout.gutter },
+  head: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  flex: { flex: 1 },
+  thumb: {
+    width: layout.control,
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.thumb,
+    backgroundColor: tone.cardRaised,
+  },
+  empty: { alignItems: "center", gap: grid.x3, paddingVertical: grid.x2 },
+  center: { alignSelf: "center" },
+});

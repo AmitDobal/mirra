@@ -1,15 +1,12 @@
 import { Droplet } from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Button, Card, ProgressFill, Txt } from "@/ui/kit";
 import { useDigitRoll } from "@/ui/motion/micro";
-import { PressCard } from "@/ui/visual/PressCard";
 
-import { GLASS_LONG_ML, GLASS_ML, waterView } from "./fuel-model";
-
-const PIP = 6;
+import { GLASS_ML, waterLine } from "./fuel-model";
 
 type Props = {
   readonly loggedMl: number;
@@ -17,43 +14,55 @@ type Props = {
   readonly onAdd: (ml: number) => void;
 };
 
-/** S50 water action row: lavender drop, litres (digit roll), one pip per glass, `+250` (long-press +500). */
+/**
+ * Water row (audit F-02): litres as words (`0.5 of 2.75 L`), one bar instead of 11 dots, and
+ * a button that says its unit (`+250 ml`). The number rolls and the bar fills on each add.
+ */
 export const WaterRow = ({ loggedMl, targetMl, onAdd }: Props) => {
-  const view = waterView(loggedMl, targetMl);
   const roll = useDigitRoll(loggedMl);
+  const line = waterLine(loggedMl, targetMl);
   return (
-    <PressCard
-      accessibilityLabel={`Water ${view.label}. Tap adds 250 millilitres, long press adds 500.`}
-      onPress={() => onAdd(GLASS_ML)}
-      onLongPress={() => onAdd(GLASS_LONG_ML)}
-      outerStyle={sx("mb-space-md")}
-      style={sx("h-[72px] flex-row items-center gap-3 rounded-[24px] border border-surface-container-high bg-surface-container-low px-4")}
-    >
-      <View style={sx("h-12 w-12 items-center justify-center rounded-full bg-surface-container-high")}>
-        <Droplet size={24} color={color.secondary} />
-      </View>
-      <View style={sx("min-w-0 flex-1")}>
-        <Animated.View style={roll}>
-          <Text style={sx("font-headline text-headline-sm text-on-surface")} numberOfLines={1}>
-            {view.label}
-          </Text>
-        </Animated.View>
-        <View style={styles.pips} accessibilityLabel={`${view.done} of ${view.total} glasses`}>
-          {Array.from({ length: view.total }, (_, i) => (
-            <View key={i} style={[styles.pip, i < view.done ? styles.on : styles.off]} />
-          ))}
+    <Card>
+      <View style={styles.row}>
+        <View style={styles.icon}>
+          <Droplet size={22} color={tone.accent2} />
         </View>
+        <View accessible accessibilityRole="text" accessibilityLabel={`Water: ${line.replace(" L", " litres")}`} style={styles.copy}>
+          <Txt role="label">Water</Txt>
+          <Animated.View style={roll}>
+            <Txt role="subhead" numberOfLines={1} fit>
+              {line}
+            </Txt>
+          </Animated.View>
+        </View>
+        <Button
+          variant="secondary"
+          size="md"
+          inline
+          label={`+${GLASS_ML} ml`}
+          accessibilityLabel={`Add ${GLASS_ML} millilitres of water`}
+          onPress={() => onAdd(GLASS_ML)}
+          style={styles.add}
+        />
       </View>
-      <View style={sx("rounded-full bg-primary-fixed px-3 py-1.5")}>
-        <Text style={sx("font-label-bold text-label-md text-on-primary-fixed")}>+{GLASS_ML}</Text>
+      <View style={styles.bar}>
+        <ProgressFill value={loggedMl} target={targetMl} tone="lilac" height={6} />
       </View>
-    </PressCard>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  pips: { flexDirection: "row", gap: 4, marginTop: 6 },
-  pip: { width: PIP, height: PIP, borderRadius: PIP / 2 },
-  on: { backgroundColor: color.secondary },
-  off: { backgroundColor: color.surfaceVariant },
+  row: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  icon: {
+    width: layout.control,
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+  copy: { minWidth: 0, flex: 1 },
+  add: { alignSelf: "center" },
+  bar: { marginTop: grid.x3 },
 });

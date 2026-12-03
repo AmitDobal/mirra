@@ -1,13 +1,9 @@
-import { X } from "lucide-react-native";
 import { useState } from "react";
-import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, TextInput, View } from "react-native";
 
 import { DESCRIBE } from "@/content/meal-snap";
-import { sx } from "@/theme/sx";
-import { color, font } from "@/theme/tokens";
-import { KEYBOARD_BEHAVIOR } from "@/ui/keyboard";
-import { LimeCta } from "@/ui/LimeCta";
+import { grid, layout, radii, text, tone } from "@/theme/r5";
+import { Button, Chip, Enter, Screen, ScreenHeader, Txt } from "@/ui/kit";
 
 type Props = {
   readonly initial: string;
@@ -15,79 +11,58 @@ type Props = {
   readonly onClose: () => void;
 };
 
-/** Describe-only entry: `Describe meal`, one field, 3 example chips, `Analyze`. */
+/**
+ * Describe a meal: one field, three examples, `Analyze` in the sticky zone (rides above the
+ * keyboard). `Analyze` is the explicit tap that runs the AI estimate (Pro only, AMI-224).
+ */
 export const DescribeView = ({ initial, onSubmit, onClose }: Props) => {
-  const insets = useSafeAreaInsets();
-  const [text, setText] = useState(initial);
-  const ready = text.trim().length > 1;
+  const [value, setValue] = useState(initial);
+  const ready = value.trim().length > 1;
 
   return (
-    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} style={styles.avoid}>
-      <View style={[styles.root, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
-        <View style={sx("mb-6 flex-row items-center justify-between")}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={DESCRIBE.close}
-            onPress={onClose}
-            hitSlop={8}
-            style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container-high")}
-          >
-            <X size={20} color={color.onSurface} />
-          </Pressable>
-          <Text accessibilityRole="header" style={sx("font-headline-sm text-headline-sm text-on-surface")}>
-            {DESCRIBE.title}
-          </Text>
-          <View style={sx("h-10 w-10")} />
-        </View>
-
-        <View style={sx("rounded-md border border-surface-container-high bg-surface-container-low p-4")}>
+    <Screen
+      header={<ScreenHeader variant="modal" title={DESCRIBE.title} onBack={onClose} backLabel={DESCRIBE.close} />}
+      footer={<Button label={DESCRIBE.analyze} disabled={!ready} onPress={() => onSubmit(value.trim())} />}
+    >
+      <View style={styles.sections}>
+        <Enter index={0}>
           <TextInput
             accessibilityLabel={DESCRIBE.title}
             autoFocus
             multiline
-            value={text}
-            onChangeText={setText}
+            value={value}
+            onChangeText={setValue}
+            maxLength={400}
+            maxFontSizeMultiplier={1.3}
             placeholder={DESCRIBE.placeholder}
-            placeholderTextColor={color.onSurfaceVariant}
+            placeholderTextColor={tone.textMuted}
             style={styles.input}
           />
-          <View style={sx("flex-row flex-wrap gap-space-sm")}>
+        </Enter>
+        <Enter index={1} style={styles.group}>
+          <Txt role="label">Or pick one</Txt>
+          <View style={styles.wrap}>
             {DESCRIBE.examples.map((e) => (
-              <Pressable
-                key={e}
-                accessibilityRole="button"
-                onPress={() => setText(e)}
-                style={sx("rounded-full bg-surface-container-high px-3 py-1.5")}
-              >
-                <Text style={sx("font-label-md text-label-md text-on-surface-variant")}>{e}</Text>
-              </Pressable>
+              <Chip key={e} label={e} selected={value === e} onPress={() => setValue(e)} />
             ))}
           </View>
-        </View>
-
-        <View style={styles.spacer} />
-        <LimeCta
-          label={DESCRIBE.analyze}
-          onPress={() => ready && onSubmit(text.trim())}
-          style={ready ? undefined : styles.disabled}
-        />
+        </Enter>
       </View>
-    </KeyboardAvoidingView>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  avoid: { flex: 1, backgroundColor: color.surface },
-  root: { flex: 1, paddingHorizontal: 20 },
+  sections: { gap: layout.section },
+  group: { gap: layout.gutter },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: grid.x2 },
   input: {
-    minHeight: 110,
-    marginBottom: 12,
+    ...text.body,
+    minHeight: 120,
+    borderRadius: radii.tile,
+    padding: grid.x4,
     textAlignVertical: "top",
-    fontFamily: font.bodyMedium,
-    fontSize: 17,
-    lineHeight: 24,
-    color: color.onSurface,
+    backgroundColor: tone.field,
+    color: tone.text,
   },
-  spacer: { flex: 1 },
-  disabled: { opacity: 0.45 },
 });

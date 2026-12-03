@@ -17,8 +17,8 @@ const GAP_DOT = 6;
 /** Right gutter holding the target number, so it never sits on a bar (s54 README deviation). */
 const LABEL_W = 44;
 const LINE_SCALE = 0.85;
-/** §5: History bars grow on range change, 300 ms ease-out. */
-const GROW_MS = 300;
+/** §5: r5 §7.3: History bars grow from the baseline on range change, 420 ms ease-out. */
+const GROW_MS = 420;
 
 type Props = {
   readonly view: ChartView;

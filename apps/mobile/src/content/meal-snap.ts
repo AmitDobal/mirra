@@ -10,16 +10,16 @@ export const SCAN = {
   cancel: "Cancel scan",
 } as const;
 
-export const CONFIDENCE = { sure: "Sure", unsure: "Unsure", guess: "Guess" } as const;
+export const CONFIDENCE = { sure: "Sure", unsure: "Unsure", guess: "Estimate" } as const;
 
 export const RESULT = {
-  ofDay: "OF DAY",
+  ofDay: "of day",
   protein: "PROTEIN",
   carbs: "CARBS",
   fat: "FAT",
   onPlate: "On the plate",
-  add: "+ ADD",
-  fix: "Fix",
+  add: "Add item",
+  fix: "Fix details",
   save: "Save meal",
   saving: "Saving…",
   saveFailed: "Couldn't save. Try again.",
@@ -33,7 +33,7 @@ export const RESULT = {
 export const WARNING = {
   highSodium: "High sodium",
   highSugar: "High sugar",
-  headsUp: "Heads up",
+  headsUp: "Warnings",
   nutrients: "Nutrients",
   fiber: "Fiber",
   sugar: "Sugar",
@@ -51,7 +51,7 @@ export const DESCRIBE = {
 
 /** Fix sheet: low-confidence / offline cases collapse into one line here. */
 export const FIX = {
-  title: "Fix",
+  title: "Fix details",
   name: "Name",
   kcal: "Kcal",
   meal: "Meal",
@@ -59,8 +59,8 @@ export const FIX = {
   notePlaceholder: "e.g. no sauce, 2 eggs",
   recheck: "Re-check",
   apply: "Apply",
-  guessLine: "Rough guess. Add a note and re-check.",
-  offlineLine: "Offline guess. Check the numbers.",
+  guessLine: "Rough estimate. Add a note and re-check.",
+  offlineLine: "Offline estimate. Check the numbers.",
 } as const;
 
 /** Worst case on the scan screen at once: the longest status (one chip). */

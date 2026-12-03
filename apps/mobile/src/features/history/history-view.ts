@@ -116,3 +116,26 @@ export const macroRows = (avg: MacroAverages, targets: Targets): readonly MacroR
 /** Stable key for the bar-grow animation: replays on a new window or when data first lands. */
 export const growKey = (range: HistoryRange, from: string, hasData: boolean): string =>
   `${range}|${from}|${hasData ? 1 : 0}`;
+
+/** Empty-state line for a window with nothing in it (r5 §4.7): `Nothing logged this week`. */
+export const emptyLine = (range: HistoryRange): string => `Nothing logged this ${range}`;
+
+export type TileView = { readonly value: number | string; readonly unit: string };
+
+/** r5 tiles never show `N/A` or a lone 0 (copy rule C-6): a dash plus a unit that says why. */
+export const onTargetTile = (kpis: HistoryKpis): TileView =>
+  kpis.daysLogged > 0
+    ? { value: `${kpis.daysOnTarget} of ${kpis.daysLogged}`, unit: "days" }
+    : { value: "—", unit: "not logged" };
+
+export const workoutsTile = (kpis: HistoryKpis): TileView =>
+  kpis.workoutSessions > 0
+    ? { value: kpis.workoutSessions, unit: kpis.workoutSessions === 1 ? "session" : "sessions" }
+    : { value: "—", unit: "none yet" };
+
+export const proteinTile = (avg: number | null): TileView =>
+  avg === null ? { value: "—", unit: "not logged" } : { value: Math.round(avg), unit: "g a day" };
+
+/** Macro row value without `N/A`: `142 of 175 g`, `142 g`, or `Not logged`. */
+export const macroValue = (row: MacroRowView): string =>
+  row.value === NA ? "Not logged" : row.value.replace(" / ", " of ");

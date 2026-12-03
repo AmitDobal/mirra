@@ -1,6 +1,15 @@
 import { X } from "lucide-react-native";
-import { useEffect, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type ScrollViewInstance,
+} from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -19,6 +28,8 @@ type Props = {
   readonly children: ReactNode;
   /** Sticky action row under the content (one primary button). */
   readonly footer?: ReactNode;
+  /** Keep the newest content in view when the body grows (a chat thread). */
+  readonly followEnd?: boolean;
 };
 
 const drawer = Easing.bezier(...EASE.drawer);
@@ -28,7 +39,8 @@ const drawer = Easing.bezier(...EASE.drawer);
  * screen (then the body scrolls). Slides from the bottom edge and leaves the same way;
  * reduced motion fades only. Title row with a 44 pt close button is always visible.
  */
-export const Sheet = ({ visible, onClose, title, children, footer }: Props) => {
+export const Sheet = ({ visible, onClose, title, children, footer, followEnd = false }: Props) => {
+  const bodyRef = useRef<ScrollViewInstance>(null);
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -84,6 +96,8 @@ export const Sheet = ({ visible, onClose, title, children, footer }: Props) => {
             </Pressable>
           </View>
           <ScrollView
+            ref={bodyRef}
+            onContentSizeChange={followEnd ? () => bodyRef.current?.scrollToEnd({ animated: !reduced }) : undefined}
             style={styles.body}
             contentContainerStyle={styles.bodyContent}
             keyboardShouldPersistTaps="handled"

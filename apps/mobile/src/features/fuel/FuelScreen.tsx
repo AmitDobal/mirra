@@ -1,31 +1,33 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { BarChart3 } from "lucide-react-native";
+import { BarChart3, X } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, type ScrollViewInstance, Text, View } from "react-native";
+import { Pressable, StyleSheet, View, type ScrollViewInstance } from "react-native";
 
 import { FUEL } from "@/content/fuel";
-import { AiBadge } from "@/ui/AiBadge";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { ScreenScroll } from "@/ui/ScreenScroll";
-import { color } from "@/theme/tokens";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Enter, Screen, ScreenHeader, Txt } from "@/ui/kit";
 
-import { FuelHero } from "./parts/FuelHero";
-import { heroView } from "./parts/fuel-model";
-import { LoggedList } from "./parts/LoggedList";
-import { MacroTiles } from "./parts/MacroTiles";
-import { WaterRow } from "./parts/WaterRow";
+import { selectLoggedKcal, useFuelStore } from "./fuel-store";
 import { useMealEditor } from "./MealEditor";
 import { useMealLogDetail } from "./MealLogDetail";
 import { mealOf } from "./meal-log-detail-model";
 import { MealPlanSection } from "./MealPlanSection";
 import { useMealPlanStore } from "./meal-plan-store";
-import { selectLoggedKcal, useFuelStore } from "./fuel-store";
-import { sx } from "@/theme/sx";
+import { openLogMeal, openMealScan } from "./open-scan";
+import { FuelHero } from "./parts/FuelHero";
+import { heroView } from "./parts/fuel-model";
+import { LoggedList } from "./parts/LoggedList";
+import { MacroTiles } from "./parts/MacroTiles";
+import { WaterRow } from "./parts/WaterRow";
 
-/** Keeps the plan header clear of the status bar after a deep-link scroll. */
-const PLAN_SCROLL_INSET = 72;
+/** Keeps the plan header clear of the top edge after a deep-link scroll. */
+const PLAN_SCROLL_INSET = 12;
 
-/** S50 Fuel v3: lime hero, macro tiles, plan photo rail, water row, logged list. */
+/**
+ * Fuel (spec r5-revamp §8): "How much can I still eat?". Lime hero with the number left and
+ * the two ways to log, three macro rings, today's plan, water, logged meals. Sections rise
+ * in once on mount; a saved meal makes the hero count from the old number.
+ */
 export const FuelScreen = () => {
   const meals = useFuelStore((s) => s.meals);
   const target = useFuelStore((s) => s.target);
@@ -58,6 +60,7 @@ export const FuelScreen = () => {
 
   useEffect(() => {
     void hydrate();
+    // Mount path: the no-AI plan only (AMI-224). AI plans come from a tap in the plan section.
     void hydratePlan().then(() => ensureAfterOnboarding());
   }, [hydrate, hydratePlan, ensureAfterOnboarding]);
 
@@ -74,62 +77,109 @@ export const FuelScreen = () => {
 
   const hero = heroView(selectLoggedKcal(meals), target);
   const protein = meals.reduce((s, meal) => s + meal.proteinG, 0);
-  const handleSnap = () => router.push("/(tabs)/meal-snap?mode=camera");
+  const handleSnap = () => openMealScan("camera");
 
   return (
-    <ScreenScroll scrollRef={scrollRef} refreshing={refreshing} onRefresh={handleRefresh}>
-      <View style={sx("mb-3 h-12 flex-row items-center justify-between")}>
-        <Text style={sx("font-headline text-headline-lg text-on-surface")}>{FUEL.title}</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open nutrition history"
-          onPress={() => router.push("/(tabs)/history")}
-          hitSlop={4}
-          style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container-high")}
+    <Screen
+      dock
+      scrollRef={scrollRef}
+      refreshing={refreshing}
+      onRefresh={handleRefresh}
+      header={
+        <ScreenHeader
+          variant="root"
+          title={FUEL.title}
+          trailing={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open nutrition history"
+              onPress={() => router.push("/(tabs)/history")}
+              style={({ pressed }) => [styles.round, pressed ? styles.pressed : null]}
+            >
+              <BarChart3 size={20} color={tone.text} />
+            </Pressable>
+          }
+        />
+      }
+    >
+      <View style={styles.sections}>
+        {tip ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${tip}. Dismiss`}
+            onPress={clearTip}
+            style={styles.tip}
+          >
+            <Txt role="bodySm" ink={hero.over ? "danger" : "body"} numberOfLines={2} style={styles.flex}>
+              {tip}
+            </Txt>
+            <X size={16} color={tone.textMuted} />
+          </Pressable>
+        ) : null}
+
+        <Enter index={0}>
+          <FuelHero hero={hero} onSnap={handleSnap} onLog={openLogMeal} />
+        </Enter>
+
+        <Enter index={1}>
+          <MacroTiles
+            protein={{ logged: protein, target: proteinTarget }}
+            carbs={{ logged: carbsLogged, target: carbsTarget }}
+            fat={{ logged: fatLogged, target: fatTarget }}
+          />
+        </Enter>
+
+        <View
+          onLayout={(e) => {
+            planY.current = e.nativeEvent.layout.y;
+            scrollToPlan();
+          }}
         >
-          <BarChart3 size={20} color={color.onSurface} />
-        </Pressable>
+          <Enter index={2}>
+            <MealPlanSection />
+          </Enter>
+        </View>
+
+        <Enter index={3}>
+          <WaterRow loggedMl={waterLoggedMl} targetMl={waterTargetMl} onAdd={(ml) => void addWater(ml)} />
+        </Enter>
+
+        <Enter index={4}>
+          <LoggedList
+            meals={meals}
+            onOpen={(meal) => mealDetail.open(mealOf(meal))}
+            onActions={mealEditor.openActions}
+            onSnap={handleSnap}
+          />
+        </Enter>
       </View>
-
-      {tip ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={clearTip}
-          style={sx("mb-space-sm max-w-full flex-row items-center gap-1.5 self-start rounded-full bg-primary-fixed/20 px-3 py-1")}
-        >
-          <AiBadge label={false} tone="lime" size={16} />
-          <CapsLabel tone={hero.over ? "alert" : "lime"} numberOfLines={2}>{tip}</CapsLabel>
-        </Pressable>
-      ) : null}
-
-      <FuelHero hero={hero} />
-
-      <MacroTiles
-        protein={{ logged: protein, target: proteinTarget }}
-        carbs={{ logged: carbsLogged, target: carbsTarget }}
-        fat={{ logged: fatLogged, target: fatTarget }}
-      />
-
-      <View
-        onLayout={(e) => {
-          planY.current = e.nativeEvent.layout.y;
-          scrollToPlan();
-        }}
-      >
-        <MealPlanSection />
-      </View>
-
-      <WaterRow loggedMl={waterLoggedMl} targetMl={waterTargetMl} onAdd={(ml) => void addWater(ml)} />
-
-      <LoggedList
-        meals={meals}
-        onOpen={(meal) => mealDetail.open(mealOf(meal))}
-        onActions={mealEditor.openActions}
-        onSnap={handleSnap}
-      />
 
       {mealEditor.sheet}
       {mealDetail.sheet}
-    </ScreenScroll>
+    </Screen>
   );
 };
+
+const styles = StyleSheet.create({
+  sections: { gap: layout.section },
+  flex: { minWidth: 0, flex: 1 },
+  round: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+  pressed: { opacity: 0.7 },
+  tip: {
+    minHeight: layout.tapMin,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: grid.x3,
+    borderRadius: radii.tile,
+    paddingHorizontal: grid.x4,
+    paddingVertical: grid.x2,
+    backgroundColor: tone.cardRaised,
+  },
+});

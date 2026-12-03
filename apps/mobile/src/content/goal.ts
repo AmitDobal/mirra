@@ -100,7 +100,7 @@ export const goalCopy = {
     goal: {
       lose_fat: "Lose fat",
       build_muscle: "Build muscle",
-      recomp: "Recomp",
+      recomp: "Lose fat, build muscle",
       performance: "Get stronger",
       consistency: "Get consistent",
     } as Record<string, string>,
@@ -118,7 +118,7 @@ export const goalCopy = {
       on_track: "On track",
       ahead: "Ahead",
       behind: "Behind",
-      calibrating: "Calibrating",
+      calibrating: "Learning your pace",
       no_target: "No target",
     },
     chartTitle: "Weight trend",
@@ -173,6 +173,13 @@ export const goalCopy = {
     chartInfo: "Lime = your weigh-in trend. Lavender = estimate range.",
     disclaimer: "Estimate. Not medical advice.",
     menuTitle: "Goal options",
+    daysLeft: (n: number) => (n === 1 ? "day left" : "days left"),
+    today: "Goal day",
+    there: (pct: number) => `${pct}% there`,
+    hit: "Goal hit",
+    restartSub: "New timeline, same goal",
+    editWeightSub: "Change the weight you aim for",
+    editPaceSub: "Steady or faster",
   },
   /** S45 / S46 Goal timeline card (AMI-182). */
   card: {

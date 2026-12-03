@@ -1,31 +1,29 @@
 import { router } from "expo-router";
-import { BarChart3, ChevronRight, ImagePlus } from "lucide-react-native";
+import { BarChart3 } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { PROGRESS } from "@/content/progress";
 import { goalStore } from "@/features/goal/goal-store";
 import { GoalTimelineCard } from "@/features/you/GoalTimelineCard";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
-import { ScreenScroll } from "@/ui/ScreenScroll";
-import { PressCard } from "@/ui/visual/PressCard";
+import { layout, radii, tone } from "@/theme/r5";
+import { Enter, ListRow, Screen, ScreenHeader } from "@/ui/kit";
 
-import { CheckInRail } from "./CheckInRail";
 import { pickComparePair } from "./compare-pair";
 import { useMirrorBaseline } from "./mirror-baseline";
-import { ProgressHero } from "./ProgressHero";
+import { PhotosSection } from "./PhotosSection";
 import { useProgressStore } from "./progress-store";
 import { useAddPhoto } from "./use-add-photo";
 import { useWeightStore } from "./weight-store";
-import { WeightTile } from "./WeightTile";
+import { WeightHero } from "./WeightHero";
 
 const openCompare = () => router.push("/(tabs)/compare");
 const openHistory = () => router.push("/(tabs)/history");
 
 /**
- * S55 Progress v3 (AMI-206): photo pair first (drag to compare), Weight + Goal twin tiles,
- * check-in rail (pages of 10), one history row. Photos are the user's own (R2, cached on device).
+ * Progress (spec r5-revamp §8): "Am I changing?". Lilac weight hero with the one action
+ * (`Log weight`), the goal row, the user's own photos (R2, cached on device), and one row to
+ * the nutrition history. Sections rise in once; the hero counts and the trend line draws.
  */
 export const ProgressScreen = () => {
   const photos = useProgressStore((s) => s.photos);
@@ -50,59 +48,55 @@ export const ProgressScreen = () => {
     }
   }, [hydratePhotos]);
 
-  const handleAdd = () => void add();
   const pair = pickComparePair(photos, mirror);
 
   return (
-    <ScreenScroll refreshing={refreshing} onRefresh={handleRefresh}>
-      <View style={sx("gap-space-lg pt-3")}>
-        <View style={sx("flex-row items-center justify-between")}>
-          <Text accessibilityRole="header" style={sx("font-headline text-headline-lg text-on-surface")}>
-            {PROGRESS.title}
-          </Text>
-          <PressCard
-            accessibilityLabel={PROGRESS.addPhoto}
-            onPress={handleAdd}
-            style={sx("h-10 w-10 items-center justify-center rounded-full bg-primary-fixed")}
-          >
-            <ImagePlus size={20} color={color.onPrimaryFixed} />
-          </PressCard>
-        </View>
-
-        <ProgressHero baseline={pair.baseline} current={pair.current} onCompare={openCompare} onAdd={handleAdd} />
-
-        <View style={sx("flex-row gap-3")}>
-          <WeightTile />
-          <GoalTimelineCard variant="tile" />
-        </View>
-
-        <CheckInRail
-          photos={photos}
-          hasMore={hasMore}
-          loadingMore={loadingMore}
-          onEndReached={() => void loadMore()}
-          onOpen={openCompare}
-        />
-
-        <PressCard
-          accessibilityLabel={PROGRESS.history}
-          onPress={openHistory}
-          style={sx("h-[72px] flex-row items-center gap-3 rounded-md border border-surface-container-high bg-surface-container-low px-space-md")}
-        >
-          <View style={sx("h-12 w-12 items-center justify-center rounded-full bg-surface-container-high")}>
-            <BarChart3 size={22} color={color.onSurface} />
-          </View>
-          <View style={sx("min-w-0 flex-1")}>
-            <Text style={sx("font-headline-semi text-headline-sm text-on-surface")} numberOfLines={1}>
-              {PROGRESS.history}
-            </Text>
-            <Text style={sx("font-body text-body-sm text-on-surface-variant")} numberOfLines={1}>
-              {PROGRESS.historySub}
-            </Text>
-          </View>
-          <ChevronRight size={20} color={color.outline} />
-        </PressCard>
+    <Screen dock refreshing={refreshing} onRefresh={handleRefresh} header={<ScreenHeader variant="root" title={PROGRESS.title} />}>
+      <View style={styles.sections}>
+        <Enter index={0}>
+          <WeightHero />
+        </Enter>
+        <Enter index={1}>
+          <GoalTimelineCard variant="row" />
+        </Enter>
+        <Enter index={2}>
+          <PhotosSection
+            baseline={pair.baseline}
+            current={pair.current}
+            photos={photos}
+            hasMore={hasMore}
+            loadingMore={loadingMore}
+            onEndReached={() => void loadMore()}
+            onCompare={openCompare}
+            onAdd={() => void add()}
+          />
+        </Enter>
+        <Enter index={3}>
+          <ListRow
+            leading={
+              <View style={styles.icon}>
+                <BarChart3 size={22} color={tone.text} />
+              </View>
+            }
+            title={PROGRESS.history}
+            sub={PROGRESS.historySub}
+            accessibilityLabel={PROGRESS.history}
+            onPress={openHistory}
+          />
+        </Enter>
       </View>
-    </ScreenScroll>
+    </Screen>
   );
 };
+
+const styles = StyleSheet.create({
+  sections: { gap: layout.section },
+  icon: {
+    width: layout.control,
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+});

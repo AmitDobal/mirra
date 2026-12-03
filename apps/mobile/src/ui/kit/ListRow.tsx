@@ -13,14 +13,17 @@ type Props = {
   /** Trailing value or control. A chevron shows when the row is tappable and this is empty. */
   readonly trailing?: ReactNode;
   readonly onPress?: () => void;
+  /** Second action on the same row (edit / delete menu). Needs `onPress`. */
+  readonly onLongPress?: () => void;
   readonly accessibilityLabel?: string;
+  readonly accessibilityHint?: string;
 };
 
 /**
  * List row (spec r5-revamp §4.4): 64 pt minimum, 48 pt leading slot in one column,
  * title + one sub line, trailing value or chevron. Rows in one list share this height.
  */
-export const ListRow = ({ title, sub, leading, trailing, onPress, accessibilityLabel }: Props) => {
+export const ListRow = ({ title, sub, leading, trailing, onPress, onLongPress, accessibilityLabel, accessibilityHint }: Props) => {
   const body = (
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
@@ -42,7 +45,9 @@ export const ListRow = ({ title, sub, leading, trailing, onPress, accessibilityL
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? (sub ? `${title}, ${sub}` : title)}
+      accessibilityHint={accessibilityHint}
       onPress={onPress}
+      onLongPress={onLongPress}
       style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
     >
       {body}

@@ -32,7 +32,7 @@ export const profileCopy = {
   goal: {
     lose_fat: "Lose fat",
     build_muscle: "Build muscle",
-    recomp: "Recomp",
+    recomp: "Lose fat, build muscle",
     consistency: "Get consistent",
     performance: "Get stronger",
   } as Record<string, string>,

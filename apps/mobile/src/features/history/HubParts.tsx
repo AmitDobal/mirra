@@ -1,6 +1,6 @@
 import { useIsFocused } from "expo-router";
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
 import { HISTORY } from "@/content/history";
@@ -13,9 +13,15 @@ import { HUB_TABS, listState, type HubTab } from "./hub-model";
 
 type ChipsProps = { readonly value: HubTab; readonly onChange: (tab: HubTab) => void };
 
-/** Workouts · Meals · Weight · Check-ins. One row at 320 pt; wraps if the text is larger (L-7). */
+/** Workouts · Meals · Weight · Check-ins: one row on every phone; it scrolls sideways when the text is larger. */
 export const HubChips = ({ value, onChange }: ChipsProps) => (
-  <View accessibilityRole="tablist" style={styles.chips}>
+  <ScrollView
+    horizontal
+    accessibilityRole="tablist"
+    showsHorizontalScrollIndicator={false}
+    style={styles.rail}
+    contentContainerStyle={styles.chips}
+  >
     {HUB_TABS.map((id) => (
       <Chip
         key={id}
@@ -25,7 +31,7 @@ export const HubChips = ({ value, onChange }: ChipsProps) => (
         onPress={() => onChange(id)}
       />
     ))}
-  </View>
+  </ScrollView>
 );
 
 /** Empty filter: Volt resting, one line, one button that fills it (spec r6-discoverability §5). */
@@ -95,7 +101,9 @@ export const DateTile = ({ weekday, day }: { readonly weekday: string; readonly 
 );
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: grid.x2 },
+  // Bleeds to the screen edge so a clipped chip reads as "more this way", not as a cut.
+  rail: { marginHorizontal: -layout.margin },
+  chips: { gap: grid.x2, paddingHorizontal: layout.margin },
   list: { gap: layout.gutter },
   // Holds the space while the first answer is on its way, so the screen does not jump.
   loading: { minHeight: 240 },

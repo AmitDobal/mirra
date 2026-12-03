@@ -1,5 +1,5 @@
 # AMI-238 free account in the app (seeded, onboarded, entitlement taken away by the runner):
-# sign-in -> paywall once -> X -> Today as free -> guide with Pro tags -> every AI entry shows
+# sign-in -> Today as free (a returning account skips the paywall) -> guide with Pro tags -> every AI entry shows
 # `Pro` and opens the Pro sheet (no request) -> See plans -> paywall -> back. No credit number,
 # ring or reset date anywhere. Non-AI work (start a workout) still runs.
 appId: ${APP_ID}
@@ -8,13 +8,6 @@ name: discover-free
 - runFlow: subflows/wait-for-app.yaml
 - tapOn: "I have an account"
 - tapOn: "Day-test only: Dev Tester.*"
-
-# Paywall once; X lands on Today as a free account.
-- extendedWaitUntil:
-    visible: "Close paywall"
-    timeout: 60000
-- takeScreenshot: 01-paywall
-- tapOn: "Close paywall"
 
 # Guide: the two AI rows carry the Pro tag, the two free rows do not.
 - extendedWaitUntil:
@@ -25,7 +18,7 @@ name: discover-free
 - assertVisible: "Meal plan\\. [^.]*"
 - assertVisible: "My workouts\\. [^.]*"
 - waitForAnimationToEnd
-- takeScreenshot: 02-guide-free
+- takeScreenshot: 01-guide-free
 - tapOn: "Start training"
 
 - extendedWaitUntil:

@@ -66,4 +66,4 @@ export type WorkoutHistoryPage = {
 
 /** Session history for a date range (`from` / `to` are YYYY-MM-DD, at most 366 days apart). */
 export const listSessionsApi = (range: { readonly from: string; readonly to: string }, cursor?: string | null) =>
-  apiFetch<WorkoutHistoryPage>("/v1/workouts/sessions", { query: { from: range.from, to: range.to, cursor } });
+  apiFetch<WorkoutHistoryPage>("/v1/workouts/sessions", { query: { from: range.from, to: range.to, cursor }, quiet: true });

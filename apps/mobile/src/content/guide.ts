@@ -19,7 +19,7 @@ type GuideRow = { readonly id: EntryId; readonly title: string; readonly line: s
 
 const rows: readonly GuideRow[] = [
   { id: "askVolt", title: ENTRY.askVolt, line: "Ask me anything about training" },
-  { id: "rebuild", title: ENTRY.rebuild, line: "Missed days? I rebuild your week" },
+  { id: "rebuild", title: ENTRY.rebuild, line: "I rebuild a missed week" },
   { id: "mealPlan", title: ENTRY.mealPlan, line: "I plan your meals every day" },
   { id: "myWorkouts", title: ENTRY.myWorkouts, line: "Make your own, or ask me" },
 ];

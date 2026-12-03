@@ -54,7 +54,9 @@ export const GuideSheet = ({ visible, onClose, onClosed }: Props) => {
       footer={<Button label={GUIDE.start} onPress={onClose} />}
     >
       <View style={styles.body}>
-        <Volt pose="idle" size={72} bump={bump} paused={!visible} />
+        <View style={styles.volt}>
+          <Volt pose="idle" size={72} bump={bump} paused={!visible} />
+        </View>
         <GuideRows onPick={handlePick} />
         <Txt role="bodySm" ink="muted">
           {GUIDE.later}
@@ -66,4 +68,5 @@ export const GuideSheet = ({ visible, onClose, onClosed }: Props) => {
 
 const styles = StyleSheet.create({
   body: { gap: layout.gutter, paddingBottom: grid.x2 },
+  volt: { alignItems: "center" },
 });

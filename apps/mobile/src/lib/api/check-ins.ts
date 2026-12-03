@@ -23,4 +23,6 @@ export type CheckInHistoryItem = CheckIn & {
 export const listCheckInsRangeApi = (range: { readonly from: string; readonly to: string }, cursor?: string | null) =>
   apiFetch<{ items: CheckInHistoryItem[]; nextCursor?: string | null }>("/v1/check-ins", {
     query: { from: range.from, to: range.to, cursor, limit: 50 },
+    // The list route ships with AMI-236; until then a 404 is an empty list, not an error log.
+    quiet: true,
   });

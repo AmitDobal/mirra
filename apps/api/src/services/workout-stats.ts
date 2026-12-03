@@ -10,6 +10,7 @@ const MAX_SESSION_MINUTES = 240;
 export type SessionStat = {
   id: string;
   workoutId: string | null;
+  templateId: string | null;
   title: string | null;
   startedAt: number;
   endedAt: number | null;
@@ -71,7 +72,9 @@ export const loadSessionStats = async (
       return {
         id: s.id,
         workoutId: s.workoutId,
-        title,
+        templateId: s.templateId ?? null,
+        // AMI-236: template sessions have no plan workout; their own title snapshot shows instead.
+        title: title ?? s.title ?? null,
         startedAt,
         endedAt,
         rpe: s.rpe,

@@ -21,6 +21,9 @@ export const WorkoutHistoryQuerySchema = z
 export const WorkoutHistorySessionSchema = z.object({
   id: z.string(),
   workoutId: z.string().nullable(),
+  /** AMI-236: set when the session started from a template. */
+  templateId: z.string().nullable().optional(),
+  /** Plan workout title, else the session's own title snapshot (template sessions). */
   title: z.string().nullable(),
   startedAt: z.number().int(),
   endedAt: z.number().int().nullable(),

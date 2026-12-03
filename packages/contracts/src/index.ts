@@ -33,3 +33,4 @@ export * from "./profile-update";
 export * from "./goal";
 export * from "./goal-prompt";
 export * from "./subscription";
+export * from "./templates";

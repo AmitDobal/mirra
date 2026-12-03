@@ -40,6 +40,8 @@ import { strengthRoutes } from "./routes/strength";
 import { goalRoutes } from "./routes/goal";
 import { subscriptionRoutes } from "./routes/subscription";
 import { webhookRoutes } from "./routes/webhooks";
+import { templateRoutes } from "./routes/templates";
+import { templateAiRoutes } from "./routes/templates-ai";
 
 export const createApp = () => {
   const app = new Hono<{ Bindings: MirraEnv; Variables: AuthVars }>();
@@ -102,6 +104,8 @@ export const createApp = () => {
   app.route("/", goalRoutes);
   app.route("/", subscriptionRoutes);
   app.route("/", webhookRoutes);
+  app.route("/", templateAiRoutes);
+  app.route("/", templateRoutes);
 
   app.onError((err, c) => {
     if (err instanceof ApiError) {

@@ -21,6 +21,7 @@ export const AI_CALL_CONFIG: Record<OpenAiCallFeature, CallConfig> = {
   recipe_gen: { maxOutputTokens: 700, modelEnv: "OPENAI_MODEL_CHEF" },
   chef_chat: { maxOutputTokens: 500, modelEnv: "OPENAI_MODEL_CHEF" },
   exercise_tag: { maxOutputTokens: 3500, modelEnv: "OPENAI_MODEL_EXERCISE_TAG" },
+  template_gen: { maxOutputTokens: 900, modelEnv: "OPENAI_MODEL_TEMPLATE_GEN" },
 };
 
 export const maxOutputTokensFor = (feature: OpenAiCallFeature): number => AI_CALL_CONFIG[feature].maxOutputTokens;

@@ -19,6 +19,8 @@ export const toSessionResponse = (row: SessionRow): WorkoutSessionResponse => ({
   endedAt: msToUnix(row.endedAt),
   rpe: row.rpe,
   notes: row.notes,
+  templateId: row.templateId ?? null,
+  title: row.title ?? null,
 });
 
 /** Side effects of the first complete. Injectable so tests can count strength / goal recomputes. */

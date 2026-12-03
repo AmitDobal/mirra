@@ -12,7 +12,9 @@ export type AiFeature =
   | "plan_gen"
   | "voice_tts"
   | "recipe_gen"
-  | "chef_chat";
+  | "chef_chat"
+  /** AMI-236: AI workout template draft (`POST /v1/templates/ai`, plan-chat `template_draft`). */
+  | "template_gen";
 
 export type TierQuota = {
   /** AMI-199: soft cap tied to credits (grant x TOKENS_PER_CREDIT): free 0 (AMI-224), pro 1M. Past it, adapters fall back to the heuristic. */
@@ -24,11 +26,11 @@ export type TierQuota = {
 export const AI_QUOTAS: Record<AiTier, TierQuota> = {
   free: {
     monthlyTokens: DEFAULT_MONTHLY_GRANT.free * TOKENS_PER_CREDIT,
-    dailyCalls: { revise: 0, coach: 0, voice_tts: 0, meal_plan: 0 },
+    dailyCalls: { revise: 0, coach: 0, voice_tts: 0, meal_plan: 0, template_gen: 0 },
   },
   pro: {
     monthlyTokens: DEFAULT_MONTHLY_GRANT.pro * TOKENS_PER_CREDIT,
-    dailyCalls: { revise: 40, coach: 60, voice_tts: 15, meal_plan: 20 },
+    dailyCalls: { revise: 40, coach: 60, voice_tts: 15, meal_plan: 20, template_gen: 20 },
   },
 };
 

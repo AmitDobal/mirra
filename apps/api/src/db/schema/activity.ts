@@ -3,6 +3,7 @@ import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-or
 
 import { users } from "./auth";
 import { workouts } from "./plans";
+import { workoutTemplates } from "./templates";
 
 const nowMs = sql`(unixepoch() * 1000)`;
 
@@ -19,8 +20,15 @@ export const workoutSessions = sqliteTable(
     rpe: integer("rpe"),
     notes: text("notes"),
     totalsJson: text("totals_json"),
+    /** AMI-236: session started from a template (null when the template is deleted). */
+    templateId: text("template_id").references(() => workoutTemplates.id, { onDelete: "set null" }),
+    /** AMI-236: title snapshot (template name); survives template edit / delete. */
+    title: text("title"),
   },
-  (t) => [index("workout_sessions_user_started_idx").on(t.userId, t.startedAt)],
+  (t) => [
+    index("workout_sessions_user_started_idx").on(t.userId, t.startedAt),
+    index("workout_sessions_template_idx").on(t.templateId),
+  ],
 );
 
 export const setLogs = sqliteTable(

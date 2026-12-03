@@ -23,6 +23,8 @@ export type ApiErrorCode =
   | "account_suspended"
   /** AMI-224: AI feature for a user without a live Pro entitlement (403, `paywall: true`). */
   | "pro_required"
+  /** AMI-236: a per-user cap (e.g. 50 templates) is full (409, `limit` + `kind`). */
+  | "limit_reached"
   | "internal";
 
 export class ApiError extends Error {
@@ -66,6 +68,10 @@ export const badRequest = (message: string) =>
 /** AMI-216: admin-suspended account (`users.banned`). */
 export const accountSuspended = () =>
   new ApiError("account_suspended", "This account is suspended. Contact support.", 403);
+
+/** AMI-236: per-user cap reached (409). The app maps `kind` to a notice. */
+export const limitReached = (kind: string, limit: number, message: string) =>
+  new ApiError("limit_reached", message, 409, { limit, kind });
 
 /** AMI-224: the hard AI paywall. One code for every AI endpoint and `requirePro`. */
 export const proRequired = (feature?: string) =>

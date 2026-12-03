@@ -1,4 +1,11 @@
-import { CheckInBodySchema, type CheckInResponse, type CheckInStatus } from "@mirra/contracts";
+import {
+  CheckInBodySchema,
+  CheckInListQuerySchema,
+  type CheckInListResponse,
+  type CheckInResponse,
+  type CheckInStatus,
+} from "@mirra/contracts";
+import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { createDb } from "../db";
@@ -8,6 +15,7 @@ import { getCoachAdvisor, hasOpenAi } from "../lib/coach-advisor";
 import { getEntitlementTier } from "../services/ai-budget";
 import { msToUnix } from "../lib/dates";
 import { newId } from "../lib/id";
+import { decodeCursor, olderThan, toPage } from "../lib/pagination";
 import { parseBody } from "../lib/validate";
 import type { AuthVars } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
@@ -22,6 +30,39 @@ export const checkInRoutes = new Hono<{
   Bindings: MirraEnv;
   Variables: AuthVars;
 }>();
+
+/** History list (r6 §6.3): newest first, `from` / `to` inclusive local dates, cursor paging. Free + Pro. */
+checkInRoutes.get("/v1/check-ins", requireAuth, async (c) => {
+  const q = parseBody(CheckInListQuerySchema, c.req.query());
+  const db = createDb(c.env.DB);
+  const cursor = q.cursor ? decodeCursor(q.cursor) : null;
+  const rows = await db
+    .select()
+    .from(checkIns)
+    .where(
+      and(
+        eq(checkIns.userId, c.get("userId")),
+        q.from ? gte(checkIns.localDate, q.from) : undefined,
+        q.to ? lte(checkIns.localDate, q.to) : undefined,
+        cursor ? olderThan(checkIns.createdAt, checkIns.id, cursor) : undefined,
+      ),
+    )
+    .orderBy(desc(checkIns.createdAt), desc(checkIns.id))
+    .limit(q.limit + 1);
+  const page = toPage(rows, q.limit, (r) => r.createdAt.getTime());
+  const body: CheckInListResponse = {
+    items: page.items.map((r) => ({
+      id: r.id,
+      localDate: r.localDate,
+      status: r.status as CheckInStatus,
+      note: r.note,
+      triggeredRebuild: r.triggeredRebuild,
+      createdAt: r.createdAt.getTime(),
+    })),
+    nextCursor: page.nextCursor,
+  };
+  return c.json(body);
+});
 
 checkInRoutes.post("/v1/check-ins", requireAuth, async (c) => {
   const body = parseBody(CheckInBodySchema, await c.req.json());

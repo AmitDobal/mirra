@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { CheckInStatusSchema } from "./check-ins";
 import { GoalImpactSchema, ReviseItemSchema } from "./coach-diff";
+import { CoachChatActionSchema } from "./templates";
 import { MealSlotSchema } from "./fuel";
 import { AccountabilityScenarioSchema } from "./insights";
 import { DayMealPlanSchema } from "./meal-plan";
@@ -140,6 +141,12 @@ export const CoachReviseResponseSchema = z.object({
   items: z.array(ReviseItemSchema).optional(),
   /** AMI-181: how the proposal moves the goal estimate. Old clients ignore it. */
   goalImpact: GoalImpactSchema.nullable().optional(),
+  /**
+   * AMI-236: a typed request ("make me a push workout") returns a `template_draft` action and no
+   * plan edit (`items` empty, `draftId` null). The app renders it as a draft card with
+   * `Save workout` → `POST /v1/templates { source: "ai" }`. Old clients ignore it.
+   */
+  action: CoachChatActionSchema.optional(),
 });
 
 export type CoachReadiness = z.infer<typeof CoachReadinessSchema>;

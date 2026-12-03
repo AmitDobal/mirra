@@ -43,10 +43,17 @@ export const PageQuerySchema = z.object({
   cursor: z.string().max(200).optional(),
 });
 
+/** `GET /v1/check-ins?from&to&limit&cursor` (newest first; from / to are inclusive local dates). */
+export const CheckInListQuerySchema = PageQuerySchema.extend({
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+}).refine((q) => !q.from || !q.to || q.from <= q.to, { message: "from must be on or before to" });
+
 export const CheckInListResponseSchema = z.object({
   items: z.array(CheckInResponseSchema.omit({ coachMessage: true })),
   nextCursor: z.string().nullable(),
 });
 
 export type PageQuery = z.infer<typeof PageQuerySchema>;
+export type CheckInListQuery = z.infer<typeof CheckInListQuerySchema>;
 export type CheckInListResponse = z.infer<typeof CheckInListResponseSchema>;

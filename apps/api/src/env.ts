@@ -53,6 +53,10 @@ export type MirraEnv = {
   OPENAI_MODEL_MEAL_ESTIMATE?: string;
   OPENAI_MODEL_CHEF?: string;
   OPENAI_MODEL_EXERCISE_TAG?: string;
+  /** AMI-236: AI workout template drafts. */
+  OPENAI_MODEL_TEMPLATE_GEN?: string;
+  /** AMI-236: templates per user (default 50, lib/template-limits.ts). Shown on the admin config page. */
+  TEMPLATES_MAX_PER_USER?: string;
   /** Optional OpenAI-compatible base URL (local mock for smoke). Default api.openai.com/v1. */
   OPENAI_BASE_URL?: string;
   /** Chef chat: max user turns per planned-meal thread (default 8). */

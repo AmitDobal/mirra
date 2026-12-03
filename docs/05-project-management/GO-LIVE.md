@@ -26,8 +26,8 @@ Owner = Amit. Steps marked **(owner)** need an account, money, a secret or a dec
 - [ ] Keep sandbox events applied in production until App Review passes (reviewers buy in sandbox). Runbook: `docs/09-runbooks/mirra-revenuecat.md`.
 
 ### Backend deploy (agent, after owner approval)
-1. D1 backup (`wrangler d1 export mirra-db --remote`).
-2. Remote migrations `0022_onboarding_v2`, `0023_revenuecat_events`, `0024_admin_ops` (`npm run db:migrate:remote -w @mirra/api`).
+1. ~~D1 backup~~ done 2026-12-03 (`mirra-backups/mirra-db-2026-12-03-pre-r4.sql`).
+2. ~~Remote migrations 0022–0024~~ applied 2026-12-03; Worker `ec39aeaa` deployed from `d7c755a` (rollback `fcd1098e`). Redeploy after the secrets and production vars below.
 3. `ADMIN_RPC_SIGNING_SECRET` on `mirra-api` (same value as on `mirra-admin`).
 4. Production vars from the Security section.
 5. `wrangler deploy` from a clean, pushed `main`. Smoke `/api/auth/ok`, `/v1/me`, webhook 401 without secret.

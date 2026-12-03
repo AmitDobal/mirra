@@ -1,13 +1,13 @@
 # STATUS
 
-**Latest (2026-12-03):** `main` @ `1ee7e28` holds the full first App Store release: round 3 onboarding v3 + Volt, round 4 visual-first screens (AMI-202..214), go-live work (AMI-216 admin ops, AMI-217 Sign in with Apple, AMI-218 RevenueCat SDK + webhook, AMI-219 admin parity, AMI-220 trial eligibility, AMI-221 iOS release config) and the AMI-198/215 device sweep (`smoke/r4-sweep.md`). Verified: mobile 646/646 unit, API 34/34 test scripts, typecheck clean, iOS e2e 6/6 functional flows + 24-screen visual sweep + reduced motion all PASS. **Nothing deployed yet**: production still runs the AMI-199 Worker below. Owner steps to launch: `GO-LIVE.md`. Marketing site + admin console: `/Users/vasusethia/Documents/projects/mirra-web` (site v2 @ `49873e9`, not deployed).
+**Latest (2026-12-03):** `main` @ `1ee7e28` holds the full first App Store release: round 3 onboarding v3 + Volt, round 4 visual-first screens (AMI-202..214), go-live work (AMI-216 admin ops, AMI-217 Sign in with Apple, AMI-218 RevenueCat SDK + webhook, AMI-219 admin parity, AMI-220 trial eligibility, AMI-221 iOS release config) and the AMI-198/215 device sweep (`smoke/r4-sweep.md`). Verified: mobile 646/646 unit, API 34/34 test scripts, typecheck clean, iOS e2e 6/6 functional flows + 24-screen visual sweep + reduced motion all PASS. **Deployed 2026-12-03 (day-test):** remote migrations 0022–0024 applied (backup `~/Documents/projects/mirra-backups/mirra-db-2026-12-03-pre-r4.sql`), Worker `ec39aeaa` from `d7c755a` (rollback `fcd1098e`), EAS Update `day-test` iOS https://u.expo.dev/update/01a23a14-2d82-7387-9c33-4217056b1aae. Dev header still on (Expo Go day-test); App Store build not started. Owner steps to launch: `GO-LIVE.md`. Marketing site + admin console: `/Users/vasusethia/Documents/projects/mirra-web` (site v2 @ `49873e9`, not deployed).
 
 **Previous:** Hotfix AMI-199 @ `49cff83` ([#75](https://github.com/AmitDobal/mirra/pull/75)): diet safety guard (no beef/pork for Indian cuisine default; pre-generation catalog + prompt bans, post-generation dish/title guard, chef/plan-chat scans), free credits 40 -> 200/mo, per-feature token caps, neutral meal photos. No D1 migrations. API Worker `fcd1098e` (rollback `f99d5c6b`). EAS iOS https://u.expo.dev/update/01a1af62-c2a0-7be4-b538-fda10c7179a8 · Android https://u.expo.dev/update/01a1af67-9497-7077-9316-198539090188. Data fix `fix-banned-meals.mjs --remote --apply` pending user approval (dry run: 1 planned meal, 1 user).
 
 | | |
 | --- | --- |
 | Product | Mirra |
-| State | **RELEASE CANDIDATE on `main`** (not deployed) · day-test still live on the AMI-199 build |
+| State | **DAY-TEST LIVE on round 4** (Worker `ec39aeaa`, EAS `day-test`) · App Store release pending owner steps in `GO-LIVE.md` |
 | Repo | `/Users/vasusethia/Documents/projects/mirra` |
 | Remote | https://github.com/AmitDobal/mirra |
 | API | https://mirra-api.amit-dobalwork.workers.dev — Worker `fcd1098e` (Hotfix AMI-199; rollback `f99d5c6b`) |

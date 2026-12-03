@@ -98,21 +98,25 @@ const KG_PER_LB = 0.45359237;
 const toUnit = (kg: number, unit: "kg" | "lb"): string =>
   String(Math.round(unit === "kg" ? kg : kg / KG_PER_LB));
 
-/** S62 strip: sets · reps · load · rest. Load = plan target, else best set, else BW / —. */
+/**
+ * Strip: sets · reps · load · rest. Load = plan target, else best set, else BW. A value we
+ * do not have gets no column (copy rule C-6: never a lone dash), so the strip has 2 to 4 numbers.
+ */
 export const prescription = (p: PrescriptionInput): readonly Metric[] => {
   const unit = p.unit.toUpperCase();
-  const load: Metric =
+  const load: Metric | null =
     p.targetKg && p.targetKg > 0
       ? { value: toUnit(p.targetKg, p.unit), label: unit }
       : p.bestKg && p.bestKg > 0
         ? { value: toUnit(p.bestKg, p.unit), label: `${T.best} ${unit}` }
         : p.bodyweight
           ? { value: T.bodyweight, label: T.load }
-          : { value: "—", label: unit };
+          : null;
+  const reps = p.reps.trim();
   return [
     { value: String(Math.max(0, p.sets)), label: T.sets },
-    { value: p.reps.trim() || "—", label: T.reps },
-    load,
+    ...(reps ? [{ value: reps, label: T.reps }] : []),
+    ...(load ? [load] : []),
     { value: `${Math.max(0, Math.round(p.restSec))}s`, label: T.rest },
   ];
 };
@@ -162,7 +166,7 @@ export const tierRow = (s: StrengthView): TierRow => {
   if (s.status === "error") return { kind: "hidden" };
   if (s.status === "none" || !s.data.ranked) return { kind: "unranked", label: T.unranked, info: T.unrankedInfo };
   const st = s.data.standing;
-  if (!st) return { kind: "unranked", label: T.unranked, info: T.noSetInfo };
+  if (!st) return { kind: "unranked", label: T.logToRank, info: T.noSetInfo };
   const top = st.progressToNext == null || st.step >= MAX_STEP;
   return {
     kind: "ranked",

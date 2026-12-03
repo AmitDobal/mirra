@@ -14,7 +14,10 @@ export const EXERCISE_DETAIL = {
   load: "Load",
   bodyweight: "BW",
   musclesWorked: "Muscles worked",
-  unranked: "Unranked",
+  /** No strength standard exists for this lift. */
+  unranked: "No rank yet",
+  /** A standard exists but the user has not logged a set (copy rule C-4). */
+  logToRank: "Log a lift to get ranked",
   topTier: "Top tier",
   tierLabel: "Your tier",
   tierInfoLabel: "About your tier",
@@ -47,7 +50,7 @@ export const EXERCISE_DETAIL_COPY: VisualCopy = [
   "Front delts",
   "Side delts",
   "Lower back",
-  EXERCISE_DETAIL.unranked,
+  EXERCISE_DETAIL.logToRank,
   EXERCISE_DETAIL.howTo,
   EXERCISE_DETAIL.swap,
   EXERCISE_DETAIL.startLift,

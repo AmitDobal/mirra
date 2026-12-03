@@ -77,11 +77,14 @@ test("prescription: plan target beats best set; lb converts", () => {
   assert.deepEqual(prescription({ ...base, unit: "lb", targetKg: 45.36, bestKg: null })[2], { value: "100", label: "LB" });
 });
 
-test("prescription: library lift shows the user's best set, else BW or a dash", () => {
+test("prescription: library lift shows the user's best set, else BW, else no column", () => {
   assert.deepEqual(prescription({ ...base, targetKg: null, bestKg: 82.5 })[2], { value: "83", label: `${T.best} KG` });
   assert.deepEqual(prescription({ ...base, targetKg: null, bestKg: null, bodyweight: true })[2], { value: T.bodyweight, label: T.load });
-  assert.deepEqual(prescription({ ...base, targetKg: 0, bestKg: 0 })[2], { value: "—", label: "KG" });
-  assert.equal(prescription({ ...base, reps: " ", targetKg: null, bestKg: null })[1]!.value, "—");
+  // No load known: the column is dropped, never a dash (audit W-04).
+  const noLoad = prescription({ ...base, targetKg: 0, bestKg: 0 });
+  assert.deepEqual(noLoad.map((m) => m.label), [T.sets, T.reps, T.rest]);
+  assert.ok(noLoad.every((m) => m.value !== "—"));
+  assert.deepEqual(prescription({ ...base, reps: " ", targetKg: null, bestKg: null }).map((m) => m.label), [T.sets, T.rest]);
 });
 
 test("anatomy legend: server shares with roles, max 3, highest first", () => {
@@ -142,7 +145,7 @@ test("tier row: ranked shows label, next step and bar", () => {
 test("tier row: no history, unranked lift, offline and loading", () => {
   assert.deepEqual(tierRow({ status: "ready", data: strength({ standing: null }) }), {
     kind: "unranked",
-    label: T.unranked,
+    label: T.logToRank,
     info: T.noSetInfo,
   });
   assert.deepEqual(tierRow({ status: "ready", data: strength({ ranked: false }) }), {

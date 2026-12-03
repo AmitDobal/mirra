@@ -85,7 +85,7 @@ export const RowSheet = ({ row, index, count, onClose, onClosed, onPatch, onMove
             size="md"
             style={styles.move}
             label={EDITOR.moveUp}
-            icon={<ArrowUp size={16} color={tone.text} />}
+            icon={<ArrowUp size={18} color={tone.text} />}
             iconLeading
             disabled={index <= 0}
             onPress={() => onMove(r.key, index - 1)}
@@ -95,7 +95,7 @@ export const RowSheet = ({ row, index, count, onClose, onClosed, onPatch, onMove
             size="md"
             style={styles.move}
             label={EDITOR.moveDown}
-            icon={<ArrowDown size={16} color={tone.text} />}
+            icon={<ArrowDown size={18} color={tone.text} />}
             iconLeading
             disabled={index >= count - 1}
             onPress={() => onMove(r.key, index + 1)}

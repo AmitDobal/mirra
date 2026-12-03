@@ -111,7 +111,7 @@ export const AskVoltScreen = () => {
           <Volt pose={POSE[phase]} size={72} bump={hop} paused={!focused} />
           <View accessibilityLiveRegion="polite" style={styles.flex}>
             <Txt role="heading" header>
-              {phase === "building" ? ASK.building : phase === "error" ? (message ?? ASK.failed) : phase === "draft" ? (result?.draft.name ?? "") : ASK.question}
+              {phase === "building" ? ASK.building : phase === "error" ? (message ?? ASK.failed) : phase === "draft" ? ASK.ready : ASK.question}
             </Txt>
           </View>
         </Enter>

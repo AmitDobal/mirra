@@ -79,6 +79,7 @@ export const ASK = {
   build: "Build it",
   uses: (n: number) => (n === 1 ? "Uses 1 credit" : `Uses ${n} credits`),
   building: "Building your workout",
+  ready: "Here is your workout",
   failed: "Couldn't build it",
   tryAgain: "Try again",
   editFirst: "Edit first",

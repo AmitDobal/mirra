@@ -58,7 +58,7 @@ export const MyWorkoutsRail = memo(function MyWorkoutsRail() {
           style={({ pressed }) => [styles.card, styles.newCard, { width: cardW }, pressed ? styles.pressed : null]}
         >
           <View style={styles.plus}>
-            <Plus size={22} color={tone.onAccent} strokeWidth={3} />
+            <Plus size={20} color={tone.onAccent} strokeWidth={3} />
           </View>
           <Txt role="subhead">{MY_WORKOUTS.newWorkout}</Txt>
         </Pressable>

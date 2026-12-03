@@ -85,7 +85,7 @@ export const EditorRowCard = memo(function EditorRowCard({ row, index, onEdit, o
           <Txt role="subhead" numberOfLines={1} ink={row.missing ? "muted" : "strong"}>
             {row.name}
           </Txt>
-          <Txt role="bodySm" ink={row.missing ? "danger" : "muted"} numberOfLines={1}>
+          <Txt role="bodySm" ink={row.missing ? "body" : "muted"} numberOfLines={1}>
             {row.missing ? MY_WORKOUTS.notAvailable : rowLine(row)}
           </Txt>
         </View>

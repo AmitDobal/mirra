@@ -12,9 +12,10 @@ import { useExerciseSearch } from "@/features/exercise/use-exercise-search";
 import { usePersonSex } from "@/features/person/use-person-sex";
 import { haptics } from "@/lib/haptics";
 import { grid, layout } from "@/theme/r5";
-import { Button, Screen, ScreenHeader, Txt } from "@/ui/kit";
+import { Button, Screen, ScreenHeader } from "@/ui/kit";
 
 import { useEditorStore } from "./editor-store";
+import { NoticeLine } from "./NoticeLine";
 import { useTemplatesStore } from "./templates-store";
 
 const SKELETONS = [0, 1, 2, 3];
@@ -101,13 +102,7 @@ export const PickerScreen = () => {
       footer={
         swap ? undefined : (
           <>
-            {full ? (
-              <View accessibilityLiveRegion="polite">
-                <Txt role="bodySm" ink="body" center>
-                  {PICKER.full(max)}
-                </Txt>
-              </View>
-            ) : null}
+            {full ? <NoticeLine text={PICKER.full(max)} center /> : null}
             <Button label={PICKER.add(picked.length)} disabled={picked.length === 0} onPress={add} />
           </>
         )

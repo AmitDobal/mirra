@@ -32,11 +32,16 @@ const FLOW_ORDER = [
   "onboarding-persona-consistent",
   "smoke-core",
   "exercise-hub",
+  "templates",
   "smoke-visual",
+  // AMI-237: runs last, on the same seeded user with the entitlement taken away.
+  "templates-free",
 ];
 // smoke-visual (AMI-215) runs via `npm run e2e:visual`; the default run keeps the functional flows.
 const DEFAULT_FLOWS = FLOW_ORDER.filter((f) => f !== "smoke-visual");
-const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "smoke-visual"]);
+const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "templates", "smoke-visual", "templates-free"]);
+// AMI-237: seeded and onboarded, but free (dev entitlement `expired`).
+const FREE_TEMPLATE_FLOWS = new Set(["templates-free"]);
 
 /** `<flow>.expect.json`: dotted paths in GET /v1/me that must equal the given values. */
 const expectMe = async (api, user, flow) => {
@@ -158,6 +163,15 @@ try {
     if (SEEDED_FLOWS.has(flow) && !seeded) {
       await seed({ api: apiUrl, user: runId, sex: values["seed-sex"], log: (m) => log(m) });
       seeded = true;
+    }
+    if (FREE_TEMPLATE_FLOWS.has(flow)) {
+      const res = await fetch(`${apiUrl}/v1/credits/dev/entitlement`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-mirra-user-id": runId },
+        body: JSON.stringify({ status: "expired" }),
+      });
+      if (!res.ok) throw new Error(`could not make ${runId} free: ${res.status}`);
+      log(`${runId} is now free`);
     }
     if (flow.startsWith("onboarding") && flow !== flows[0]) {
       // PUT /v1/onboarding is 409 for an onboarded user: hard-delete the account so the next persona starts fresh.

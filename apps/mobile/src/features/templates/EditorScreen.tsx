@@ -6,13 +6,14 @@ import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
 
 import { EDITOR } from "@/content/templates";
 import { grid, layout, radii, tone } from "@/theme/r5";
-import { Button, EmptyState, Field, Screen, ScreenHeader, Txt, enterAt } from "@/ui/kit";
+import { Button, EmptyState, Field, Screen, ScreenHeader, enterAt } from "@/ui/kit";
 import { useCheckPop, useReducedMotion } from "@/ui/motion";
 import { DUR } from "@/ui/motion/motion-tokens";
 
 import { dropIndex, validate } from "./editor-model";
 import { EDITOR_ROW_HEIGHT, EDITOR_ROW_STRIDE, EditorRowCard } from "./EditorRowCard";
 import { useEditorStore } from "./editor-store";
+import { NoticeLine } from "./NoticeLine";
 import { RowSheet } from "./RowSheet";
 import { TEMPLATE_ROUTES, leaveTemplates } from "./template-routes";
 import { useTemplatesStore } from "./templates-store";
@@ -145,14 +146,16 @@ export const EditorScreen = ({ id, draft = false }: Props) => {
             editable={load === "ready"}
           />
           {line ? (
-            <View accessibilityLiveRegion="polite" style={styles.line}>
-              <Txt role="bodySm" ink={error ? "danger" : "body"} style={styles.flex}>
-                {line}
-              </Txt>
-              {error?.kind === "conflict" ? (
-                <Button variant="secondary" size="md" inline label={EDITOR.reload} onPress={() => void reload()} />
-              ) : null}
-            </View>
+            <NoticeLine
+              key={line}
+              text={line}
+              danger={Boolean(error)}
+              action={
+                error?.kind === "conflict" ? (
+                  <Button variant="secondary" size="md" inline label={EDITOR.reload} onPress={() => void reload()} />
+                ) : undefined
+              }
+            />
           ) : null}
           {load === "loading"
             ? [0, 1, 2].map((i) => <View key={i} style={styles.skeleton} />)
@@ -207,8 +210,6 @@ export const EditorScreen = ({ id, draft = false }: Props) => {
 };
 
 const styles = StyleSheet.create({
-  flex: { minWidth: 0, flex: 1 },
   stack: { gap: layout.gutter, paddingBottom: grid.x4 },
-  line: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
   skeleton: { height: EDITOR_ROW_HEIGHT, borderRadius: radii.tile, backgroundColor: tone.card },
 });

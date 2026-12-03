@@ -8,11 +8,12 @@ import { MY_WORKOUTS } from "@/content/templates";
 import { openProUpsell } from "@/features/you/AiLimitSheet";
 import { useIsPro } from "@/stores/pro-access";
 import { grid, layout } from "@/theme/r5";
-import { Button, EmptyState, ListRow, Screen, ScreenHeader, Tag, Txt, Volt, enterAt } from "@/ui/kit";
+import { Button, EmptyState, ListRow, Screen, ScreenHeader, Tag, Volt, enterAt } from "@/ui/kit";
 import { useReducedMotion } from "@/ui/motion";
 import { DUR } from "@/ui/motion/motion-tokens";
 import { useColdBackFallback } from "@/ui/nav";
 
+import { NoticeLine } from "./NoticeLine";
 import { TemplateCard, TemplateCardSkeleton } from "./TemplateCard";
 import { TemplateSheets, type TemplateSheet } from "./TemplateSheets";
 import { TEMPLATE_ROUTES, leaveTemplates, openNewWorkout } from "./template-routes";
@@ -100,13 +101,7 @@ export const TemplatesScreen = () => {
           />
         </Animated.View>
 
-        {line ? (
-          <View accessibilityLiveRegion="polite">
-            <Txt role="bodySm" ink="body">
-              {line}
-            </Txt>
-          </View>
-        ) : null}
+        {line ? <NoticeLine key={line} text={line} /> : null}
 
         {loading && items.length === 0 ? (
           SKELETONS.map((i) => <TemplateCardSkeleton key={i} />)

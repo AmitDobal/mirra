@@ -22,8 +22,13 @@ name: exercise-hub
     direction: DOWN
     timeout: 20000
 - tapOn: "Open Exercise tab"
+# AMI-237: the My workouts rail sits above today's session, so the library starts lower.
 - extendedWaitUntil:
-    visible: "Open Ab Wheel Rollout"
+    visible: "New workout"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Open Ab Wheel Rollout"
+    direction: DOWN
     timeout: 30000
 - takeScreenshot: 01-hub
 

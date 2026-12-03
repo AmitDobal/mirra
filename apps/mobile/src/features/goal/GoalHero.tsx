@@ -3,7 +3,8 @@ import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import { goalCopy } from "@/content/goal";
 import { grid, text } from "@/theme/r5";
-import { Card, Cutout, ProgressFill, Tag, Txt, Volt, cardInk } from "@/ui/kit";
+import { PersonCutout } from "@/features/person/PersonCutout";
+import { Card, ProgressFill, Tag, Txt, Volt, cardInk } from "@/ui/kit";
 import { useCountUp } from "@/ui/motion/micro";
 import { DUR } from "@/ui/motion/motion-tokens";
 
@@ -76,7 +77,7 @@ export const GoalHero = ({ hero, status }: Props) => {
               </Txt>
             ) : null}
           </View>
-          {done ? <Volt pose="celebrate" size={art} bump={1} paused={!focused} /> : <Cutout name="run" size={art} />}
+          {done ? <Volt pose="celebrate" size={art} bump={1} paused={!focused} /> : <PersonCutout name="run" size={art} />}
         </View>
       </View>
       {hero.pct !== null ? (

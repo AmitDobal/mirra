@@ -1,9 +1,3 @@
-export {
-  getOnboardingImagery,
-  imageryGenderForSex,
-  useOnboardingImagery,
-} from "./imagery";
-export type { ImageryGender, OnboardingImagery } from "./imagery";
 export { toOnboardingBody } from "./map-body";
 export { useOnboardingStore } from "./store";
 export type * from "./types";

@@ -183,11 +183,18 @@ Budgets: athlete cutout 640 px, ≤ 50 KB. Volt pose 512 px, ≤ 60 KB (test-enf
 
 | Cutout | File | Sits on | Screens |
 |---|---|---|---|
-| Kettlebell squat | `cutouts/squat.webp` | lime hero | Today (training day), Live workout start, Exercise hub hero |
-| Dumbbell curl | `cutouts/curl.webp` | lime hero | Paywall, Strength map hero |
-| Runner | `cutouts/run.webp` | lime or lilac hero | Progress hero, Goal hero, Week reveal |
-| Athlete resting | `cutouts/rest.webp` | lime or lilac hero | Today (rest day), Check-in result (lighter day), Rebuild |
+| Kettlebell squat | `cutouts/squat-<female\|male>.webp` | lime hero | Today (training day), Live workout start, Exercise hub hero |
+| Dumbbell curl | `cutouts/curl-<female\|male>.webp` | lime hero | Paywall, Strength map hero |
+| Runner | `cutouts/run-<female\|male>.webp` | lime or lilac hero | Progress hero, Goal hero, Week reveal |
+| Athlete resting | `cutouts/rest-<female\|male>.webp` | lime or lilac hero | Today (rest day), Check-in result (lighter day), Rebuild |
+| Dumbbell press | `cutouts/press-<female\|male>.webp` | lime hero or lime 48 pt tile | Check-in result (plan kept), lift thumbnails |
 | Meal bowl | `cutouts/bowl.webp` | lime, lilac or dark | Fuel hero, Log meal, Meal plan |
+
+**Sex-aware (AMI-233, `r6-sex-imagery.md`).** Every athlete ships as a female and a male
+file with the same pose, framing and light. Screens draw them with `<PersonCutout name />`
+(`features/person/`), which follows the user's sex through `personArt(slot, sex)` in
+`ui/kit/person-art.ts`: Female → the woman; Male, "Prefer not to say" and unknown → the man.
+Trainer faces and Volt are characters and do not change.
 
 Rules: athletes wear black, so they sit on **lime or lilac only** (they vanish on dark). The
 bowl works on any surface. The figure stands on the card's bottom edge or bleeds off the
@@ -276,7 +283,7 @@ Shared recipes used in the table below:
 |---|---|---|---|
 | Splash | Volt `idle` scales 0.9 → 1 + fade, 420 ms `EASE.out`; wordmark fades 160 ms after | none | Cross-fade to Welcome, 260 ms |
 | Welcome | E: Volt, then the line | P on both buttons | Volt hops once 430 ms after mount (says hi) |
-| Quiz step (goal, sex, age, height, weight, target, pace, experience, baseline, equipment, schedule, session, focus, lifestyle, diet, avoid, cuisine, cycle, trainer, mirror) | E: question, then options (6 max) | S on the picked option + `select` haptic; P on `Next` | Progress bar F to the new step, 260 ms; Volt (48 pt, `think`) swaps to `cheer` for 600 ms when a give-back number appears |
+| Quiz step (goal, sex, age, height, weight, target, pace, experience, baseline, equipment, schedule, session, focus, lifestyle, diet, avoid, cuisine, cycle, trainer, mirror) | E: question, then options (6 max) | S on the picked option + `select` haptic; P on `Next` | Progress bar F to the new step, 260 ms; Volt (`think`) swaps to `cheer` for 600 ms when an answer lands or a section starts. Roomy steps (AMI-233): Volt stands above the question at 88 to 160 pt (`quizVoltSize`), enters first, the question 50 ms after, the answers after that; full steps keep him at 56 pt beside the question |
 | Reflect (give-back) | Number C 600 ms; line fades in 160 ms after | none (auto-advances) | Volt `cheer` hop on arrive; dots fill left to right 50 ms apart |
 | Generating | Volt `think`, breathing | none | Status line D on each real job phase; bar F per phase; on ready Volt swaps to `celebrate` |
 | Week reveal | E: day pills (7, 30 ms apart), hero, rows | P on `Looks good`; S on a day pill | Hero title D when the selected day changes |
@@ -301,7 +308,7 @@ Shared recipes used in the table below:
 | Tier ladder | E: current-tier card, then rows (first 6) | P on a row | Current tier badge K once on arrive |
 | Kinetic Rank | Streak number C; ring F 600 ms | P on the CTA | Level unlocked: lock swaps to badge with K + `success`; Volt `celebrate` |
 | Check-in | E: question, groups | S on every option; P on the CTA | Volt (72 pt) `think` → `cheer` when all three answers are in |
-| Check-in result | E: verdict, plan card, tiles (C, F) | S on Lighter / Keep / 20 min | Minutes D when the choice changes; Volt pose follows the verdict (`rest` lighter, `idle` keep) |
+| Check-in result | E: verdict, plan card, tiles (C, F) | S on Lighter / Keep / 20 min | Minutes D when the choice changes; the athlete cross-fades 160 ms between `rest` (lighter) and `press`; Volt pose follows the verdict (`rest` lighter, `idle` keep) |
 | Rebuild | Loading: Volt `think`; then E: hero, tiles (C), days | S on New / Before; P on `Apply` | Day rows cross-fade 160 ms on New / Before; apply: K on the hero tag, Volt `cheer` |
 | Plan chat | E: suggestion chips | P on send; chip tap fills the input | New bubble rises E; while the AI answers Volt `think`; answer arrives Volt `idle` |
 | Alerts | E: banner, first 6 rows | S on a filter; P on a row; swipe to dismiss follows the finger, leaves by its own edge 260 ms | Mark all read: unread dots fade 160 ms |
@@ -323,7 +330,7 @@ root), one lime card, at most one cutout or one large Volt.
 | Screen | Job (the user's words) | Primary action | Lime card | Picture / Volt | Headline (≤ 8 words) |
 |---|---|---|---|---|---|
 | Welcome | Who is this? | Let's go | none | Volt 220 `idle` | Hi, I'm Volt. Your coach. |
-| Quiz step | Answer one thing | Next (56 pt, sticky) | none | Volt 48 `think` | The question, ≤ 6 words |
+| Quiz step | Answer one thing | Next (56 pt, sticky) | none | Volt `think`: 88 to 160 above the question when the step has room, else 56 beside it | The question, ≤ 6 words |
 | Reflect | See what my answer gave me | (auto) | none | Volt 160 `cheer` | The number |
 | Generating | Wait | none | none | Volt 160 `think` | Building your week |
 | Week reveal | See my week | Looks good | Day hero | `run` cutout | Your week is ready |
@@ -346,7 +353,7 @@ root), one lime card, at most one cutout or one large Volt.
 | Tier ladder | What comes next? | none | Current tier card | tier badge | Your tier |
 | Kinetic Rank | Keep my streak | Train today | none | streak ring; Volt on unlock | N day streak |
 | Check-in | Tell the coach how I feel | Update my day | none | Volt 72 | How are you today? |
-| Check-in result | What changed? | Looks good | Plan card | `rest` when lighter | Plan stays / Lighter day |
+| Check-in result | What changed? | Looks good | Plan card | `rest` when lighter, else `press` | Plan stays / Lighter day |
 | Rebuild | Fix my week | Apply | Week hero | `rest` | New week |
 | Plan chat | Ask for a change | Send | none | Volt 48 | What should I change? |
 | Alerts | What did I miss? | none | none | EmptyState | Alerts |

@@ -7,6 +7,7 @@
  *   npm run e2e:android                 # Maestro on a -no-window emulator
  *   node e2e/scripts/e2e.mjs --platform android --driver native --flows smoke-core
  *   npm run e2e:visual:se               # same sweep on the small phone (`--device mirra-e2e-se`)
+ *   npm run e2e:visual:female           # same sweep, seeded user is female (`--seed-sex female`)
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -62,6 +63,8 @@ const { values } = parseArgs({
     keep: { type: "boolean", default: false }, // leave device booted
     // Dev-only EXPO_PUBLIC_FORCE_REDUCED_MOTION=1 (AMI-202) for the Metro bundle; never via host UI.
     "reduced-motion": { type: "boolean", default: false },
+    // Profile sex of the seeded user: male | female | unspecified (AMI-233 sex-aware imagery).
+    "seed-sex": { type: "string", default: "male" },
   },
 });
 if (values.device) values.sim = values.device;
@@ -75,7 +78,8 @@ const flows = FLOW_ORDER.filter((f) => values.flows.split(",").includes(f));
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const runId = `e2e-${platform}-${Date.now().toString(36)}`;
 if (values["reduced-motion"]) process.env.EXPO_PUBLIC_FORCE_REDUCED_MOTION = "1";
-const deviceTag = platform === "ios" && values.sim !== "mirra-e2e" ? `-${values.sim.replace(/[^a-z0-9-]/gi, "")}` : "";
+const simTag = platform === "ios" && values.sim !== "mirra-e2e" ? `-${values.sim.replace(/[^a-z0-9-]/gi, "")}` : "";
+const deviceTag = `${simTag}${values["seed-sex"] === "male" ? "" : `-${values["seed-sex"].replace(/[^a-z]/gi, "")}`}`;
 const outDir = path.join(ROOT, "e2e/artifacts", `${platform}-${stamp}${deviceTag}${values["reduced-motion"] ? "-rm" : ""}`);
 mkdirSync(outDir, { recursive: true });
 const log = (m) => console.log(`[e2e] ${m}`);
@@ -152,7 +156,7 @@ try {
   let seeded = false;
   for (const flow of flows) {
     if (SEEDED_FLOWS.has(flow) && !seeded) {
-      await seed({ api: apiUrl, user: runId, log: (m) => log(m) });
+      await seed({ api: apiUrl, user: runId, sex: values["seed-sex"], log: (m) => log(m) });
       seeded = true;
     }
     if (flow.startsWith("onboarding") && flow !== flows[0]) {

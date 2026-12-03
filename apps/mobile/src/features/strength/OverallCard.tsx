@@ -5,7 +5,8 @@ import { strengthCopy } from "@/content/strength";
 import { stepOf, TierBadge } from "@/features/strength-ui";
 import { useSeenPop } from "@/features/strength-ui/use-seen-pop";
 import { grid } from "@/theme/r5";
-import { Button, Card, Cutout, ProgressFill, Ring, Tag, Txt, cardInk } from "@/ui/kit";
+import { PersonCutout } from "@/features/person/PersonCutout";
+import { Button, Card, ProgressFill, Ring, Tag, Txt, cardInk } from "@/ui/kit";
 import { DUR } from "@/ui/motion/motion-tokens";
 import { InfoButton } from "@/ui/visual/InfoButton";
 
@@ -51,7 +52,7 @@ export const OverallCard = ({ view, onAddWeight }: Props) => {
             </Animated.View>
           </Ring>
         ) : (
-          <Cutout name="curl" size={art} />
+          <PersonCutout name="curl" size={art} />
         )}
       </View>
       {ring ? (

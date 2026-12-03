@@ -2,8 +2,9 @@ import { router } from "expo-router";
 import { Play } from "lucide-react-native";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 
+import { PersonCutout } from "@/features/person/PersonCutout";
 import { grid } from "@/theme/r5";
-import { Button, Card, Cutout, Tag, Txt, buttonInk, cardInk } from "@/ui/kit";
+import { Button, Card, Tag, Txt, buttonInk, cardInk } from "@/ui/kit";
 import { InfoButton } from "@/ui/visual";
 
 import { heroLayout } from "./hero-layout";
@@ -52,7 +53,7 @@ export const TodayHeroCard = ({ title, minutes, totalSets, hasWorkout, workoutDo
             </Txt>
           ) : null}
         </View>
-        <Cutout name={hasWorkout ? "squat" : "rest"} size={cutout} style={styles.cutout} />
+        <PersonCutout name={hasWorkout ? "squat" : "rest"} size={cutout} style={styles.cutout} />
       </View>
       <View style={styles.actions}>
         {hasWorkout ? (

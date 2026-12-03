@@ -2,10 +2,9 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { strengthCopy } from "@/content/strength";
 import { TierBadge } from "@/features/strength-ui";
-import { exercisePhoto } from "@/features/today/exercise-photo";
+import { PersonThumb } from "@/features/person/PersonCutout";
 import { grid, layout, text } from "@/theme/r5";
 import { Card, ListRow, ProgressFill, Txt, cardInk } from "@/ui/kit";
-import { PhotoThumb } from "@/ui/visual/PhotoThumb";
 
 import type { MuscleDetailView } from "./strength-view";
 
@@ -50,7 +49,7 @@ export const MuscleDetailBody = ({ view }: { readonly view: MuscleDetailView }) 
           {view.contributors.map((c, i) => (
             <ListRow
               key={c.id}
-              leading={<PhotoThumb source={exercisePhoto(c.name, i)} size={layout.control} accessibilityLabel={c.name} />}
+              leading={<PersonThumb lift={c.name} index={i} size={layout.control} />}
               title={c.name}
               sub={c.detail ?? undefined}
               trailing={<TierBadge tier={c.place?.tier ?? null} division={c.place?.division ?? null} size="sm" pt={28} pips="none" />}

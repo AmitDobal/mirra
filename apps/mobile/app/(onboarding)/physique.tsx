@@ -10,7 +10,7 @@ import { physiqueArt } from "@/features/onboarding/v3/you/you-models";
 
 /**
  * S06g — Physique photo tiles, order by sex / goal / age (`physiqueOrder`), art by sex
- * (`physiqueArt`: prefer_not = mixed). Single pick cheers + auto-advances; Skip clears it.
+ * (`physiqueArt`: prefer_not = male set). Single pick cheers + auto-advances; Skip clears it.
  */
 const PhysiqueScreen = () => {
   const c = youCopy.physique;

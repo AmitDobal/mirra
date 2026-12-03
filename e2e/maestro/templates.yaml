@@ -98,7 +98,7 @@ name: templates
 - extendedWaitUntil:
     visible: "Log set 1"
     timeout: 30000
-- assertVisible: "Exercise 1 of 2"
+- assertVisible: "Ab Wheel Rollout"
 - takeScreenshot: 08-live
 - tapOn: "Log set 1"
 - assertVisible: "Log set 2"
@@ -119,7 +119,7 @@ name: templates
 - takeScreenshot: 10-save-sheet
 - tapOn: "Save workout"
 - extendedWaitUntil:
-    visible: "Saved"
+    visible: "SAVED"
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: 11-complete-saved
@@ -201,7 +201,7 @@ name: templates
 - extendedWaitUntil:
     visible: "Open My workouts"
     timeout: 30000
-- assertVisible: "Saved"
+- assertVisible: "SAVED"
 - waitForAnimationToEnd
 - takeScreenshot: 18-ask-saved
 - tapOn: "Open My workouts"

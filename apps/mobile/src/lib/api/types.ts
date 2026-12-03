@@ -180,7 +180,8 @@ export type WorkoutSession = {
   readonly notes: string | null;
 };
 
-export type StartWorkoutSessionBody = { readonly workoutId: string };
+/** Exactly one of the two: a plan workout, or a workout from My workouts (AMI-236). */
+export type StartWorkoutSessionBody = { readonly workoutId: string } | { readonly templateId: string };
 
 /** `setIndex` is 1-based on the API. */
 export type LogSetBody = {

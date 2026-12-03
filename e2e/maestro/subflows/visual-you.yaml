@@ -26,9 +26,21 @@ appId: ${APP_ID}
     visible: "Weight trend|WEIGHT TREND"
     timeout: 20000
 - takeScreenshot: 19-goal
-# Details is a route (AMI-230), so its editor sheet is no longer a Modal inside a Modal and
-# the next sheet reads normally: open and close it by label.
+# Open P2 (AMI-230): after workout complete -> Details -> a field editor sheet, the FIRST sheet
+# opened next has an empty accessibility tree on the simulator (sheet is on screen, idb sees no
+# elements). Closing and opening it again reads normally. Not caused by nested Modals (Details
+# is a route now), the workout presentation, or `accessibilityViewIsModal` (all three ruled out).
+# Until it is fixed: if the sheet does not read, close it by position once and open it again.
 - tapOn: "More goal options"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "Goal options"
+    commands:
+      - tapOn:
+          point: "50%,12%"
+      - waitForAnimationToEnd
+      - tapOn: "More goal options"
 - extendedWaitUntil:
     visible: "Goal options"
     timeout: 20000

@@ -19,6 +19,11 @@ name: smoke-core
 - takeScreenshot: 01-today
 
 # Exercise detail (static library entry, independent of today's split)
+# On a 667 pt phone "See all" starts under the dock: bring it clear first, or the tap lands on a dock tab.
+- scrollUntilVisible:
+    element: "Open Exercise tab"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Open Exercise tab"
 - scrollUntilVisible:
     element: "Open Barbell Bench Press"

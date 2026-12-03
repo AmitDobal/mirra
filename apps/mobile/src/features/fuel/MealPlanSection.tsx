@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { FUEL } from "@/content/fuel";
 import { getMyFoodPrefs } from "@/lib/api";
 import type { MealSlot, PlannedMeal } from "@/lib/api";
-import { isProNow } from "@/stores/pro-access";
+import { openProUpsell } from "@/features/you/AiLimitSheet";
+import { isProNow, useIsPro } from "@/stores/pro-access";
 import { grid, layout } from "@/theme/r5";
 import { FormSheet, type FormChoice, type FormField } from "@/ui/FormSheet";
 import { Button, Card, Enter, Txt } from "@/ui/kit";
@@ -15,6 +17,7 @@ import { slotKey } from "./fuel-helpers";
 import { MealDetailSheet } from "./MealDetailSheet";
 import { SLOT_LABELS, toAmount } from "./MealEditor";
 import { canGenerateMealPlanSync } from "./meal-plan-gate";
+import { mealPlanBuildIntent } from "./meal-plan-intent";
 import { isPlannedOpen, useMealPlanStore } from "./meal-plan-store";
 import { planCount, railCardWidth } from "./parts/fuel-model";
 import { PlanHeader } from "./parts/PlanHeader";
@@ -45,6 +48,7 @@ export const MealPlanSection = () => {
   const addItem = useMealPlanStore((s) => s.addItem);
   const deleteItem = useMealPlanStore((s) => s.deleteItem);
 
+  const isPro = useIsPro();
   const { width } = useWindowDimensions();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [needsPrefs, setNeedsPrefs] = useState(false);
@@ -72,6 +76,32 @@ export const MealPlanSection = () => {
     // Free accounts get the no-AI plan from this tap instead of a paywall and an empty rail.
     else void generate(false, { ai: isProNow() });
   };
+
+  /**
+   * `Build with Volt`: the explicit AI tap (r6-discoverability §4). A free account gets the Pro
+   * sheet from the client check, with no request. With a plan on screen it is a rebuild.
+   */
+  const handleBuild = () => {
+    if (!isProNow()) {
+      openProUpsell();
+      return;
+    }
+    if (!canGenerateMealPlanSync()) {
+      Alert.alert(FUEL.signInTitle, FUEL.signInBody);
+      return;
+    }
+    if (needsPrefs) setSheetOpen(true);
+    else void generate(Boolean(plan), { ai: true });
+  };
+
+  // Chat chip `Make a meal plan`: that tap asked for the build; take the request once.
+  const buildRef = useRef(handleBuild);
+  buildRef.current = handleBuild;
+  useFocusEffect(
+    useCallback(() => {
+      if (mealPlanBuildIntent.take()) buildRef.current();
+    }, []),
+  );
 
   const handlePrefsSaved = () => {
     setSheetOpen(false);
@@ -122,6 +152,8 @@ export const MealPlanSection = () => {
         count={planCount(plan?.meals)}
         canRebalance={Boolean(plan && hasOpen)}
         generating={generating}
+        isPro={isPro}
+        onBuild={handleBuild}
         onPrefs={() => setSheetOpen(true)}
         onAdd={() => setAddOpen(true)}
         onRebalance={() => void rebalance("manual")}

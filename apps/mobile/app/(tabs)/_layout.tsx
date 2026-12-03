@@ -25,13 +25,13 @@ import { TabsStack } from "@/ui/nav";
 import { TabDock } from "@/ui/TabDock";
 
 const hideDock = (path: string) =>
-  /log-meal|meal-snap|rebuild|compare|plan-chat|exercise-detail|\/coach$/.test(path);
+  /log-meal|meal-snap|rebuild|compare|plan-chat|exercise-detail|\/guide$|\/coach$/.test(path);
 
 /**
  * Tab shell with the pill dock (hidden on modal tab routes).
  * One inset rule (spec r5-revamp L-5): the dock has its own row under the stack, so tab
  * content ends where the dock starts and can never sit under it, at any scroll position.
- * Hard guard: session + onboarded + entitled (trial counts). `__DEV__` may soft-skip paywall.
+ * Guard: session + onboarded (r6: free users get in; every AI entry opens the Pro sheet).
  * Never redirects on unhydrated state: cold deep links wait for /v1/me + SQLite (AMI-177).
  */
 const TabsLayout = () => {
@@ -60,7 +60,8 @@ const TabsLayout = () => {
   const session = hasSession();
   const entitled = isEntitledStatus(entitlementStatus);
   const devPaywallSkip = isPaywallSoftSkipped();
-  const needsHydration = session && !(onboarded && (entitled || devPaywallSkip));
+  // r6: free users get into the tabs, so only the onboarding flag needs the hydrated funnel.
+  const needsHydration = session && !onboarded;
   const hydratedDest = useTabGuardHydration(needsHydration);
   const blocked = resolveTabGuard({
     hasSession: session,

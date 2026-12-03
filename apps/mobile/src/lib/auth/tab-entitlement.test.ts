@@ -22,18 +22,23 @@ test("effective status: Zustand none + cached trial → tabs allowed", () => {
   assert.equal(isEntitledStatus(effective), true);
 });
 
-test("effective status: Zustand none + unentitled cache stays none → paywall", () => {
+test("effective status: Zustand none + unentitled cache stays none → free user, still in tabs (r6)", () => {
   const effective = resolveEffectiveEntitlementStatus("none", "none");
   assert.equal(effective, "none");
-  // Unhydrated → wait (AMI-177); hydrated funnel says paywall → paywall.
+  assert.equal(isEntitledStatus(effective), false);
   assert.equal(
     resolveTabGuard({ hasSession: true, onboarded: true, entitled: isEntitledStatus(effective) }),
+    null,
+  );
+  // Paywall not passed on this device yet: unhydrated → wait (AMI-177); hydrated → paywall once.
+  assert.equal(
+    resolveTabGuard({ hasSession: true, onboarded: false, entitled: isEntitledStatus(effective) }),
     "pending",
   );
   assert.equal(
     resolveTabGuard({
       hasSession: true,
-      onboarded: true,
+      onboarded: false,
       entitled: isEntitledStatus(effective),
       hydratedDest: "/(onboarding)/paywall",
     }),

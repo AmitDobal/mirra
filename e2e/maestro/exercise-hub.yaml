@@ -6,6 +6,7 @@ name: exercise-hub
 - runFlow: subflows/wait-for-app.yaml
 - tapOn: "I have an account"
 - tapOn: "Day-test only: Dev Tester.*"
+- runFlow: subflows/dismiss-guide.yaml
 - runFlow:
     when:
       visible: "Dismiss alerts prompt"

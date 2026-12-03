@@ -10,7 +10,9 @@ export const FUEL = {
   protein: "Protein",
   carbs: "Carbs",
   fat: "Fat",
-  plan: "Today's plan",
+  plan: "Today's meals",
+  /** The explicit AI tap for a meal plan (r6-discoverability §4). Pro only. */
+  buildWithVolt: "Build with Volt",
   logged: "Logged",
   planMeals: "Plan my meals",
   building: "Building…",

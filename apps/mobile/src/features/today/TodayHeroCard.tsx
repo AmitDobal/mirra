@@ -1,14 +1,16 @@
-import { router } from "expo-router";
 import { Play } from "lucide-react-native";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { PersonCutout } from "@/features/person/PersonCutout";
+import { ENTRY } from "@/content/guide";
+import { openAskVolt } from "@/features/coach/open-ask-volt";
 import { grid } from "@/theme/r5";
 import { Button, Card, Tag, Txt, buttonInk, cardInk } from "@/ui/kit";
 import { InfoButton } from "@/ui/visual";
 
 import { heroLayout } from "./hero-layout";
 import { heroStats } from "./today-coach";
+import { SHORT_SCREEN } from "./VoltBar";
 
 type Props = {
   readonly title: string;
@@ -28,8 +30,9 @@ const ink = cardInk("lime");
  * a row with the picture and nothing can overlap on a narrow phone.
  */
 export const TodayHeroCard = ({ title, minutes, totalSets, hasWorkout, workoutDone, onStart, onSwap }: Props) => {
-  const { width } = useWindowDimensions();
-  const cutout = heroLayout(width).compact ? 104 : 128;
+  const { width, height } = useWindowDimensions();
+  // Short phone (iPhone SE): a smaller cutout, so the action tiles under the hero clear the dock.
+  const cutout = height < SHORT_SCREEN ? 80 : heroLayout(width).compact ? 104 : 128;
   const stats = heroStats(minutes, totalSets);
   return (
     <Card tone="lime" size="hero">
@@ -39,7 +42,7 @@ export const TodayHeroCard = ({ title, minutes, totalSets, hasWorkout, workoutDo
           tone="dark"
           accessibilityLabel="Why this workout?"
           text="Picked from your plan and how you recover."
-          action={{ label: "Ask the coach", onPress: () => router.push("/(tabs)/plan-chat") }}
+          action={{ label: ENTRY.askVolt, onPress: openAskVolt }}
         />
       </View>
       <View style={styles.body}>

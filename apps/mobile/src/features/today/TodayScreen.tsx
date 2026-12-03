@@ -11,14 +11,18 @@ import { selectHasOpenPlannedMeal, useMealPlanStore } from "@/features/fuel/meal
 import { useBadgeStore } from "@/features/rank/badge-store";
 import { rankChipModel } from "@/features/rank/rank-meta";
 import { useWorkoutStore } from "@/features/workout/workout-store";
+import { GuideSheet } from "@/features/guide/GuideSheet";
+import { openEntry } from "@/features/guide/open-entry";
+import { useFirstRunGuide } from "@/features/guide/use-first-run-guide";
 import { kcalStatus } from "@/lib/accountability";
 import { type DailyGoal, type NextAction } from "@/lib/api";
 import { localTodayIso } from "@/lib/datetime";
+import { useIsPro } from "@/stores/pro-access";
 import { layout } from "@/theme/r5";
 import { Enter, Screen } from "@/ui/kit";
 
 import { useAttendanceStore } from "./attendance-store";
-import { CoachLine } from "./CoachLine";
+import { ActionRow } from "./ActionRow";
 import { resolveGoalRoute } from "./goal-routes";
 import { RoutineRail } from "./RoutineRail";
 import { useStreakStore } from "./streak-store";
@@ -35,15 +39,19 @@ import { useDayHistory } from "./use-day-history";
 import { useRoutineEdit } from "./use-routine-edit";
 import { useTodayActions } from "./use-today-actions";
 import { useVoiceCueOnFocus } from "./use-voice-cue";
+import { VoltBar } from "./VoltBar";
 import { WeekStripCard } from "./WeekStripCard";
 
 const openAlerts = () => router.push("/(tabs)/alerts");
 const openFuel = () => router.push("/(tabs)/fuel");
+const askVolt = () => openEntry("askVolt");
 
 /**
- * Today home (r5, spec docs/02-design/r5-revamp.md §8). One job: what do I do now?
- * Fixed header → week strip → Volt's one line → lime hero with the one primary action →
- * two numbers → today's lifts → rows (check-in, streak) → next step and checklist.
+ * Today home (r5 §8 + r6-discoverability §2). One job: what do I do now?
+ * Fixed header → week strip → Volt bar (one tap to the coach) → lime hero with the one
+ * primary action → three action tiles → two numbers → today's lifts → rows → next step.
+ * The first-run guide opens over it once per user. Free accounts see the same layout with
+ * `Pro` tags on the AI entries.
  * Sections rise in once on mount; tab switches and pull-to-refresh do not replay it.
  */
 export const TodayScreen = () => {
@@ -72,6 +80,8 @@ export const TodayScreen = () => {
   useVoiceCueOnFocus();
   const [refreshing, setRefreshing] = useState(false);
   const unreadAlerts = useAlertsStore((s) => s.unreadCount);
+  const isPro = useIsPro();
+  const guide = useFirstRunGuide();
 
   const attendance = useAttendanceStore((s) => s.byDate);
   const loadAttendance = useAttendanceStore((s) => s.load);
@@ -117,8 +127,16 @@ export const TodayScreen = () => {
   const workoutDone = totalSets > 0 && activeDay ? attendance[activeDay.date] === "active" : false;
   // The miss is about yesterday, so Volt only says it while the user looks at today.
   const coach = useMemo(
-    () => todayCoach({ hasWorkout: Boolean(workout), workoutDone, minutes, missedYesterday: viewingToday && missedYesterday }),
-    [workout, workoutDone, minutes, viewingToday, missedYesterday],
+    () =>
+      todayCoach({
+        hasWorkout: Boolean(workout),
+        workoutDone,
+        minutes,
+        missedYesterday: viewingToday && missedYesterday,
+        firstVisit: guide.firstVisit,
+        free: !isPro,
+      }),
+    [workout, workoutDone, minutes, viewingToday, missedYesterday, guide.firstVisit, isPro],
   );
   const focused = useIsFocused();
 
@@ -164,7 +182,7 @@ export const TodayScreen = () => {
           onSelectDay={onSelectDay}
         />
         <Enter index={0}>
-          <CoachLine coach={coach} paused={!focused} />
+          <VoltBar coach={coach} isPro={isPro} cheer={guide.cheer} paused={!focused || guide.visible} onPress={askVolt} />
         </Enter>
         <Enter index={1}>
           <TodayHeroCard
@@ -178,6 +196,9 @@ export const TodayScreen = () => {
           />
         </Enter>
         <Enter index={2}>
+          <ActionRow isPro={isPro} onPick={openEntry} />
+        </Enter>
+        <Enter index={3}>
           <TodayTargets
             minutes={minutes}
             workoutDone={workoutDone}
@@ -191,7 +212,7 @@ export const TodayScreen = () => {
         </Enter>
       </View>
 
-      <Enter index={3} style={styles.section}>
+      <Enter index={4} style={styles.section}>
         <RoutineRail exercises={exercises ?? []} onLongPressExercise={routineEdit.openActions} />
         <View style={styles.group}>
           {checkInDue ? <CheckInRow onPress={openCheckIn} /> : null}
@@ -210,7 +231,8 @@ export const TodayScreen = () => {
 
       {dayHistorySheet}
       {routineEdit.sheet}
-      <SoftAskSheet />
+      <GuideSheet visible={guide.visible} onClose={guide.close} onClosed={guide.onClosed} />
+      {guide.softAskOk ? <SoftAskSheet /> : null}
     </Screen>
   );
 };

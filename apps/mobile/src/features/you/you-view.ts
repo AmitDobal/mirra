@@ -133,3 +133,75 @@ export const creditsView = (credits: CreditsLike, pool: number): CreditsView => 
     exhausted: left <= 0,
   };
 };
+
+const PRO_STATUSES = new Set(["trial", "active", "grace"]);
+
+/** What a tap on the AI tile does. */
+export type AiTileAction = "costs" | "refresh" | "limit" | "pro" | "activating";
+
+/**
+ * You → AI tile (spec r6-discoverability §4), five states. `ring` is null for a free or
+ * activating account: no ring, no number, no reset date, ever.
+ */
+export type AiTileView = {
+  readonly title: string;
+  readonly line: string;
+  readonly danger: boolean;
+  /** Ring fill 0..100 and the number inside it (null before the first load). */
+  readonly ring: { readonly pct: number; readonly value: string | null } | null;
+  /** Trailing lilac tag (`Pro`) on the free tile. */
+  readonly tag: string | null;
+  readonly action: AiTileAction;
+};
+
+export const aiTileView = (input: {
+  /** `useIsPro()`: server, cached server, or an in-session purchase. */
+  readonly isPro: boolean;
+  /** `/v1/me` entitlement status (fresh or cached); null while unknown. */
+  readonly serverStatus: string | null | undefined;
+  readonly credits: CreditsLike;
+  readonly pool: number;
+}): AiTileView => {
+  if (!input.isPro) {
+    return { title: c.you.aiCoach, line: c.you.partOfPro, danger: false, ring: null, tag: "Pro", action: "pro" };
+  }
+  // The phone holds a receipt but the server answered and does not agree yet (late webhook).
+  if (input.serverStatus != null && !PRO_STATUSES.has(input.serverStatus)) {
+    return { title: c.you.aiCoach, line: c.you.activating, danger: false, ring: null, tag: null, action: "activating" };
+  }
+  if (!input.credits) {
+    return { title: c.you.credits, line: c.you.creditsUnknown, danger: false, ring: { pct: 0, value: null }, tag: null, action: "refresh" };
+  }
+  const left = Math.max(0, Math.floor(input.credits.remaining));
+  const date = shortDate(input.credits.resetsAt);
+  if (left <= 0) {
+    return { title: c.you.credits, line: c.you.creditsUsedUp(date), danger: true, ring: { pct: 0, value: null }, tag: null, action: "limit" };
+  }
+  return {
+    title: c.you.credits,
+    line: c.you.creditsLeft(left, date),
+    danger: false,
+    ring: { pct: input.pool > 0 ? Math.min(100, Math.round((left / input.pool) * 100)) : 0, value: String(left) },
+    tag: null,
+    action: "costs",
+  };
+};
+
+export type CreditCostRow = { readonly label: string; readonly cost: number };
+
+/** `What a credit buys` rows from the API cost map, in copy order; unknown keys are skipped. */
+export const creditCostRows = (costs: Readonly<Record<string, number>> | null | undefined): CreditCostRow[] => {
+  const seen = new Set<string>();
+  const out: CreditCostRow[] = [];
+  for (const [key, label] of c.you.creditsSheet.rows) {
+    const cost = costs?.[key];
+    if (typeof cost !== "number" || !Number.isFinite(cost) || cost <= 0 || seen.has(label)) continue;
+    seen.add(label);
+    out.push({ label, cost });
+  }
+  return out;
+};
+
+/** Sheet's one line: the monthly grant when the API reports one, else only the reset rule. */
+export const creditsMonthlyLine = (granted: number | null | undefined): string =>
+  typeof granted === "number" && granted > 0 ? c.you.creditsSheet.monthly(Math.floor(granted)) : c.you.creditsSheet.resetOnly;

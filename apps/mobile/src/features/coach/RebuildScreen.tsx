@@ -3,8 +3,8 @@ import { Check } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { PRO_ONLY } from "@/content/guide";
 import { rebuildCopy as t } from "@/content/rebuild";
-import { openProUpsell } from "@/features/you/AiLimitSheet";
 import { localTodayIso } from "@/lib/datetime";
 import { usePlanStore } from "@/stores/plan-store";
 import { useIsPro } from "@/stores/pro-access";
@@ -27,11 +27,17 @@ import {
 import { useColdBackFallback } from "@/ui/nav/use-cold-back";
 
 import { useCoachStore } from "./coach-store";
+import { ProOnly } from "./ProOnly";
 import { RebuildSchedule } from "./RebuildSchedule";
 import { movedCount, rebuildMetrics, rebuildTiles, scheduleRows } from "./rebuild-view";
 
 const ink = cardInk("lime");
 const openChat = () => router.push("/(tabs)/plan-chat");
+/** Back from a pushed Rebuild returns to where the user was; a cold link falls back to Today. */
+const leave = () => {
+  if (router.canGoBack()) router.back();
+  else router.replace("/(tabs)/today");
+};
 
 /**
  * Rebuild (r5, spec §8): one job, fix my week. Volt thinks while the preview loads, then
@@ -56,13 +62,8 @@ export const RebuildScreen = () => {
   const pro = useIsPro();
   useEffect(() => {
     setBooted(true);
-    // Cold link / stale entry by a free user: upsell instead of a preview the API won't apply.
-    if (!pro) {
-      openProUpsell();
-      if (router.canGoBack()) router.back();
-      else router.replace("/(tabs)/today");
-      return;
-    }
+    // Cold link / stale entry by a free user: the Pro-only state below, and no request at all.
+    if (!pro) return;
     void preview();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preview]);
@@ -103,7 +104,15 @@ export const RebuildScreen = () => {
 
   const header = <ScreenHeader variant="modal" title={t.title} onBack={() => void close()} />;
 
-  if (loading || (!booted && pro)) {
+  if (!pro) {
+    return (
+      <Screen header={<ScreenHeader variant="modal" title={t.title} onBack={leave} />} scroll={false}>
+        <ProOnly line={PRO_ONLY.rebuild} />
+      </Screen>
+    );
+  }
+
+  if (loading || !booted) {
     return (
       <Screen header={header} scroll={false}>
         <View style={styles.center} accessibilityLiveRegion="polite">

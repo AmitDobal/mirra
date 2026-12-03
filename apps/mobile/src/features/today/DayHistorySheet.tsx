@@ -1,12 +1,19 @@
 import { StyleSheet, View } from "react-native";
 
+import { HISTORY } from "@/content/history";
 import type { DayHistory } from "@/lib/api";
 import { grid } from "@/theme/r5";
 import { Button, Sheet, Txt } from "@/ui/kit";
 
 type Props = {
   readonly history: DayHistory | null;
+  /** Default true. Pass false to slide the sheet out while `history` stays set. */
+  readonly visible?: boolean;
   readonly onClose: () => void;
+  /** Today's day sheet: ghost button to the History hub, anchored to this day's week. */
+  readonly onAllHistory?: (date: string) => void;
+  /** Runs once the sheet has left the screen (navigate from here, never during the close). */
+  readonly onClosed?: () => void;
 };
 
 const titleFor = (date: string) =>
@@ -49,7 +56,7 @@ const workoutValue = (h: DayHistory): string => {
 };
 
 /** Read-only day detail on the kit `Sheet` (title + 44 pt close, VoiceOver reachable, AMI-215). */
-export const DayHistorySheet = ({ history, onClose }: Props) => {
+export const DayHistorySheet = ({ history, visible = true, onClose, onAllHistory, onClosed }: Props) => {
   if (!history) return null;
   const workout = workoutValue(history);
   const rows: [string, string][] = [];
@@ -74,7 +81,18 @@ export const DayHistorySheet = ({ history, onClose }: Props) => {
   }
 
   return (
-    <Sheet visible title={titleFor(history.date)} onClose={onClose} footer={<Button variant="secondary" label="Close" onPress={onClose} />}>
+    <Sheet
+      visible={visible}
+      title={titleFor(history.date)}
+      onClose={onClose}
+      onClosed={onClosed}
+      footer={
+        <>
+          <Button variant="secondary" label="Close" onPress={onClose} />
+          {onAllHistory ? <Button variant="ghost" label={HISTORY.allHistory} onPress={() => onAllHistory(history.date)} /> : null}
+        </>
+      }
+    >
       {rows.length === 0 ? (
         <Txt role="body" ink="muted">
           Nothing logged

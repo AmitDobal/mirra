@@ -3,7 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { type ScrollViewInstance, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
+import { PRO_ONLY } from "@/content/guide";
 import { planChatCopy } from "@/content/plan-chat";
+import { localTodayIso } from "@/lib/datetime";
+import { usePlanStore } from "@/stores/plan-store";
+import { useIsPro } from "@/stores/pro-access";
 import { grid, layout } from "@/theme/r5";
 import { Button, Screen, ScreenHeader, Txt, Volt } from "@/ui/kit";
 import { entrance, useReducedMotion } from "@/ui/motion";
@@ -12,21 +16,25 @@ import { ChatComposer } from "./chat/ChatComposer";
 import { CoachNotes, CoachRow, CoachText, CoachTyping, UserBubble } from "./chat/ChatBubbles";
 import { VOLT_LINE_MAX_WORDS, clipWords, lastCoachIndex, quotaView } from "./chat/plan-chat-view";
 import { QuickAsks } from "./chat/QuickAsks";
+import { TeachChips } from "./chat/TeachChips";
+import { ProOnly } from "./ProOnly";
 import { ProposalCard } from "./proposal/ProposalCard";
 import { usePlanChatStore, type PlanChatMessage } from "./plan-chat-store";
 
 const handleBack = () => {
   if (router.canGoBack()) router.back();
-  else router.replace("/(tabs)/coach");
+  else router.replace("/(tabs)/today");
 };
 
 const WELCOME = clipWords(planChatCopy.welcome, VOLT_LINE_MAX_WORDS);
 
 /**
- * Plan chat (r5, spec §8): one job, ask for a change. Before the first message Volt and the
- * question fill the screen with six chips under them (audit C-05: no empty void). Volt thinks
- * while the coach answers and stands ready when the answer lands. A chip fills the input;
- * only Send talks to the coach, and nothing changes until Apply.
+ * Ask Volt, the coach chat (r5 §8 + r6-discoverability §7). Before the first message Volt
+ * asks `What do you need?` over four teaching chips that show what he can do; after it the
+ * quick asks sit above the composer. Volt thinks while the coach answers. A quick ask fills
+ * the input; only Send (or the swap chip) talks to the coach, and nothing changes until Apply.
+ * A free account that lands here by a link sees Volt, one line and `See plans`: no chips, no
+ * composer, no request.
  */
 export const PlanChatScreen = () => {
   const focused = useIsFocused();
@@ -48,9 +56,13 @@ export const PlanChatScreen = () => {
   // Messages already in the thread when the screen opened don't slide in again (spec §5).
   const seen = useRef(new Set(messages.map((m) => m.id))).current;
 
+  const pro = useIsPro();
+  const today = localTodayIso();
+  const todayTitle = usePlanStore((s) => s.plan?.days.find((d) => d.date === today)?.workout?.title ?? null);
+
   useEffect(() => {
-    void loadUsage();
-  }, [loadUsage]);
+    if (pro) void loadUsage();
+  }, [loadUsage, pro]);
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: !reduced });
@@ -72,12 +84,22 @@ export const PlanChatScreen = () => {
   const fresh = messages.length <= 1 && !loading && !error;
   const quotaLine = quota.out ? planChatCopy.quota.out : quota.chipLabel;
 
+  const header = <ScreenHeader title={planChatCopy.title} onBack={handleBack} />;
+  if (!pro) {
+    return (
+      <Screen header={header} scroll={false}>
+        <ProOnly line={PRO_ONLY.chat} />
+      </Screen>
+    );
+  }
+
   return (
     <Screen
       scrollRef={scrollRef}
-      header={<ScreenHeader title={planChatCopy.title} onBack={handleBack} />}
+      header={header}
       footer={
         <>
+          {fresh ? null : <QuickAsks onAsk={setDraft} disabled={locked} />}
           {quotaLine ? (
             <Txt role="bodySm" ink="muted" center>
               {quotaLine}
@@ -89,11 +111,11 @@ export const PlanChatScreen = () => {
     >
       {fresh ? (
         <View style={styles.hello}>
-          <Volt pose="think" size={160} paused={!focused} spoken={false} />
+          <Volt pose="idle" size={72} paused={!focused} spoken={false} />
           <Txt role="heading" header center>
             {WELCOME}
           </Txt>
-          <QuickAsks onAsk={setDraft} disabled={locked} center />
+          <TeachChips todayTitle={todayTitle} onSend={submit} disabled={locked} />
         </View>
       ) : (
         <View style={styles.thread}>

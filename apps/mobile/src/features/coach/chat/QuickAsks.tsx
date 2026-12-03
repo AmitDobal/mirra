@@ -1,6 +1,6 @@
 import { Ban, Clock, Dumbbell, Heart, Leaf, MilkOff, type LucideIcon } from "lucide-react-native";
 import { memo } from "react";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 
 import { planChatCopy } from "@/content/plan-chat";
 import { grid, tone } from "@/theme/r5";
@@ -23,12 +23,14 @@ type Props = {
   readonly onAsk: (message: string) => void;
   /** A proposal is pending: chips stay drawn but do nothing. */
   readonly disabled: boolean;
-  readonly center?: boolean;
 };
 
-/** Quick asks: kit chips that wrap, under Volt's question. */
-export const QuickAsks = memo(({ onAsk, disabled, center = false }: Props) => (
-  <View style={[styles.wrap, center ? styles.center : null]}>
+/**
+ * Quick asks: one row of kit chips above the composer once the chat has started
+ * (r6-discoverability §7). A rail, so six chips never push the thread off a small phone.
+ */
+export const QuickAsks = memo(({ onAsk, disabled }: Props) => (
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.rail}>
     {planChatCopy.quickAsks.map((q) => {
       const Icon = ICON[q.id];
       return (
@@ -41,11 +43,10 @@ export const QuickAsks = memo(({ onAsk, disabled, center = false }: Props) => (
         />
       );
     })}
-  </View>
+  </ScrollView>
 ));
 QuickAsks.displayName = "QuickAsks";
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: "row", flexWrap: "wrap", gap: grid.x2 },
-  center: { justifyContent: "center" },
+  rail: { gap: grid.x2 },
 });

@@ -1,83 +1,90 @@
-import { router, useFocusEffect, useIsFocused } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { CalendarDays } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { HISTORY } from "@/content/history";
 import { useFuelStore } from "@/features/fuel/fuel-store";
-import { useMealLogDetail } from "@/features/fuel/MealLogDetail";
-import { openLogMeal } from "@/features/fuel/open-scan";
 import { layout, radii, tone } from "@/theme/r5";
-import { Button, Enter, Screen, ScreenHeader, Txt, Volt } from "@/ui/kit";
+import { Enter, Screen, ScreenHeader } from "@/ui/kit";
+import { DUR } from "@/ui/motion/motion-tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
+import { useColdBackFallback } from "@/ui/nav/use-cold-back";
 
-import { CalorieChart } from "./CalorieChart";
+import { CheckInsHistory } from "./CheckInsHistory";
 import { canShiftForward, historyWindow, todayIso, windowLabel } from "./history-model";
 import { useHistoryStore } from "./history-store";
-import { emptyLine } from "./history-view";
-import { KpiRow, MacroAdherence } from "./KpiRow";
+import { HubChips } from "./HubParts";
+import { toAnchor, toHubTab, type HubTab } from "./hub-model";
+import { MealsHistory } from "./MealsHistory";
 import { RangeSegmented, WindowNav } from "./RangeControls";
-import { RecentMeals } from "./RecentMeals";
+import { WeightHistory } from "./WeightHistory";
+import { WorkoutsHistory } from "./WorkoutsHistory";
 
+/** Cold link with no back stack: History belongs to Progress (spec r6-discoverability §8). */
+const toProgress = () => router.replace("/(tabs)/progress");
 const handleBack = () => {
   if (router.canGoBack()) router.back();
-  else router.replace("/(tabs)/fuel");
+  else toProgress();
 };
 
 /**
- * Nutrition history (spec r5-revamp §8): "How did my week go?". Range chips, a date stepper,
- * the average with its bars, two tiles, macros, meals. An empty window is Volt resting with
- * one line and one button, not a card full of `N/A` (audit F-05).
+ * History hub (spec r6-discoverability §5): one place to look back. Four filter chips
+ * (Workouts · Meals · Weight · Check-ins), then the range chips and the date stepper, which
+ * apply to every filter. Opens on Workouts; Fuel's link sends `?tab=meals`; Today's day sheet
+ * sends `?anchor=<date>`. The list cross-fades on a filter or range change (160 ms, opacity
+ * only, none under reduced motion); rows do not stagger.
  */
 export const HistoryScreen = () => {
+  const params = useLocalSearchParams<{ tab?: string; anchor?: string }>();
+  const [tab, setTab] = useState<HubTab>(() => toHubTab(params.tab));
   const range = useHistoryStore((s) => s.range);
   const anchor = useHistoryStore((s) => s.anchor);
-  const days = useHistoryStore((s) => s.days);
-  const kpis = useHistoryStore((s) => s.kpis);
-  const macros = useHistoryStore((s) => s.macros);
-  const hasData = useHistoryStore((s) => s.hasData);
   const source = useHistoryStore((s) => s.source);
-  const loading = useHistoryStore((s) => s.loading);
-  const error = useHistoryStore((s) => s.error);
-  const meals = useHistoryStore((s) => s.meals);
-  const mealsCursor = useHistoryStore((s) => s.mealsCursor);
-  const mealsExpanded = useHistoryStore((s) => s.mealsExpanded);
   const load = useHistoryStore((s) => s.load);
   const loadMeals = useHistoryStore((s) => s.loadMeals);
-  const expandMeals = useHistoryStore((s) => s.expandMeals);
   const setRange = useHistoryStore((s) => s.setRange);
+  const setAnchor = useHistoryStore((s) => s.setAnchor);
   const shift = useHistoryStore((s) => s.shift);
   const jumpToToday = useHistoryStore((s) => s.jumpToToday);
-  const proteinTarget = useFuelStore((s) => s.proteinTarget);
-  const carbsTarget = useFuelStore((s) => s.carbsTarget);
-  const fatTarget = useFuelStore((s) => s.fatTarget);
   const hydrateFuel = useFuelStore((s) => s.hydrate);
   const [refreshing, setRefreshing] = useState(false);
-  const mealDetail = useMealLogDetail();
-  const focused = useIsFocused();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const reduced = useReducedMotion();
+  useColdBackFallback(toProgress);
 
-  // Mount + refocus: the store skips the network while the 1h cache is fresh
-  // (logging or editing a meal calls `invalidate()`, so the next focus refetches).
+  // A new link while the screen is mounted (Fuel → Meals, day sheet → that week).
+  useEffect(() => setTab(toHubTab(params.tab)), [params.tab]);
+  useEffect(() => {
+    if (params.anchor) void setAnchor(toAnchor(params.anchor, todayIso()));
+  }, [params.anchor, setAnchor]);
+
+  // Meals keeps its store (1 h cache; logging a meal invalidates it). The other filters fetch
+  // only while they are on screen.
+  const meals = tab === "meals";
   useFocusEffect(
     useCallback(() => {
+      if (!meals) return;
       void load();
       void loadMeals();
       void hydrateFuel();
-    }, [load, loadMeals, hydrateFuel]),
+    }, [meals, load, loadMeals, hydrateFuel]),
   );
 
-  // Pull-to-refresh always bypasses the TTL.
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await Promise.all([load({ force: true }), loadMeals({ force: true }), hydrateFuel()]);
+      if (meals) await Promise.all([load({ force: true }), loadMeals({ force: true }), hydrateFuel()]);
+      else setRefreshKey((n) => n + 1);
     } finally {
       setRefreshing(false);
     }
-  }, [load, loadMeals, hydrateFuel]);
+  }, [meals, load, loadMeals, hydrateFuel]);
 
   const today = todayIso();
-  const window = historyWindow(range, anchor);
-  const empty = !hasData && !loading;
+  const { from, to } = historyWindow(range, anchor);
+  const window = useMemo(() => ({ from, to }), [from, to]);
 
   return (
     <Screen
@@ -103,60 +110,28 @@ export const HistoryScreen = () => {
     >
       <View style={styles.sections}>
         <Enter index={0} style={styles.group}>
+          <HubChips value={tab} onChange={setTab} />
           <RangeSegmented value={range} onChange={(r) => void setRange(r)} />
           <WindowNav
-            label={windowLabel(range, window)}
+            label={windowLabel(range, historyWindow(range, anchor))}
             canGoForward={canShiftForward(range, anchor, today)}
-            offline={source === "cache"}
+            offline={meals && source === "cache"}
             onPrev={() => void shift(-1)}
             onNext={() => void shift(1)}
           />
         </Enter>
 
-        {error ? (
-          <View accessible accessibilityRole="alert">
-            <Txt role="bodySm" ink="danger">
-              {error}
-            </Txt>
-          </View>
-        ) : null}
-
-        {empty ? (
-          <View style={styles.empty}>
-            <Volt pose="rest" size={160} paused={!focused} />
-            <Txt role="heading" header center>
-              {emptyLine(range)}
-            </Txt>
-            <Button label="Log a meal" onPress={openLogMeal} />
-          </View>
-        ) : (
-          <>
-            <Enter index={1}>
-              <CalorieChart days={days} range={range} kpis={kpis} hasData={hasData} />
-            </Enter>
-            <Enter index={2}>
-              <KpiRow kpis={kpis} proteinAvg={macros.proteinG} />
-            </Enter>
-            <Enter index={3}>
-              <MacroAdherence averages={macros} proteinTarget={proteinTarget} carbsTarget={carbsTarget} fatTarget={fatTarget} />
-            </Enter>
-          </>
-        )}
-
-        {empty && meals.length === 0 ? null : (
-          <Enter index={4}>
-            <RecentMeals
-              meals={meals}
-              expanded={mealsExpanded}
-              hasMore={mealsCursor !== null}
-              onSeeAll={() => void expandMeals()}
-              onPressMeal={mealDetail.open}
-              onLog={openLogMeal}
-            />
-          </Enter>
-        )}
+        <Animated.View
+          key={`${tab}|${from}|${to}|${refreshKey}`}
+          entering={reduced ? undefined : FadeIn.duration(DUR.quick)}
+          style={styles.sections}
+        >
+          {tab === "workouts" ? <WorkoutsHistory window={window} active /> : null}
+          {tab === "meals" ? <MealsHistory /> : null}
+          {tab === "weight" ? <WeightHistory window={window} active /> : null}
+          {tab === "checkIns" ? <CheckInsHistory window={window} active /> : null}
+        </Animated.View>
       </View>
-      {mealDetail.sheet}
     </Screen>
   );
 };
@@ -164,7 +139,6 @@ export const HistoryScreen = () => {
 const styles = StyleSheet.create({
   sections: { gap: layout.section },
   group: { gap: layout.gutter },
-  empty: { alignItems: "center", gap: layout.gutter, paddingVertical: layout.section },
   round: {
     width: layout.tapMin,
     height: layout.tapMin,

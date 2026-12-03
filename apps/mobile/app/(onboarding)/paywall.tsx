@@ -38,8 +38,8 @@ const SHORT_SCREEN = 700;
 /**
  * Hard paywall (r5 spec §8 on AMI-218 / AMI-220 logic): one promise, four benefits, two plans,
  * one CTA. Everything fits one screen on iPhone SE and up; the CTA and the legal line are in
- * the sticky footer, so they are on screen even with large text. No continue without Pro.
- * X never grants Pro.
+ * the sticky footer, so they are on screen even with large text. X never grants Pro: it lets
+ * the user in as a free account (r6), where AI stays behind the Pro sheet.
  */
 const PaywallScreen = () => {
   const c = onboardingCopy.paywall;
@@ -140,15 +140,24 @@ const PaywallScreen = () => {
   }, []);
 
   /**
-   * Hard close: no Continue without Pro. No session → auth; session → blocked alert.
-   * Day-test bypass lives on auth Dev Tester only (`finishAfterAuth("dev")`).
+   * Close (r6 owner decision): X never grants Pro, it lets the user in as a free account.
+   * No session → auth first. Opened from inside the app (Pro sheet `See plans`) → back to
+   * where the user was. After onboarding → mark the funnel done and land on Today; every AI
+   * entry there shows a `Pro` tag and opens the Pro sheet, with no request sent.
    */
   const handleClose = () => {
     if (!hasSession()) {
       goAuth("paywall");
       return;
     }
-    Alert.alert(c.blockedTitle, c.blockedBody);
+    if (useOnboardingStore.getState().completed && router.canGoBack()) {
+      router.back();
+      return;
+    }
+    void single(async () => {
+      await completeOnboardingFunnel();
+      if (shouldReplaceFunnelDest("/(tabs)/today")) router.replace("/(tabs)/today");
+    });
   };
 
   return (

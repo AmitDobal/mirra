@@ -63,6 +63,8 @@ type HistoryState = {
   readonly cacheByKey: Readonly<Record<string, HistoryCacheEntry>>;
   readonly setRange: (range: HistoryRange) => Promise<void>;
   readonly shift: (dir: -1 | 1) => Promise<void>;
+  /** Open on the window holding `anchor` (Today's day sheet → `All history`). */
+  readonly setAnchor: (anchor: string) => Promise<void>;
   /** Calendar button: back to the window holding today (same range). */
   readonly jumpToToday: () => Promise<void>;
   /** `force` skips the 1h TTL (pull-to-refresh). */
@@ -121,6 +123,13 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     if (dir === 1 && !canShiftForward(range, anchor, todayIso())) return;
     const next = shiftAnchor(range, anchor, dir);
     set({ ...initial(range, next), source: "none", error: null, loading: true });
+    await get().load();
+  },
+
+  setAnchor: async (anchor) => {
+    const { range, anchor: current } = get();
+    if (historyWindow(range, current).dates.includes(anchor)) return;
+    set({ ...initial(range, anchor), source: "none", error: null, loading: true });
     await get().load();
   },
 

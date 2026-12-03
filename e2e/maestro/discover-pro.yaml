@@ -1,0 +1,122 @@
+# AMI-238 discoverability on a seeded Pro user (e2e/scripts/seed.mjs):
+# Today -> guide sheet once -> Ask Volt bar + three tiles above the dock -> Ask Volt chat with
+# teaching chips -> Rebuild week preview -> Meal plan on Fuel -> You: credits + How Mirra works.
+appId: ${APP_ID}
+name: discover-pro
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "I have an account"
+- tapOn: "Day-test only: Dev Tester.*"
+
+# Guide: four rows that are real buttons, no Pro tag for a Pro account.
+- extendedWaitUntil:
+    visible: "Start training"
+    timeout: 60000
+- assertVisible: "Ask Volt\\. [^.]*"
+- assertVisible: "Rebuild week\\. [^.]*"
+- assertVisible: "Meal plan\\. [^.]*"
+- assertVisible: "My workouts\\. [^.]*"
+- waitForAnimationToEnd
+- takeScreenshot: 01-guide
+- tapOn: "Start training"
+
+# Today, first screen: all five entries are visible without a scroll.
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 60000
+- assertVisible: "Coach: .*\\. Ask Volt"
+- assertVisible: "Rebuild week"
+- assertVisible: "Meal plan"
+- assertVisible: "My workouts"
+- assertNotVisible: ".*, Pro"
+- waitForAnimationToEnd
+- takeScreenshot: 02-today
+
+# The guide is shown once: leaving Today and coming back does not open it again.
+# (The runner has no relaunch; the stored flag across launches is covered by guide-flag.test.ts.)
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 20000
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+- waitForAnimationToEnd
+- assertNotVisible: "Start training"
+
+# Ask Volt: one tap from Today; an empty chat teaches with four chips.
+- tapOn: "Coach: .*\\. Ask Volt"
+- extendedWaitUntil:
+    visible: "Build a 3-day plan"
+    timeout: 20000
+- assertVisible: "Ask Volt"
+- assertVisible: "Make a meal plan"
+- assertVisible: "Swap today's .*|Change this week"
+- assertVisible: "Make a workout"
+- assertVisible: "Message your coach.*"
+- takeScreenshot: 03-ask-volt
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+
+# Rebuild week tile -> preview (~14 s heuristic AI), nothing applied.
+- tapOn: "Rebuild week"
+- extendedWaitUntil:
+    visible: "Apply"
+    timeout: 60000
+- takeScreenshot: 04-rebuild
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+
+# Meal plan tile -> Fuel on today's meals, with the AI build button (no Pro tag).
+- tapOn: "Meal plan"
+- extendedWaitUntil:
+    visible: "Build with Volt"
+    timeout: 30000
+- assertVisible: "Today's meals"
+- waitForAnimationToEnd
+- takeScreenshot: 05-meal-plan
+
+# My workouts tile: AMI-237 owns /templates; until it lands the link shows a plain screen.
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+- tapOn: "My workouts"
+- waitForAnimationToEnd
+- takeScreenshot: 06-my-workouts
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+
+# You: credits as `n left · resets <date>`, the costs sheet, and the guide again.
+- tapOn: "You"
+- extendedWaitUntil:
+    visible: "AI credits\\. \\d+ left · resets .*"
+    timeout: 30000
+- takeScreenshot: 07-you
+- tapOn: "AI credits\\. \\d+ left · resets .*"
+- extendedWaitUntil:
+    visible: "Close AI credits"
+    timeout: 20000
+- assertVisible: "Coach reply: \\d+ credits?"
+- takeScreenshot: 08-credits-sheet
+- tapOn: "Close AI credits"
+- scrollUntilVisible:
+    element: "How Mirra works"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "How Mirra works"
+- extendedWaitUntil:
+    visible: "Ask Volt\\. [^.]*"
+    timeout: 20000
+- assertVisible: "Rebuild week\\. [^.]*"
+- assertVisible: "Meal plan\\. [^.]*"
+- assertVisible: "My workouts\\. [^.]*"
+- takeScreenshot: 09-how-mirra-works
+- tapOn: "Back"

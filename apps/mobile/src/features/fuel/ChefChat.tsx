@@ -2,6 +2,7 @@ import { Send } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
+import { useIsPro } from "@/stores/pro-access";
 import { grid, layout, radii, text, tone } from "@/theme/r5";
 import { Button, Chip, Enter, Txt, Volt, poseForEvent } from "@/ui/kit";
 
@@ -93,6 +94,8 @@ export const ChefComposer = () => {
   const capped = useChefStore((s) => s.capped);
   const send = useChefStore((s) => s.send);
   const [draft, setDraft] = useState("");
+  // No credit price for a free account (r6-discoverability §4): the server gate answers a send.
+  const pro = useIsPro();
 
   if (capped) return null;
   const ready = !sending && draft.trim().length > 0;
@@ -103,7 +106,7 @@ export const ChefComposer = () => {
     void send(body);
   };
   const turnsLeft = detail?.thread?.turnsLeft;
-  const cost = detail ? `${detail.costs.chat} credit per message` : "";
+  const cost = detail && pro ? `${detail.costs.chat} credit per message` : "";
 
   return (
     <View style={styles.composer}>

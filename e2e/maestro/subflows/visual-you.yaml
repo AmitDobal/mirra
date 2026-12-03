@@ -6,6 +6,13 @@ appId: ${APP_ID}
     visible: "Goal timeline.*"
     timeout: 20000
 - takeScreenshot: 17-you
+# r6: Pro sees `n left · resets <date>`; a tap lists what a credit buys.
+- tapOn: "AI credits\\. .*"
+- extendedWaitUntil:
+    visible: "Close AI credits"
+    timeout: 20000
+- takeScreenshot: 17b-creditsSheet
+- tapOn: "Close AI credits"
 
 - tapOn: ".*Open details"
 - extendedWaitUntil:

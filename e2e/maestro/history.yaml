@@ -1,0 +1,101 @@
+# AMI-238 history hub on a seeded Pro user (e2e/scripts/seed.mjs):
+# Progress -> History -> four filters (row or empty line each) -> a finished workout shows as
+# a row -> Today's week day -> day sheet -> All history. The dock keeps Progress lit.
+appId: ${APP_ID}
+name: history
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "I have an account"
+- tapOn: "Day-test only: Dev Tester.*"
+- runFlow: subflows/dismiss-guide.yaml
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 60000
+
+# Progress -> History, right under the hero.
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 20000
+- tapOn: "History"
+- extendedWaitUntil:
+    visible: "Workouts history"
+    timeout: 20000
+- assertVisible: "Meals history"
+- assertVisible: "Weight history"
+- assertVisible: "Check-ins history"
+# A row when an earlier flow trained today, the empty state on a fresh user.
+- extendedWaitUntil:
+    visible: "No workouts yet|.*, Done"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 01-workouts
+
+- tapOn: "Meals history"
+- extendedWaitUntil:
+    visible: "No meals yet|Avg per day|See all meals"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 02-meals
+
+- tapOn: "Weight history"
+- extendedWaitUntil:
+    visible: "No weigh-ins yet|Weight trend, .*|.* (kg|lb), .*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 03-weight
+
+- tapOn: "Check-ins history"
+- extendedWaitUntil:
+    visible: "No check-ins yet|.*, [A-Z][a-z]{2} \\d+.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 04-check-ins
+- tapOn: "Back"
+
+# Train once, so there is history to show.
+- tapOn: "Today"
+- tapOn:
+    text: "Start workout"
+    index: 0
+- extendedWaitUntil:
+    visible: "Log set 1"
+    timeout: 30000
+- tapOn:
+    text: "Increase KG"
+    optional: true
+- tapOn: "Log set 1"
+- assertVisible: "Log set 2"
+- tapOn: "Finish workout"
+- extendedWaitUntil:
+    visible: ".* done"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Done"
+    direction: DOWN
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Open profile"
+    timeout: 20000
+
+# Today's week day -> day sheet -> All history -> Workouts with the session as a row.
+- tapOn: ".*, workout done"
+- extendedWaitUntil:
+    visible: "All history"
+    timeout: 20000
+- takeScreenshot: 05-day-sheet
+- tapOn: "All history"
+- extendedWaitUntil:
+    visible: ".*, Done"
+    timeout: 30000
+- assertVisible: "Workouts history"
+- waitForAnimationToEnd
+- takeScreenshot: 06-workouts-row
+# A row opens that day's sheet.
+- tapOn: ".*, Done"
+- extendedWaitUntil:
+    visible: "Close .*"
+    timeout: 20000
+- takeScreenshot: 07-row-day-sheet
+- tapOn: "Close .*"
+- tapOn: "Back"

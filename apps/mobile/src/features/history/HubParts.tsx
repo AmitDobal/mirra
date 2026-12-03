@@ -1,10 +1,13 @@
 import { useIsFocused } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { HISTORY } from "@/content/history";
 import { grid, layout, radii, tone } from "@/theme/r5";
 import { Button, Chip, EmptyState, Tag, Txt, Volt } from "@/ui/kit";
+import { DUR } from "@/ui/motion/motion-tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 
 import { HUB_TABS, listState, type HubTab } from "./hub-model";
 
@@ -59,19 +62,23 @@ type ListProps = {
   readonly children: ReactNode;
 };
 
-/** One hub list: its loading, error, empty and filled states, plus `Show more` for the next page. */
+/**
+ * One hub list: its loading, error, empty and filled states, plus `Show more` for the next page.
+ * Rows that arrive after the blank loading state fade in (opacity, 160 ms) instead of popping.
+ */
 export const HubList = ({ tab, rows, loading, failed, offline, hasMore, onMore, onRetry, onEmptyAction, top, children }: ListProps) => {
+  const reduced = useReducedMotion();
   const state = listState({ rows, loading, failed });
   if (state === "loading") return <View style={styles.loading} />;
   if (state === "error") return <HubError onRetry={onRetry} />;
   if (state === "empty") return <HubEmpty tab={tab} onAction={onEmptyAction} />;
   return (
-    <View style={styles.list}>
+    <Animated.View entering={reduced ? undefined : FadeIn.duration(DUR.quick)} style={styles.list}>
       {offline ? <Tag label={HISTORY.offline} /> : null}
       {top}
       {children}
       {hasMore && onMore ? <Button variant="ghost" label={HISTORY.more} loading={loading} onPress={onMore} /> : null}
-    </View>
+    </Animated.View>
   );
 };
 

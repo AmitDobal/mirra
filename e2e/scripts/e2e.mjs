@@ -19,7 +19,7 @@ import { androidExpoGo, iosExpoGo } from "./lib/expo-go.mjs";
 import * as ios from "./lib/ios.mjs";
 import { runMaestro } from "./lib/maestro.mjs";
 import { freePort, prewarmBundle, startApi, startMetro } from "./lib/servers.mjs";
-import { seed } from "./seed.mjs";
+import { seed, setTier } from "./seed.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_DIR = path.join(ROOT, "e2e/maestro");
@@ -31,11 +31,17 @@ const FLOW_ORDER = [
   "onboarding-persona-consistent",
   "smoke-core",
   "exercise-hub",
+  "discover-pro",
+  "history",
   "smoke-visual",
+  // Free flows run last: the same seeded user with the entitlement taken away.
+  "discover-free",
 ];
 // smoke-visual (AMI-215) runs via `npm run e2e:visual`; the default run keeps the functional flows.
 const DEFAULT_FLOWS = FLOW_ORDER.filter((f) => f !== "smoke-visual");
-const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "smoke-visual"]);
+const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "discover-pro", "history", "smoke-visual", "discover-free"]);
+// AMI-238: seeded, onboarded, no entitlement. The paywall shows once, its X lands on Today.
+const FREE_FLOWS = new Set(["discover-free"]);
 
 /** `<flow>.expect.json`: dotted paths in GET /v1/me that must equal the given values. */
 const expectMe = async (api, user, flow) => {
@@ -150,10 +156,15 @@ try {
   const expoUrl = `exp://127.0.0.1:${metroPort}`;
   const env = { APP_ID: appId, EXPO_URL: expoUrl, API_URL: apiUrl, USER_ID: runId };
   let seeded = false;
+  let free = false;
   for (const flow of flows) {
     if (SEEDED_FLOWS.has(flow) && !seeded) {
       await seed({ api: apiUrl, user: runId, log: (m) => log(m) });
       seeded = true;
+    }
+    if (SEEDED_FLOWS.has(flow) && FREE_FLOWS.has(flow) !== free) {
+      free = FREE_FLOWS.has(flow);
+      await setTier({ api: apiUrl, user: runId, free, log: (m) => log(m) });
     }
     if (flow.startsWith("onboarding") && flow !== flows[0]) {
       // PUT /v1/onboarding is 409 for an onboarded user: hard-delete the account so the next persona starts fresh.

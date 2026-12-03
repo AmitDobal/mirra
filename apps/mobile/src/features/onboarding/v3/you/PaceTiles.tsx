@@ -27,14 +27,15 @@ export const PaceTiles = ({ labels, etas, selected, onPick }: Props) => (
       const Icon = ICONS[id];
       const eta = etas[id];
       return (
-        <PickPressable selected={on}
+        <PickPressable
+          selected={on}
           key={id}
           accessibilityRole="radio"
           accessibilityLabel={eta ? `${labels[id]}, ${eta}` : labels[id]}
           accessibilityState={{ selected: on, checked: on }}
           onPress={() => onPick(id)}
           style={[styles.tile, on ? styles.on : null]}
->
+        >
           <View style={styles.top}>
             <View style={[styles.disc, on ? styles.discOn : null]}>
               <Icon size={22} color={on ? tone.onAccent : tone.textMuted} />

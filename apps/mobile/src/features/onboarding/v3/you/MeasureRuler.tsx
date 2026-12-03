@@ -75,7 +75,7 @@ export const MeasureRuler = <U extends string>(p: Props<U>) => {
 
 const styles = StyleSheet.create({
   root: { alignItems: "center", marginTop: 8 },
-  value: { flexDirection: "row", alignItems: "baseline", justifyContent: "center", gap: 6 },
+  value: { flexDirection: "row", alignItems: "baseline", justifyContent: "center", gap: 8 },
   valueAfterToggle: { marginTop: 32 },
   big: {
     fontFamily: font.display,
@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
     lineHeight: type.headlineMd.line,
     color: tone.textMuted,
   },
-  pill: { marginTop: 10 },
+  pill: { marginTop: 12 },
   ruler: { alignSelf: "stretch", marginTop: 24 },
 });

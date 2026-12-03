@@ -10,7 +10,7 @@ type SexVariant = "female" | "male" | "neutral";
 export const goalDisplayName: Record<GoalId, string> = {
   lose_fat: "Lose fat",
   build_muscle: "Build muscle",
-  recomp: "Recomp",
+  recomp: "Tone up",
   performance: "Get stronger",
   consistent: "Get consistent",
 };

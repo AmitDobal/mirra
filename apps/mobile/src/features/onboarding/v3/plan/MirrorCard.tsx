@@ -85,6 +85,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: tone.cardRaised,
   },
-  private: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  private: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   privateText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: tone.textMuted },
 });

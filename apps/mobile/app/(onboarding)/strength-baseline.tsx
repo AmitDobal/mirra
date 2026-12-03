@@ -74,7 +74,7 @@ const StrengthBaselineScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: "row", gap: 10 },
+  chips: { flexDirection: "row", gap: 12 },
   cards: { marginTop: 24 },
 });
 

@@ -47,14 +47,15 @@ export const RingTiles = ({ minutes, unit, isSelected, onPick }: Props) => {
           {row.map((m) => {
             const on = isSelected(m);
             return (
-              <PickPressable selected={on}
+              <PickPressable
+                selected={on}
                 key={m}
                 accessibilityRole="radio"
                 accessibilityLabel={`${m} ${unit}`}
                 accessibilityState={{ selected: on, checked: on }}
                 onPress={() => onPick(m)}
                 style={[styles.tile, on ? styles.on : null]}
->
+              >
                 <Ring share={sessionArc(m)} />
                 <Text style={styles.value}>{m}</Text>
                 <Text style={styles.unit}>{unit}</Text>
@@ -81,7 +82,7 @@ const styles = StyleSheet.create({
     backgroundColor: tone.card,
   },
   on: { borderColor: tone.accent, backgroundColor: tone.cardRaised },
-  ring: { marginBottom: 6, transform: [{ rotate: "-90deg" }] },
+  ring: { marginBottom: 8, transform: [{ rotate: "-90deg" }] },
   value: {
     fontFamily: font.display,
     fontSize: type.displayMetric.size,

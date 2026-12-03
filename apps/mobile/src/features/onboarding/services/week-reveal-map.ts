@@ -6,7 +6,7 @@ export const goalLabel = (goal: string | null) => {
   const map: Record<string, string> = {
     lose_fat: "Lose fat",
     build_muscle: "Build muscle",
-    recomp: "Recomp",
+    recomp: "Tone up",
     consistent: "Get consistent",
     performance: "Get stronger",
   };

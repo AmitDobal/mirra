@@ -43,7 +43,8 @@ export const PickChip = ({
 }: ChipProps) => {
   const ink = selected ? tone.onAccent : tone.textBody;
   return (
-    <PickPressable selected={selected}
+    <PickPressable
+      selected={selected}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, selected }}
@@ -52,7 +53,7 @@ export const PickChip = ({
         onPress();
       }}
       style={[styles.chip, { height }, fill ? styles.fill : null, selected ? styles.on : null]}
->
+    >
       {Icon ? <Icon size={16} color={ink} strokeWidth={2} /> : null}
       {check && selected && !Icon ? <Check size={16} color={ink} strokeWidth={3} /> : null}
       <Text numberOfLines={1} style={[styles.label, { color: ink }, selected ? styles.labelOn : null]}>

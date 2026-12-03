@@ -22,7 +22,8 @@ export const DayCircles = ({ letters, days, countLabel, onToggle }: Props) => (
       {letters.map((letter, i) => {
         const on = days[i] === true;
         return (
-          <PickPressable selected={on}
+          <PickPressable
+            selected={on}
             key={DAY_NAMES[i]}
             accessibilityRole="checkbox"
             accessibilityLabel={DAY_NAMES[i]}
@@ -32,7 +33,7 @@ export const DayCircles = ({ letters, days, countLabel, onToggle }: Props) => (
               onToggle(i);
             }}
             style={[styles.day, on ? styles.dayOn : null]}
->
+          >
             <Text style={[styles.letter, on ? styles.letterOn : null]}>{letter}</Text>
           </PickPressable>
         );
@@ -69,8 +70,8 @@ const styles = StyleSheet.create({
   letterOn: { color: tone.onAccent },
   pill: {
     marginTop: 24,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: radius.full,
     backgroundColor: tone.cardRaised,
   },

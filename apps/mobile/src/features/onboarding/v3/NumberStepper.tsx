@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     alignItems: "baseline",
     justifyContent: "center",
     gap: 8,
-    paddingTop: 6,
+    paddingTop: 8,
     paddingHorizontal: space.lg,
     borderRadius: radius.full,
     backgroundColor: tone.cardRaised,

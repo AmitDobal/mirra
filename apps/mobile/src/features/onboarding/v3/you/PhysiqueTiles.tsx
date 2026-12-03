@@ -81,13 +81,14 @@ const Tile = ({ id, label, art, wide, selected, onPress }: TileProps) => {
       </View>
     );
   return (
-    <PickPressable selected={selected}
+    <PickPressable
+      selected={selected}
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ selected, checked: selected }}
       onPress={onPress}
       style={[styles.tile, wide ? styles.wide : null, selected ? styles.on : null]}
->
+    >
       <View style={wide ? styles.mediaWide : styles.media}>{media}</View>
       <View style={wide ? styles.labelWide : styles.labelBox}>
         <Text style={styles.label}>{label}</Text>

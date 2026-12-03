@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     color: tone.textBody,
   },
   unit: { marginTop: 2, fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: 20, color: tone.textMuted },
-  btns: { marginTop: 12, flexDirection: "row", gap: 10 },
+  btns: { marginTop: 12, flexDirection: "row", gap: 12 },
   btn: {
     width: 44,
     height: 44,

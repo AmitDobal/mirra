@@ -31,13 +31,14 @@ export const AnswerTile = ({ label, Icon, selected, multi = false, layout = "til
     </View>
   ) : null;
   return (
-    <PickPressable selected={selected}
+    <PickPressable
+      selected={selected}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={multi ? { checked: selected } : { selected, checked: selected }}
       onPress={onPress}
       style={[styles.base, layout === "wide" ? styles.wide : layout === "center" ? styles.center : styles.tile, selected ? styles.on : null]}
->
+    >
       {layout === "tile" ? (
         <View style={styles.top}>
           {disc}
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
   },
   tile: { height: 120, justifyContent: "space-between", alignItems: "flex-start" },
   wide: { height: 88, flexDirection: "row", alignItems: "center", gap: 16 },
-  center: { height: 140, alignItems: "center", justifyContent: "center", gap: 14 },
+  center: { height: 140, alignItems: "center", justifyContent: "center", gap: 12 },
   on: { borderColor: tone.accent, backgroundColor: tone.cardRaised },
   top: { width: "100%", flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
   disc: {

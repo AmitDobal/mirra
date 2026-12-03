@@ -20,7 +20,7 @@ export type TileItem<Id extends string> = {
 /** `md` = s07c / s09f (76 pt, 44 pt disc, 16 pt label); `sm` = s09h cuisine (64 pt, 36 pt disc). */
 const SIZES = {
   md: { h: 76, disc: 44, icon: 22, label: 16, line: 20, pad: 14, gap: 12 },
-  sm: { h: 64, disc: 36, icon: 18, label: 14, line: 18, pad: 12, gap: 10 },
+  sm: { h: 64, disc: 36, icon: 18, label: 14, line: 18, pad: 12, gap: 12 },
 } as const;
 
 type Props<Id extends string> = {
@@ -48,7 +48,8 @@ export const TileGrid = <Id extends string>({ items, isSelected, onToggle, size 
           {row.map(({ id, label, Icon }) => {
             const on = isSelected(id);
             return (
-              <PickPressable selected={on}
+              <PickPressable
+                selected={on}
                 key={id}
                 accessibilityRole="checkbox"
                 accessibilityLabel={label}
@@ -58,7 +59,7 @@ export const TileGrid = <Id extends string>({ items, isSelected, onToggle, size 
                   onToggle(id);
                 }}
                 style={[styles.tile, { height: s.h, paddingHorizontal: s.pad, gap: s.gap }, on ? styles.on : null]}
->
+              >
                 <View
                   style={[styles.disc, { width: s.disc, height: s.disc }, on ? styles.discOn : null]}
                 >

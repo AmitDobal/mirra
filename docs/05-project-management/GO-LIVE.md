@@ -27,7 +27,7 @@ Owner = Amit. Steps marked **(owner)** need an account, money, a secret or a dec
 
 ### Backend deploy (agent, after owner approval)
 1. ~~D1 backup~~ done 2026-12-03 (`mirra-backups/mirra-db-2026-12-03-pre-r4.sql`).
-2. ~~Remote migrations 0022–0024~~ applied 2026-12-03; Worker `ec39aeaa` deployed from `d7c755a` (rollback `fcd1098e`). Round 5: migration 0025 applied and Worker `5354890b` deployed from `c529a2b` (rollback `ec39aeaa`). Redeploy after the secrets and production vars below.
+2. ~~Remote migrations 0022–0024~~ applied 2026-12-03; Worker `ec39aeaa` deployed from `d7c755a` (rollback `fcd1098e`). Round 5: migration 0025 applied and Worker `5354890b` deployed from `c529a2b` (rollback `ec39aeaa`). Round 6: migration 0026 applied and Worker `b91536ed` deployed from `30dab9c` (rollback `5354890b`). Redeploy after the secrets and production vars below.
 3. `ADMIN_RPC_SIGNING_SECRET` on `mirra-api` (same value as on `mirra-admin`).
 4. Production vars from the Security section.
 5. `wrangler deploy` from a clean, pushed `main`. Smoke `/api/auth/ok`, `/v1/me`, webhook 401 without secret.

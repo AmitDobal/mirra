@@ -1,7 +1,10 @@
 import { Check, type LucideIcon } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
-import { color, font, radius } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius } from "@/theme/tokens";
+
+import { PickPressable } from "./PickPressable";
 
 export type AnswerTileLayout = "tile" | "wide" | "center";
 
@@ -24,22 +27,17 @@ export const AnswerTile = ({ label, Icon, selected, multi = false, layout = "til
   const role = multi ? "checkbox" : "radio";
   const disc = Icon ? (
     <View style={[styles.disc, selected ? styles.discOn : null]}>
-      <Icon size={24} color={selected ? color.onPrimaryFixed : color.onSurfaceVariant} />
+      <Icon size={24} color={selected ? tone.onAccent : tone.textMuted} />
     </View>
   ) : null;
   return (
-    <Pressable
+    <PickPressable selected={selected}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={multi ? { checked: selected } : { selected, checked: selected }}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        layout === "wide" ? styles.wide : layout === "center" ? styles.center : styles.tile,
-        selected ? styles.on : null,
-        pressed ? styles.pressed : null,
-      ]}
-    >
+      style={[styles.base, layout === "wide" ? styles.wide : layout === "center" ? styles.center : styles.tile, selected ? styles.on : null]}
+>
       {layout === "tile" ? (
         <View style={styles.top}>
           {disc}
@@ -54,29 +52,28 @@ export const AnswerTile = ({ label, Icon, selected, multi = false, layout = "til
           <Badge />
         </View>
       ) : null}
-    </Pressable>
+    </PickPressable>
   );
 };
 
 const Badge = () => (
   <View style={styles.badge}>
-    <Check size={13} color={color.onPrimaryFixed} strokeWidth={3} />
+    <Check size={13} color={tone.onAccent} strokeWidth={3} />
   </View>
 );
 
 const styles = StyleSheet.create({
   base: {
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderWidth: 2,
+    borderColor: tone.card,
+    backgroundColor: tone.card,
     padding: 16,
   },
   tile: { height: 120, justifyContent: "space-between", alignItems: "flex-start" },
   wide: { height: 88, flexDirection: "row", alignItems: "center", gap: 16 },
   center: { height: 140, alignItems: "center", justifyContent: "center", gap: 14 },
-  on: { borderWidth: 2, borderColor: color.primaryFixed, backgroundColor: color.surfaceContainerHigh },
-  pressed: { transform: [{ scale: 0.95 }] },
+  on: { borderColor: tone.accent, backgroundColor: tone.cardRaised },
   top: { width: "100%", flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
   disc: {
     width: 44,
@@ -84,10 +81,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
-  discOn: { backgroundColor: color.primaryFixed },
-  label: { fontFamily: font.headlineSemi, fontSize: 16, lineHeight: 22, color: color.onSurface },
+  discOn: { backgroundColor: tone.accent },
+  label: { fontFamily: font.headlineSemi, fontSize: 16, lineHeight: 22, color: tone.textBody },
   labelWide: { flex: 1 },
   badge: {
     width: 20,
@@ -95,7 +92,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.primaryFixed,
+    backgroundColor: tone.accent,
   },
   badgeCorner: { position: "absolute", top: 14, right: 14 },
 });

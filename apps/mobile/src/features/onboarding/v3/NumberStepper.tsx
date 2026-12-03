@@ -2,8 +2,9 @@ import { Minus, Plus } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
-import { color, font, radius, space, type } from "@/theme/tokens";
-import { Chip } from "@/ui";
+import { tone } from "@/theme/r5";
+import { font, radius, space, type } from "@/theme/tokens";
+import { Chip } from "@/ui/kit";
 
 type Props<U extends string> = {
   /** Field name for screen readers ("age", "height"). */
@@ -58,7 +59,7 @@ export const NumberStepper = <U extends string>({
 
 const StepButton = ({ label, onPress, Icon }: { label: string; onPress: () => void; Icon: typeof Minus }) => (
   <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={styles.btn}>
-    <Icon size={20} color={color.onSurface} />
+    <Icon size={20} color={tone.textBody} />
   </Pressable>
 );
 
@@ -76,21 +77,21 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingHorizontal: space.lg,
     borderRadius: radius.full,
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
   value: {
     fontFamily: font.display,
     fontSize: type.displayLg.size,
     lineHeight: type.displayLg.line,
-    color: color.onSurface,
+    color: tone.textBody,
   },
-  unit: { fontFamily: font.body, fontSize: type.bodyLg.size, color: color.onSurfaceVariant },
+  unit: { fontFamily: font.body, fontSize: type.bodyLg.size, color: tone.textMuted },
   btn: {
     width: space.touch,
     height: space.touch,
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHighest,
+    backgroundColor: tone.field,
   },
 });

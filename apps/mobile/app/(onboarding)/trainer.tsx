@@ -13,7 +13,7 @@ const TrainerScreen = () => {
   const flow = useFlowStep("trainer");
   const trainerPersona = useOnboardingStore((s) => s.trainerPersona);
   const setTrainerPersona = useOnboardingStore((s) => s.setTrainerPersona);
-  const react = useQuizVolt({ answered: true });
+  const react = useQuizVolt();
 
   return (
     <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, onPress: flow.next }}>

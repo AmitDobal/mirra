@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
-import { color, font, radius } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius } from "@/theme/tokens";
 
 type Props<U extends string> = {
   readonly units: readonly U[];
@@ -9,7 +10,7 @@ type Props<U extends string> = {
   readonly onChange: (u: U) => void;
 };
 
-/** Stitch s05e/s05f unit toggle: 140×40 surface-low pill, active segment on-surface fill. */
+/** Stitch s05e/s05f unit toggle: 140 × 44 pill, the active segment is lime like every other switch (audit P-04). */
 export const UnitToggle = <U extends string>({ units, active, onChange }: Props<U>) => (
   <View accessibilityRole="radiogroup" style={styles.root}>
     {units.map((u) => {
@@ -37,16 +38,16 @@ export const UnitToggle = <U extends string>({ units, active, onChange }: Props<
 const styles = StyleSheet.create({
   root: {
     width: 140,
-    height: 40,
+    height: 44,
     padding: 3,
     flexDirection: "row",
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
   seg: { flex: 1, borderRadius: radius.full, alignItems: "center", justifyContent: "center" },
-  on: { backgroundColor: color.onSurface },
-  label: { fontFamily: font.label, fontSize: 14, color: color.onSurfaceVariant },
-  labelOn: { fontFamily: font.labelBold, color: color.surface },
+  on: { backgroundColor: tone.accent },
+  label: { fontFamily: font.label, fontSize: 14, color: tone.textMuted },
+  labelOn: { fontFamily: font.labelBold, color: tone.onAccent },
 });

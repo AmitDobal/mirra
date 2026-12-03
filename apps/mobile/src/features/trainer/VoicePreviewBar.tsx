@@ -5,8 +5,8 @@ import {
   getTrainerPersonaOption,
   type TrainerPersonaId,
 } from "@/content/trainer-personas";
-import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
+import { tone } from "@/theme/r5";
 
 type Props = {
   readonly personaId: TrainerPersonaId;
@@ -32,8 +32,8 @@ export const VoicePreviewBar = ({ personaId, onPress }: Props) => {
         )}
       >
         <Play
-          color={color.onPrimaryFixed}
-          fill={color.onPrimaryFixed}
+          color={tone.onAccent}
+          fill={tone.onAccent}
           size={16}
         />
       </View>

@@ -5,7 +5,8 @@ import {
   TRAINER_PERSONA_OPTIONS,
   type TrainerPersonaId,
 } from "@/content/trainer-personas";
-import { color, space } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { space } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
 
 import { PersonaAvatar } from "./PersonaAvatar";
@@ -82,14 +83,14 @@ export const PersonaGrid = ({
                     "mt-1 flex-row items-center gap-0.5 rounded-full bg-primary-fixed px-1.5 py-0.5",
                   )}
                 >
-                  <Check size={9} color={color.onPrimaryFixed} strokeWidth={3} />
+                  <Check size={9} color={tone.onAccent} strokeWidth={3} />
                   <Text
                     style={{
                       fontFamily: "PlusJakartaSans_700Bold",
                       fontSize: 8,
                       lineHeight: 10,
                       letterSpacing: 0.4,
-                      color: color.onPrimaryFixed,
+                      color: tone.onAccent,
                     }}
                   >
                     ACTIVE
@@ -138,14 +139,14 @@ export const PersonaGrid = ({
                   "absolute -top-2.5 z-10 flex-row items-center gap-0.5 rounded-full bg-primary-container px-2 py-0.5",
                 )}
               >
-                <Check size={11} color={color.onPrimaryFixed} strokeWidth={3} />
+                <Check size={11} color={tone.onAccent} strokeWidth={3} />
                 <Text
                   style={{
                     fontFamily: "PlusJakartaSans_700Bold",
                     fontSize: 10,
                     lineHeight: 12,
                     letterSpacing: 0.4,
-                    color: color.onPrimaryFixed,
+                    color: tone.onAccent,
                   }}
                 >
                   ACTIVE

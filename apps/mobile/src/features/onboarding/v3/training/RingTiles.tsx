@@ -1,9 +1,12 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
-import { color, font, radius, type } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius, type } from "@/theme/tokens";
 
 import { sessionArc } from "./training-model";
+
+import { PickPressable } from "../PickPressable";
 
 const RING = 44;
 const STROKE = 4;
@@ -13,12 +16,12 @@ const C = 2 * Math.PI * R;
 /** Arc ring: track + lime share of an hour, starting at 12 o'clock (Stitch s08d). */
 const Ring = ({ share }: { readonly share: number }) => (
   <Svg width={RING} height={RING} style={styles.ring}>
-    <Circle cx={RING / 2} cy={RING / 2} r={R} stroke={color.surfaceContainerHighest} strokeWidth={STROKE} fill="none" />
+    <Circle cx={RING / 2} cy={RING / 2} r={R} stroke={tone.field} strokeWidth={STROKE} fill="none" />
     <Circle
       cx={RING / 2}
       cy={RING / 2}
       r={R}
-      stroke={color.primaryFixed}
+      stroke={tone.accent}
       strokeWidth={STROKE}
       strokeLinecap="round"
       strokeDasharray={`${C * share} ${C}`}
@@ -44,18 +47,18 @@ export const RingTiles = ({ minutes, unit, isSelected, onPick }: Props) => {
           {row.map((m) => {
             const on = isSelected(m);
             return (
-              <Pressable
+              <PickPressable selected={on}
                 key={m}
                 accessibilityRole="radio"
                 accessibilityLabel={`${m} ${unit}`}
                 accessibilityState={{ selected: on, checked: on }}
                 onPress={() => onPick(m)}
-                style={({ pressed }) => [styles.tile, on ? styles.on : null, pressed ? styles.pressed : null]}
-              >
+                style={[styles.tile, on ? styles.on : null]}
+>
                 <Ring share={sessionArc(m)} />
                 <Text style={styles.value}>{m}</Text>
                 <Text style={styles.unit}>{unit}</Text>
-              </Pressable>
+              </PickPressable>
             );
           })}
         </View>
@@ -73,19 +76,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderWidth: 2,
+    borderColor: tone.card,
+    backgroundColor: tone.card,
   },
-  on: { borderWidth: 2, borderColor: color.primaryFixed, backgroundColor: color.surfaceContainerHigh },
-  pressed: { transform: [{ scale: 0.98 }] },
+  on: { borderColor: tone.accent, backgroundColor: tone.cardRaised },
   ring: { marginBottom: 6, transform: [{ rotate: "-90deg" }] },
   value: {
     fontFamily: font.display,
     fontSize: type.displayMetric.size,
     lineHeight: 40,
     letterSpacing: type.displayMetric.size * type.displayMetric.tracking,
-    color: color.onSurface,
+    color: tone.textBody,
   },
-  unit: { marginTop: 2, fontFamily: font.body, fontSize: type.bodySm.size, lineHeight: 16, color: color.onSurfaceVariant },
+  unit: { marginTop: 2, fontFamily: font.body, fontSize: 14, lineHeight: 20, color: tone.textMuted },
 });

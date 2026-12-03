@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { color, font, type } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, type } from "@/theme/tokens";
 
 import { NumberStepper } from "../NumberStepper";
 import { useScreenReader } from "../use-screen-reader";
@@ -81,13 +82,13 @@ const styles = StyleSheet.create({
     fontSize: type.displayLg.size,
     lineHeight: type.displayLg.line,
     letterSpacing: type.displayLg.size * type.displayLg.tracking,
-    color: color.onSurface,
+    color: tone.textBody,
   },
   unit: {
     fontFamily: font.headlineSemi,
     fontSize: type.headlineMd.size,
     lineHeight: type.headlineMd.line,
-    color: color.onSurfaceVariant,
+    color: tone.textMuted,
   },
   pill: { marginTop: 10 },
   ruler: { alignSelf: "stretch", marginTop: 24 },

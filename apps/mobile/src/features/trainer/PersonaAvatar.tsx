@@ -5,8 +5,8 @@ import {
   getTrainerPersonaOption,
   type TrainerPersonaId,
 } from "@/content/trainer-personas";
-import { color } from "@/theme/tokens";
 import { sx } from "@/theme/sx";
+import { tone } from "@/theme/r5";
 
 const PORTRAITS: Record<TrainerPersonaId, number> = {
   drill: s09bTrainers.drill,
@@ -74,7 +74,7 @@ export const PersonaAvatar = ({
             borderRadius: dot / 2,
             backgroundColor: persona.accent,
             borderWidth: 2,
-            borderColor: color.surface,
+            borderColor: tone.canvas,
           }}
         />
       ) : null}

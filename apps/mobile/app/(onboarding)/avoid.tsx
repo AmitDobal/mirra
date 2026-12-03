@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { StyleSheet, TextInput } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { QUIZ_NEXT, planCopy } from "@/content/onboarding-v3";
 import { useOnboardingStore } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { AVOID_WORDS } from "@/features/onboarding/v3/plan/plan-model";
+import { QuizInput } from "@/features/onboarding/v3/QuizInput";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import {
   avoidTypedRoom,
@@ -13,8 +14,7 @@ import {
   toggleAvoidWord,
 } from "@/features/onboarding/v3/training/chip-notes";
 import { PickChips } from "@/features/onboarding/v3/training/PickChips";
-import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { grid } from "@/theme/r5";
 
 type AvoidId = keyof typeof planCopy.avoid.options;
 
@@ -33,7 +33,6 @@ const AvoidScreen = () => {
   const setFoods = useOnboardingStore((s) => s.setFoodsToAvoid);
   const { picked, typed } = splitAvoid(foods, AVOID_WORDS);
   const [other, setOther] = useState(typed.trim().length > 0);
-  useQuizVolt({ answered: foods.trim().length > 0 });
 
   const handleNothing = () => {
     setFoods("");
@@ -59,35 +58,21 @@ const AvoidScreen = () => {
         onToggle={toggle}
       />
       {other ? (
-        <TextInput
-          autoFocus
-          accessibilityLabel={c.options.other}
-          placeholder={c.placeholder}
-          placeholderTextColor={color.outline}
-          value={typed}
-          onChangeText={(text) => setFoods(setAvoidTyped(foods, AVOID_WORDS, text))}
-          maxLength={avoidTypedRoom(foods, AVOID_WORDS)}
-          returnKeyType="done"
-          style={styles.input}
-        />
+        <View style={styles.input}>
+          <QuizInput
+            autoFocus
+            accessibilityLabel={c.options.other}
+            placeholder={c.placeholder}
+            value={typed}
+            onChangeText={(text) => setFoods(setAvoidTyped(foods, AVOID_WORDS, text))}
+            maxLength={avoidTypedRoom(foods, AVOID_WORDS)}
+          />
+        </View>
       ) : null}
     </QuizScreen>
   );
 };
 
-const styles = StyleSheet.create({
-  input: {
-    marginTop: space.lg,
-    height: 56,
-    paddingHorizontal: 20,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-    fontFamily: font.body,
-    fontSize: type.bodyMd.size,
-    color: color.onSurface,
-  },
-});
+const styles = StyleSheet.create({ input: { marginTop: grid.x5 } });
 
 export default AvoidScreen;

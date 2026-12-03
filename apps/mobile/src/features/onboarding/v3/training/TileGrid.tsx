@@ -1,9 +1,12 @@
 import { Check } from "lucide-react-native";
 import type { ComponentType } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
-import { color, font, radius } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius } from "@/theme/tokens";
+
+import { PickPressable } from "../PickPressable";
 
 /** Lucide icons and local SVG glyphs share these props. */
 export type TileIcon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -45,7 +48,7 @@ export const TileGrid = <Id extends string>({ items, isSelected, onToggle, size 
           {row.map(({ id, label, Icon }) => {
             const on = isSelected(id);
             return (
-              <Pressable
+              <PickPressable selected={on}
                 key={id}
                 accessibilityRole="checkbox"
                 accessibilityLabel={label}
@@ -54,17 +57,12 @@ export const TileGrid = <Id extends string>({ items, isSelected, onToggle, size 
                   haptics.select();
                   onToggle(id);
                 }}
-                style={({ pressed }) => [
-                  styles.tile,
-                  { height: s.h, paddingHorizontal: s.pad, gap: s.gap },
-                  on ? styles.on : null,
-                  pressed ? styles.pressed : null,
-                ]}
-              >
+                style={[styles.tile, { height: s.h, paddingHorizontal: s.pad, gap: s.gap }, on ? styles.on : null]}
+>
                 <View
                   style={[styles.disc, { width: s.disc, height: s.disc }, on ? styles.discOn : null]}
                 >
-                  <Icon size={s.icon} color={on ? color.onPrimaryFixed : color.onSurfaceVariant} />
+                  <Icon size={s.icon} color={on ? tone.onAccent : tone.textMuted} />
                 </View>
                 {/* One word never breaks mid-word: it shrinks to fit one line; phrases wrap. */}
                 <Text
@@ -77,10 +75,10 @@ export const TileGrid = <Id extends string>({ items, isSelected, onToggle, size 
                 </Text>
                 {on ? (
                   <View style={styles.badge}>
-                    <Check size={13} color={color.onPrimaryFixed} strokeWidth={3} />
+                    <Check size={13} color={tone.onAccent} strokeWidth={3} />
                   </View>
                 ) : null}
-              </Pressable>
+              </PickPressable>
             );
           })}
         </View>
@@ -97,20 +95,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderWidth: 2,
+    borderColor: tone.card,
+    backgroundColor: tone.card,
   },
-  on: { borderWidth: 2, borderColor: color.primaryFixed, backgroundColor: color.surfaceContainerHigh },
-  pressed: { transform: [{ scale: 0.97 }] },
+  on: { borderColor: tone.accent, backgroundColor: tone.cardRaised },
   disc: {
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
-  discOn: { backgroundColor: color.primaryFixed },
-  label: { flex: 1, paddingRight: 4, fontFamily: font.bodySemi, color: color.onSurface },
+  discOn: { backgroundColor: tone.accent },
+  label: { flex: 1, paddingRight: 4, fontFamily: font.bodySemi, color: tone.textBody },
   headline: { fontFamily: font.headlineSemi, letterSpacing: 0.3 },
   badge: {
     position: "absolute",
@@ -121,6 +118,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.primaryFixed,
+    backgroundColor: tone.accent,
   },
 });

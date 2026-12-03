@@ -140,7 +140,7 @@ name: onboarding-v3-you
 
 # ── B ──────────────────────────────────────────────────────────────────
 - tapOn:
-    text: "Recomp"
+    text: "Tone up"
     retryTapIfNoChange: false
 - assertVisible: "Question 2 of \\d+, You"
 - tapOn:

@@ -32,7 +32,7 @@ export const brandChrome = {
   generating: { progressLabel: "Plan progress" },
   auth: {
     back: "Go back",
-    planEyebrow: "YOUR PLAN",
+    planEyebrow: "Your plan",
     planFallback: "Your plan",
     planDays: (n: number) => `${n} ${n === 1 ? "day" : "days"}`,
     legalLead: "By continuing you agree to ",

@@ -1,10 +1,13 @@
 import { Activity, Check, Dumbbell, Shield, Sparkles, Zap, type LucideIcon } from "lucide-react-native";
-import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
+import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 
-import { color, font, radius } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius } from "@/theme/tokens";
 
 import type { PhysiqueId } from "../../types";
 import type { PhysiqueArt } from "./you-models";
+
+import { PickPressable } from "../PickPressable";
 
 /** Stitch s06g cut-outs (female set). Male / mixed sets wait for their Stitch export (icons meanwhile). */
 const PHOTOS: Record<"female", Record<PhysiqueId, ImageSourcePropType>> = {
@@ -74,27 +77,27 @@ const Tile = ({ id, label, art, wide, selected, onPress }: TileProps) => {
       <Image source={PHOTOS.female[id]} resizeMode="cover" style={styles.photo} accessibilityIgnoresInvertColors />
     ) : (
       <View style={[styles.disc, selected ? styles.discOn : null]}>
-        <Icon size={28} color={selected ? color.onPrimaryFixed : color.onSurfaceVariant} />
+        <Icon size={28} color={selected ? tone.onAccent : tone.textMuted} />
       </View>
     );
   return (
-    <Pressable
+    <PickPressable selected={selected}
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ selected, checked: selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.tile, wide ? styles.wide : null, selected ? styles.on : null, pressed ? styles.pressed : null]}
-    >
+      style={[styles.tile, wide ? styles.wide : null, selected ? styles.on : null]}
+>
       <View style={wide ? styles.mediaWide : styles.media}>{media}</View>
       <View style={wide ? styles.labelWide : styles.labelBox}>
         <Text style={styles.label}>{label}</Text>
       </View>
       {selected ? (
         <View style={styles.badge}>
-          <Check size={13} color={color.onPrimaryFixed} strokeWidth={3} />
+          <Check size={13} color={tone.onAccent} strokeWidth={3} />
         </View>
       ) : null}
-    </Pressable>
+    </PickPressable>
   );
 };
 
@@ -106,13 +109,12 @@ const styles = StyleSheet.create({
     height: 150,
     overflow: "hidden",
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderWidth: 2,
+    borderColor: tone.card,
+    backgroundColor: tone.card,
   },
   wide: { flexDirection: "row", alignItems: "center" },
-  on: { borderWidth: 2, borderColor: color.primaryFixed },
-  pressed: { transform: [{ scale: 0.98 }] },
+  on: { borderColor: tone.accent },
   media: { height: 110, alignItems: "center", justifyContent: "center" },
   mediaWide: { width: "50%", height: "100%", alignItems: "center", justifyContent: "center" },
   photo: { width: "100%", height: "100%" },
@@ -122,12 +124,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
-  discOn: { backgroundColor: color.primaryFixed },
+  discOn: { backgroundColor: tone.accent },
   labelBox: { flex: 1, justifyContent: "center", paddingHorizontal: 12 },
   labelWide: { flex: 1, paddingHorizontal: 16 },
-  label: { fontFamily: font.headlineSemi, fontSize: 16, lineHeight: 20, color: color.onSurface },
+  label: { fontFamily: font.headlineSemi, fontSize: 16, lineHeight: 20, color: tone.textBody },
   badge: {
     position: "absolute",
     top: 12,
@@ -137,6 +139,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.primaryFixed,
+    backgroundColor: tone.accent,
   },
 });

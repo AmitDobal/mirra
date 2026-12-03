@@ -2,7 +2,8 @@ import { memo, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { color, font, radius, type } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius, type } from "@/theme/tokens";
 
 import { NumberStepper } from "../NumberStepper";
 import { useScreenReader } from "../use-screen-reader";
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
     top: ROW * 2 - (PILL_H - ROW) / 2,
     height: PILL_H,
     borderRadius: radius.full,
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
   content: { paddingVertical: ROW * 2 },
   row: { height: ROW, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
@@ -116,9 +117,9 @@ const styles = StyleSheet.create({
     fontFamily: font.display,
     fontSize: type.displayLg.size,
     lineHeight: type.displayLg.line,
-    color: color.onSurface,
+    color: tone.textBody,
   },
-  unit: { paddingTop: 8, fontFamily: font.bodyMedium, fontSize: 14, lineHeight: 20, color: color.onSurfaceVariant },
-  near: { fontFamily: font.headlineSemi, fontSize: 22, color: color.outline },
-  far: { fontFamily: font.headlineSemi, fontSize: 18, color: color.outlineVariant },
+  unit: { paddingTop: 8, fontFamily: font.bodyMedium, fontSize: 14, lineHeight: 20, color: tone.textMuted },
+  near: { fontFamily: font.headlineSemi, fontSize: 22, color: tone.textMuted },
+  far: { fontFamily: font.headlineSemi, fontSize: 18, color: tone.field },
 });

@@ -13,6 +13,10 @@ import type { ColdStartDest } from "@/lib/auth/cold-start-route";
 
 /** First-run cap: route on the clip's end or this timeout, whichever comes first. */
 export const STING_TIMEOUT_MS = 2400;
+/** r5 sting: the wordmark starts once Volt has landed (420 ms) plus one quick beat (160 ms). */
+export const SPLASH_WORDMARK_DELAY_MS = 420 + 160;
+/** r5 sting length: Volt in, wordmark in (160 ms), one quick hold (160 ms). Well under the cap. */
+export const SPLASH_STING_MS = SPLASH_WORDMARK_DELAY_MS + 160 + 160;
 /** PM cap for returning users: the sting may never hold them longer than this. */
 export const RETURNING_STING_MAX_MS = 1000;
 

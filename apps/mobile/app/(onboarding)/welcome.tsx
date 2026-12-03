@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { WelcomeFooter } from "@/features/onboarding/components/WelcomeFooter";
 import { WelcomeHero } from "@/features/onboarding/components/WelcomeHero";
 import { finishAfterAuth } from "@/features/onboarding/services/post-auth-flow";
-import { useVoltScene } from "@/features/volt";
 import { hasSession, setPostAuthIntent } from "@/lib/auth";
 import { Screen } from "@/ui/kit";
 
@@ -12,7 +11,6 @@ import { Screen } from "@/ui/kit";
  * The quiz's SVG Volt host stays hidden here (the new Volt is drawn by `WelcomeHero`).
  */
 const WelcomeScreen = () => {
-  useVoltScene({ slot: "hidden" });
 
   const handleContinue = () => router.push("/(onboarding)/goal");
   const handleAccount = () => {

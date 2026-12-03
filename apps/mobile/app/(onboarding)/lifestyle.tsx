@@ -1,14 +1,14 @@
 import { Briefcase, Footprints, Moon, MoonStar, Pill, Plane, Sunrise, type LucideIcon } from "lucide-react-native";
-import { StyleSheet, TextInput } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { lifestylePhrase, QUIZ_NEXT, trainingCopy } from "@/content/onboarding-v3";
 import { useOnboardingStore } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { setNoteTyped, splitNotes, toggleNotePhrase } from "@/features/onboarding/v3/training/chip-notes";
+import { QuizInput } from "@/features/onboarding/v3/QuizInput";
 import { PickChips } from "@/features/onboarding/v3/training/PickChips";
-import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
-import { color, font, radius, type } from "@/theme/tokens";
+import { grid } from "@/theme/r5";
 
 type LifestyleId = keyof typeof trainingCopy.lifestyle.options;
 
@@ -39,7 +39,6 @@ const LifestyleScreen = () => {
   const notes = useOnboardingStore((s) => s.lifestyleNotes);
   const setNotes = useOnboardingStore((s) => s.setLifestyleNotes);
   const { picked, typed } = splitNotes(notes, PHRASES);
-  useQuizVolt({ answered: notes.trim().length > 0 });
 
   const handleSkip = () => {
     setNotes("");
@@ -53,38 +52,23 @@ const LifestyleScreen = () => {
       secondary={{ label: c.buttons[1], onPress: handleSkip }}
     >
       <PickChips
-        height={40}
         items={IDS.map((id) => ({ id, label: c.options[id], Icon: ICONS[id] }))}
         isSelected={(id) => picked.includes(phraseOf(id))}
         onToggle={(id) => setNotes(toggleNotePhrase(notes, phraseOf(id), PHRASES))}
       />
-      <TextInput
-        accessibilityLabel={c.placeholder}
-        maxLength={TYPED_MAX}
-        placeholder={c.placeholder}
-        placeholderTextColor={color.outline}
-        value={typed}
-        onChangeText={(text) => setNotes(setNoteTyped(notes, PHRASES, text))}
-        returnKeyType="done"
-        style={styles.input}
-      />
+      <View style={styles.input}>
+        <QuizInput
+          accessibilityLabel={c.placeholder}
+          maxLength={TYPED_MAX}
+          placeholder={c.placeholder}
+          value={typed}
+          onChangeText={(text) => setNotes(setNoteTyped(notes, PHRASES, text))}
+        />
+      </View>
     </QuizScreen>
   );
 };
 
-const styles = StyleSheet.create({
-  input: {
-    marginTop: 20,
-    height: 56,
-    paddingHorizontal: 20,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-    fontFamily: font.body,
-    fontSize: type.bodyMd.size,
-    color: color.onSurface,
-  },
-});
+const styles = StyleSheet.create({ input: { marginTop: grid.x5 } });
 
 export default LifestyleScreen;

@@ -8,7 +8,8 @@ import {
 } from "@/content/trainer-personas";
 import { personaPortrait } from "@/features/trainer/PersonaAvatar";
 import { haptics } from "@/lib/haptics";
-import { color, font, radius, type } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius, type } from "@/theme/tokens";
 
 type Props = {
   readonly value: TrainerPersonaId;
@@ -73,7 +74,7 @@ export const SampleLine = ({ personaId, onPress }: { readonly personaId: Trainer
       style={styles.strip}
     >
       <View style={styles.play}>
-        <Play size={18} color={color.onPrimaryFixed} fill={color.onPrimaryFixed} />
+        <Play size={18} color={tone.onAccent} fill={tone.onAccent} />
       </View>
       <Text numberOfLines={2} style={styles.line}>
         {p.sampleLine}
@@ -95,17 +96,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
-  on: { borderWidth: 2, borderColor: color.primaryFixed, backgroundColor: color.surfaceContainerHigh },
+  on: { borderWidth: 2, borderColor: tone.accent, backgroundColor: tone.cardRaised },
   pressed: { transform: [{ scale: 0.97 }] },
   portrait: {
     width: PORTRAIT,
     height: PORTRAIT,
     borderRadius: radius.full,
     overflow: "hidden",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
   img: { width: PORTRAIT, height: PORTRAIT },
   name: {
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
     fontFamily: font.headlineSemi,
     fontSize: type.labelLg.size,
     lineHeight: 18,
-    color: color.onSurface,
+    color: tone.textBody,
   },
   strip: {
     marginTop: 16,
@@ -125,8 +126,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
   play: {
     width: 36,
@@ -134,7 +135,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.primaryFixed,
+    backgroundColor: tone.accent,
   },
   line: {
     flex: 1,
@@ -142,6 +143,6 @@ const styles = StyleSheet.create({
     fontFamily: font.body,
     fontSize: type.bodyMd.size,
     lineHeight: type.bodyMd.line,
-    color: color.onSurface,
+    color: tone.textBody,
   },
 });

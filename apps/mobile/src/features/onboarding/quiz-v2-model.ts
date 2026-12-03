@@ -19,12 +19,6 @@ import type {
 
 // ── Persistent header (v3 §1.3, Stitch s03c) ────────────────────────────
 
-/** Header gap under the status bar, then 48 pt row + 6 pt gap + 14 pt section caps. */
-export const QUIZ_HEADER_TOP = 8;
-export const QUIZ_HEADER_BODY = QUIZ_HEADER_TOP + 48 + 6 + 14;
-/** Volt row sits 20 pt under the section caps. */
-export const QUIZ_CONTENT_GAP = 20;
-
 export type QuizHeaderState = {
   readonly index: number;
   readonly total: number;
@@ -49,6 +43,10 @@ export const quizHeaderFor = (
     sections: sectionsOf(answers, segment),
   };
 };
+
+/** First question of TRAINING or PLAN: a progress milestone (Volt cheers on arrival). */
+export const startsSection = (h: Pick<QuizHeaderState, "section" | "sections">): boolean =>
+  h.section !== "you" && h.sections.find((s) => s.id === h.section)?.done === 1;
 
 // ── S06b target variants (§2.3, §2.4) ───────────────────────────────────
 

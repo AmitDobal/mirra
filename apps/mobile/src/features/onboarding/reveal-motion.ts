@@ -27,8 +27,10 @@ export const CHART_DRAW = {
 /** S43b milestone rows / band card: rise 12 pt, 280 ms, 80 ms stagger. */
 export const ROW_REVEAL = { stepMs: 80, ms: 280, rise: 12, startMs: 120 } as const;
 
-/** Commit: `volt-celebrate` (1.6 s once) or its poster for 600 ms under reduced motion. */
+/** Commit: Volt celebrates for one beat, or stands still for 600 ms under reduced motion. */
 export const COMMIT = {
+  /** r5: Volt holds `celebrate` (squash, swap, hop, settle) this long before the hand-off. */
+  celebrateMs: 900,
   reducedHoldMs: 600,
   /** Continue anyway if the clip never reports its end (stalled player). */
   failsafeExtraMs: 1200,

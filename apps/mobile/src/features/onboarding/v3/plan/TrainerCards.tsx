@@ -1,14 +1,18 @@
-import { Play } from "lucide-react-native";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import {
   getTrainerPersonaOption,
   TRAINER_PERSONA_OPTIONS,
   type TrainerPersonaId,
 } from "@/content/trainer-personas";
-import { personaPortrait } from "@/features/trainer/PersonaAvatar";
+import { personaCutout } from "@/features/trainer/PersonaAvatar";
 import { haptics } from "@/lib/haptics";
-import { color, font, radius, type } from "@/theme/tokens";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Enter, Txt } from "@/ui/kit";
+import { useDigitRoll } from "@/ui/motion/micro";
+
+import { PickPressable } from "../PickPressable";
 
 type Props = {
   readonly value: TrainerPersonaId;
@@ -16,23 +20,27 @@ type Props = {
 };
 
 const COLS = 3;
+/** Entrance slots 0 and 1 belong to the question row and the answer block. */
+const FIRST_ROW_ENTER = 2;
 
 /**
- * S09i persona cards: 3 × 2 grid (10 pt gaps), 132 pt cards with the real 64 pt persona
- * portrait + name; picked = surface-high + 2 pt lime border.
+ * Coach picker (r5 spec §5, §8): 3 × 2 grid. Each coach is a cutout on a lilac card that
+ * clips the shoulders; the picked card turns lime. The card colour is the only selected state,
+ * so nothing shifts. Press scale and select spring come from `PickPressable`.
  */
 export const TrainerCards = ({ value, onSelect }: Props) => {
   const rows: (typeof TRAINER_PERSONA_OPTIONS)[number][][] = [];
   for (let i = 0; i < TRAINER_PERSONA_OPTIONS.length; i += COLS) rows.push(TRAINER_PERSONA_OPTIONS.slice(i, i + COLS));
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Trainer voice" style={styles.grid}>
-      {rows.map((row) => (
-        <View key={row.map((p) => p.id).join("-")} style={styles.row}>
+      {rows.map((row, r) => (
+        <Enter key={row.map((p) => p.id).join("-")} index={FIRST_ROW_ENTER + r} style={styles.row}>
           {row.map((p) => {
             const on = p.id === value;
             return (
-              <Pressable
+              <PickPressable
                 key={p.id}
+                selected={on}
                 accessibilityRole="radio"
                 accessibilityLabel={`${p.name}. ${p.shortTagline}`}
                 accessibilityState={{ selected: on, checked: on }}
@@ -40,108 +48,68 @@ export const TrainerCards = ({ value, onSelect }: Props) => {
                   haptics.select();
                   onSelect(p.id);
                 }}
-                style={({ pressed }) => [styles.card, on ? styles.on : null, pressed ? styles.pressed : null]}
+                style={styles.cell}
               >
-                <View style={styles.portrait}>
+                <View style={[styles.card, on ? styles.on : null]}>
                   <Image
-                    source={personaPortrait(p.id)}
+                    source={personaCutout(p.id)}
                     accessibilityIgnoresInvertColors
-                    resizeMode="cover"
+                    fadeDuration={0}
+                    resizeMode="contain"
                     style={styles.img}
                   />
                 </View>
-                <Text numberOfLines={2} style={styles.name}>
+                <Txt role="buttonSm" ink={on ? "strong" : "muted"} center numberOfLines={1} fit>
                   {p.name}
-                </Text>
-              </Pressable>
+                </Txt>
+              </PickPressable>
             );
           })}
-        </View>
+        </Enter>
       ))}
     </View>
   );
 };
 
-/** S09i sample-line strip: lime play disc + the picked persona's line. */
-export const SampleLine = ({ personaId, onPress }: { readonly personaId: TrainerPersonaId; readonly onPress?: () => void }) => {
+/**
+ * What the picked coach sounds like: one quoted line that rolls in when the pick changes.
+ * Plain text, not a button: there is no audio preview before purchase.
+ */
+export const SampleLine = ({ personaId }: { readonly personaId: TrainerPersonaId }) => {
   const p = getTrainerPersonaOption(personaId);
+  const roll = useDigitRoll(p.id);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${p.name} says: ${p.sampleLine}`}
-      onPress={onPress}
-      style={styles.strip}
-    >
-      <View style={styles.play}>
-        <Play size={18} color={color.onPrimaryFixed} fill={color.onPrimaryFixed} />
-      </View>
-      <Text numberOfLines={2} style={styles.line}>
-        {p.sampleLine}
-      </Text>
-    </Pressable>
+    <View accessible accessibilityLabel={`${p.name} says: ${p.sampleLine}`} style={styles.strip}>
+      <Animated.View style={roll}>
+        <Txt role="body" center numberOfLines={2}>
+          {`\u201C${p.sampleLine}\u201D`}
+        </Txt>
+      </Animated.View>
+    </View>
   );
 };
 
-const PORTRAIT = 64;
-
 const styles = StyleSheet.create({
-  grid: { gap: 10 },
-  row: { flexDirection: "row", gap: 10 },
+  grid: { gap: grid.x4, marginBottom: grid.x4 },
+  row: { flexDirection: "row", gap: layout.gutter },
+  cell: { flex: 1, gap: grid.x2 },
+  // Square card; the cutout stands on its bottom edge and the card clips the shoulders.
   card: {
-    flex: 1,
-    height: 132,
-    alignItems: "center",
-    paddingTop: 14,
-    paddingHorizontal: 6,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  on: { borderWidth: 2, borderColor: color.primaryFixed, backgroundColor: color.surfaceContainerHigh },
-  pressed: { transform: [{ scale: 0.97 }] },
-  portrait: {
-    width: PORTRAIT,
-    height: PORTRAIT,
-    borderRadius: radius.full,
+    aspectRatio: 1,
     overflow: "hidden",
-    backgroundColor: color.surfaceContainerHigh,
+    justifyContent: "flex-end",
+    borderRadius: radii.tile,
+    backgroundColor: tone.accent2,
   },
-  img: { width: PORTRAIT, height: PORTRAIT },
-  name: {
-    marginTop: 10,
-    textAlign: "center",
-    fontFamily: font.headlineSemi,
-    fontSize: type.labelLg.size,
-    lineHeight: 18,
-    color: color.onSurface,
-  },
+  on: { backgroundColor: tone.accent },
+  // Head room: the trimmed cutout drops 8 pt; the card clips the same 8 pt off the shoulders.
+  img: { width: "100%", height: "100%", transform: [{ translateY: grid.x2 }] },
   strip: {
-    marginTop: 16,
-    minHeight: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  play: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.full,
-    alignItems: "center",
+    minHeight: layout.cta,
     justifyContent: "center",
-    backgroundColor: color.primaryFixed,
-  },
-  line: {
-    flex: 1,
-    marginLeft: 12,
-    fontFamily: font.body,
-    fontSize: type.bodyMd.size,
-    lineHeight: type.bodyMd.line,
-    color: color.onSurface,
+    paddingHorizontal: grid.x4,
+    paddingVertical: grid.x3,
+    borderRadius: radii.tile,
+    backgroundColor: tone.card,
   },
 });

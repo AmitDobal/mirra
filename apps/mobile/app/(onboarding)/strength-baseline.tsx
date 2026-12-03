@@ -27,7 +27,7 @@ const StrengthBaselineScreen = () => {
   const unit = useOnboardingStore((s) => s.weightUnit);
   const setStrengthBaseline = useOnboardingStore((s) => s.setStrengthBaseline);
   const [lift, setLift] = useState<BaselineLiftId>(() => baselineStartLift(rows));
-  const react = useQuizVolt({ answered: rows !== null, arrive: "think" });
+  const react = useQuizVolt();
 
   const handleNext = () => {
     setStrengthBaseline(baselineOnNext(rows, lift, unit));
@@ -51,7 +51,6 @@ const StrengthBaselineScreen = () => {
             key={id}
             fill
             role="radio"
-            height={40}
             label={c.options[id]}
             selected={id === lift}
             onPress={() => setLift(id)}
@@ -75,7 +74,7 @@ const StrengthBaselineScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: "row", gap: 10 },
+  chips: { flexDirection: "row", gap: 12 },
   cards: { marginTop: 24 },
 });
 

@@ -1,17 +1,17 @@
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-import { color, radius, space } from "@/theme/tokens";
+import { layout, radii, tone } from "@/theme/r5";
 
-const H = 120;
+const H = 112;
 const PAD = 20;
 
 /**
- * Stitch s06r echo: 120 pt card with the projected weight curve (ease-out from today to the
- * goal) or, for hold, a flat line inside its ±band. Decorative; the line above carries the data.
+ * Echo of the projection: the weight curve from today to the goal (ease-out), or for hold a
+ * flat line inside its ± band. Decorative; the line above carries the data.
  */
 export const MiniCurve = ({ direction }: { readonly direction: "down" | "up" | "hold" }) => {
-  const w = Math.min(350, useWindowDimensions().width - space.margin * 2);
+  const w = Math.min(350, useWindowDimensions().width - layout.margin * 2);
   const x0 = PAD;
   const x1 = Math.max(PAD, w - PAD);
   const top = PAD + 4;
@@ -26,23 +26,17 @@ export const MiniCurve = ({ direction }: { readonly direction: "down" | "up" | "
   return (
     <View
       accessible={false}
+      accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[styles.card, { width: w }]}
     >
       <Svg width={w} height={H}>
         {direction === "hold" ? (
-          <Rect x={x0} y={mid - 14} width={x1 - x0} height={28} rx={14} fill={color.secondary} fillOpacity={0.15} />
+          <Rect x={x0} y={mid - 14} width={x1 - x0} height={28} rx={14} fill={tone.accent2} fillOpacity={0.15} />
         ) : null}
-        <Path d={d} stroke={color.primaryFixed} strokeWidth={3} strokeLinecap="round" fill="none" />
-        <Circle
-          cx={x0}
-          cy={direction === "hold" ? mid : y0}
-          r={5}
-          fill={color.surfaceContainerLow}
-          stroke={color.outline}
-          strokeWidth={2}
-        />
-        <Circle cx={x1} cy={endY} r={6} fill={color.primaryFixed} />
+        <Path d={d} stroke={tone.accent} strokeWidth={3} strokeLinecap="round" fill="none" />
+        <Circle cx={x0} cy={direction === "hold" ? mid : y0} r={5} fill={tone.card} stroke={tone.textMuted} strokeWidth={2} />
+        <Circle cx={x1} cy={endY} r={6} fill={tone.accent} />
       </Svg>
     </View>
   );
@@ -52,9 +46,9 @@ const styles = StyleSheet.create({
   card: {
     height: H,
     overflow: "hidden",
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderRadius: radii.tile,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
 });

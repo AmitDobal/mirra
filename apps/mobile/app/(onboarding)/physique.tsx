@@ -7,7 +7,6 @@ import { physiqueOrder } from "@/features/onboarding/flow/variants";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { PhysiqueTiles } from "@/features/onboarding/v3/you/PhysiqueTiles";
 import { physiqueArt } from "@/features/onboarding/v3/you/you-models";
-import { useVoltScene } from "@/features/volt";
 
 /**
  * S06g — Physique photo tiles, order by sex / goal / age (`physiqueOrder`), art by sex
@@ -20,7 +19,6 @@ const PhysiqueScreen = () => {
   const setPhysiqueTarget = useOnboardingStore((s) => s.setPhysiqueTarget);
   const order = useMemo(() => physiqueOrder(flow.ctx), [flow.ctx]);
   const art = useMemo(() => physiqueArt(flow.ctx.sex, order.length), [flow.ctx.sex, order.length]);
-  useVoltScene({ slot: "quiz", nudge: { answered: physiqueTarget !== null } });
 
   const handleSkip = () => {
     setPhysiqueTarget(null);

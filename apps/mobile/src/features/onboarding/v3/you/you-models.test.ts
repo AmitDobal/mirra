@@ -7,8 +7,6 @@ import {
   figureSideFor,
   BODY_DEFAULTS,
   clampAge,
-  focusGlance,
-  glance,
   heightBig,
   heightLabel,
   heightSpec,
@@ -71,14 +69,6 @@ test("wheel tiers and age clamp (minors stay ≥13)", () => {
   assert.equal(wheelTier(26, 29), 2);
   assert.equal(clampAge(8), 13);
   assert.equal(clampAge(120), 90);
-});
-
-test("Volt glances point at the moving control", () => {
-  assert.deepEqual(glance(158, 159, "x"), { x: 0.8, y: 1 });
-  assert.deepEqual(glance(159, 158, "x"), { x: -0.8, y: 1 });
-  assert.equal(glance(29, 28, "y").y, -0.4);
-  assert.equal(focusGlance(0, 7).x, -0.6);
-  assert.equal(Math.round(focusGlance(6, 7).x * 10) / 10, 1);
 });
 
 test("target delta pill and hold band", () => {

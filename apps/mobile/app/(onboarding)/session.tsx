@@ -4,7 +4,6 @@ import { useAutoAdvance } from "@/features/onboarding/flow/use-auto-advance";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { RingTiles } from "@/features/onboarding/v3/training/RingTiles";
 import { SESSION_MINUTES } from "@/features/onboarding/v3/training/training-model";
-import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
 
 /**
  * S08d — Session length: 4 ring tiles, single pick auto-advances (Volt cheers through
@@ -16,7 +15,6 @@ const SessionScreen = () => {
   const sessionMinutes = useOnboardingStore((s) => s.sessionMinutes);
   const touched = useOnboardingStore((s) => s.touched.sessionMinutes === true);
   const setSessionMinutes = useOnboardingStore((s) => s.setSessionMinutes);
-  useQuizVolt({ answered: touched });
 
   return (
     <QuizScreen bubble={c.bubble} cta={showNext ? { label: QUIZ_NEXT, onPress: flow.next } : undefined}>

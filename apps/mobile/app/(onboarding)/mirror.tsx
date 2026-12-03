@@ -1,25 +1,29 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { onboardingCopy } from "@/content/onboarding";
 import { planCopy } from "@/content/onboarding-v3";
-import { useOnboardingStore } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { MirrorCard } from "@/features/onboarding/v3/plan/MirrorCard";
 import { useMirrorCapture } from "@/features/onboarding/v3/plan/use-mirror-capture";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { grid } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
+import { useReducedMotion } from "@/ui/motion";
+import { DUR } from "@/ui/motion/motion-tokens";
 
 /**
- * S10c — Optional mirror selfie (adults only). Camera / library capture and the R2 upload
- * are unchanged (`useMirrorCapture`); copy is cut to Volt's question. Volt cheers on capture.
+ * Optional starting photo (adults only). Camera / library capture and the R2 upload are
+ * unchanged (`useMirrorCapture`). Volt cheers on capture; a failed upload says what happened
+ * and what to do above the card (fades in, 160 ms).
  */
 const MirrorScreen = () => {
   const c = onboardingCopy.mirror;
   const v3 = planCopy.mirror;
   const flow = useFlowStep("mirror");
-  const hasPhoto = useOnboardingStore((s) => s.mirrorUri !== null);
-  const react = useQuizVolt({ answered: hasPhoto });
+  const reduced = useReducedMotion();
+  const react = useQuizVolt();
   const m = useMirrorCapture({ onDone: () => flow.next(), onCaptured: () => react("cheer") });
 
   const primaryLabel = m.uploading ? c.uploading : m.uploadFailed ? c.retryUpload : m.mirrorUri ? c.continue : v3.buttons[0];
@@ -36,33 +40,29 @@ const MirrorScreen = () => {
       secondary={{ ...secondary, disabled: m.locked }}
     >
       {m.uploadFailed ? (
-        <View accessibilityRole="alert" style={styles.alert}>
-          <Text style={styles.alertTitle}>{c.uploadFailedTitle}</Text>
-          <Text style={styles.alertBody}>{c.uploadFailedBody}</Text>
-        </View>
+        <Animated.View
+          accessibilityRole="alert"
+          entering={reduced ? undefined : FadeIn.duration(DUR.quick)}
+          style={styles.alert}
+        >
+          <Txt role="subhead" ink="danger">
+            {c.uploadFailedTitle}
+          </Txt>
+          <Txt role="bodySm" ink="muted">
+            {c.uploadFailedBody}
+          </Txt>
+        </Animated.View>
       ) : null}
-      <MirrorCard uri={m.mirrorUri} privateLabel={v3.helpers[0]} disabled={m.locked} onPress={m.capture} />
+      <View style={styles.card}>
+        <MirrorCard uri={m.mirrorUri} privateLabel={v3.helpers[0]} disabled={m.locked} onPress={m.capture} />
+      </View>
     </QuizScreen>
   );
 };
 
 const styles = StyleSheet.create({
-  alert: {
-    marginBottom: space.md,
-    padding: space.md,
-    borderRadius: radius.DEFAULT,
-    borderWidth: 1,
-    borderColor: color.error,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  alertTitle: { fontFamily: font.labelBold, fontSize: type.labelLg.size, color: color.error },
-  alertBody: {
-    marginTop: space.xs,
-    fontFamily: font.body,
-    fontSize: type.bodySm.size,
-    lineHeight: type.bodySm.line,
-    color: color.onSurfaceVariant,
-  },
+  alert: { gap: grid.x1, marginBottom: grid.x4 },
+  card: { flex: 1 },
 });
 
 export default MirrorScreen;

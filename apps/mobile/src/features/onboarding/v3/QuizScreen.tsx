@@ -1,12 +1,20 @@
-import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { router, useFocusEffect, useIsFocused, useRoute } from "expo-router";
+import { Info } from "lucide-react-native";
+import { useCallback, useState, type ReactNode } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
+import { useShallow } from "zustand/react/shallow";
 
-import { space } from "@/theme/tokens";
-import { Button } from "@/ui";
+import { haptics } from "@/lib/haptics";
+import { grid, layout, tone } from "@/theme/r5";
+import { Button, Enter, Screen, Txt, Volt } from "@/ui/kit";
+import { useReducedMotion } from "@/ui/motion";
+import { DUR } from "@/ui/motion/motion-tokens";
 
-import { OnboardingShell } from "../components/OnboardingShell";
-import { QuizBubble } from "./QuizBubble";
-import { VoltSlot } from "./VoltSlot";
+import { FlowHeader } from "../components/FlowHeader";
+import { quizHeaderFor, startsSection } from "../quiz-v2-model";
+import { useOnboardingStore } from "../store";
+import { quizVolt, useQuizVoltStore } from "./quiz-volt";
 
 export type QuizAction = {
   readonly label: string;
@@ -15,8 +23,9 @@ export type QuizAction = {
 };
 
 type Props = {
-  /** Volt's question (from `content/onboarding-v3`). */
+  /** The question, in Volt's words (from `content/onboarding-v3`). */
   readonly bubble: string;
+  /** One sentence behind the info button (cycle: "Nothing's tracked."). */
   readonly info?: string;
   readonly children?: ReactNode;
   /** Sticky CTA: only multi-pick / numeric steps (or auto steps with a screen reader on). */
@@ -26,33 +35,99 @@ type Props = {
   readonly scroll?: boolean;
 };
 
+const VOLT = 56;
+
 /**
- * v3 quiz shell (arch §4.3, Stitch s03c): Volt spot top-left (48 pt slot; `VoltHost` draws
- * over it later) + bubble as the first a11y header, answer area 24 pt below, optional sticky
- * footer. The layout's `FlowHeader` floats above, so the shell starts under it.
+ * Quiz step shell (r5 spec §8 "Quiz step"): one `Screen` column. Header = back + progress
+ * bar; body = Volt beside the question, then the answers; footer = `Next` (56 pt, sticky)
+ * and one ghost link. Volt thinks while the user chooses, cheers when an answer lands and
+ * when a new section starts. The question is the screen's first header for screen readers.
  */
 export const QuizScreen = ({ bubble, info, children, cta, secondary, scroll = true }: Props) => {
+  const step = useRoute().name;
+  const focused = useIsFocused();
+  const reduced = useReducedMotion();
+  const answers = useOnboardingStore(
+    useShallow((s) => ({ goal: s.goal, sex: s.sex, experience: s.experience, age: s.age })),
+  );
+  const header = quizHeaderFor(step, answers);
+  const volt = useQuizVoltStore();
+  const [open, setOpen] = useState(false);
+  const milestone = header ? startsSection(header) : false;
+
+  useFocusEffect(
+    useCallback(() => {
+      // A new section is a milestone: Volt cheers once, then thinks about the question.
+      if (milestone) quizVolt.react("cheer");
+      else quizVolt.settle();
+    }, [milestone]),
+  );
+
   const footer =
     cta || secondary ? (
       <>
         {cta ? <Button label={cta.label} disabled={cta.disabled} onPress={cta.onPress} /> : null}
         {secondary ? (
-          <Button label={secondary.label} variant="ghost" disabled={secondary.disabled} onPress={secondary.onPress} />
+          <Button
+            label={secondary.label}
+            variant="ghost"
+            size="md"
+            disabled={secondary.disabled}
+            onPress={secondary.onPress}
+          />
         ) : null}
       </>
     ) : undefined;
+
   return (
-    <OnboardingShell topInset={false} scroll={scroll} footer={footer}>
-      <View style={styles.voltRow}>
-        <VoltSlot />
-        <QuizBubble text={bubble} info={info} />
-      </View>
-      <View style={styles.answers}>{children}</View>
-    </OnboardingShell>
+    <Screen
+      scroll={scroll}
+      footer={footer}
+      header={
+        header ? (
+          <FlowHeader index={header.index} total={header.total} section={header.section} onBack={() => router.back()} />
+        ) : undefined
+      }
+    >
+      <Enter index={0} style={styles.ask}>
+        <Volt pose={focused ? volt.pose : "think"} bump={focused ? volt.bump : 0} size={VOLT} paused={!focused} />
+        <View style={styles.question}>
+          <Txt role="heading" header>
+            {bubble}
+          </Txt>
+          {info && open ? (
+            <Animated.View entering={reduced ? undefined : FadeIn.duration(DUR.quick)}>
+              <Txt role="bodySm" ink="muted">
+                {info}
+              </Txt>
+            </Animated.View>
+          ) : null}
+        </View>
+        {info ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="More info"
+            accessibilityState={{ expanded: open }}
+            onPress={() => {
+              haptics.select();
+              setOpen((v) => !v);
+            }}
+            style={styles.info}
+          >
+            <Info size={22} color={open ? tone.accent : tone.textMuted} />
+          </Pressable>
+        ) : null}
+      </Enter>
+      <Enter index={1} style={styles.answers}>
+        {children}
+      </Enter>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  voltRow: { flexDirection: "row", alignItems: "flex-start" },
-  answers: { marginTop: space.lg + 4, flexGrow: 1 },
+  ask: { minHeight: VOLT, flexDirection: "row", alignItems: "center", gap: grid.x3, paddingTop: grid.x2 },
+  question: { minWidth: 0, flex: 1, gap: grid.x1 },
+  info: { width: layout.tapMin, height: layout.tapMin, alignItems: "center", justifyContent: "center" },
+  answers: { flexGrow: 1, marginTop: layout.section },
 });

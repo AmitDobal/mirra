@@ -1,6 +1,6 @@
 /**
  * YOU section view models (AMI-195, Stitch s05d–s06h). Pure: rulers, wheel tiers, unit
- * conversion, sex defaults, pace ETAs, physique art and Volt glances. `node --test` covers it.
+ * conversion, sex defaults, pace ETAs and physique art. `node --test` covers it.
  */
 import { goalEngine, previewGoal } from "@mirra/contracts";
 
@@ -106,19 +106,6 @@ export const wheelTier = (row: number, selected: number): 0 | 1 | 2 => {
 
 export const clampAge = (age: number): number => clamp(Math.round(age), AGE_MIN, AGE_MAX);
 
-// ── Volt glances (eyes toward the moving control, -1..1) ──────────────────
-
-/** Eyes toward the wheel / ruler below-right; x follows the direction of the last move. */
-export const glance = (prev: number, next: number, axis: "x" | "y"): { x: number; y: number } => {
-  const dir = next >= prev ? 1 : -1;
-  return axis === "x" ? { x: 0.8 * dir, y: 1 } : { x: 0.6, y: dir > 0 ? 1 : -0.4 };
-};
-
-/** Focus taps: eyes toward the chip's column (index within a row of ~4). */
-export const focusGlance = (index: number, count: number): { x: number; y: number } => ({
-  x: count <= 1 ? 0 : -0.6 + (1.6 * index) / (count - 1),
-  y: 1,
-});
 
 // ── Target / pace ────────────────────────────────────────────────────────
 

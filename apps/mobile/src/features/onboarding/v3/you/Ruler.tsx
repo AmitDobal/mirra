@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import Svg, { Line } from "react-native-svg";
 
-import { color, font, radius } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius } from "@/theme/tokens";
 
 import { useSnapScroll } from "./use-snap-scroll";
 import { rulerClamp, rulerTicks, rulerWidth, type RulerSpec } from "./you-models";
@@ -112,7 +113,7 @@ const Ticks = memo(function Ticks({ spec }: { readonly spec: RulerSpec }) {
           x2={t.x + 1}
           y1={BASE}
           y2={BASE - tickHeight(spec, t.major)}
-          stroke={t.major ? color.outline : color.outlineVariant}
+          stroke={t.major ? tone.textMuted : tone.field}
           strokeWidth={1.5}
           strokeLinecap="round"
         />
@@ -127,8 +128,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
   svg: { position: "absolute", left: -1, top: 0 },
   label: {
@@ -137,9 +138,9 @@ const styles = StyleSheet.create({
     width: LABEL_W,
     textAlign: "center",
     fontFamily: font.label,
-    fontSize: 11,
-    lineHeight: 14,
-    color: color.outline,
+    fontSize: 12,
+    lineHeight: 16,
+    color: tone.textMuted,
   },
   needle: { position: "absolute", top: 6, bottom: 8, left: 0, right: 0, alignItems: "center" },
   tri: {
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 6,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderTopColor: color.primaryFixed,
+    borderTopColor: tone.accent,
   },
   centerLabel: {
     position: "absolute",
@@ -158,9 +159,9 @@ const styles = StyleSheet.create({
     width: LABEL_W + 16,
     textAlign: "center",
     fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    color: color.primaryFixed,
+    fontSize: 12,
+    lineHeight: 16,
+    color: tone.accent,
   },
-  line: { marginTop: 32, flex: 1, width: 3, borderRadius: radius.full, backgroundColor: color.primaryFixed },
+  line: { marginTop: 32, flex: 1, width: 3, borderRadius: radius.full, backgroundColor: tone.accent },
 });

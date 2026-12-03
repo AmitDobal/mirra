@@ -4,9 +4,10 @@ import { test } from "node:test";
 import type { ColdStartDest } from "@/lib/auth/cold-start-route";
 
 import { generatingStatus } from "../../../content/onboarding-v3/brand";
-import { VOLT_SIZES, voltBodyFrame } from "../../volt/volt-geometry";
 import {
   RETURNING_STING_MAX_MS,
+  SPLASH_STING_MS,
+  SPLASH_WORDMARK_DELAY_MS,
   STING_LOAD_CAP_MS,
   STING_TIMEOUT_MS,
   bootRoute,
@@ -25,7 +26,6 @@ import {
   progressFor,
   statusForPhase,
 } from "./generating-progress";
-import { HANDOFF_START, SPLASH_SLOT, clipEnded, fadeDone, splashLayout } from "./splash-handoff";
 
 const gate = (over: Partial<StingGate> = {}): StingGate => ({
   reducedMotion: false,
@@ -105,33 +105,17 @@ test("fresh user skips the /splash route after the boot sting (no double sting)"
   assert.equal(isFirstRun("/(onboarding)/welcome"), true);
 });
 
-test("splash: live Volt body lands on the clip's last-frame body", () => {
-  const window = { width: 390, height: 844 };
-  const { slot, volt, wordmark } = splashLayout(window);
-  const body = voltBodyFrame(VOLT_SIZES.lg);
-  assert.equal(slot.width, SPLASH_SLOT);
-  assert.equal(slot.width, 300);
-  // Clip: body 288 px tall, base at 415 px, centred, 2.4 px/pt.
-  const bodyTop = volt.top + body.top;
-  const bodyBottom = bodyTop + body.height;
-  assert.ok(Math.abs(bodyBottom - (slot.top + 415 / 2.4)) < 0.01);
-  assert.ok(Math.abs(volt.left + body.left + body.width / 2 - window.width / 2) < 0.01);
-  assert.ok(Math.abs(body.height - 120) < 0.01);
-  // Stitch s01c: Volt's top at 287 pt of 844, MIRRA 28 pt under its shadow.
-  assert.ok(Math.abs(bodyTop - 287) <= 0.5, `body top ${bodyTop}`);
-  assert.ok(Math.abs(wordmark.top - (slot.top + 511 / 2.4)) < 0.01);
-});
-
-test("splash hand-off is one-way and token-guarded", () => {
-  const live = clipEnded(HANDOFF_START, HANDOFF_START.token);
-  assert.equal(live.phase, "live");
-  // A late end / first-frame from the old token cannot restart or re-show the clip.
-  assert.equal(clipEnded(live, HANDOFF_START.token), live);
-  assert.equal(fadeDone(live, HANDOFF_START.token), live);
-  const done = fadeDone(live, live.token);
-  assert.equal(done.phase, "done");
-  assert.equal(clipEnded(done, done.token), done);
-  assert.equal(fadeDone(done, done.token), done);
+test("r5 splash sting: wordmark follows Volt, the whole beat is short", () => {
+  // Volt lands in 420 ms, the wordmark starts one quick beat (160 ms) later.
+  assert.equal(SPLASH_WORDMARK_DELAY_MS, 580);
+  assert.ok(SPLASH_STING_MS > SPLASH_WORDMARK_DELAY_MS + 160, "wordmark fade fits inside the sting");
+  // The sting ends by itself before the returning-user cap and long before the first-run timeout.
+  assert.ok(SPLASH_STING_MS <= RETURNING_STING_MAX_MS);
+  assert.ok(SPLASH_STING_MS < STING_TIMEOUT_MS);
+  assert.deepEqual(routeAt("/(onboarding)/splash", 300, SPLASH_STING_MS), {
+    t: SPLASH_STING_MS,
+    href: "/(onboarding)/welcome",
+  });
 });
 
 test("job state picks the step; time only eases within it", () => {

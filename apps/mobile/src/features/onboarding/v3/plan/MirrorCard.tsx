@@ -2,7 +2,8 @@ import { Camera, Lock } from "lucide-react-native";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-import { color, font, radius, type } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius } from "@/theme/tokens";
 
 /** Dashed full-body outline from Stitch s10c (`viewBox 0 0 350 400`). */
 const BODY =
@@ -24,7 +25,7 @@ type Props = {
  * shows the photo once taken (tap retakes). "Private to you" with a lavender lock under it.
  */
 export const MirrorCard = ({ uri, privateLabel, disabled, onPress }: Props) => (
-  <View>
+  <View style={styles.root}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={uri ? "Retake mirror selfie" : "Open camera"}
@@ -40,7 +41,7 @@ export const MirrorCard = ({ uri, privateLabel, disabled, onPress }: Props) => (
             <Path
               d={BODY}
               fill="none"
-              stroke={color.outlineVariant}
+              stroke={tone.field}
               strokeWidth={1.75}
               strokeDasharray="4 4"
               strokeLinecap="round"
@@ -48,28 +49,31 @@ export const MirrorCard = ({ uri, privateLabel, disabled, onPress }: Props) => (
             />
           </Svg>
           <View style={styles.disc}>
-            <Camera size={24} color={color.onSurface} />
+            <Camera size={24} color={tone.textBody} />
           </View>
         </>
       )}
     </Pressable>
     <View style={styles.private}>
-      <Lock size={14} color={color.secondary} fill={color.secondary} />
+      <Lock size={14} color={tone.accent2} fill={tone.accent2} />
       <Text style={styles.privateText}>{privateLabel}</Text>
     </View>
   </View>
 );
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   card: {
-    height: 400,
+    flex: 1,
+    minHeight: 220,
+    maxHeight: 400,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
   photo: { width: "100%", height: "100%" },
   disc: {
@@ -79,8 +83,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
-  private: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  privateText: { fontFamily: font.body, fontSize: type.bodySm.size, lineHeight: 16, color: color.onSurfaceVariant },
+  private: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  privateText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: tone.textMuted },
 });

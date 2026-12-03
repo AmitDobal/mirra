@@ -3,7 +3,7 @@ import { Linking, StyleSheet, Text } from "react-native";
 import { onboardingCopy } from "@/content/onboarding";
 import { brandChrome } from "@/content/onboarding-v3/brand";
 import { errorMessage, logger } from "@/lib/logger";
-import { color, font, space, type } from "@/theme/tokens";
+import { text, tone } from "@/theme/r5";
 
 const handleOpenUrl = (url: string) => {
   void (async () => {
@@ -15,13 +15,13 @@ const handleOpenUrl = (url: string) => {
   })();
 };
 
-/** S14c footer: "By continuing you agree to Terms and Privacy." (both tappable). */
+/** Auth footer: "By continuing you agree to Terms and Privacy." (both tappable, underlined). */
 export const AuthLegalLine = () => {
   const c = brandChrome.auth;
   const urls = onboardingCopy.auth;
 
   return (
-    <Text style={styles.line}>
+    <Text maxFontSizeMultiplier={1.3} style={styles.line}>
       {c.legalLead}
       <Text accessibilityRole="link" style={styles.link} onPress={() => handleOpenUrl(urls.termsUrl)}>
         {c.terms}
@@ -36,13 +36,6 @@ export const AuthLegalLine = () => {
 };
 
 const styles = StyleSheet.create({
-  line: {
-    marginTop: space.xs,
-    textAlign: "center",
-    fontFamily: font.body,
-    fontSize: type.bodySm.size,
-    lineHeight: type.bodySm.line,
-    color: color.outline,
-  },
-  link: { color: color.outline },
+  line: { ...text.caption, textAlign: "center", color: tone.textMuted },
+  link: { color: tone.textBody, textDecorationLine: "underline" },
 });

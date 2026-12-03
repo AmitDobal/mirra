@@ -45,3 +45,4 @@ All 28 images downloaded successfully (curl -L, 1 retry on failure).
 - Screen: Stitch `54bd71822ab4433c9cfedbaeb3b457ed` (project `16036285274438790381`)
 - Local: `assets/stitch/s36_exercise_anatomy_v2/hero.jpg` (800px, from S36 `code.html` hero `<img>`)
 - Wired: `s36ExerciseAnatomyV2.hero` in `features/exercise/catalog.ts` `heroSource` (bench press detail hero)
+- Removed in AMI-239 with `s25_exercise_hub/`, `s26_exercise_detail/` and `s27_exercise_swap_add/`: the detail hero is a sexed cutout now (`docs/02-design/r6-sex-imagery.md` §8)

@@ -6,10 +6,28 @@
  * the `require` calls sit inside `load` and only run on the device.
  */
 export type ArtSex = "female" | "male";
-export type PersonSlot = "squat" | "curl" | "run" | "rest" | "press";
+/** Scene poses (r5 heroes and thumbnails). */
+export type ScenePersonSlot = "squat" | "curl" | "run" | "rest" | "press";
+/** Exercise demo poses (AMI-239): one pair per movement on the exercise detail hero. */
+export type DemoPersonSlot =
+  | "bench"
+  | "dbpress"
+  | "incline"
+  | "machine"
+  | "pushup"
+  | "fly"
+  | "pushdown"
+  | "row"
+  | "pullup"
+  | "deadlift"
+  | "plank";
+export type PersonSlot = ScenePersonSlot | DemoPersonSlot;
 
 export const ART_SEXES: readonly ArtSex[] = ["female", "male"];
-export const PERSON_SLOTS: readonly PersonSlot[] = ["squat", "curl", "run", "rest", "press"];
+export const PERSON_SLOTS: readonly PersonSlot[] = [
+  "squat", "curl", "run", "rest", "press",
+  "bench", "dbpress", "incline", "machine", "pushup", "fly", "pushdown", "row", "pullup", "deadlift", "plank",
+];
 
 /** Any stored or quiz value → the art set. Only "female" picks the woman. */
 export const artSex = (sex: unknown): ArtSex => (sex === "female" ? "female" : "male");
@@ -22,7 +40,7 @@ type Variant = {
 
 type Entry = { readonly label: string } & Record<ArtSex, Variant>;
 
-/** 640 px transparent WebP pairs: same pose, framing and light for both sexes. */
+/** Transparent WebP pairs (512 or 640 px): same pose, framing and light for both sexes. */
 export const PERSON_ART: Record<PersonSlot, Entry> = {
   squat: {
     label: "Athlete in a kettlebell squat",
@@ -48,6 +66,61 @@ export const PERSON_ART: Record<PersonSlot, Entry> = {
     label: "Athlete pressing dumbbells overhead",
     female: { file: "press-female.webp", load: () => require("../../../assets/cutouts/press-female.webp") },
     male: { file: "press-male.webp", load: () => require("../../../assets/cutouts/press-male.webp") },
+  },
+  bench: {
+    label: "Athlete bench pressing a barbell",
+    female: { file: "bench-female.webp", load: () => require("../../../assets/cutouts/bench-female.webp") },
+    male: { file: "bench-male.webp", load: () => require("../../../assets/cutouts/bench-male.webp") },
+  },
+  dbpress: {
+    label: "Athlete pressing dumbbells on a bench",
+    female: { file: "dbpress-female.webp", load: () => require("../../../assets/cutouts/dbpress-female.webp") },
+    male: { file: "dbpress-male.webp", load: () => require("../../../assets/cutouts/dbpress-male.webp") },
+  },
+  incline: {
+    label: "Athlete pressing dumbbells on an incline bench",
+    female: { file: "incline-female.webp", load: () => require("../../../assets/cutouts/incline-female.webp") },
+    male: { file: "incline-male.webp", load: () => require("../../../assets/cutouts/incline-male.webp") },
+  },
+  machine: {
+    label: "Athlete on a chest press machine",
+    female: { file: "machine-female.webp", load: () => require("../../../assets/cutouts/machine-female.webp") },
+    male: { file: "machine-male.webp", load: () => require("../../../assets/cutouts/machine-male.webp") },
+  },
+  pushup: {
+    label: "Athlete at the top of a push-up",
+    female: { file: "pushup-female.webp", load: () => require("../../../assets/cutouts/pushup-female.webp") },
+    male: { file: "pushup-male.webp", load: () => require("../../../assets/cutouts/pushup-male.webp") },
+  },
+  fly: {
+    label: "Athlete doing a cable chest fly",
+    female: { file: "fly-female.webp", load: () => require("../../../assets/cutouts/fly-female.webp") },
+    male: { file: "fly-male.webp", load: () => require("../../../assets/cutouts/fly-male.webp") },
+  },
+  pushdown: {
+    label: "Athlete doing a triceps pushdown",
+    female: { file: "pushdown-female.webp", load: () => require("../../../assets/cutouts/pushdown-female.webp") },
+    male: { file: "pushdown-male.webp", load: () => require("../../../assets/cutouts/pushdown-male.webp") },
+  },
+  row: {
+    label: "Athlete rowing a barbell",
+    female: { file: "row-female.webp", load: () => require("../../../assets/cutouts/row-female.webp") },
+    male: { file: "row-male.webp", load: () => require("../../../assets/cutouts/row-male.webp") },
+  },
+  pullup: {
+    label: "Athlete at the top of a pull-up",
+    female: { file: "pullup-female.webp", load: () => require("../../../assets/cutouts/pullup-female.webp") },
+    male: { file: "pullup-male.webp", load: () => require("../../../assets/cutouts/pullup-male.webp") },
+  },
+  deadlift: {
+    label: "Athlete doing a Romanian deadlift",
+    female: { file: "deadlift-female.webp", load: () => require("../../../assets/cutouts/deadlift-female.webp") },
+    male: { file: "deadlift-male.webp", load: () => require("../../../assets/cutouts/deadlift-male.webp") },
+  },
+  plank: {
+    label: "Athlete holding a forearm plank",
+    female: { file: "plank-female.webp", load: () => require("../../../assets/cutouts/plank-female.webp") },
+    male: { file: "plank-male.webp", load: () => require("../../../assets/cutouts/plank-male.webp") },
   },
 };
 

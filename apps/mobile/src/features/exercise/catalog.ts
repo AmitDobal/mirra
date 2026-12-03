@@ -1,11 +1,3 @@
-import type { ImageSourcePropType } from "react-native";
-
-import {
-  s25ExerciseHub,
-  s26ExerciseDetail,
-  s27ExerciseSwapAdd,
-  s36ExerciseAnatomyV2,
-} from "../../../assets/stitch";
 import raw from "@/content/exercise-catalog.json";
 import type { PlanExercise } from "@/lib/api";
 
@@ -20,6 +12,7 @@ export type CatalogEquipment =
   | "Bands"
   | "Medicine ball";
 
+/** Pose hint for the detail hero (`heroSlot` in hero-art.ts). Named after the old photo set. */
 type ThumbKey =
   | "hero"
   | "bench"
@@ -68,30 +61,6 @@ export const EXERCISE_CATALOG: readonly CatalogEntry[] = (raw as unknown as RawE
     steps: e.steps.map(([title, body]) => ({ title, body })),
   }),
 );
-
-const THUMBS: Record<ThumbKey, ImageSourcePropType> = {
-  hero: s26ExerciseDetail.hero,
-  bench: s25ExerciseHub.bench,
-  row: s25ExerciseHub.row,
-  rdl: s25ExerciseHub.rdl,
-  ohp: s25ExerciseHub.ohp,
-  pushdown: s25ExerciseHub.pushdown,
-  dbPress: s27ExerciseSwapAdd.dbPress,
-  machinePress: s27ExerciseSwapAdd.machinePress,
-  pushup: s27ExerciseSwapAdd.pushup,
-  cableFly: s27ExerciseSwapAdd.cableFly,
-  inclineDb: s27ExerciseSwapAdd.inclineDb,
-};
-
-export const thumbSource = (key: ThumbKey): ImageSourcePropType => THUMBS[key];
-
-/** Wide detail hero: the S36 Stitch shot for the bench press, S26 for unmatched lifts, else the lift thumb. */
-export const heroSource = (e: CatalogEntry): ImageSourcePropType =>
-  e.id === "barbell-bench-press"
-    ? s36ExerciseAnatomyV2.hero
-    : e.thumb === "hero"
-      ? s26ExerciseDetail.hero
-      : THUMBS[e.thumb];
 
 const normalize = (s: string) =>
   s

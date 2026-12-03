@@ -2,7 +2,7 @@ import type { VisualCopy } from "./visual-budget";
 
 /** Rebuild copy (Stitch s66, spec visual-first-r4 §4.14). Numbers come from the real plans. */
 export const rebuildCopy = {
-  title: "Rebuild",
+  title: "Rebuild week",
   close: "Close",
   loading: "Rebuilding your week",
   heroChip: "Week rebuilt",
@@ -39,7 +39,7 @@ export const rebuildCopy = {
   empty: "No plan days yet",
   apply: "Apply",
   applying: "Applying…",
-  editDays: "Edit days",
+  editDays: "Ask Volt",
   previewFailed: "Could not rebuild",
   applyFailed: "Could not apply. Plan unchanged",
   retry: "Try again",

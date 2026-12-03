@@ -6,8 +6,8 @@ import { goalEngine, previewGoal } from "@mirra/contracts";
 
 import { shortDate, weightDeltaBetween, weightText } from "@/features/goal/goal-format";
 import { cmToFtIn, ftInToCm } from "@/features/you/profile-format";
+import { artSex } from "@/ui/kit/person-art";
 
-import { cardGender, imageryModeForSex } from "../../flow/variants";
 import { toGoalPreviewAnswers, timelineKind, type GoalSource } from "../../goal-preview";
 import { HEIGHT_MAX_CM, HEIGHT_MIN_CM } from "../../height-input";
 import type { MuscleId } from "../../../anatomy/muscle-ids";
@@ -136,14 +136,13 @@ export const PHYSIQUE_PHOTO_GENDERS: readonly ("female" | "male")[] = ["female",
 export type PhysiqueArt = { readonly kind: "photo"; readonly gender: "female" | "male" } | { readonly kind: "icon" };
 
 /**
- * Per-tile art: photos by sex; `prefer_not` alternates F/M (mixed). A set is all photos or all
- * icons, so a missing gender never mixes a photo grid with icon tiles.
+ * Per-tile art: one set for the whole grid, picked by the person-art rule (AMI-233): Female
+ * → women, everything else (Male, prefer not, no answer) → men. Never a mixed grid.
  */
 export const physiqueArt = (sex: SexId | null, count: number): PhysiqueArt[] => {
-  const mode = imageryModeForSex(sex);
-  const genders = Array.from({ length: count }, (_, i) => cardGender(mode, i));
-  const allPhotos = genders.every((g) => PHYSIQUE_PHOTO_GENDERS.includes(g));
-  return genders.map((gender) => (allPhotos ? { kind: "photo", gender } : { kind: "icon" }));
+  const gender = artSex(sex);
+  const kind = PHYSIQUE_PHOTO_GENDERS.includes(gender) ? "photo" : "icon";
+  return Array.from({ length: count }, () => (kind === "photo" ? { kind, gender } : { kind }));
 };
 
 /** R1: "1,460 kcal" → value + unit (Stitch s05s sets the unit smaller). */

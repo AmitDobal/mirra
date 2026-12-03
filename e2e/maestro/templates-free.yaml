@@ -1,0 +1,57 @@
+# AMI-237 My workouts for a free account (seeded, onboarded, entitlement taken away by the
+# runner): the list opens, Ask Volt carries the Pro tag, a tap opens the Pro sheet with no
+# request, See plans reaches the paywall. Hand-made workouts stay free: the editor opens.
+# Opened by link so the flow does not depend on how a free account reaches the tabs.
+appId: ${APP_ID}
+name: templates-free
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "I have an account"
+- tapOn: "Day-test only: Dev Tester.*"
+- extendedWaitUntil:
+    visible: "Close paywall|Start workout|Start training"
+    timeout: 60000
+
+- runFlow: subflows/dismiss-guide.yaml
+- openLink: "${EXPO_URL}/--/templates"
+- extendedWaitUntil:
+    visible: "Ask Volt, Tell me what you want, Pro|Start training"
+    timeout: 30000
+- runFlow: subflows/dismiss-guide.yaml
+- extendedWaitUntil:
+    visible: "Ask Volt, Tell me what you want, Pro"
+    timeout: 30000
+- assertVisible: "New workout"
+- waitForAnimationToEnd
+- takeScreenshot: 01-list-free
+
+# Pro tag -> Pro sheet (client check, no AI request) -> paywall.
+- tapOn: "Ask Volt, Tell me what you want, Pro"
+- extendedWaitUntil:
+    visible: "AI coaching is part of Pro"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 02-pro-sheet
+- tapOn: "See plans"
+- extendedWaitUntil:
+    visible: "Close paywall"
+    timeout: 30000
+- takeScreenshot: 03-paywall
+
+# The Ask Volt screen by link: a free account gets the Pro explainer, never the form.
+- openLink: "${EXPO_URL}/--/templates/ask"
+- extendedWaitUntil:
+    visible: "Volt builds workouts for Pro"
+    timeout: 30000
+- assertVisible: "See plans"
+- assertNotVisible: "Build it"
+- waitForAnimationToEnd
+- takeScreenshot: 04-ask-free
+
+# Hand-made workouts are free: the editor opens.
+- tapOn: "Build by hand"
+- extendedWaitUntil:
+    visible: "Add exercises"
+    timeout: 20000
+- assertVisible: "Save workout"
+- takeScreenshot: 05-editor-free

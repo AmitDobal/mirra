@@ -27,6 +27,7 @@ import {
 import type { AdminOpsDeps, OpsError } from "../services/admin-ops/common";
 import { adjustCredits, type AdjustCreditsResult } from "../services/admin-ops/credits";
 import { resyncSubscriptionOp, type ResyncSubscriptionResult } from "../services/admin-ops/subscription";
+import { templatesMaxPerUser } from "../lib/template-limits";
 
 export type AdminOpsHealth = {
   ok: true;
@@ -40,6 +41,8 @@ export type AdminOpsHealth = {
    * env config (`AI_CREDITS_FREE_GRANT` default 0, `AI_CREDITS_PRO_GRANT` default 400), read-only here.
    */
   aiGate: { mode: "pro_only"; freeMonthlyGrant: number; proMonthlyGrant: number };
+  /** AMI-236: live template cap (`TEMPLATES_MAX_PER_USER`, default 50). */
+  templates: { maxPerUser: number };
   methods: string[];
 };
 
@@ -83,6 +86,7 @@ export class AdminOps extends WorkerEntrypoint<MirraEnv> {
         freeMonthlyGrant: monthlyGrantFor(this.env, "free"),
         proMonthlyGrant: monthlyGrantFor(this.env, "pro"),
       },
+      templates: { maxPerUser: templatesMaxPerUser(this.env) },
       methods: METHODS,
     };
   }

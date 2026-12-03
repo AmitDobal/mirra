@@ -3,9 +3,16 @@ import { z } from "zod";
 import { PlanExerciseSchema } from "./plans";
 import { TierChangeSchema } from "./strength";
 
-export const CreateWorkoutSessionBodySchema = z.object({
-  workoutId: z.string().min(1),
-});
+/**
+ * Exactly one of the two. Old builds keep sending `{ workoutId }` (a plan workout); AMI-236 adds
+ * `{ templateId }` (start from a saved template: an extra session, the plan is never changed).
+ */
+export const CreateWorkoutSessionBodySchema = z
+  .object({
+    workoutId: z.string().min(1).optional(),
+    templateId: z.string().min(1).optional(),
+  })
+  .refine((b) => Boolean(b.workoutId) !== Boolean(b.templateId), { message: "Send workoutId or templateId" });
 
 export const WorkoutSessionResponseSchema = z.object({
   id: z.string(),
@@ -14,6 +21,10 @@ export const WorkoutSessionResponseSchema = z.object({
   endedAt: z.number().int().nullable(),
   rpe: z.number().int().nullable(),
   notes: z.string().nullable(),
+  /** AMI-236: template this session started from (null for plan sessions or a deleted template). */
+  templateId: z.string().nullable().optional(),
+  /** AMI-236: title snapshot (template name); null for plan sessions. */
+  title: z.string().nullable().optional(),
   /** Tier promotions from this session (complete only; max 6, overall > group > muscle > exercise). */
   tierChanges: z.array(TierChangeSchema).optional(),
 });

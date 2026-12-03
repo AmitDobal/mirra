@@ -18,11 +18,11 @@ import {
   entryForPlanExercise,
   findCatalogById,
   findCatalogByName,
-  heroSource,
   type CatalogEntry,
 } from "./catalog";
 import { howToSteps, prescription } from "./detail-model";
 import { DetailHero } from "./DetailHero";
+import { heroSlot } from "./hero-art";
 import { DetailDock, HowToRail, PrescriptionStrip } from "./DetailParts";
 import { ExerciseAnatomySection } from "./ExerciseAnatomySection";
 import { ExerciseTierCard } from "./ExerciseTierCard";
@@ -138,7 +138,7 @@ export const ExerciseDetailScreen = () => {
     >
       <View style={styles.body}>
         <Enter index={0}>
-          <DetailHero source={heroSource(entry)} name={entry.name} chips={chips} />
+          <DetailHero pose={heroSlot(entry)} name={entry.name} chips={chips} />
         </Enter>
         <Enter index={1}>
           <PrescriptionStrip metrics={metrics} />

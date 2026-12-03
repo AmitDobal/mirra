@@ -36,9 +36,10 @@ const tabs: TabDef[] = [
 ];
 
 const activeTab = (path: string): TabId => {
-  if (path.includes("fuel") || path.includes("history")) return "fuel";
+  // History is the hub under Progress (r6-discoverability §5), whoever linked to it.
+  if (path.includes("progress") || path.includes("history")) return "progress";
+  if (path.includes("fuel")) return "fuel";
   if (path.includes("exercise")) return "exercise";
-  if (path.includes("progress")) return "progress";
   if (path.includes("you")) return "you";
   return "today";
 };

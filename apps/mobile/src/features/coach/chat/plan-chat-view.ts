@@ -37,3 +37,35 @@ export const lastCoachIndex = (messages: readonly { readonly role: "user" | "coa
   }
   return -1;
 };
+
+export type TeachChipId = "plan" | "meals" | "swap" | "workout";
+
+type TeachCopy = {
+  readonly plan: string;
+  readonly meals: string;
+  readonly swap: (title: string) => string;
+  readonly swapRest: string;
+  readonly workout: string;
+};
+
+/** Longest workout title that still fits a chip; past it the chip says `Swap today's workout`. */
+export const TEACH_TITLE_MAX = 18;
+
+/**
+ * The four teaching chips of an empty chat (r6-discoverability §7). The swap chip uses today's
+ * real title (`Swap today's push day`); a rest day, an unknown plan or a long title falls
+ * back to a line that is still true.
+ */
+export const teachChips = (
+  todayTitle: string | null | undefined,
+  copy: TeachCopy,
+): readonly { readonly id: TeachChipId; readonly label: string }[] => {
+  const title = todayTitle?.trim().toLowerCase() ?? "";
+  const swap = !title ? copy.swapRest : copy.swap(title.length <= TEACH_TITLE_MAX ? title : "workout");
+  return [
+    { id: "plan", label: copy.plan },
+    { id: "meals", label: copy.meals },
+    { id: "swap", label: swap },
+    { id: "workout", label: copy.workout },
+  ];
+};

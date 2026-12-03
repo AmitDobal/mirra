@@ -1,22 +1,13 @@
 /**
- * Sex / goal / age variants (AMI-186, arch §2.4, §2.5): physique order, focus-area order,
- * people-imagery mode. Same 5 physique ids for everyone (no contract change). Pure.
+ * Sex / goal / age variants (AMI-186, arch §2.4, §2.5): physique order, focus-area order.
+ * Same 5 physique ids for everyone (no contract change). Pure. Which sex a person picture
+ * shows is decided in `ui/kit/person-art.ts` (AMI-233).
  */
 import type { FocusAreaId, GoalId, PhysiqueId, SexId } from "../types";
 import type { FlowCtx } from "./flow-ctx";
 
-/** People imagery: `mixed` alternates F/M/F on card rows; single heroes use the motion poster. */
+/** Legacy target-step layout input (`quiz-v2-model.targetLayout`). Pictures no longer use it. */
 export type ImageryMode = "female" | "male" | "mixed";
-
-export const imageryModeForSex = (sex: SexId | null): ImageryMode => {
-  if (sex === "female") return "female";
-  if (sex === "male") return "male";
-  return "mixed";
-};
-
-/** Card `index` gender under a mode (mixed → F, M, F, M…). */
-export const cardGender = (mode: ImageryMode, index: number): "female" | "male" =>
-  mode === "mixed" ? (index % 2 === 0 ? "female" : "male") : mode;
 
 const PHYSIQUE_BASE: readonly PhysiqueId[] = ["lean_cut", "athletic", "muscular", "toned", "strong"];
 

@@ -1,12 +1,13 @@
 # Core smoke on a seeded, entitled user (e2e/scripts/seed.mjs):
 # dev sign-in -> Today -> exercise detail -> live workout (log 1 set) -> complete
-# -> You -> Goal -> plan chat message -> proposal card -> Apply.
+# -> You -> Goal -> Ask Volt message -> proposal card -> Apply.
 appId: ${APP_ID}
 name: smoke-core
 ---
 - runFlow: subflows/wait-for-app.yaml
 - tapOn: "I have an account"
 - tapOn: "Day-test only: Dev Tester.*"
+- runFlow: subflows/dismiss-guide.yaml
 - runFlow:
     when:
       visible: "Dismiss alerts prompt"
@@ -79,11 +80,11 @@ name: smoke-core
 - takeScreenshot: 06-goal
 - tapOn: "Go back"
 
-# Plan chat -> proposal card
+# Ask Volt (coach chat) -> proposal card
 - tapOn: "Today"
-# AMI-203: the info button opens a popover whose action opens plan chat.
+# AMI-203: the info button opens a popover whose action opens the chat (r6: `Ask Volt`).
 - tapOn: "Why this workout\\?"
-- tapOn: "Ask the coach"
+- tapOn: "Ask Volt"
 - extendedWaitUntil:
     visible: "Message your coach.*"
     timeout: 20000

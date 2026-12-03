@@ -4,7 +4,8 @@ import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { PROGRESS } from "@/content/progress";
 import { useLoadUnit } from "@/features/workout/use-load-units";
 import { grid, text } from "@/theme/r5";
-import { Button, Card, Cutout, Tag, Txt, cardInk } from "@/ui/kit";
+import { PersonCutout } from "@/features/person/PersonCutout";
+import { Button, Card, Tag, Txt, cardInk } from "@/ui/kit";
 import { useCountUp } from "@/ui/motion/micro";
 
 import { LogWeightSheet } from "./LogWeightSheet";
@@ -90,7 +91,7 @@ export const WeightHero = () => {
                 : `Now ${view.now} ${view.unit} · ${entries.length} weigh-ins`}
           </Txt>
         </View>
-        <Cutout name="run" size={small ? 88 : 112} />
+        <PersonCutout name="run" size={small ? 88 : 112} />
       </View>
       {view.kind === "change" ? (
         <View style={styles.trend}>

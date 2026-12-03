@@ -12,30 +12,48 @@ name: onboarding-v3-plan
 
 # ── YOU (8) ───────────────────────────────────────────────────────────
 - assertVisible: "Question 1 of \\d+, You"
+- waitForAnimationToEnd
+- takeScreenshot: q01-you
 - tapOn: "Get stronger"
 - assertVisible: "Question 2 of \\d+, You"
+- waitForAnimationToEnd
+- takeScreenshot: q02-you
 - tapOn: "1–2 years"
 - extendedWaitUntil:
     visible: "Question 3 of \\d+, You"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q03-you
 - tapOn: "Male"
 - assertVisible: "Question 4 of 18, You"
+- waitForAnimationToEnd
+- takeScreenshot: q04-you
 - tapOn: "Next"
 - assertVisible: "Question 5 of 18, You"
+- waitForAnimationToEnd
+- takeScreenshot: q05-you
 - tapOn: "Next"
 - assertVisible: "Question 6 of 18, You"
+- waitForAnimationToEnd
+- takeScreenshot: q06-you
 - tapOn: "Next"
 - extendedWaitUntil:
     visible: "Question 7 of 18, You"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q07-you
 - tapOn: "Skip"
 - assertVisible: "Question 8 of 18, You"
+- waitForAnimationToEnd
+- takeScreenshot: q08-you
 - tapOn: "Skip"
 
 # ── TRAINING (5) ──────────────────────────────────────────────────────
 - extendedWaitUntil:
     visible: "Question 9 of 18, Training"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q09-training
 - assertVisible: "Know a recent lift\\?"
 - takeScreenshot: 01-baseline
 - tapOn: "Squat"
@@ -45,15 +63,21 @@ name: onboarding-v3-plan
 - tapOn: "Next"
 
 - assertVisible: "Question 10 of 18, Training"
+- waitForAnimationToEnd
+- takeScreenshot: q10-training
 - takeScreenshot: 03-equipment
 - tapOn: "Barbell"
 - tapOn: "Next"
 
 - assertVisible: "Question 11 of 18, Training"
+- waitForAnimationToEnd
+- takeScreenshot: q11-training
 - takeScreenshot: 04-days
 - tapOn: "Next"
 
 - assertVisible: "Question 12 of 18, Training"
+- waitForAnimationToEnd
+- takeScreenshot: q12-training
 - takeScreenshot: 05-session
 # Give-backs last 2.4 s: skip the runner's 1.2 s re-tap watch so the wait below catches R4.
 - tapOn:
@@ -69,6 +93,8 @@ name: onboarding-v3-plan
 - extendedWaitUntil:
     visible: "Question 13 of 18, Training"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q13-training
 - tapOn: "Night shifts"
 - tapOn: "Or type it…"
 - inputText: "Bad knee"
@@ -79,12 +105,16 @@ name: onboarding-v3-plan
 # No cycle step for male: straight to PLAN.
 # ── PLAN (5) ──────────────────────────────────────────────────────────
 - assertVisible: "Question 14 of 18, Plan"
+- waitForAnimationToEnd
+- takeScreenshot: q14-plan
 - tapOn: "Anything"
 - tapOn: "High protein"
 - takeScreenshot: 08-diet
 - tapOn: "Next"
 
 - assertVisible: "Question 15 of 18, Plan"
+- waitForAnimationToEnd
+- takeScreenshot: q15-plan
 - tapOn: "Pork"
 - tapOn: "Beef"
 - takeScreenshot: 09-avoid
@@ -101,17 +131,23 @@ name: onboarding-v3-plan
 - extendedWaitUntil:
     visible: "Question 16 of 18, Plan"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q16-plan
 - tapOn: "Mediterranean"
 - tapOn: "Japanese"
 - takeScreenshot: 11-cuisine
 - tapOn: "Next"
 
 - assertVisible: "Question 17 of 18, Plan"
+- waitForAnimationToEnd
+- takeScreenshot: q17-plan
 - tapOn: "Spark.*"
 - takeScreenshot: 12-trainer
 - tapOn: "Next"
 
 - assertVisible: "Question 18 of 18, Plan"
+- waitForAnimationToEnd
+- takeScreenshot: q18-plan
 - assertVisible: "Snap a starting photo\\?"
 - takeScreenshot: 13-mirror
 - tapOn: "Skip"

@@ -1,0 +1,10 @@
+# AMI-238 first-run guide ("Here is how I help"): every fresh install sees it once.
+# "Start training" only closes the sheet. No-op when the guide is not up.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible: "Start training"
+    commands:
+      - tapOn: "Start training"
+      - waitForAnimationToEnd

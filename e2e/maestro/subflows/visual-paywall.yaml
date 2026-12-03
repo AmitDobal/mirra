@@ -1,5 +1,5 @@
 # Paywall (s72, AMI-214). An entitled user has no UI path to it, so open the route directly.
-# Runs last: for a signed-in user "Close paywall" only shows an alert (hard close).
+# r6: "Close paywall" goes back to the app as a free account (AMI-238).
 appId: ${APP_ID}
 ---
 - openLink: "${EXPO_URL}/--/paywall"

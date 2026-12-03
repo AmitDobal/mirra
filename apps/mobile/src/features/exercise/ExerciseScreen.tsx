@@ -17,6 +17,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useProfileSex } from "@/features/exercise/body-map/use-profile-sex";
+import { MyWorkoutsRail } from "@/features/templates/MyWorkoutsRail";
 import { useTodayStore } from "@/features/today/today-store";
 import { grid, layout, radii, tone } from "@/theme/r5";
 import {
@@ -161,6 +162,7 @@ export const ExerciseScreen = () => {
             <RecentRow recent={recent} onPick={setQuery} />
           </View>
         ) : null}
+        {browsing ? <MyWorkoutsRail /> : null}
         {browsing && workout && exercises.length > 0 ? (
           <TodayRow
             title={workout.title}

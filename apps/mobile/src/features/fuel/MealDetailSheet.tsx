@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { CUISINE_OPTIONS } from "@/content/cuisines";
+import { ENTRY } from "@/content/guide";
+import { openProUpsell } from "@/features/you/AiLimitSheet";
 import { getMyFoodPrefs, type FoodPrefs, type PlannedMeal } from "@/lib/api";
+import { isProNow, useIsPro } from "@/stores/pro-access";
 import { grid, tone } from "@/theme/r5";
 import { Button, Sheet, Tag, Txt, buttonInk } from "@/ui/kit";
 
@@ -48,6 +51,8 @@ export const MealDetailSheet = ({ meal, startInChat = false, onClose }: Props) =
   const generating = useChefStore((s) => s.generating);
   const error = useChefStore((s) => s.error);
   const outOfCredits = useChefStore((s) => s.outOfCredits);
+  // A free account never sees a credit price: the button names Pro and opens the Pro sheet.
+  const pro = useIsPro();
 
   const mealId = meal?.id;
   useEffect(() => {
@@ -68,6 +73,10 @@ export const MealDetailSheet = ({ meal, startInChat = false, onClose }: Props) =
   const recipe = detail?.recipe;
   const isAi = recipe?.source === "openai";
   const credits = detail?.costs.recipe ?? 2;
+  const handleRecipe = () => {
+    if (isProNow()) void generate();
+    else openProUpsell();
+  };
   const chat = view === "chat";
 
   return (
@@ -156,10 +165,10 @@ export const MealDetailSheet = ({ meal, startInChat = false, onClose }: Props) =
               <Button
                 variant="secondary"
                 size="md"
-                label={`Write AI recipe · ${credits} credits`}
-                accessibilityLabel={`Write an AI recipe, ${credits} credits`}
+                label={pro ? `Write AI recipe · ${credits} credits` : `Write AI recipe · ${ENTRY.pro}`}
+                accessibilityLabel={pro ? `Write an AI recipe, ${credits} credits` : `Write an AI recipe, ${ENTRY.pro}`}
                 loading={generating}
-                onPress={() => void generate()}
+                onPress={handleRecipe}
               />
             ) : null}
           </View>

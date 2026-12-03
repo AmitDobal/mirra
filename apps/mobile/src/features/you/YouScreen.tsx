@@ -10,11 +10,14 @@ import { useMealPlanStore } from "@/features/fuel/meal-plan-store";
 import { usePersonaStore } from "@/features/trainer";
 import type { FoodPrefs } from "@/lib/api/me";
 import { localTodayIso } from "@/lib/datetime";
-import { isProNow } from "@/stores/pro-access";
+import { creditsPool } from "@/lib/api/credits";
+import { isProNow, useIsPro } from "@/stores/pro-access";
 import { layout } from "@/theme/r5";
 import { Enter, Screen, ScreenHeader } from "@/ui/kit";
 
-import { CreditsTile } from "./CreditsTile";
+import { openAiLimitSheet, openProActivating, openProUpsell } from "./AiLimitSheet";
+import { AiTile } from "./AiTile";
+import { CreditsSheet } from "./CreditsSheet";
 import { GoalTimelineCard } from "./GoalTimelineCard";
 import { ProfileCard } from "./ProfileCard";
 import { ProfileListSheet } from "./ProfileListSheet";
@@ -30,14 +33,14 @@ import { YouSettingsCard } from "./YouSettingsCard";
 import { LegalSheet, LocationSheet, SubscriptionSheet } from "./YouSheets";
 import { YouTiles } from "./YouTiles";
 import { SectionTitle } from "./you-settings";
-import { bodyChips, foodChip, planLine, subscriptionChip, trainingChip } from "./you-view";
+import { aiTileView, bodyChips, foodChip, planLine, subscriptionChip, trainingChip } from "./you-view";
 
-type SheetId = "training" | "food" | "location" | "subscription" | "legal" | null;
+type SheetId = "training" | "food" | "location" | "subscription" | "legal" | "credits" | null;
 
 /**
  * You (spec r5-revamp §8 "My account"): `You` title at the same y as every tab, profile card
- * → Details, goal row, Streak + Strength tiles, AI credits ring, trainer faces, Plan rows and
- * one settings card. The body ends above the dock (audit Y-01). No primary action here.
+ * → Details, goal row, Streak + Strength tiles, the AI tile (credits for Pro, `AI coach` + a
+ * `Pro` tag for free: r6-discoverability §4), trainer faces, Plan rows and one settings card. The body ends above the dock (audit Y-01). No primary action here.
  */
 export const YouScreen = () => {
   const data = useYouData();
@@ -64,6 +67,20 @@ export const YouScreen = () => {
   });
 
   const { profile, prefs, view, plan } = data;
+  const isPro = useIsPro();
+  const aiTile = aiTileView({
+    isPro,
+    serverStatus: data.entitlement?.status,
+    credits: data.credits,
+    pool: data.credits ? creditsPool(data.credits) : 0,
+  });
+  const handleAiTile = () => {
+    if (aiTile.action === "pro") openProUpsell();
+    else if (aiTile.action === "activating") openProActivating();
+    else if (aiTile.action === "limit") openAiLimitSheet(data.credits?.resetsAt);
+    else if (aiTile.action === "refresh") actions.creditsPress();
+    else setSheet("credits");
+  };
   const today = localTodayIso();
   const workoutTitle =
     plan?.days.find((d) => d.date === today && d.workout)?.workout?.title ?? plan?.days.find((d) => d.workout)?.workout?.title ?? "";
@@ -120,7 +137,7 @@ export const YouScreen = () => {
         <Enter index={1}>
           <View style={styles.group}>
             <YouTiles />
-            <CreditsTile credits={data.credits} onPress={actions.creditsPress} />
+            <AiTile view={aiTile} onPress={handleAiTile} />
           </View>
         </Enter>
         <Enter index={2}>
@@ -145,6 +162,7 @@ export const YouScreen = () => {
             subChip={subscriptionChip(data.entitlement?.status)}
             onSubscription={() => setSheet("subscription")}
             onLegal={() => setSheet("legal")}
+            onGuide={() => router.push("/(tabs)/guide")}
             onSignOut={actions.signOut}
           />
         </Enter>
@@ -176,6 +194,7 @@ export const YouScreen = () => {
         onManage={actions.manageSub}
         onClose={close}
       />
+      <CreditsSheet visible={sheet === "credits"} credits={data.credits} onClose={close} />
       <LegalSheet
         visible={sheet === "legal"}
         deleting={deleting}

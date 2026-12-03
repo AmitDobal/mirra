@@ -3,11 +3,13 @@ import { test } from "node:test";
 
 import { canDevTrialFor, canSoftSkipPaywallFor, isDevTesterEnabled } from "./dev-tester-policy.ts";
 
-test("dev trial: only a Dev Tester session in a dev/day-test build", () => {
+test("dev trial: any signed-in session in a dev/day-test build", () => {
   assert.equal(canDevTrialFor(false, true, "dev"), true);
   assert.equal(canDevTrialFor(true, false, "dev"), true);
   assert.equal(canDevTrialFor(false, false, "dev"), false);
-  assert.equal(canDevTrialFor(false, true, "google"), false);
+  assert.equal(canDevTrialFor(false, true, "google"), true);
+  assert.equal(canDevTrialFor(false, true, "apple"), true);
+  assert.equal(canDevTrialFor(false, false, "google"), false);
   assert.equal(canDevTrialFor(false, true, null), false);
 });
 

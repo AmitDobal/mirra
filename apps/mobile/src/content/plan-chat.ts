@@ -5,9 +5,18 @@ import type { VisualCopy } from "./visual-budget";
  * hardcode strings. Short on purpose (P8): replies ≤8 words plus one action.
  */
 export const planChatCopy = {
-  title: "Plan chat",
+  /** r6: the coach is `Ask Volt` everywhere. The route stays `/(tabs)/plan-chat`. */
+  title: "Ask Volt",
   /** Volt welcome; clipped to `VOLT_LINE_MAX_WORDS` at render. */
-  welcome: "What should I change?",
+  welcome: "What do you need?",
+  /** Empty-chat teaching chips (r6-discoverability §7). The first one's text is fixed. */
+  teach: {
+    plan: "Build a 3-day plan",
+    meals: "Make a meal plan",
+    swap: (title: string) => `Swap today's ${title}`,
+    swapRest: "Change this week",
+    workout: "Make a workout",
+  },
   composer: {
     placeholder: "Type a change…",
     locked: "Reply after you decide…",
@@ -84,7 +93,11 @@ export const planChatCopy = {
   },
 } as const;
 
-/** Worst case on the first screen: welcome, all chips, a proposal, locked composer, quota. */
+/**
+ * Worst case on the first screen: the thread with the quick asks, a proposal, the locked
+ * composer and the quota line. (The empty chat shows the welcome and four teaching chips
+ * instead of the quick asks; that is fewer words.)
+ */
 export const PLAN_CHAT_COPY: VisualCopy = [
   planChatCopy.title,
   planChatCopy.welcome,

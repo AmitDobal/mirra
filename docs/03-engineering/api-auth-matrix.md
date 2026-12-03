@@ -54,6 +54,10 @@ non-Pro account with **403 `pro_required`** (`paywall: true`). Full table: `ai-p
 | Recipe generate / chef chat | **403** (GET recipe template still works) | Yes |
 | `GET /v1/voice/cue/today` | text only | text; `?audio=1` cloud TTS |
 | `POST /v1/check-ins` | saved, no AI coach line | + AI coach line |
+| `GET /v1/check-ins?from&to&limit&cursor` | Yes | Yes |
+| `/v1/templates` list / get / create / PUT / DELETE / duplicate / from-session (AMI-236) | Yes | Yes |
+| `POST /v1/workouts/sessions { templateId }` | Yes | Yes |
+| `POST /v1/templates/ai`, plan-chat `template_draft` | **403** | Yes (template_gen, 2 credits) |
 
 AI spend still goes through the credits ledger (`withAiCredits`, shadow/enforce). Heuristic fallbacks stay free (no reserve settle).
 

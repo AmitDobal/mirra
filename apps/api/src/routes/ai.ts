@@ -24,6 +24,7 @@ aiRoutes.get("/v1/ai/usage", requireAuth, async (c) => {
         coach: { used: 0, limit: 15 },
         voice: { used: 0, limit: 3 },
         mealPlan: { used: 0, limit: 5 },
+        templateGen: { used: 0, limit: 0 },
       },
     });
   }

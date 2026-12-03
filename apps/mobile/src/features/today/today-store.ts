@@ -209,7 +209,7 @@ export const useTodayStore = create<TodayState>((set, get) => ({
         checkInDue: today.checkInDue,
         fuelRemaining,
         kcalTarget: kcalTarget ?? null,
-        notice: days.length ? null : "No plan yet. Ask the coach for one",
+        notice: days.length ? null : "No plan yet. Ask Volt for one",
       });
       set({ missedYesterday: today.missedYesterday === true });
       return;

@@ -9,8 +9,8 @@ export const PROGRESS = {
   weight: "Weight",
   log: "Log",
   checkIns: "Photos",
-  history: "Calories & training",
-  historySub: "Day · Week · Month",
+  history: "History",
+  historySub: "Workouts, meals, weight, check-ins",
   emptyPhotos: "No photos yet",
   /** Chip on a baseline photo with no known date (onboarding selfie). */
   start: "Start",

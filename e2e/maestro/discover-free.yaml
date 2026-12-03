@@ -1,0 +1,123 @@
+# AMI-238 free account in the app (seeded, onboarded, entitlement taken away by the runner):
+# sign-in -> Today as free (a returning account skips the paywall) -> guide with Pro tags -> every AI entry shows
+# `Pro` and opens the Pro sheet (no request) -> See plans -> paywall -> back. No credit number,
+# ring or reset date anywhere. Non-AI work (start a workout) still runs.
+appId: ${APP_ID}
+name: discover-free
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "I have an account"
+- tapOn: "Day-test only: Dev Tester.*"
+
+# Guide: the two AI rows carry the Pro tag, the two free rows do not.
+- extendedWaitUntil:
+    visible: "Start training"
+    timeout: 60000
+- assertVisible: "Ask Volt\\. .*\\. Pro"
+- assertVisible: "Rebuild week\\. .*\\. Pro"
+- assertVisible: "Meal plan\\. [^.]*"
+- assertVisible: "My workouts\\. [^.]*"
+- waitForAnimationToEnd
+- takeScreenshot: 01-guide-free
+- tapOn: "Start training"
+
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 60000
+- assertVisible: "Coach: .*\\. Ask Volt\\. Pro"
+- assertVisible: "Rebuild week, Pro"
+- assertVisible: "Meal plan"
+- assertVisible: "My workouts"
+- waitForAnimationToEnd
+- takeScreenshot: 03-today-free
+
+# Ask Volt -> Pro sheet -> See plans -> paywall -> X goes back to Today.
+- tapOn: "Coach: .*\\. Ask Volt\\. Pro"
+- extendedWaitUntil:
+    visible: "AI coaching is part of Pro"
+    timeout: 20000
+- takeScreenshot: 04-pro-sheet
+- tapOn: "See plans"
+- extendedWaitUntil:
+    visible: "Close paywall"
+    timeout: 30000
+- tapOn: "Close paywall"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 30000
+
+# Rebuild week -> the same sheet; `Not now` leaves the user on Today.
+- tapOn: "Rebuild week, Pro"
+- extendedWaitUntil:
+    visible: "AI coaching is part of Pro"
+    timeout: 20000
+- tapOn: "Not now"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+
+# Meal plan is free to open; the AI build button is tagged and opens the sheet.
+- tapOn: "Meal plan"
+- extendedWaitUntil:
+    visible: "Build with Volt, Pro"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 05-meal-plan-free
+- tapOn: "Build with Volt, Pro"
+- extendedWaitUntil:
+    visible: "AI coaching is part of Pro"
+    timeout: 20000
+- tapOn: "Not now"
+
+# A cold link to a Pro-only screen: Volt, one line, See plans. No chat, no request.
+- openLink: "${EXPO_URL}/--/plan-chat"
+- extendedWaitUntil:
+    visible: "I coach Pro members"
+    timeout: 30000
+- assertVisible: "See plans"
+- assertNotVisible: "Message your coach.*"
+- takeScreenshot: 06-chat-pro-only
+- tapOn: "Back"
+- openLink: "${EXPO_URL}/--/rebuild"
+- extendedWaitUntil:
+    visible: "Rebuilds are part of Pro"
+    timeout: 30000
+- assertNotVisible: "Apply"
+- takeScreenshot: 07-rebuild-pro-only
+- tapOn: "Close"
+
+# You: `AI coach`, no number, no ring, no reset date.
+- tapOn: "You"
+- extendedWaitUntil:
+    visible: "AI coach\\. Part of Mirra Pro\\. Pro"
+    timeout: 30000
+- assertNotVisible: "AI credits.*"
+- assertNotVisible: ".*[Rr]esets.*"
+- assertNotVisible: ".*\\d+ left.*"
+- assertNotVisible: ".*\\d+ credits?.*"
+- takeScreenshot: 08-you-free
+- tapOn: "AI coach\\. Part of Mirra Pro\\. Pro"
+- extendedWaitUntil:
+    visible: "AI coaching is part of Pro"
+    timeout: 20000
+- tapOn: "Not now"
+
+# Non-AI work still runs for a free account: history and a live workout.
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 20000
+- tapOn: "History"
+- extendedWaitUntil:
+    visible: "Workouts history"
+    timeout: 20000
+- takeScreenshot: 09-history-free
+- tapOn: "Back"
+- tapOn: "Today"
+- tapOn:
+    text: "Start workout"
+    index: 0
+- extendedWaitUntil:
+    visible: "Log set 1"
+    timeout: 30000
+- takeScreenshot: 10-live-free

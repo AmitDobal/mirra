@@ -6,6 +6,23 @@ appId: ${APP_ID}
     visible: "Goal timeline.*"
     timeout: 20000
 - takeScreenshot: 17-you
+# AMI-233: the plan row's athlete thumbnail follows the user's sex. Then back to the top.
+- scrollUntilVisible:
+    element: ".*Open coach"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: 17b-youPlan
+- scrollUntilVisible:
+    element: ".*Open details"
+    direction: UP
+    timeout: 20000
+# r6: Pro sees `n left · resets <date>`; a tap lists what a credit buys.
+- tapOn: "AI credits\\. .*"
+- extendedWaitUntil:
+    visible: "Close AI credits"
+    timeout: 20000
+- takeScreenshot: 17c-creditsSheet
+- tapOn: "Close AI credits"
 
 - tapOn: ".*Open details"
 - extendedWaitUntil:

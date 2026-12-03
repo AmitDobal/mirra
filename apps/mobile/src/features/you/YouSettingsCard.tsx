@@ -1,4 +1,4 @@
-import { Bell, CreditCard, Heart, LogOut, Play, Shield, Volume2 } from "lucide-react-native";
+import { Bell, CircleHelp, CreditCard, Heart, LogOut, Play, Shield, Volume2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -92,11 +92,13 @@ type Props = {
   readonly subChip: string | null;
   readonly onSubscription: () => void;
   readonly onLegal: () => void;
+  /** Re-opens the first-run guide as a screen (r6-discoverability §3). */
+  readonly onGuide: () => void;
   readonly onSignOut: () => void;
 };
 
 /** Settings card: one icon row each, no explainer lines (details live behind each sheet). */
-export const YouSettingsCard = ({ subChip, onSubscription, onLegal, onSignOut }: Props) => (
+export const YouSettingsCard = ({ subChip, onSubscription, onLegal, onGuide, onSignOut }: Props) => (
   <Card>
     <AlertsRow />
     <Divider />
@@ -110,6 +112,8 @@ export const YouSettingsCard = ({ subChip, onSubscription, onLegal, onSignOut }:
     />
     <Divider />
     <IconRow icon={Heart} title={c.health} right={<Chip label={c.soon} />} accessibilityLabel={`${c.health}, ${c.soon}`} />
+    <Divider />
+    <IconRow icon={CircleHelp} title={c.howItWorks} onPress={onGuide} />
     <Divider />
     <IconRow icon={Shield} title={c.legal} onPress={onLegal} />
     <Divider />

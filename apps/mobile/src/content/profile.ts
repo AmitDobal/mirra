@@ -112,6 +112,32 @@ export const profileCopy = {
     credits: "AI credits",
     resets: (date: string) => `Resets ${date}`,
     creditsUnknown: "Tap to refresh",
+    /** r6 AI tile (spec r6-discoverability §4). A free account never sees a number or a date. */
+    creditsLeft: (n: number, date: string | null) => (date ? `${n} left · resets ${date}` : `${n} left`),
+    creditsUsedUp: (date: string | null) => (date ? `Used up · resets ${date}` : "Used up"),
+    aiCoach: "AI coach",
+    partOfPro: "Part of Mirra Pro",
+    activating: "Turning on your Pro",
+    howItWorks: "How Mirra works",
+    /** `What a credit buys` sheet. Costs come from `GET /v1/credits`, never from here. */
+    creditsSheet: {
+      title: "AI credits",
+      monthly: (n: number) => `${n} a month. They reset on the 1st`,
+      resetOnly: "They reset on the 1st",
+      costUnit: (n: number) => (n === 1 ? "credit" : "credits"),
+      /** Label per API feature key, in display order. Two keys with one label show once. */
+      rows: [
+        ["revise", "Coach reply"],
+        ["coach", "Coach reply"],
+        ["meal_estimate", "Meal scan"],
+        ["recipe_gen", "Recipe"],
+        ["meal_plan", "Meal plan"],
+        ["plan_gen", "New week"],
+        ["template_gen", "New workout"],
+        ["template_ai", "New workout"],
+        ["template", "New workout"],
+      ] as readonly (readonly [string, string])[],
+    },
     trainer: "Trainer",
     plan: "Plan",
     noPlan: "No plan yet",

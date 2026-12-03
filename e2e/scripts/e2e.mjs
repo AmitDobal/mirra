@@ -7,6 +7,7 @@
  *   npm run e2e:android                 # Maestro on a -no-window emulator
  *   node e2e/scripts/e2e.mjs --platform android --driver native --flows smoke-core
  *   npm run e2e:visual:se               # same sweep on the small phone (`--device mirra-e2e-se`)
+ *   npm run e2e:visual:female           # same sweep, seeded user is female (`--seed-sex female`)
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -19,7 +20,7 @@ import { androidExpoGo, iosExpoGo } from "./lib/expo-go.mjs";
 import * as ios from "./lib/ios.mjs";
 import { runMaestro } from "./lib/maestro.mjs";
 import { freePort, prewarmBundle, startApi, startMetro } from "./lib/servers.mjs";
-import { seed } from "./seed.mjs";
+import { seed, setTier } from "./seed.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_DIR = path.join(ROOT, "e2e/maestro");
@@ -31,11 +32,19 @@ const FLOW_ORDER = [
   "onboarding-persona-consistent",
   "smoke-core",
   "exercise-hub",
+  "discover-pro",
+  "history",
+  "templates",
   "smoke-visual",
+  // Free flows run last: the same seeded user with the entitlement taken away (AMI-238, AMI-237).
+  "discover-free",
+  "templates-free",
 ];
 // smoke-visual (AMI-215) runs via `npm run e2e:visual`; the default run keeps the functional flows.
 const DEFAULT_FLOWS = FLOW_ORDER.filter((f) => f !== "smoke-visual");
-const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "smoke-visual"]);
+const SEEDED_FLOWS = new Set(["smoke-core", "exercise-hub", "discover-pro", "history", "templates", "smoke-visual", "discover-free", "templates-free"]);
+// Seeded, onboarded, no entitlement (dev entitlement `expired`). The paywall shows once, its X lands on Today.
+const FREE_FLOWS = new Set(["discover-free", "templates-free"]);
 
 /** `<flow>.expect.json`: dotted paths in GET /v1/me that must equal the given values. */
 const expectMe = async (api, user, flow) => {
@@ -62,6 +71,8 @@ const { values } = parseArgs({
     keep: { type: "boolean", default: false }, // leave device booted
     // Dev-only EXPO_PUBLIC_FORCE_REDUCED_MOTION=1 (AMI-202) for the Metro bundle; never via host UI.
     "reduced-motion": { type: "boolean", default: false },
+    // Profile sex of the seeded user: male | female | unspecified (AMI-233 sex-aware imagery).
+    "seed-sex": { type: "string", default: "male" },
   },
 });
 if (values.device) values.sim = values.device;
@@ -75,7 +86,8 @@ const flows = FLOW_ORDER.filter((f) => values.flows.split(",").includes(f));
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const runId = `e2e-${platform}-${Date.now().toString(36)}`;
 if (values["reduced-motion"]) process.env.EXPO_PUBLIC_FORCE_REDUCED_MOTION = "1";
-const deviceTag = platform === "ios" && values.sim !== "mirra-e2e" ? `-${values.sim.replace(/[^a-z0-9-]/gi, "")}` : "";
+const simTag = platform === "ios" && values.sim !== "mirra-e2e" ? `-${values.sim.replace(/[^a-z0-9-]/gi, "")}` : "";
+const deviceTag = `${simTag}${values["seed-sex"] === "male" ? "" : `-${values["seed-sex"].replace(/[^a-z]/gi, "")}`}`;
 const outDir = path.join(ROOT, "e2e/artifacts", `${platform}-${stamp}${deviceTag}${values["reduced-motion"] ? "-rm" : ""}`);
 mkdirSync(outDir, { recursive: true });
 const log = (m) => console.log(`[e2e] ${m}`);
@@ -150,10 +162,15 @@ try {
   const expoUrl = `exp://127.0.0.1:${metroPort}`;
   const env = { APP_ID: appId, EXPO_URL: expoUrl, API_URL: apiUrl, USER_ID: runId };
   let seeded = false;
+  let free = false;
   for (const flow of flows) {
     if (SEEDED_FLOWS.has(flow) && !seeded) {
-      await seed({ api: apiUrl, user: runId, log: (m) => log(m) });
+      await seed({ api: apiUrl, user: runId, sex: values["seed-sex"], log: (m) => log(m) });
       seeded = true;
+    }
+    if (SEEDED_FLOWS.has(flow) && FREE_FLOWS.has(flow) !== free) {
+      free = FREE_FLOWS.has(flow);
+      await setTier({ api: apiUrl, user: runId, free, log: (m) => log(m) });
     }
     if (flow.startsWith("onboarding") && flow !== flows[0]) {
       // PUT /v1/onboarding is 409 for an onboarded user: hard-delete the account so the next persona starts fresh.

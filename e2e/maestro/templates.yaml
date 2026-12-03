@@ -1,0 +1,213 @@
+# AMI-237 My workouts on a seeded Pro user (e2e/scripts/seed.mjs, heuristic AI provider):
+# Exercise rail -> New workout -> name -> Add exercises -> pick 2 -> Add 2 -> edit a row ->
+# Save workout -> card on the rail -> open -> Start workout -> Log set 1 -> finish ->
+# Save as my workout -> Saved. Then the list: rename, Duplicate, Delete. Then Ask Volt:
+# Build it -> draft (rules-based fallback, labelled) -> Save workout -> Saved.
+appId: ${APP_ID}
+name: templates
+---
+- runFlow: subflows/wait-for-app.yaml
+- tapOn: "I have an account"
+- tapOn: "Day-test only: Dev Tester.*"
+- runFlow:
+    when:
+      visible: "Dismiss alerts prompt"
+    commands:
+      - tapOn: "Dismiss alerts prompt"
+- extendedWaitUntil:
+    visible: "Start training|Start workout|Done for today.*"
+    timeout: 60000
+- runFlow: subflows/dismiss-guide.yaml
+
+- scrollUntilVisible:
+    element: "Open Exercise tab"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Open Exercise tab"
+
+# Rail at the top of the Exercise tab: New workout is the first card.
+- extendedWaitUntil:
+    visible: "New workout"
+    timeout: 30000
+- assertVisible: "See all, My workouts"
+- waitForAnimationToEnd
+- takeScreenshot: 01-rail-empty
+
+# Editor: name, then lifts from the catalog.
+- tapOn: "New workout"
+- extendedWaitUntil:
+    visible: "Add exercises"
+    timeout: 20000
+- tapOn: "Name"
+- inputText: "Push day"
+- hideKeyboard
+- takeScreenshot: 02-editor-named
+- tapOn: "Add exercises"
+- extendedWaitUntil:
+    visible: "Pick Ab Wheel Rollout"
+    timeout: 30000
+- tapOn: "Pick Ab Wheel Rollout"
+- assertVisible: "Add 1"
+- tapOn:
+    text: "Pick .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Add 2"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 03-picker-two
+- tapOn: "Add 2"
+
+# Row sheet: sets stepper, then save.
+- extendedWaitUntil:
+    visible: "Edit Ab Wheel Rollout"
+    timeout: 20000
+- tapOn: "Edit Ab Wheel Rollout"
+- extendedWaitUntil:
+    visible: "More Sets"
+    timeout: 20000
+- tapOn: "More Sets"
+- assertVisible: "Sets 4"
+- waitForAnimationToEnd
+- takeScreenshot: 04-row-sheet
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Save workout"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 05-editor-filled
+- tapOn: "Save workout"
+
+# Back on the Exercise tab: the workout is on the rail.
+- extendedWaitUntil:
+    visible: "Open Push day"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 06-rail-one
+- tapOn: "Open Push day"
+
+# List with the detail sheet open.
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 20000
+- assertVisible: "1\\. Ab Wheel Rollout, 4 sets.*"
+- waitForAnimationToEnd
+- takeScreenshot: 07-detail
+- tapOn: "Start workout"
+
+# Live workout runs on the workout's lifts; finish and save it back as a workout.
+- extendedWaitUntil:
+    visible: "Log set 1"
+    timeout: 30000
+- assertVisible: "Ab Wheel Rollout"
+- takeScreenshot: 08-live
+- tapOn: "Log set 1"
+- assertVisible: "Log set 2"
+- tapOn: "Finish workout"
+- extendedWaitUntil:
+    visible: "Push day done"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Save as my workout"
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 09-complete
+- tapOn: "Save as my workout"
+- extendedWaitUntil:
+    visible: "Save workout"
+    timeout: 20000
+- takeScreenshot: 10-save-sheet
+- tapOn: "Save workout"
+- extendedWaitUntil:
+    visible: "SAVED"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 11-complete-saved
+- tapOn: "Done"
+
+# List: two workouts (hand-made + from the session). Rename, duplicate, delete.
+- extendedWaitUntil:
+    visible: "More for Push day"
+    timeout: 30000
+- assertVisible: "Ask Volt, Tell me what you want"
+- waitForAnimationToEnd
+- takeScreenshot: 12-list
+- tapOn:
+    text: "More for Push day"
+    index: 0
+- extendedWaitUntil:
+    visible: "Rename"
+    timeout: 20000
+- takeScreenshot: 13-more-sheet
+- tapOn: "Rename"
+- extendedWaitUntil:
+    visible: "Rename workout"
+    timeout: 20000
+- tapOn: "Name"
+- inputText: " A"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "More for Push day A"
+    timeout: 30000
+- tapOn: "More for Push day A"
+- extendedWaitUntil:
+    visible: "Duplicate"
+    timeout: 20000
+- tapOn: "Duplicate"
+# Duplicate opens the copy in the editor.
+- extendedWaitUntil:
+    visible: "Edit workout"
+    timeout: 30000
+- takeScreenshot: 14-duplicate-editor
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "More for Push day A \\(copy\\)"
+    timeout: 30000
+- tapOn: "More for Push day A \\(copy\\)"
+- extendedWaitUntil:
+    visible: "Delete"
+    timeout: 20000
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "Delete this workout\\?"
+    timeout: 20000
+- tapOn: "Delete"
+- extendedWaitUntil:
+    notVisible: "More for Push day A \\(copy\\)"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 15-list-after-delete
+
+# Ask Volt (Pro): the only AI call is the Build it tap. The e2e Worker has no AI key, so the
+# server answers with the rules-based draft and the card says so.
+- tapOn: "Ask Volt, Tell me what you want"
+- extendedWaitUntil:
+    visible: "What kind of workout\\?"
+    timeout: 20000
+- assertVisible: "Uses 2 credits"
+- tapOn: "Focus: Push"
+- tapOn: "Time: 30 min"
+- waitForAnimationToEnd
+- takeScreenshot: 16-ask-form
+- tapOn: "Build it"
+- extendedWaitUntil:
+    visible: "Save workout"
+    timeout: 60000
+- assertVisible: "Built from your settings, without AI\\. No credits used"
+- assertVisible: "Edit first"
+- waitForAnimationToEnd
+- takeScreenshot: 17-ask-draft
+- tapOn: "Save workout"
+- extendedWaitUntil:
+    visible: "Open My workouts"
+    timeout: 30000
+- assertVisible: "SAVED"
+- waitForAnimationToEnd
+- takeScreenshot: 18-ask-saved
+- tapOn: "Open My workouts"
+- extendedWaitUntil:
+    visible: "More for Push day A"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 19-list-final

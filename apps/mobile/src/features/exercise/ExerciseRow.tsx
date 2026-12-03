@@ -2,6 +2,7 @@ import type { ExerciseListItem } from "@mirra/contracts";
 import {
   Activity,
   Cable,
+  Check,
   Circle,
   Cog,
   Dumbbell,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react-native";
 import { memo, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import {
   AnatomyFigure,
@@ -20,6 +22,7 @@ import {
   type MuscleId,
 } from "@/features/anatomy";
 import { grid, layout, radii, text, tone } from "@/theme/r5";
+import { useCheckPop } from "@/ui/motion/micro";
 
 import { equipmentLabel, primaryLabel } from "./library-item";
 
@@ -84,11 +87,27 @@ export const AnatomyThumb = memo(function AnatomyThumb({
 type Props = {
   readonly item: ExerciseListItem;
   readonly sex: AnatomySex | null;
-  /** "add" (+) on the hub; "swap" / "add" pill in the sheet. */
-  readonly action: "plus" | "swap" | "add";
+  /** "add" (+) on the hub; "swap" / "add" pill in the sheet; "check" = multi-select (My workouts picker). */
+  readonly action: "plus" | "swap" | "add" | "check";
   readonly highlight?: boolean;
+  /** `check` only: this lift is picked. */
+  readonly checked?: boolean;
   readonly onOpen: (item: ExerciseListItem) => void;
   readonly onAction: (item: ExerciseListItem) => void;
+};
+
+/** Multi-select mark (AMI-237): lime with a check when picked; the check pops once. */
+const CheckMark = ({ on }: { readonly on: boolean }) => {
+  const pop = useCheckPop(on);
+  return (
+    <View style={[styles.plus, on ? styles.pillLime : null]}>
+      {on ? (
+        <Animated.View style={pop}>
+          <Check size={18} color={tone.onAccent} strokeWidth={3} />
+        </Animated.View>
+      ) : null}
+    </View>
+  );
 };
 
 /** S25b / S27b result card: anatomy thumb, name, primary-muscle chip, gear, action. Memoized. */
@@ -97,6 +116,7 @@ export const ExerciseRow = memo(function ExerciseRow({
   sex,
   action,
   highlight = false,
+  checked = false,
   onOpen,
   onAction,
 }: Props) {
@@ -129,7 +149,17 @@ export const ExerciseRow = memo(function ExerciseRow({
           </View>
         </View>
       </Pressable>
-      {action === "plus" ? (
+      {action === "check" ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${checked ? "Unpick" : "Pick"} ${item.name}`}
+          accessibilityState={{ selected: checked }}
+          hitSlop={8}
+          onPress={() => onAction(item)}
+        >
+          <CheckMark on={checked} />
+        </Pressable>
+      ) : action === "plus" ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Add ${item.name} to today`}

@@ -1,11 +1,11 @@
 # Mirra — agent notes
 
-US iOS AI personal trainer. **UI must match Stitch exports exactly.**
+US iOS AI personal trainer. **UI follows the r5 revamp spec (`docs/02-design/r5-revamp.md`).**
 
 ## Design source of truth
 
-`stitch_mirra_ai_personal_trainer/` — per-screen `screen.png` + `code.html`, tokens in `kinetic_performance/DESIGN.md`.  
-Do not invent alternate colors, radii, or tab chrome.
+Owner decision 2026-12-03: the r5 revamp replaces the Stitch exports. Source of truth: `docs/02-design/r5-revamp.md` (tokens `apps/mobile/src/theme/r5.ts`, kit `apps/mobile/src/ui/kit/`, motion `apps/mobile/src/ui/motion/`, mascot `<Volt pose />` in `apps/mobile/src/ui/volt/`). Brand stays dark + lime + lilac. `stitch_mirra_ai_personal_trainer/` is history only.  
+Do not invent alternate colors, radii, or tab chrome outside the spec.
 
 ## Stack source of truth
 
@@ -40,7 +40,7 @@ Mirror backend patterns from:
 5. **Break-proof every change.** Before building, list what can break (plan × account state × onboarding state, empty, max, duplicate, retry, offline, dependency down) and name every existing flow the change touches. Each case gets a test or a one-line reason why not. Put this rule in every subagent prompt that builds, fixes or removes code.
 6. **Admin console never left behind.** Every new or changed plan, credit cap, feature flag, entitlement or limit must be viewable and manageable from the admin console (`../mirra-web/apps/admin`) in the same piece of work. Never build admin screens inside this repo.
 7. **Git holds the product only.** Commit code, shipped assets, tests, migrations, config and text docs. Research screenshots, QA captures, renders, generated media, scratch output and local tool folders (`.claude/`, `graphify-out/`) stay local and go in `.gitignore` before they are created.
-8. **UI work always runs three skills.** In `apps/mobile` the Stitch export still wins on layout, color and radii; the skills polish inside it. `unslop` and `find-animation-opportunities` on every new or changed screen (transform/opacity only, reduced motion respected); `chatgpt-image` whenever a screen needs an image. Put this rule in every subagent prompt that builds or changes UI.
+8. **UI work always runs three skills.** In `apps/mobile` the r5 spec wins on layout, color and radii; the skills polish inside it. `unslop` and `find-animation-opportunities` on every new or changed screen (transform/opacity only, reduced motion respected); `chatgpt-image` whenever a screen needs an image. Put this rule in every subagent prompt that builds or changes UI.
 9. **Push branches, then remove finished worktrees.** After a ticket merges into `main`: `git worktree remove <path>` and delete the branch. Ending a session with finished worktrees listed is a fail.
 
 ## Skills

@@ -2,7 +2,7 @@
  * AMI-231: r5 code-review fixes on the AI paywall, offline (in-memory D1, no network).
  *   npm run test:ai-review -w @mirra/api
  * Covers: dedupe compare-and-delete on a stale pending claim (no double run), dedupe state token,
- * personalise once (never over a personalised / edited / rebuilt plan).
+ * personalise once (never over a personalised / edited / rebuilt plan), free no-AI meal rebuild.
  */
 import assert from "node:assert/strict";
 
@@ -180,6 +180,23 @@ const run = async () => {
     assert.equal(ready("p-once")?.id, redo?.id, "personalise runs once per user");
     assert.equal(personalizedCount("p-once"), 1);
     console.log("ok  #2 personalise once: later week, edited preview, rebuild, redo all keep the current plan");
+
+    // ── #3 no-AI meal-plan rebuild works for a free account; `force` alone is still AI ──
+    const free = "p-free";
+    const onb = await call(free, "PUT", "/v1/onboarding", {
+      profile: { sex: "female", ageYears: 31, heightCm: 168, weightKg: 70, goalWeightKg: 65, pace: "steady", timezone: "UTC" },
+      preferences: { primaryGoal: "lose_fat", experience: "months", trainDays: [1, 3, 5], sessionMinutes: 45, cuisineStyles: ["american"] },
+    });
+    assert.equal(onb.status, 200);
+    assert.equal((await call(free, "POST", "/v1/plans/generate", {})).status, 201);
+    assert.equal((await call(free, "POST", "/v1/meal-plan/generate", { date: "2026-12-03" })).status, 200);
+    const rebuild = await call(free, "POST", "/v1/meal-plan/generate", { date: "2026-12-03", force: true, ai: false });
+    assert.equal(rebuild.status, 200, `free no-AI rebuild ${rebuild.status}`);
+    const legacy = (await (await call(free, "POST", "/v1/meal-plan/generate", { date: "2026-12-03", force: true })).json()) as { error?: { code?: string } };
+    assert.equal(legacy.error?.code, "pro_required", "force alone (old builds) is still the AI tap");
+    const aiTrue = await call(free, "POST", "/v1/meal-plan/generate", { date: "2026-12-03", force: true, ai: true });
+    assert.equal(aiTrue.status, 403);
+    console.log("ok  #3 free no-AI rebuild (force + ai:false) → 200; force alone / ai:true → 403");
   }
 
   console.log("\nassert-ai-review-fixes: ok");

@@ -83,7 +83,7 @@ export const TierBadge = memo(function TierBadge({
   style,
 }: TierBadgeProps) {
   const pt = ptOverride ?? TIER_BADGE_PT[size];
-  const label = tier ? labelOf({ tier, division: tier === "legendary" ? null : division }) : "Unranked";
+  const label = tier ? labelOf({ tier, division: tier === "legendary" ? null : division }) : "Not ranked yet";
   const count =
     !tier || tier === "legendary" || pips === "none" ? 0 : pips === "all" ? 3 : pipCount(division);
 

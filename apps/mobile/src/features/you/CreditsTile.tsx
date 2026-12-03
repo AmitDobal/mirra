@@ -1,13 +1,12 @@
-import { Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { profileCopy } from "@/content/profile";
 import { creditsPool, type CreditsSnapshot } from "@/lib/api/credits";
-import { sx } from "@/theme/sx";
-import { PressCard } from "@/ui/visual/PressCard";
-import { RingStat } from "@/ui/visual/RingStat";
+import { grid } from "@/theme/r5";
+import { Card, Ring, Txt } from "@/ui/kit";
+import { DUR } from "@/ui/motion/motion-tokens";
 
 import { creditsView } from "./you-view";
-import { line } from "./you-settings";
 
 type Props = {
   readonly credits: CreditsSnapshot | null;
@@ -15,25 +14,37 @@ type Props = {
   readonly onPress: () => void;
 };
 
-/** s70 credits tile: ring (credits left of the monthly pool, fills once on mount) + reset date. */
+/**
+ * AI credits row: a ring that fills once to the share left this month, the count inside it,
+ * and the reset date. Before the first load the ring is empty and the line says what to do.
+ */
 export const CreditsTile = ({ credits, onPress }: Props) => {
   const v = creditsView(credits, credits ? creditsPool(credits) : 0);
   const title = profileCopy.you.credits;
   return (
-    <PressCard
-      accessibilityLabel={`${title}: ${v.value} left. ${v.sub}`}
-      onPress={onPress}
-      style={[sx("flex-row items-center gap-[14px] rounded-md bg-surface-container-low p-4"), line.hair]}
-    >
-      <RingStat pct={v.pct} value={v.value} size={52} stroke={4} />
-      <View style={sx("min-w-0 flex-1")}>
-        <Text numberOfLines={1} style={sx("font-headline-semi text-headline-sm text-on-surface")}>
-          {title}
-        </Text>
-        <Text numberOfLines={1} style={sx(`font-body text-body-sm ${v.exhausted ? "text-error" : "text-on-surface-variant"}`)}>
-          {v.sub}
-        </Text>
+    <Card onPress={onPress} accessibilityLabel={credits ? `${title}: ${v.value} left. ${v.sub}` : `${title}. ${v.sub}`}>
+      <View style={styles.row}>
+        <Ring value={v.pct} target={100} size={56} stroke={6} tone="lilac" delayMs={DUR.enter}>
+          {credits ? (
+            <Txt role="buttonSm" numberOfLines={1} fit>
+              {v.value}
+            </Txt>
+          ) : null}
+        </Ring>
+        <View style={styles.copy}>
+          <Txt role="subhead" numberOfLines={1}>
+            {title}
+          </Txt>
+          <Txt role="bodySm" ink={v.exhausted ? "danger" : "muted"} numberOfLines={1}>
+            {v.sub}
+          </Txt>
+        </View>
       </View>
-    </PressCard>
+    </Card>
   );
 };
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: grid.x4 },
+  copy: { minWidth: 0, flex: 1, gap: 2 },
+});

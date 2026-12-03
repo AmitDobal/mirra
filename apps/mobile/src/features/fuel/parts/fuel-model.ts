@@ -66,3 +66,41 @@ export const railBadge = (status: string): "log" | "check" | "none" =>
 /** Count-up / ring fill play once per calendar day: true when `lastDay` is not today. */
 export const shouldAnimateToday = (lastDay: string, now: Date = new Date()): boolean =>
   lastDay !== now.toDateString();
+
+export type ScanMode = "camera" | "gallery" | "describe";
+
+/** Where a scan tap goes: the scan route for Pro, the Pro sheet for everyone else (AMI-224). */
+export const scanEntry = (
+  mode: ScanMode,
+  pro: boolean,
+): `/(tabs)/meal-snap?mode=${ScanMode}` | "pro-sheet" => (pro ? `/(tabs)/meal-snap?mode=${mode}` : "pro-sheet");
+
+/** Hero tag and unit line. No target = the number is what was eaten, and the line says why. */
+export const heroLabels = (hero: HeroView): { readonly tag: string; readonly line: string; readonly spoken: string } => {
+  const n = fmt(hero.value);
+  if (hero.sub === null) {
+    return { tag: "Eaten today", line: "kcal · no target yet", spoken: `${n} kilocalories eaten today. No calorie target yet` };
+  }
+  return hero.over
+    ? { tag: "Over today", line: `kcal over · ${hero.sub}`, spoken: `${n} kilocalories over today's target` }
+    : { tag: "Left today", line: `kcal left · ${hero.sub}`, spoken: `${n} kilocalories left today, ${hero.sub}` };
+};
+
+/** Macro ring: grams eaten, the line under it, and the ring fill. No target = empty ring + `g eaten`. */
+export const macroRing = (
+  logged: number,
+  target: number | null,
+): { readonly value: number; readonly target: number; readonly line: string } => {
+  const value = Math.max(0, Math.round(Number.isFinite(logged) ? logged : 0));
+  const t = Math.max(0, Math.round(target ?? 0));
+  return { value, target: t, line: t > 0 ? `of ${fmt(t)} g` : "g eaten" };
+};
+
+/** Water row label: `0.5 of 2.75 L`. */
+export const waterLine = (loggedMl: number, targetMl: number): string => `${litres(loggedMl)} of ${litres(targetMl)} L`;
+
+/** Plan rail card width so the next card shows about 40% at the right edge (L-7). */
+export const railCardWidth = (screenWidth: number, margin = 20, gap = 12): number => {
+  const w = Number.isFinite(screenWidth) && screenWidth > 0 ? screenWidth : 390;
+  return Math.max(132, Math.floor((w - margin - gap * 2) / 2.4));
+};

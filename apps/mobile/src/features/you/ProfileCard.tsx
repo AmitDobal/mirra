@@ -1,13 +1,12 @@
 import { ChevronRight, User } from "lucide-react-native";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
+import { profileCopy } from "@/content/profile";
 import type { MeEntitlement, MeUser } from "@/lib/api/me";
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { PressCard } from "@/ui/visual/PressCard";
+import { grid, radii, tone } from "@/theme/r5";
+import { Card, Tag, Txt } from "@/ui/kit";
 
 import { displayName, initialsFrom, showProBadge } from "./profile-display";
-import { Chip, line } from "./you-settings";
 
 type Props = {
   readonly user: MeUser | null;
@@ -18,59 +17,64 @@ type Props = {
   readonly onPress: () => void;
 };
 
-const AVATAR = 48;
+const AVATAR = 56;
 
 /**
- * s70 profile card: initials (or photo) avatar, name + PRO chip, body chips, chevron → Details.
- * Apple relay emails never become a name or initials (`profile-display`).
+ * Profile card: avatar (photo or initials), name, `Pro` tag on its own line with the body
+ * tags, chevron → Details. Apple relay emails never become a name or initials.
  */
 export const ProfileCard = ({ user, entitlement, fallbackName, chips, onPress }: Props) => {
   const name = displayName(user, fallbackName);
   const initials = initialsFrom(user);
   const imageUri = user?.image?.trim() || null;
   const pro = showProBadge(entitlement);
-
   return (
-    <PressCard
-      accessibilityLabel={`${name}${pro ? ", Pro" : ""}. ${chips.join(", ")}. Open details`}
+    <Card
+      size="hero"
       onPress={onPress}
-      style={[sx("rounded-md bg-surface-container-low p-5"), line.hair]}
+      accessibilityLabel={`${name}${pro ? ", Pro" : ""}. ${chips.join(", ")}. ${profileCopy.you.openDetails}`}
     >
-      <View style={sx("flex-row items-center gap-3")}>
-        <View style={[styles.avatar, line.outline, sx("items-center justify-center overflow-hidden bg-surface-container-high")]}>
+      <View style={styles.row}>
+        <View style={styles.avatar}>
           {imageUri ? (
-            <Image source={{ uri: imageUri }} style={styles.avatar} resizeMode="cover" accessibilityIgnoresInvertColors />
+            <Image source={{ uri: imageUri }} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
           ) : initials ? (
-            <Text style={sx("font-display text-base text-primary-fixed")}>{initials}</Text>
+            <Txt role="subhead" ink="accent">
+              {initials}
+            </Txt>
           ) : (
-            <User size={22} color={color.onSurfaceVariant} />
+            <User size={24} color={tone.textMuted} />
           )}
         </View>
-        <View style={sx("min-w-0 flex-1 flex-row items-center gap-2")}>
-          <Text numberOfLines={1} style={[sx("min-w-0 font-headline-semi text-headline-sm text-on-surface"), styles.shrink]}>
-            {name}
-          </Text>
-          {pro ? (
-            <View style={[sx("shrink-0 rounded-full bg-primary-fixed px-2"), styles.proPad]}>
-              <Text style={sx("font-label-bold text-label-md text-on-primary-fixed")}>PRO</Text>
-            </View>
-          ) : null}
-        </View>
-        <ChevronRight size={22} color={color.outline} />
+        <Txt role="heading" numberOfLines={1} style={styles.flex}>
+          {name}
+        </Txt>
+        <ChevronRight size={22} color={tone.textMuted} />
       </View>
-      {chips.length > 0 ? (
-        <View style={sx("mt-4 flex-row flex-wrap gap-2")}>
+      {pro || chips.length > 0 ? (
+        <View style={styles.tags}>
+          {pro ? <Tag tone="lime" label="Pro" /> : null}
           {chips.map((chip, i) => (
-            <Chip key={`${i}-${chip}`} label={chip} size="md" />
+            <Tag key={`${i}-${chip}`} label={chip} />
           ))}
         </View>
       ) : null}
-    </PressCard>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2 },
-  proPad: { paddingVertical: 2 },
-  shrink: { flexShrink: 1 },
+  row: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  flex: { minWidth: 0, flex: 1 },
+  avatar: {
+    width: AVATAR,
+    height: AVATAR,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+  photo: { width: AVATAR, height: AVATAR },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: grid.x2, marginTop: grid.x4 },
 });

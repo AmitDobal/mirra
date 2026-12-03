@@ -27,19 +27,31 @@ const targetText = (body: GoalResponse | null, unit: WeightUnit): string | null 
   return t === null ? null : `${weightNumber(t, unit)} ${unit}`;
 };
 
+/** Whole days from today to the expected date (local calendar days); never below 0. */
+export const daysLeft = (expectedIso: string | null | undefined, now: Date = new Date()): number | null => {
+  if (!expectedIso) return null;
+  const [y, m, d] = expectedIso.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return null;
+  const to = Date.UTC(y, m - 1, d);
+  const from = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((to - from) / 86_400_000));
+};
+
 export type GoalHeroV3 = {
   readonly chip: string;
   readonly title: string;
   readonly sub: string | null;
   /** Ring fill 0..100; `null` = no ring (no goal weight). */
   readonly pct: number | null;
+  /** Days to the expected date; `null` when there is no date. */
+  readonly days: number | null;
 };
 
-export const goalHeroV3 = (body: GoalResponse | null, view: GoalView): GoalHeroV3 => {
+export const goalHeroV3 = (body: GoalResponse | null, view: GoalView, now: Date = new Date()): GoalHeroV3 => {
   const plan = body?.plan ?? null;
   const goalName = plan ? (goalCopy.screen.goal[plan.primaryGoal] ?? plan.primaryGoal) : "";
   if (!plan || view.layout !== "eta") {
-    return { chip: goalName, title: view.headline, sub: view.sub, pct: null };
+    return { chip: goalName, title: view.headline, sub: view.sub, pct: null, days: null };
   }
   const target = targetText(body, view.unit);
   const { expected, optimistic, conservative } = body!.band;
@@ -48,6 +60,7 @@ export const goalHeroV3 = (body: GoalResponse | null, view: GoalView): GoalHeroV
     title: expected ? shortDate(expected) : goalCopy.screen.noDate,
     sub: expected ? dateRange(optimistic ?? expected, conservative ?? expected) : null,
     pct: progressPct(plan.startWeightKg, body!.trendKg, targetOf(body)),
+    days: daysLeft(expected, now),
   };
 };
 

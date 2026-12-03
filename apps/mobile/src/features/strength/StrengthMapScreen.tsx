@@ -1,34 +1,34 @@
 import type { MuscleGroupId, MuscleId } from "@mirra/contracts";
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { strengthCopy } from "@/content/strength";
 import { AnatomyPair, type AnatomyMode } from "@/features/anatomy";
 import { useProfileSex } from "@/features/exercise/body-map/use-profile-sex";
 import { LogWeightSheet } from "@/features/progress/LogWeightSheet";
 import { useWeightStore } from "@/features/progress/weight-store";
-import { color, font, space } from "@/theme/tokens";
-import { ScreenScroll } from "@/ui/ScreenScroll";
+import { layout, radii, tone } from "@/theme/r5";
+import { Button, EmptyState, Enter, Screen } from "@/ui/kit";
 
 import { MuscleDetailSheet } from "./MuscleDetailSheet";
 import { MuscleGrid } from "./MuscleGrid";
 import { OverallCard } from "./OverallCard";
-import { StrengthSkeleton } from "./StrengthSkeleton";
 import { useStrength } from "./strength-store";
 import { StairsIcon, StrengthTopBar, TopBarButton } from "./StrengthTopBar";
 import { anatomySex, groupRows, muscleForGroup, overallView, pickMuscle, tierSteps } from "./strength-view";
 
-/** s58 figure stage (pt): the body is the hero, larger than S34's 360. */
-const FIGURE_HEIGHT = 400;
-
 const openLadder = () => router.push("/strength-ladder");
+const startWorkout = () => router.replace("/(tabs)/today");
 
-/** s58 Strength map: overall badge in a ring, Front/Back tier anatomy, 2×3 badge grid; tap → s59 sheet. */
+/**
+ * Strength map (spec r5-revamp §8): "How strong am I?". Lime overall hero, the body with
+ * tier colours under a Front / Back switch, six muscle tiles (tap = muscle sheet). The one
+ * action is `Start workout` in the sticky zone; all tiers are one tap away in the header.
+ */
 export const StrengthMapScreen = () => {
-  const insets = useSafeAreaInsets();
   const sex = useProfileSex();
+  const { height: screenH } = useWindowDimensions();
   const { data, status, refresh } = useStrength();
   const [refreshing, setRefreshing] = useState(false);
   const [openId, setOpenId] = useState<MuscleId | null>(null);
@@ -41,14 +41,14 @@ export const StrengthMapScreen = () => {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refresh();
-    setRefreshing(false);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
   }, [refresh]);
 
-  const onPressMuscle = useCallback(
-    (ids: readonly MuscleId[]) => setOpenId(pickMuscle(ids, steps)),
-    [steps],
-  );
+  const onPressMuscle = useCallback((ids: readonly MuscleId[]) => setOpenId(pickMuscle(ids, steps)), [steps]);
   const onPressGroup = useCallback((g: MuscleGroupId) => setOpenId(muscleForGroup(g, steps)), [steps]);
 
   const onSaveWeight = async (kg: number) => {
@@ -61,41 +61,46 @@ export const StrengthMapScreen = () => {
   const standing = openId ? data?.muscles.find((m) => m.id === openId)?.standing ?? null : null;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StrengthTopBar
-        title={strengthCopy.headerTitle}
-        right={
-          <TopBarButton label={strengthCopy.ladderA11y} onPress={openLadder}>
-            <StairsIcon />
-          </TopBarButton>
-        }
-      />
+    <Screen
+      refreshing={refreshing}
+      onRefresh={data ? onRefresh : undefined}
+      header={
+        <StrengthTopBar
+          title={strengthCopy.headerTitle}
+          right={
+            <TopBarButton label={strengthCopy.ladderA11y} onPress={openLadder}>
+              <StairsIcon />
+            </TopBarButton>
+          }
+        />
+      }
+      footer={data ? <Button label={strengthCopy.startWorkout} onPress={startWorkout} /> : undefined}
+    >
       {!data && status === "error" ? (
-        <View style={styles.error}>
-          <Text style={styles.errorText}>{strengthCopy.errorTitle}</Text>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => void refresh()}>
-            <Text style={styles.retry}>{strengthCopy.retry}</Text>
-          </Pressable>
-        </View>
+        <EmptyState pose="sad" title={strengthCopy.errorTitle} action={{ label: strengthCopy.retry, onPress: () => void refresh() }} />
       ) : !data ? (
-        <StrengthSkeleton />
+        <View accessible accessibilityLabel={strengthCopy.loading} style={styles.sections}>
+          <View style={[styles.block, styles.heroBlock]} />
+          <View style={[styles.block, styles.figureBlock]} />
+        </View>
       ) : (
-        <ScreenScroll refreshing={refreshing} onRefresh={onRefresh} dockPad={false} insetTop={false} style={styles.scroll}>
-          <View style={styles.top}>
-            <OverallCard view={overallView(data)} onOpenLadder={openLadder} onAddWeight={() => setWeightOpen(true)} />
-          </View>
-          <AnatomyPair
-            layout="toggle"
-            sex={anatomySex(sex)}
-            mode={mode}
-            height={FIGURE_HEIGHT}
-            onPressMuscle={onPressMuscle}
-            style={styles.anatomy}
-          />
-          <View style={styles.grid}>
+        <View style={styles.sections}>
+          <Enter index={0}>
+            <OverallCard view={overallView(data)} onAddWeight={() => setWeightOpen(true)} />
+          </Enter>
+          <Enter index={1}>
+            <AnatomyPair
+              layout="toggle"
+              sex={anatomySex(sex)}
+              mode={mode}
+              height={screenH < 700 ? 300 : 380}
+              onPressMuscle={onPressMuscle}
+            />
+          </Enter>
+          <Enter index={2}>
             <MuscleGrid rows={groupRows(data)} onPressGroup={onPressGroup} />
-          </View>
-        </ScreenScroll>
+          </Enter>
+        </View>
       )}
       <MuscleDetailSheet muscleId={openId} standing={standing} onClose={() => setOpenId(null)} />
       <LogWeightSheet
@@ -105,17 +110,13 @@ export const StrengthMapScreen = () => {
         onClose={() => setWeightOpen(false)}
         onSubmit={(kg) => void onSaveWeight(kg)}
       />
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.background },
-  scroll: { backgroundColor: color.background },
-  top: { marginTop: -space.lg + space.sm },
-  anatomy: { marginTop: space.md },
-  grid: { marginTop: space.md },
-  error: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.sm, paddingHorizontal: space.margin },
-  errorText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onSurfaceVariant },
-  retry: { fontFamily: font.bodySemi, fontSize: 14, lineHeight: 20, color: color.primaryFixed },
+  sections: { gap: layout.section },
+  block: { borderRadius: radii.tile, backgroundColor: tone.card },
+  heroBlock: { height: 180, borderRadius: radii.hero },
+  figureBlock: { height: 320 },
 });

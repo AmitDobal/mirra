@@ -14,8 +14,8 @@ export const RANK_TITLE: Readonly<Record<string, string>> = {
 
 /** Short perk line for the s61 next-perk row (≤4 words). */
 export const RANK_PERK: Readonly<Record<string, string>> = {
-  rank_spark: "Spark chip on Today",
-  rank_ember: "Ember chip on Today",
+  rank_spark: "Spark badge on Today",
+  rank_ember: "Ember badge on Today",
   rank_forge: "Forge badge",
   rank_volt: "Surge badge and chip",
   rank_apex: "Apex badge",
@@ -33,14 +33,15 @@ export const RANK_UNLOCK_COPY: Readonly<Record<string, string>> = {
 export const rankCopy = {
   headerTitle: "Rank",
   dayStreak: "Day streak",
-  unranked: "Unranked",
+  unranked: "No rank yet",
+  nextPerk: "Next reward",
+  unlocked: (title: string) => `${title} unlocked`,
   /** "12/30 to Forge". */
   toNext: (have: number, need: number, title: string) => `${have}/${need} to ${title}`,
   topRank: "Top rank",
   /** "7d" under a path node. */
-  nodeDays: (days: number) => `${days}d`,
+  nodeDays: (days: number) => `${days} d`,
   cta: "Train today",
-  perkA11y: (perk: string) => `${perk}. More info`,
   shareA11y: "Share rank",
 
   /** You tab teaser. */
@@ -64,7 +65,7 @@ export const rankCopy = {
 export const RANK_COPY: VisualCopy = [
   rankCopy.headerTitle,
   rankCopy.dayStreak,
-  rankCopy.unranked,
+  rankCopy.nextPerk,
   rankCopy.toNext(0, 0, "Spark"),
   "Spark",
   "Ember",

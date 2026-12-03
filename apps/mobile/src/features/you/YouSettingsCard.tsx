@@ -1,6 +1,6 @@
 import { Bell, CreditCard, Heart, LogOut, Play, Shield, Volume2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
 import { profileCopy } from "@/content/profile";
@@ -8,9 +8,9 @@ import { AlertsReminderPrefs } from "@/features/alerts/AlertsReminderPrefs";
 import { useAlertsStore } from "@/features/alerts/alerts-store";
 import { playTodayVoiceCueOnce } from "@/features/coach/voice-cue";
 import { getSpeakCuesEnabled, setSpeakCuesEnabled } from "@/features/coach/voice-cue-prefs";
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { useReducedMotion } from "@/ui/motion";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { DUR } from "@/ui/motion/motion-tokens";
+import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 
 import { Card, Chip, Divider, IconRow, LimeSwitch } from "./you-settings";
 
@@ -35,7 +35,7 @@ const AlertsRow = () => {
       />
       {on ? (
         // Fade, not a pop, when the switch turns on (opacity only, 200 ms; instant under reduced motion).
-        <Animated.View entering={reduced ? undefined : FadeIn.duration(200)} style={sx("px-4")}>
+        <Animated.View entering={reduced ? undefined : FadeIn.duration(DUR.enter)} style={styles.inset}>
           <AlertsReminderPrefs />
         </Animated.View>
       ) : null}
@@ -69,17 +69,16 @@ const DailyCueRow = () => {
       icon={Volume2}
       title={c.dailyCue}
       right={
-        <View style={sx("flex-row items-center gap-3")}>
+        <View style={styles.right}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={c.playCue}
             accessibilityState={{ disabled: off, busy }}
             disabled={off}
-            hitSlop={8}
             onPress={() => void play()}
-            style={sx(`h-8 w-8 items-center justify-center rounded-full ${off ? "bg-surface-container-highest" : "bg-primary-fixed"}`)}
+            style={[styles.play, off ? styles.playOff : null]}
           >
-            <Play size={13} color={off ? color.onSurfaceVariant : color.onPrimaryFixed} fill={off ? color.onSurfaceVariant : color.onPrimaryFixed} />
+            <Play size={16} color={off ? tone.textMuted : tone.onAccent} fill={off ? tone.textMuted : tone.onAccent} />
           </Pressable>
           <LimeSwitch label={c.dailyCue} value={enabled} onChange={toggle} />
         </View>
@@ -96,7 +95,7 @@ type Props = {
   readonly onSignOut: () => void;
 };
 
-/** s70 settings card: one icon row each, no explainer lines (details live behind each sheet). */
+/** Settings card: one icon row each, no explainer lines (details live behind each sheet). */
 export const YouSettingsCard = ({ subChip, onSubscription, onLegal, onSignOut }: Props) => (
   <Card>
     <AlertsRow />
@@ -117,3 +116,17 @@ export const YouSettingsCard = ({ subChip, onSubscription, onLegal, onSignOut }:
     <IconRow icon={LogOut} title={c.signOut} tone="error" onPress={onSignOut} />
   </Card>
 );
+
+const styles = StyleSheet.create({
+  inset: { paddingHorizontal: grid.x4 },
+  right: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  play: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.accent,
+  },
+  playOff: { backgroundColor: tone.field },
+});

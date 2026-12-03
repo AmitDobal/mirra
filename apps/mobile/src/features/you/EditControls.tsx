@@ -1,13 +1,12 @@
 import { Minus, Plus } from "lucide-react-native";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
-import { color, font } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { Chip } from "@/ui/Chip";
+import { grid, layout, radii, text, tone } from "@/theme/r5";
+import { Chip, Txt } from "@/ui/kit";
 
 import type { Option } from "./profile-fields";
 
-/** Single pick, onboarding chip style. `nullable` lets a second tap clear it (Physique). */
+/** Single pick: kit chips that wrap. `nullable` lets a second tap clear it (Physique). */
 export const ChoiceChips = ({
   options,
   value,
@@ -19,7 +18,7 @@ export const ChoiceChips = ({
   nullable?: boolean;
   onChange: (v: string | number | null) => void;
 }) => (
-  <View style={sx("flex-row flex-wrap gap-space-sm")}>
+  <View style={styles.wrap}>
     {options.map((o) => (
       <Chip
         key={String(o.id)}
@@ -31,7 +30,7 @@ export const ChoiceChips = ({
   </View>
 );
 
-/** Multi pick: chips (equipment) or S08 day circles (training days). */
+/** Multi pick: chips (equipment) or seven day circles (training days). */
 export const MultiChips = ({
   options,
   value,
@@ -43,19 +42,18 @@ export const MultiChips = ({
   days?: boolean;
   onChange: (v: (string | number)[]) => void;
 }) => {
-  const toggle = (id: string | number) =>
-    onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
+  const toggle = (id: string | number) => onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
   if (!days) {
     return (
-      <View style={sx("flex-row flex-wrap gap-space-sm")}>
+      <View style={styles.wrap}>
         {options.map((o) => (
-          <Chip key={String(o.id)} label={o.label} showCheck selected={value.includes(o.id)} onPress={() => toggle(o.id)} />
+          <Chip key={String(o.id)} label={o.label} selected={value.includes(o.id)} onPress={() => toggle(o.id)} />
         ))}
       </View>
     );
   }
   return (
-    <View style={sx("flex-row justify-between")}>
+    <View style={styles.days}>
       {options.map((o) => {
         const on = value.includes(o.id);
         return (
@@ -65,12 +63,11 @@ export const MultiChips = ({
             accessibilityLabel={`Day ${o.label}`}
             accessibilityState={{ selected: on }}
             onPress={() => toggle(o.id)}
-            style={[
-              sx(`items-center justify-center ${on ? "bg-primary-container" : "bg-surface-container-high"}`),
-              { width: 44, height: 44, borderRadius: 22 },
-            ]}
+            style={[styles.round, on ? styles.on : null]}
           >
-            <Text style={sx(`font-label text-label-lg ${on ? "text-on-primary-fixed" : "text-on-surface"}`)}>{o.label}</Text>
+            <Txt role="buttonSm" color={on ? tone.onAccent : tone.textBody}>
+              {o.label}
+            </Txt>
           </Pressable>
         );
       })}
@@ -79,14 +76,8 @@ export const MultiChips = ({
 };
 
 const StepBtn = ({ label, Icon, onPress }: { label: string; Icon: typeof Plus; onPress: () => void }) => (
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    onPress={onPress}
-    hitSlop={8}
-    style={[sx("items-center justify-center bg-surface-container-highest"), { width: 44, height: 44, borderRadius: 22 }]}
-  >
-    <Icon size={18} color={color.onSurface} />
+  <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.step, pressed ? styles.pressed : null]}>
+    <Icon size={20} color={tone.text} />
   </Pressable>
 );
 
@@ -115,29 +106,32 @@ export const NumberStepper = ({
     onChange(Math.min(max, Math.max(min, Math.round((base + dir * step) * 10) / 10)));
   };
   return (
-    <View style={sx("flex-row items-center justify-between gap-space-md")}>
+    <View style={styles.stepper}>
       <StepBtn label={`Decrease ${label}`} Icon={Minus} onPress={() => bump(-1)} />
-      <View style={sx("flex-1 flex-row items-baseline justify-center gap-1")}>
+      <View style={styles.value}>
         <TextInput
           accessibilityLabel={label}
           keyboardType="decimal-pad"
           value={fmt(value)}
-          placeholder="—"
-          placeholderTextColor={color.onSurfaceVariant}
+          placeholder="0"
+          placeholderTextColor={tone.textMuted}
+          maxFontSizeMultiplier={1.3}
           onChangeText={(txt) => {
             const n = Number(txt.replace(",", "."));
             onChange(txt.trim() === "" || !Number.isFinite(n) ? null : n);
           }}
-          style={{ fontFamily: font.headline, fontSize: 38, lineHeight: 44, color: color.onSurface, minWidth: 64, textAlign: "center" }}
+          style={[text.metricLg, styles.input]}
         />
-        <Text style={sx("font-label text-label-lg text-on-surface-variant")}>{suffix}</Text>
+        <Txt role="subhead" ink="muted">
+          {suffix}
+        </Txt>
       </View>
       <StepBtn label={`Increase ${label}`} Icon={Plus} onPress={() => bump(1)} />
     </View>
   );
 };
 
-/** Imperial height: feet + inches steppers side by side. */
+/** Imperial height: feet + inches steppers, one under the other. */
 export const HeightStepper = ({
   ft,
   inch,
@@ -147,7 +141,7 @@ export const HeightStepper = ({
   inch: number;
   onChange: (v: { ft: number; inch: number }) => void;
 }) => (
-  <View style={sx("gap-space-md")}>
+  <View style={styles.stack}>
     <NumberStepper label="Feet" value={ft} min={4} max={8} step={1} suffix="ft" onChange={(v) => onChange({ ft: v ?? 4, inch })} />
     <NumberStepper label="Inches" value={inch} min={0} max={11} step={1} suffix="in" onChange={(v) => onChange({ ft, inch: v ?? 0 })} />
   </View>
@@ -170,12 +164,46 @@ export const NotesInput = ({
     maxLength={max}
     value={value}
     placeholder={placeholder}
-    placeholderTextColor={color.onSurfaceVariant}
+    placeholderTextColor={tone.textMuted}
     onChangeText={onChange}
     textAlignVertical="top"
-    style={[
-      sx("rounded-[16px] bg-surface-container-highest px-space-md py-space-sm font-body text-body-md text-on-surface"),
-      { minHeight: 120, maxHeight: 200 },
-    ]}
+    maxFontSizeMultiplier={1.3}
+    style={[text.body, styles.notes]}
   />
 );
+
+const styles = StyleSheet.create({
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: grid.x2 },
+  days: { flexDirection: "row", justifyContent: "space-between" },
+  round: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+  on: { backgroundColor: tone.accent },
+  step: {
+    width: layout.control,
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.field,
+  },
+  pressed: { opacity: 0.7 },
+  stepper: { flexDirection: "row", alignItems: "center", gap: grid.x4 },
+  value: { flex: 1, flexDirection: "row", alignItems: "baseline", justifyContent: "center", gap: grid.x1 },
+  input: { minWidth: 72, textAlign: "center", color: tone.text },
+  stack: { gap: grid.x4 },
+  notes: {
+    minHeight: 120,
+    maxHeight: 200,
+    borderRadius: radii.thumb,
+    paddingHorizontal: grid.x4,
+    paddingVertical: grid.x3,
+    color: tone.text,
+    backgroundColor: tone.field,
+  },
+});

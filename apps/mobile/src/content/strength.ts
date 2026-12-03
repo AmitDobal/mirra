@@ -43,14 +43,20 @@ export const strengthCopy = {
   lockedGroups: (groups: number, needed: number) => `${groups}/${needed} groups`,
   lockedInfo: (rankedNeeded: number, groupsNeeded: number) =>
     `Rank ${rankedNeeded} lifts across ${groupsNeeded} muscle groups to unlock.`,
-  emptyTitle: "Unranked",
-  emptySub: "Log a set",
+  emptyTitle: "Log a lift to get ranked",
+  emptySub: "Your first workout ranks you",
   bodyweightTitle: "Add your weight",
   bodyweightInfo: "Tiers compare you with lifters of your bodyweight.",
-  bodyweightCta: "Add weight",
-  unranked: "Unranked",
-  /** Unranked grid tile: the empty hexagon says it; the label stays a dash. */
-  unrankedTile: "—",
+  bodyweightCta: "Add",
+  unranked: "Not ranked yet",
+  /** Grid tile without a tier: the action in words, never a dash (audit P-04). */
+  unrankedTile: "Log a lift",
+  startWorkout: "Start workout",
+  /** Ladder top card. */
+  yourTier: "Your tier",
+  ladderEmpty: "Log a lift to get ranked",
+  divisions: "Each tier has 3 steps: III, then II, then I.",
+  loading: "Loading your strength",
   errorTitle: "Couldn't load",
   retry: "Try again",
 
@@ -70,9 +76,10 @@ export const strengthCopy = {
 
   /** You tab teaser. */
   teaserEyebrow: "Strength tier",
-  teaserLocked: (progress: string) => `Locked · ${progress}`,
+  teaserLocked: (progress: string) => `${progress} to unlock`,
   teaserLine: "Every muscle ranked Iron → Legendary",
-  teaserEmpty: "See your strength map",
+  teaserEmpty: "See your strength",
+  teaserStart: "Log a lift",
 } as const;
 
 /** The anatomy toggle labels (owned by `features/anatomy`, counted here because they are on screen). */
@@ -89,6 +96,7 @@ export const STRENGTH_MAP_COPY: VisualCopy = [
   strengthCopy.bodyweightCta,
   ...TOGGLE,
   ...GROUP_ORDER.map((g) => GROUP_LABEL[g]),
+  strengthCopy.startWorkout,
 ];
 
 /** s59 worst case: unranked muscle with lifts listed. Muscle and exercise names are content. */
@@ -103,6 +111,7 @@ export const MUSCLE_DETAIL_COPY: VisualCopy = [
 /** s60: one line + the `You` pill. Tier names and division numerals are badge captions. */
 export const TIER_LADDER_COPY: VisualCopy = [
   strengthCopy.ladderHeader,
-  strengthCopy.ladderLine,
+  strengthCopy.yourTier,
+  strengthCopy.divisions,
   strengthCopy.ladderYou(null),
 ];

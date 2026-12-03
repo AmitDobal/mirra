@@ -96,7 +96,7 @@ test("rings: 28-day counts as n/m, falls back to % for old bodies, skips empty",
 test("calibrating: the firms-up note moves into the (i) sheet", () => {
   const body = responseOf(fixtureInput({}, "2026-11-11"));
   const v = view(body);
-  assert.equal(v.status.label, "Calibrating");
+  assert.equal(v.status.label, "Learning your pace");
   assert.match(chartInfoText(v), /^Estimate firms up after two weeks of weigh-ins\./);
   assert.match(chartInfoText(v35), /^Lime = your weigh-in trend/);
 });

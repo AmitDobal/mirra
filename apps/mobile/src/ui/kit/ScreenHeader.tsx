@@ -11,6 +11,8 @@ type Props = {
   readonly title?: string;
   readonly variant?: "root" | "pushed" | "modal";
   readonly onBack?: () => void;
+  /** VoiceOver name of the back / close button when the default (`Back`, `Close`) is not specific enough. */
+  readonly backLabel?: string;
   /** One trailing control, 44 pt. */
   readonly trailing?: ReactNode;
 };
@@ -19,7 +21,7 @@ type Props = {
  * The one header row (spec r5-revamp §3.3). Fixed 44 pt row at the same y on every
  * screen: back / close left, title, one trailing control. Pass to `Screen header`.
  */
-export const ScreenHeader = ({ title, variant = "pushed", onBack, trailing }: Props) => {
+export const ScreenHeader = ({ title, variant = "pushed", onBack, backLabel, trailing }: Props) => {
   if (variant === "root") {
     return (
       <View style={styles.row}>
@@ -37,7 +39,7 @@ export const ScreenHeader = ({ title, variant = "pushed", onBack, trailing }: Pr
         {onBack ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={variant === "modal" ? "Close" : "Back"}
+            accessibilityLabel={backLabel ?? (variant === "modal" ? "Close" : "Back")}
             onPress={onBack}
             style={({ pressed }) => [styles.round, pressed ? styles.pressed : null]}
           >

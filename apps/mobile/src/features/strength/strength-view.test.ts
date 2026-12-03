@@ -77,7 +77,7 @@ test("overall new user with no lifts: empty, ring 0, short line", () => {
   const v = overallView(overview({ unlock: { ranked: 0, rankedNeeded: 8, groups: 0, groupsNeeded: 5 } }));
   assert.equal(v.kind, "empty");
   assert.equal(v.pct, 0);
-  assert.equal(v.line, "Log a set");
+  assert.equal(v.line, "Your first workout ranks you");
   assert.equal(v.place, null);
 });
 
@@ -114,15 +114,15 @@ test("tierSteps keeps ranked muscles only; grid in s58 order with dash for unran
   const rows = groupRows(overview());
   assert.deepEqual(rows.map((r) => r.name), ["Chest", "Back", "Shoulders", "Arms", "Legs", "Core"]);
   assert.equal(rows[1]?.label, "Silver II");
-  assert.equal(rows[5]?.label, "—");
-  assert.equal(rows[5]?.a11y, "Core, Unranked");
+  assert.equal(rows[5]?.label, "Log a lift");
+  assert.equal(rows[5]?.a11y, "Core, Not ranked yet");
   assert.equal(rows[5]?.place, null);
 });
 
 test("all untrained / missing groups in the response: six unranked tiles, no throw", () => {
   const rows = groupRows(overview({ groups: [], muscles: [] }));
   assert.equal(rows.length, 6);
-  assert.ok(rows.every((r) => r.place === null && r.label === "—"));
+  assert.ok(rows.every((r) => r.place === null && r.label === "Log a lift"));
   assert.deepEqual(tierSteps(overview({ muscles: [] })), {});
 });
 
@@ -174,15 +174,15 @@ test("muscle sheet: TO bar, NEXT card verbatim, lifts with best sets", () => {
 test("muscle sheet: unranked muscle and Legendary have no bar", () => {
   const un = muscleDetailView(chestDetail({ standing: null, next: null, contributors: [] }));
   assert.equal(un.progress, null);
-  assert.equal(un.title, "Unranked");
+  assert.equal(un.title, "Not ranked yet");
   assert.equal(un.note, "Log a lift to rank it.");
   const top = muscleDetailView(chestDetail({ standing: st(21, "legendary", null, "Legendary", null), next: null }));
   assert.equal(top.progress, null);
   assert.equal(top.next, null);
 });
 
-test("teaser: label when unlocked, Locked · n/8 otherwise", () => {
-  assert.equal(teaserView(overview()).title, "Locked · 3/8");
+test("teaser: label when unlocked, n/8 to unlock otherwise", () => {
+  assert.equal(teaserView(overview()).title, "3/8 to unlock");
   assert.equal(teaserView(overview({ overall: SILVER_II })).title, "Silver II");
   assert.equal(teaserView(null).place, null);
 });

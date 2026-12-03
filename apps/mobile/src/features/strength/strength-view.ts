@@ -189,12 +189,13 @@ export const muscleDetailView = (r: MuscleStrengthResponse): MuscleDetailView =>
 
 export type TeaserView = { readonly place: TierPlace | null; readonly title: string; readonly line: string };
 
-/** You tab card: overall label, or "Locked · 3/8". */
+/** You tab tile: overall label, `Log a lift` before the first ranked lift, else "3/8 to unlock". */
 export const teaserView = (r: StrengthOverviewResponse | null): TeaserView => {
   if (!r) return { place: null, title: strengthCopy.teaserEmpty, line: strengthCopy.teaserLine };
   const place = placeOf(r.overall);
   if (place && r.overall) return { place, title: r.overall.label, line: strengthCopy.teaserLine };
   if (r.needsBodyweight) return { place: null, title: strengthCopy.bodyweightTitle, line: strengthCopy.teaserLine };
+  if (r.unlock.ranked === 0) return { place: null, title: strengthCopy.teaserStart, line: strengthCopy.teaserLine };
   return { place: null, title: strengthCopy.teaserLocked(unlockProgress(r.unlock)), line: strengthCopy.teaserLine };
 };
 

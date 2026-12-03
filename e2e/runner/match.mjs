@@ -33,9 +33,12 @@ export const onScreen = (el, screen) => {
   return cx >= 0 && cx <= screen.w && cy >= 0 && cy <= screen.h;
 };
 
-/** Fully inside the viewport, ignoring the bottom ~3% (home indicator / gesture bar). */
+/**
+ * Fully inside the viewport, ignoring the bottom 14%. The tab dock is its own row under the
+ * scroll view (spec r5-revamp L-5): a row lower than that is clipped and a tap on its centre misses.
+ */
 export const fullyOnScreen = (el, screen) =>
-  el.w > 0 && el.h > 0 && el.y >= 0 && el.x >= -1 && el.y + el.h <= screen.h * 0.97 && el.x + el.w <= screen.w + 1;
+  el.w > 0 && el.h > 0 && el.y >= 0 && el.x >= -1 && el.y + el.h <= screen.h * 0.86 && el.x + el.w <= screen.w + 1;
 
 export const findVisible = (tree, sel) => {
   const hits = tree.els.filter((e) => onScreen(e, tree.screen) && elementMatches(e, sel));

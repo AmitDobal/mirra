@@ -1,47 +1,27 @@
 import type { LucideIcon } from "lucide-react-native";
 import { ChevronRight } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, View } from "react-native";
 
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Tag, Txt } from "@/ui/kit";
 
-/** 1 pt Stitch hairline. `sx("border")` sets no width, so cards spread this explicitly. */
-export const line = StyleSheet.create({
-  hair: { borderWidth: 1, borderColor: color.surfaceContainerHigh },
-  outline: { borderWidth: 1, borderColor: color.outlineVariant },
-});
+/** Grouped settings card: one dark surface, rows split by hairlines. */
+export const Card = ({ children }: { children: ReactNode }) => <View style={styles.card}>{children}</View>;
 
-/** s70 card: surface-container-low, radius 24, 1px surface-container-high hairline. */
-export const Card = ({ children }: { children: ReactNode }) => (
-  <View style={[sx("overflow-hidden rounded-md bg-surface-container-low"), line.hair]}>{children}</View>
-);
+export const Divider = () => <View style={styles.divider} />;
 
-export const Divider = () => <View style={sx("h-px bg-surface-container-high")} />;
-
-/** s70 section header (`Trainer`, `Plan`): headline-sm, 12 pt above the content. */
+/** Section header (`Trainer`, `Plan`, `Settings`). */
 export const SectionTitle = ({ children }: { children: string }) => (
-  <Text accessibilityRole="header" style={sx("mb-3 font-headline-semi text-headline-sm text-on-surface")}>
+  <Txt role="heading" header style={styles.section}>
     {children}
-  </Text>
+  </Txt>
 );
 
-/** s70 grey chip (`Gym`, `Soon`, body chips). */
-export const Chip = ({ label, size = "sm" }: { label: string; size?: "sm" | "md" }) => (
-  <View
-    style={[
-      sx("rounded-full bg-surface-container"),
-      line.hair,
-      size === "md" ? { paddingHorizontal: 14, paddingVertical: 6 } : { paddingHorizontal: 12, paddingVertical: 4 },
-    ]}
-  >
-    <Text numberOfLines={1} style={sx(`font-label-md ${size === "md" ? "text-sm" : "text-label-md"} text-on-surface-variant`)}>
-      {label}
-    </Text>
-  </View>
-);
+/** Value tag on a row (`Gym`, `Soon`, `Pro`). */
+export const Chip = ({ label }: { label: string; size?: "sm" | "md" }) => <Tag label={label} />;
 
-/** Lime switch used by every s70 toggle row. */
+/** Lime switch used by every toggle row. */
 export const LimeSwitch = ({
   label,
   value,
@@ -59,8 +39,8 @@ export const LimeSwitch = ({
     disabled={disabled}
     value={value}
     onValueChange={onChange}
-    trackColor={{ false: color.surfaceContainerHighest, true: color.primaryFixed }}
-    thumbColor={value ? color.onPrimaryFixed : color.onSurfaceVariant}
+    trackColor={{ false: tone.field, true: tone.accent }}
+    thumbColor={value ? tone.onAccent : tone.textMuted}
   />
 );
 
@@ -68,31 +48,30 @@ type IconRowProps = {
   readonly icon: LucideIcon;
   readonly title: string;
   readonly tone?: "default" | "error";
-  /** Right side: chip, switch, … */
+  /** Right side: tag, switch, … */
   readonly right?: ReactNode;
   readonly onPress?: () => void;
   readonly accessibilityLabel?: string;
 };
 
-/** s70 settings row: 52 pt, 32 pt icon square, title, optional right side + chevron when pressable. */
-export const IconRow = ({ icon: Icon, title, tone = "default", right, onPress, accessibilityLabel }: IconRowProps) => {
-  const ink = tone === "error" ? color.error : color.onSurface;
+/** Settings row: 56 pt, 40 pt icon circle, title, optional right side + chevron when tappable. */
+export const IconRow = ({ icon: Icon, title, tone: t = "default", right, onPress, accessibilityLabel }: IconRowProps) => {
+  const ink = t === "error" ? tone.danger : tone.text;
   const body = (
     <>
-      <View style={sx("h-8 w-8 items-center justify-center rounded-[10px] bg-surface-container-high")}>
-        <Icon size={18} color={ink} />
+      <View style={styles.icon}>
+        <Icon size={20} color={ink} />
       </View>
-      <Text numberOfLines={1} style={[sx("min-w-0 flex-1 font-body-medium text-body-md"), { color: ink }]}>
+      <Txt role="body" color={ink} numberOfLines={1} style={styles.flex}>
         {title}
-      </Text>
+      </Txt>
       {right}
-      {onPress && tone === "default" ? <ChevronRight size={18} color={color.outline} /> : null}
+      {onPress && t === "default" ? <ChevronRight size={20} color={tone.textMuted} /> : null}
     </>
   );
-  const row = sx("min-h-[52px] flex-row items-center gap-3 px-4 py-2");
   if (!onPress) {
     return (
-      <View accessible accessibilityLabel={accessibilityLabel ?? title} style={row}>
+      <View accessible={!right} accessibilityLabel={accessibilityLabel ?? title} style={styles.row}>
         {body}
       </View>
     );
@@ -102,14 +81,14 @@ export const IconRow = ({ icon: Icon, title, tone = "default", right, onPress, a
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       onPress={onPress}
-      style={({ pressed }) => [row, pressed ? sx("bg-surface-container") : null]}
+      style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
     >
       {body}
     </Pressable>
   );
 };
 
-/** Title + detail + switch row. Kept for `features/alerts/AlertsToggle` (AMI-212 owns that file). */
+/** Title + detail + switch row. Kept for `features/alerts/AlertsToggle`. */
 export const ToggleRow = ({
   title,
   detail,
@@ -123,11 +102,32 @@ export const ToggleRow = ({
   onChange: (v: boolean) => void;
   disabled?: boolean;
 }) => (
-  <View style={sx(`flex-row items-center justify-between p-4 ${disabled ? "opacity-60" : ""}`)}>
-    <View style={sx("mr-3 flex-1")}>
-      <Text style={sx("font-body-medium text-body-md text-on-surface")}>{title}</Text>
-      <Text style={[sx("font-body text-body-sm text-on-surface-variant"), { marginTop: 2 }]}>{detail}</Text>
+  <View style={[styles.row, disabled ? styles.dim : null]}>
+    <View style={styles.flex}>
+      <Txt role="body" ink="strong">
+        {title}
+      </Txt>
+      <Txt role="bodySm" ink="muted">
+        {detail}
+      </Txt>
     </View>
     <LimeSwitch label={title} value={value} disabled={disabled} onChange={onChange} />
   </View>
 );
+
+const styles = StyleSheet.create({
+  card: {
+    overflow: "hidden",
+    borderRadius: radii.tile,
+    backgroundColor: tone.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: tone.hairline,
+  },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: grid.x4 + 40 + grid.x3, backgroundColor: tone.hairline },
+  section: { marginBottom: layout.gutter },
+  row: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: grid.x3, paddingHorizontal: grid.x4, paddingVertical: grid.x2 },
+  pressed: { backgroundColor: tone.cardRaised },
+  dim: { opacity: 0.6 },
+  flex: { minWidth: 0, flex: 1 },
+  icon: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: radii.pill, backgroundColor: tone.cardRaised },
+});

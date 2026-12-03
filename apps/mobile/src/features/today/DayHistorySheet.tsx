@@ -1,9 +1,8 @@
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { DayHistory } from "@/lib/api";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { LimeCta } from "@/ui/LimeCta";
-import { sx } from "@/theme/sx";
+import { grid } from "@/theme/r5";
+import { Button, Sheet, Txt } from "@/ui/kit";
 
 type Props = {
   readonly history: DayHistory | null;
@@ -31,18 +30,12 @@ export const hasHistory = (h: DayHistory): boolean =>
   h.checkIn != null ||
   h.weightKg != null;
 
-const Row = ({
-  label,
-  value,
-}: {
-  readonly label: string;
-  readonly value: string;
-}) => (
-  <View style={sx("mt-space-sm flex-row items-center justify-between")}>
-    <CapsLabel>{label}</CapsLabel>
-    <Text style={sx("font-body-medium text-body-md text-on-surface")}>
+const Row = ({ label, value }: { readonly label: string; readonly value: string }) => (
+  <View accessible accessibilityRole="text" accessibilityLabel={`${label}: ${value}`} style={styles.row}>
+    <Txt role="label">{label}</Txt>
+    <Txt role="body" ink="strong" numberOfLines={2} style={styles.value}>
       {value}
-    </Text>
+    </Txt>
   </View>
 );
 
@@ -55,7 +48,7 @@ const workoutValue = (h: DayHistory): string => {
   return h.plannedWorkout ? `${h.plannedWorkout.title} · not done` : "";
 };
 
-/** Read-only day detail. Same chrome as `FormSheet` (bottom sheet, dismiss on backdrop). */
+/** Read-only day detail on the kit `Sheet` (title + 44 pt close, VoiceOver reachable, AMI-215). */
 export const DayHistorySheet = ({ history, onClose }: Props) => {
   if (!history) return null;
   const workout = workoutValue(history);
@@ -81,33 +74,24 @@ export const DayHistorySheet = ({ history, onClose }: Props) => {
   }
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      {/* Backdrop beside the sheet, not around it: an accessible parent hides the sheet from VoiceOver. */}
-      <View style={sx("flex-1 justify-end")}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Dismiss day history"
-          onPress={onClose}
-          style={[StyleSheet.absoluteFill, sx("bg-black/40")]}
-        />
-        <View style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-lg")}>
-          <CapsLabel>{titleFor(history.date)}</CapsLabel>
-          {rows.length === 0 ? (
-            <Text
-              style={sx(
-                "mt-space-sm font-body text-body-md text-on-surface-variant",
-              )}
-            >
-              Nothing logged.
-            </Text>
-          ) : (
-            rows.map(([label, value]) => (
-              <Row key={label} label={label} value={value} />
-            ))
-          )}
-          <LimeCta label="Close" onPress={onClose} style={sx("mt-space-md")} />
+    <Sheet visible title={titleFor(history.date)} onClose={onClose} footer={<Button variant="secondary" label="Close" onPress={onClose} />}>
+      {rows.length === 0 ? (
+        <Txt role="body" ink="muted">
+          Nothing logged
+        </Txt>
+      ) : (
+        <View style={styles.rows}>
+          {rows.map(([label, value]) => (
+            <Row key={label} label={label} value={value} />
+          ))}
         </View>
-      </View>
-    </Modal>
+      )}
+    </Sheet>
   );
 };
+
+const styles = StyleSheet.create({
+  rows: { gap: grid.x3 },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: grid.x3 },
+  value: { minWidth: 0, flex: 1, textAlign: "right" },
+});

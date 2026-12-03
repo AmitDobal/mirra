@@ -8,20 +8,18 @@ import {
   Leaf,
   type LucideIcon,
   Milk,
-  Pencil,
   Utensils,
   Wheat,
 } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { RESULT } from "@/content/meal-snap";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
-import { IconTile } from "@/ui/visual/IconTile";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Button, Card, ListRow, Txt } from "@/ui/kit";
 
 import type { SnapIngredient } from "./snap-model";
 
-/** Ingredient icons (s53 README: icons, not plate crops). No red-meat glyph (AMI-199): generic utensils. */
+/** Ingredient icons, not plate crops. No red-meat glyph (AMI-199): generic utensils. */
 const ICONS: readonly (readonly [RegExp, LucideIcon])[] = [
   [/chicken|turkey|poultry/i, Drumstick],
   [/fish|salmon|tuna|shrimp|prawn/i, Fish],
@@ -42,53 +40,62 @@ type Props = {
   readonly onAdd: () => void;
 };
 
-/** s53 `On the plate`: header + `+ ADD`, one card of 60 pt rows with a gram chip (opens portion sheet). */
+/**
+ * `On the plate`: one same-height row per item. The whole row opens the portion sheet, so
+ * the tap target is the row and not a small gram pill. Unknown grams read `Set grams`.
+ */
 export const PlateRows = ({ ingredients, onEdit, onAdd }: Props) => (
-  <View>
-    <View style={sx("mx-5 mt-5 flex-row items-center justify-between")}>
-      <Text accessibilityRole="header" style={sx("font-headline-md text-headline-md text-on-surface")}>
+  <View style={styles.group}>
+    <View style={styles.head}>
+      <Txt role="heading" header style={styles.flex}>
         {RESULT.onPlate}
-      </Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Add ingredient" onPress={onAdd} hitSlop={10}>
-        <Text style={sx("font-label-caps text-label-caps text-primary-fixed")}>{RESULT.add}</Text>
-      </Pressable>
+      </Txt>
+      <Button variant="secondary" size="md" inline label={RESULT.add} accessibilityLabel="Add ingredient" onPress={onAdd} style={styles.add} />
     </View>
-    <View style={[sx("mx-5 mt-3 overflow-hidden rounded-md border border-surface-container-high bg-surface-container-low")]}>
-      {ingredients.length === 0 ? (
-        <Text style={sx("px-4 py-5 font-body-md text-body-md text-on-surface-variant")}>{RESULT.noItems}</Text>
-      ) : null}
-      {ingredients.map((i, n) => (
-        <View key={i.id} style={[styles.row, n > 0 && styles.divider]}>
-          <IconTile icon={iconFor(i.name)} size={40} />
-          <View style={styles.body}>
-            <Text numberOfLines={1} style={sx("font-label-lg text-label-lg text-on-surface")}>
-              {i.name}
-            </Text>
-            <Text style={[sx("font-body-sm text-body-sm text-on-surface-variant"), styles.num]}>
-              {`${Math.round(i.kcal)} kcal`}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${i.name}, ${i.grams ?? "unknown"} grams. Adjust portion`}
-            onPress={() => onEdit(i.id)}
-            hitSlop={6}
-            style={sx("flex-row items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-1")}
-          >
-            <Text style={[sx("font-label-md text-label-md text-on-surface"), styles.num]}>
-              {i.grams !== null ? `${i.grams} g` : "— g"}
-            </Text>
-            <Pencil size={14} color={color.onSurfaceVariant} />
-          </Pressable>
-        </View>
-      ))}
-    </View>
+    {ingredients.length === 0 ? (
+      <Card>
+        <Txt role="body" ink="muted">
+          {RESULT.noItems}
+        </Txt>
+      </Card>
+    ) : null}
+    {ingredients.map((i) => {
+      const Icon = iconFor(i.name);
+      const grams = i.grams !== null ? `${i.grams} g` : "Set grams";
+      return (
+        <ListRow
+          key={i.id}
+          leading={
+            <View style={styles.icon}>
+              <Icon size={20} color={tone.textMuted} />
+            </View>
+          }
+          title={i.name}
+          sub={`${Math.round(i.kcal)} kcal`}
+          trailing={
+            <Txt role="subhead" ink={i.grams !== null ? "strong" : "accent"} numberOfLines={1}>
+              {grams}
+            </Txt>
+          }
+          accessibilityLabel={`${i.name}, ${i.grams ?? "unknown"} grams. Adjust portion`}
+          onPress={() => onEdit(i.id)}
+        />
+      );
+    })}
   </View>
 );
 
 const styles = StyleSheet.create({
-  row: { height: 60, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
-  divider: { borderTopWidth: 1, borderTopColor: color.surfaceContainerHigh },
-  body: { flex: 1, minWidth: 0 },
-  num: { fontVariant: ["tabular-nums"] },
+  group: { gap: layout.gutter },
+  head: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  flex: { minWidth: 0, flex: 1 },
+  add: { alignSelf: "center" },
+  icon: {
+    width: layout.control,
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.thumb,
+    backgroundColor: tone.cardRaised,
+  },
 });

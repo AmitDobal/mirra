@@ -1,75 +1,83 @@
 import { Check } from "lucide-react-native";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { FUEL } from "@/content/fuel";
 import type { PlannedMeal } from "@/lib/api";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
+import { grid, radii, text, tone } from "@/theme/r5";
+import { Button, Tag, Txt } from "@/ui/kit";
 import { useCheckPop } from "@/ui/motion/micro";
-import { PressCard } from "@/ui/visual/PressCard";
 
 import { railBadge } from "./fuel-model";
-import { MEAL_PHOTO } from "./meal-photo";
-
-export const RAIL_CARD_W = 150;
 
 type Props = {
   readonly meal: PlannedMeal;
+  readonly width: number;
   readonly busy: boolean;
   readonly onLog: (meal: PlannedMeal) => void;
   readonly onOpen: (meal: PlannedMeal) => void;
   readonly onMenu: (meal: PlannedMeal) => void;
 };
 
-/** S50 plan card: photo with slot chip + corner badge (lime `Log` = open, check = logged), title, kcal. */
-export const PlanRailCard = ({ meal, busy, onLog, onOpen, onMenu }: Props) => {
+const slotLabel = (slot: string): string => slot.charAt(0).toUpperCase() + slot.slice(1);
+
+/**
+ * One planned meal. No photo (the old stock photo matched no real meal): slot tag, name on
+ * two fixed lines so every card is the same height, kcal, then one action on its own row.
+ * Open = `Log`. Logged = a tag whose check pops once. Tap the copy for details, long press for more.
+ */
+export const PlanRailCard = ({ meal, width, busy, onLog, onOpen, onMenu }: Props) => {
   const badge = railBadge(meal.status);
   const pop = useCheckPop(badge === "check");
   const open = badge === "log";
   return (
-    <View pointerEvents={busy ? "none" : "auto"} style={{ opacity: busy ? 0.5 : badge === "none" ? 0.6 : 1 }}>
-      <PressCard
-        accessibilityLabel={`${meal.title}, ${meal.kcal} kcal. ${open ? "Tap to log, long press for more" : meal.status}`}
-        onPress={() => (open ? onLog(meal) : onOpen(meal))}
+    <View pointerEvents={busy ? "none" : "auto"} style={[styles.card, { width }, busy || badge === "none" ? styles.dim : null]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${meal.title}, ${slotLabel(meal.slot)}, ${meal.kcal} kcal`}
+        accessibilityHint="Opens the recipe. Long press for swap and delete"
+        onPress={() => onOpen(meal)}
         onLongPress={() => onMenu(meal)}
-        outerStyle={{ width: RAIL_CARD_W }}
-        style={sx("rounded-[24px] border border-surface-container-high bg-surface-container-low p-3")}
+        style={styles.copy}
       >
-        <View style={sx("h-28 w-full overflow-hidden rounded-[20px] bg-surface-container-highest")}>
-          <Image source={MEAL_PHOTO} resizeMode="cover" style={styles.photo} accessibilityIgnoresInvertColors />
-          <View style={sx("absolute left-2 top-2 rounded-full bg-surface-container-lowest/80 px-2 py-[2px]")}>
-            <CapsLabel numberOfLines={1} style={sx("text-on-surface")}>
-              {meal.slot}
-            </CapsLabel>
-          </View>
-          {open ? (
-            <View style={sx("absolute right-2 top-2 rounded-full bg-primary-fixed px-2 py-[2px]")}>
-              <Text style={sx("font-label-bold text-label-md text-on-primary-fixed")}>{FUEL.log}</Text>
-            </View>
-          ) : null}
-          {badge === "check" ? (
-            <Animated.View
-              style={[
-                sx("absolute right-2 top-2 h-5 w-5 items-center justify-center rounded-full bg-primary-fixed"),
-                pop,
-              ]}
-            >
-              <Check size={13} color={color.onPrimaryFixed} strokeWidth={3} />
-            </Animated.View>
-          ) : null}
-        </View>
-        <Text style={sx("mt-2 font-body-semi text-label-lg text-on-surface")} numberOfLines={1}>
+        <Tag label={slotLabel(meal.slot)} />
+        <Txt role="subhead" numberOfLines={2} style={styles.title}>
           {meal.title}
-        </Text>
-        <Text style={sx("mt-[2px] font-body text-body-sm text-on-surface-variant")} numberOfLines={1}>
-          {meal.fit === "approx" ? "~" : ""}
-          {meal.kcal} kcal
-        </Text>
-      </PressCard>
+        </Txt>
+        <Txt role="bodySm" ink="muted" numberOfLines={1}>
+          {meal.fit === "approx" ? "About " : ""}
+          {meal.kcal.toLocaleString("en-US")} kcal
+        </Txt>
+      </Pressable>
+      {open ? (
+        <Button variant="secondary" size="md" label={FUEL.log} accessibilityLabel={`Log ${meal.title}`} onPress={() => onLog(meal)} />
+      ) : (
+        <View style={styles.status}>
+          {badge === "check" ? (
+            <Animated.View style={pop}>
+              <Tag tone="lime" label="Logged" icon={<Check size={12} color={tone.onAccent} strokeWidth={3} />} />
+            </Animated.View>
+          ) : (
+            <Tag label="Skipped" />
+          )}
+        </View>
+      )}
     </View>
   );
 };
 
-const styles = StyleSheet.create({ photo: { width: "100%", height: "100%" } });
+const styles = StyleSheet.create({
+  card: {
+    gap: grid.x3,
+    borderRadius: radii.tile,
+    padding: grid.x4,
+    backgroundColor: tone.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: tone.hairline,
+  },
+  dim: { opacity: 0.6 },
+  copy: { gap: grid.x2 },
+  // Two lines reserved, so a one-line name does not make a shorter card.
+  title: { minHeight: text.subhead.lineHeight * 2 },
+  status: { height: 48, justifyContent: "center" },
+});

@@ -1,28 +1,22 @@
-import { StyleSheet, Text, View } from "react-native";
-
-import { color, font, radius } from "@/theme/tokens";
+import { Tag, type TagTone } from "@/ui/kit";
 
 import type { StatusTone } from "./goal-view";
 
-const TONES: Record<StatusTone, { bg: string; fg: string }> = {
-  lime: { bg: color.primaryContainer, fg: color.onPrimaryFixed },
-  lavender: { bg: color.secondary, fg: color.onSecondaryFixed },
-  // `behind` / `no_target`: calm neutral, never crimson (DESIGN.md: crimson = destructive only).
-  neutral: { bg: color.surfaceContainerHigh, fg: color.onSurface },
+const TONES: Record<StatusTone, TagTone> = {
+  lime: "lime",
+  lavender: "lilac",
+  // `behind` / `no_target`: calm neutral, never crimson (crimson = destructive only).
+  neutral: "neutral",
 };
 
-type Props = { readonly label: string; readonly tone: StatusTone; readonly size?: "sm" | "md" };
+type Props = {
+  readonly label: string;
+  readonly tone: StatusTone;
+  /** On the lime hero every status is the ink tag (one colour pair per card). */
+  readonly onHero?: boolean;
+};
 
-/** S44 / S45 status pill: "On track" lime, "Calibrating" lavender, others neutral. */
-export const GoalStatusPill = ({ label, tone, size = "sm" }: Props) => (
-  <View style={[styles.pill, size === "md" && styles.md, { backgroundColor: TONES[tone].bg }]}>
-    <Text style={[styles.text, size === "md" && styles.mdText, { color: TONES[tone].fg }]}>{label}</Text>
-  </View>
+/** Goal status as the kit `Tag`: "On track" lime, "Learning your pace" lilac, others neutral. */
+export const GoalStatusPill = ({ label, tone, onHero = false }: Props) => (
+  <Tag label={label} tone={onHero ? "ink" : TONES[tone]} />
 );
-
-const styles = StyleSheet.create({
-  pill: { borderRadius: radius.full, paddingHorizontal: 8, paddingVertical: 2 },
-  md: { paddingHorizontal: 12, paddingVertical: 4 },
-  text: { fontFamily: font.label, fontSize: 11, lineHeight: 16 },
-  mdText: { fontSize: 12 },
-});

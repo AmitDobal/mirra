@@ -1,164 +1,175 @@
 import { Send } from "lucide-react-native";
-import { useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-  type ScrollViewInstance,
-} from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { Chip } from "@/ui/Chip";
-import { LimeCta } from "@/ui/LimeCta";
+import { grid, layout, radii, text, tone } from "@/theme/r5";
+import { Button, Chip, Enter, Txt, Volt, poseForEvent } from "@/ui/kit";
 
 import { useChefStore } from "./chef-store";
 
 const SUGGESTIONS = ["Make it faster", "Swap an ingredient", "Scale for 2"] as const;
 const MAX_CHARS = 500;
 
-const Bubble = ({ role, text }: { readonly role: "user" | "assistant"; readonly text: string }) => {
+const Bubble = ({ role, body }: { readonly role: "user" | "assistant"; readonly body: string }) => {
   const mine = role === "user";
   return (
-    <View
-      style={[
-        sx(
-          `mb-space-sm rounded-lg px-space-md py-space-sm ${
-            mine ? "self-end bg-primary-fixed" : "self-start bg-surface-container-highest"
-          }`,
-        ),
-        { maxWidth: "85%" },
-      ]}
-    >
-      <Text
-        style={sx(`font-body text-body-md ${mine ? "text-on-primary-fixed" : "text-on-surface"}`)}
-      >
-        {text}
-      </Text>
-    </View>
+    <Enter style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+      <Txt role="body" color={mine ? tone.onAccent : tone.textBody}>
+        {body}
+      </Txt>
+    </Enter>
   );
 };
 
-/** Out of credits: history stays readable, free tips stay available. */
-const CreditsNotice = ({ onFreeTips }: { readonly onFreeTips?: () => void }) => (
-  <View
-    accessibilityRole="alert"
-    style={sx("my-space-sm rounded-lg border border-outline-variant bg-surface-container-high p-space-md")}
-  >
-    <Text style={sx("font-headline-semi text-body-lg text-on-surface")}>Out of AI credits</Text>
-    {onFreeTips ? (
-      <LimeCta label="Use free tips" onPress={onFreeTips} variant="dark" style={{ height: 44, marginTop: 12 }} />
-    ) : null}
-  </View>
-);
-
-/** Chef chat for one planned meal. Thread, caps and credits live on the server. */
-export const ChefChat = () => {
+/**
+ * Chef thread for one planned meal: the scrolling part. It lives in the sheet body, so the
+ * sheet is the one scroll container. Every message is the user's own tap (AI, Pro only);
+ * nothing is sent on open. While Chef answers, Volt thinks.
+ */
+export const ChefThread = () => {
   const messages = useChefStore((s) => s.messages);
-  const detail = useChefStore((s) => s.detail);
   const sending = useChefStore((s) => s.sending);
   const error = useChefStore((s) => s.error);
   const outOfCredits = useChefStore((s) => s.outOfCredits);
   const pendingMessage = useChefStore((s) => s.pendingMessage);
   const capped = useChefStore((s) => s.capped);
   const send = useChefStore((s) => s.send);
-  const [draft, setDraft] = useState("");
-  const scroll = useRef<ScrollViewInstance>(null);
-
-  const handleSend = (text: string) => {
-    if (!text.trim() || sending) return;
-    setDraft("");
-    void send(text);
-  };
-
-  const handleFreeTips = () => {
-    if (pendingMessage) void send(pendingMessage, { heuristic: true });
-  };
-
-  const turnsLeft = detail?.thread?.turnsLeft;
-  const costLabel = detail ? `${detail.costs.chat} credit per message` : "";
 
   return (
-    <View style={sx("flex-1")}>
-      <ScrollView
-        ref={scroll}
-        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
-        keyboardShouldPersistTaps="handled"
-        style={sx("flex-1")}
-        contentContainerStyle={{ paddingVertical: 8 }}
-      >
-        {messages.length === 0 ? (
-          <View>
-            <Text style={sx("mb-space-sm font-body text-body-md text-on-surface-variant")}>
-              Ask about cooking steps, swaps, portions or storage for this meal.
-            </Text>
-            <View style={sx("flex-row flex-wrap gap-space-sm")}>
-              {SUGGESTIONS.map((s) => (
-                <Chip key={s} label={s} onPress={() => handleSend(s)} />
-              ))}
-            </View>
+    <View style={styles.thread}>
+      {messages.length === 0 ? (
+        <>
+          <Txt role="body" ink="muted">
+            Ask about cooking steps, swaps, portions or storage for this meal.
+          </Txt>
+          <View style={styles.wrap}>
+            {SUGGESTIONS.map((s) => (
+              <Chip key={s} label={s} disabled={sending} onPress={() => void send(s)} />
+            ))}
           </View>
-        ) : (
-          messages.map((m) => <Bubble key={m.id} role={m.role} text={m.text} />)
-        )}
-        {sending ? (
-          <View accessibilityLabel="Chef is typing" style={sx("self-start p-space-sm")}>
-            <ActivityIndicator color={color.primaryFixed} />
-          </View>
-        ) : null}
-        {outOfCredits ? <CreditsNotice onFreeTips={pendingMessage ? handleFreeTips : undefined} /> : null}
-        {error ? (
-          <View style={sx("mb-space-sm")}>
-            <CapsLabel tone="alert">{error}</CapsLabel>
-          </View>
-        ) : null}
-        {capped ? (
-          <View style={sx("mb-space-sm")}>
-            <CapsLabel>Chat limit reached.</CapsLabel>
-          </View>
-        ) : null}
-      </ScrollView>
-
-      {capped ? null : (
-        <View>
-          <View style={sx("flex-row items-center gap-space-sm")}>
-            <TextInput
-              accessibilityLabel="Message Chef"
-              placeholder="Ask Chef"
-              placeholderTextColor={color.onSurfaceVariant}
-              value={draft}
-              maxLength={MAX_CHARS}
-              onChangeText={setDraft}
-              onSubmitEditing={() => handleSend(draft)}
-              returnKeyType="send"
-              editable={!sending}
-              style={sx(
-                "flex-1 rounded-full bg-surface-container-highest px-space-md py-space-sm font-body text-body-md text-on-surface",
-              )}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Send message"
-              disabled={sending || !draft.trim()}
-              onPress={() => handleSend(draft)}
-              style={[
-                sx("h-11 w-11 items-center justify-center rounded-full bg-primary-fixed"),
-                { opacity: sending || !draft.trim() ? 0.5 : 1 },
-              ]}
-            >
-              <Send size={18} color={color.onPrimaryFixed} />
-            </Pressable>
-          </View>
-          <Text style={sx("mt-1 text-center font-body text-body-sm text-on-surface-variant")}>
-            {costLabel}
-            {turnsLeft !== undefined ? ` · ${turnsLeft} messages left` : ""}
-          </Text>
-        </View>
+        </>
+      ) : (
+        messages.map((m) => <Bubble key={m.id} role={m.role} body={m.text} />)
       )}
+      {sending ? (
+        <View accessible accessibilityLabel="Chef is typing" accessibilityLiveRegion="polite" style={styles.typing}>
+          <Volt pose={poseForEvent("ai-working")} size={48} />
+          <Txt role="bodySm" ink="muted">
+            Chef is thinking
+          </Txt>
+        </View>
+      ) : null}
+      {outOfCredits ? (
+        <View accessibilityRole="alert" style={styles.notice}>
+          <Txt role="subhead">Out of AI credits</Txt>
+          {pendingMessage ? (
+            <Button
+              variant="secondary"
+              size="md"
+              label="Use free tips"
+              onPress={() => void send(pendingMessage, { heuristic: true })}
+            />
+          ) : null}
+        </View>
+      ) : null}
+      {error ? (
+        <Txt role="bodySm" ink="danger">
+          {error}
+        </Txt>
+      ) : null}
+      {capped ? (
+        <Txt role="bodySm" ink="muted">
+          Chat limit reached for this meal
+        </Txt>
+      ) : null}
     </View>
   );
 };
+
+/** Chef input row + the cost line. Sits in the sheet's sticky footer, above the keyboard. */
+export const ChefComposer = () => {
+  const detail = useChefStore((s) => s.detail);
+  const sending = useChefStore((s) => s.sending);
+  const capped = useChefStore((s) => s.capped);
+  const send = useChefStore((s) => s.send);
+  const [draft, setDraft] = useState("");
+
+  if (capped) return null;
+  const ready = !sending && draft.trim().length > 0;
+  const handleSend = () => {
+    if (!ready) return;
+    const body = draft;
+    setDraft("");
+    void send(body);
+  };
+  const turnsLeft = detail?.thread?.turnsLeft;
+  const cost = detail ? `${detail.costs.chat} credit per message` : "";
+
+  return (
+    <View style={styles.composer}>
+      <View style={styles.inputRow}>
+        <TextInput
+          accessibilityLabel="Message Chef"
+          placeholder="Ask Chef"
+          placeholderTextColor={tone.textMuted}
+          value={draft}
+          maxLength={MAX_CHARS}
+          maxFontSizeMultiplier={1.3}
+          onChangeText={setDraft}
+          onSubmitEditing={handleSend}
+          returnKeyType="send"
+          editable={!sending}
+          style={styles.input}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Send message"
+          accessibilityState={{ disabled: !ready }}
+          disabled={!ready}
+          onPress={handleSend}
+          style={[styles.send, ready ? null : styles.dim]}
+        >
+          <Send size={18} color={tone.onAccent} />
+        </Pressable>
+      </View>
+      {cost ? (
+        <Txt role="caption" center>
+          {cost}
+          {turnsLeft !== undefined ? ` · ${turnsLeft} messages left` : ""}
+        </Txt>
+      ) : null}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  thread: { gap: grid.x3 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: grid.x2 },
+  bubble: { maxWidth: "85%", borderRadius: radii.tile, paddingHorizontal: grid.x4, paddingVertical: grid.x3 },
+  mine: { alignSelf: "flex-end", borderBottomRightRadius: grid.x2, backgroundColor: tone.accent },
+  theirs: { alignSelf: "flex-start", borderBottomLeftRadius: grid.x2, backgroundColor: tone.cardRaised },
+  typing: { flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  notice: { gap: grid.x3, borderRadius: radii.tile, padding: grid.x4, backgroundColor: tone.cardRaised },
+  composer: { gap: grid.x2 },
+  inputRow: { flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  input: {
+    minWidth: 0,
+    flex: 1,
+    height: layout.control,
+    borderRadius: radii.pill,
+    paddingHorizontal: grid.x4,
+    fontFamily: text.body.fontFamily,
+    fontSize: text.body.fontSize,
+    backgroundColor: tone.field,
+    color: tone.text,
+  },
+  send: {
+    width: layout.control,
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.accent,
+  },
+  dim: { opacity: 0.4 },
+});

@@ -1,47 +1,13 @@
-import { ChevronLeft } from "lucide-react-native";
-import { useEffect, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { profileCopy as c } from "@/content/profile";
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { LimeCta } from "@/ui/LimeCta";
+import { grid } from "@/theme/r5";
+import { Button, Sheet, Txt } from "@/ui/kit";
 
 import { ChoiceChips, HeightStepper, MultiChips, NotesInput, NumberStepper } from "./EditControls";
 import { draftToPatch, fieldSpec, initialDraft, type Draft, type EditableField } from "./profile-fields";
 import type { PrefsSource, ProfileSource, Units } from "./profile-format";
-
-/** Shared bottom-sheet chrome (scrim + surface-container-low panel), keyboard aware. */
-export const SheetModal = ({
-  visible,
-  label,
-  onClose,
-  onRequestClose,
-  children,
-}: {
-  visible: boolean;
-  label: string;
-  onClose: () => void;
-  /** Android hardware back; defaults to `onClose` (a nested editor steps back instead). */
-  onRequestClose?: () => void;
-  children: ReactNode;
-}) => (
-  <Modal visible={visible} transparent animationType="fade" onRequestClose={onRequestClose ?? onClose}>
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={sx("flex-1")}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Dismiss ${label}`}
-        onPress={onClose}
-        style={sx("flex-1 justify-end bg-black/40")}
-      >
-        <Pressable onPress={(e) => e.stopPropagation()} style={sx("rounded-t-lg bg-surface-container-low p-space-md pb-space-xl")}>
-          {children}
-        </Pressable>
-      </Pressable>
-    </KeyboardAvoidingView>
-  </Modal>
-);
 
 export type EditBodyProps = {
   readonly field: EditableField;
@@ -52,11 +18,11 @@ export type EditBodyProps = {
   readonly onDone: () => void;
   /** Resolve true when saved, false to show the error line. */
   readonly onSave: (patch: Record<string, unknown>) => Promise<boolean>;
-  /** Shows a back chevron (Personal details list). */
+  /** Shows `Back` under `Save` (the editor sits inside a list sheet). */
   readonly onBack?: () => void;
 };
 
-/** Field editor content; controls follow the onboarding screens. */
+/** One field editor: the control, a hint or error line, then `Save`. The sheet carries the title. */
 export const ProfileEditBody = ({ field, units, profile, prefs, onDone, onSave, onBack }: EditBodyProps) => {
   const [draft, setDraft] = useState<Draft>(() => initialDraft(field, units, profile, prefs));
   const [saving, setSaving] = useState(false);
@@ -111,33 +77,24 @@ export const ProfileEditBody = ({ field, units, profile, prefs, onDone, onSave, 
   const clearable = spec.kind === "number" && spec.nullable && draft.num != null;
 
   return (
-    <>
-      <View style={sx("mb-space-md flex-row items-center justify-between")}>
-        <View style={sx("flex-row items-center gap-2")}>
-          {onBack ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back to personal details" onPress={onBack} hitSlop={10}>
-              <ChevronLeft size={22} color={color.onSurface} />
-            </Pressable>
-          ) : null}
-          <Text style={sx("font-headline-sm text-headline-sm text-on-surface")}>{title}</Text>
-        </View>
-        {clearable ? (
-          <Pressable accessibilityRole="button" onPress={() => setDraft({ num: null })} hitSlop={8}>
-            <Text style={sx("font-label text-label-md text-on-surface-variant")}>{c.edit.clear}</Text>
-          </Pressable>
-        ) : null}
-      </View>
+    <View style={styles.root}>
       {control}
       {field === "weightKg" ? (
-        <Text style={sx("mt-space-sm font-body text-body-sm text-on-surface-variant")}>{c.edit.weightHint}</Text>
+        <Txt role="bodySm" ink="muted">
+          {c.edit.weightHint}
+        </Txt>
       ) : null}
-      {error ? <CapsLabel tone="alert" style={sx("mt-space-sm")}>{error}</CapsLabel> : null}
-      <LimeCta
-        label={saving ? c.edit.saving : c.edit.save}
-        onPress={() => void handleSave()}
-        style={sx(`mt-space-md ${patch ? "" : "opacity-40"}`)}
-      />
-    </>
+      {error ? (
+        <Txt role="bodySm" ink="danger">
+          {error}
+        </Txt>
+      ) : null}
+      <View style={styles.actions}>
+        <Button label={c.edit.save} loading={saving} disabled={!patch} onPress={() => void handleSave()} />
+        {clearable ? <Button variant="ghost" size="md" label={c.edit.clear} onPress={() => setDraft({ num: null })} /> : null}
+        {onBack ? <Button variant="ghost" size="md" label={c.details.back} onPress={onBack} /> : null}
+      </View>
+    </View>
   );
 };
 
@@ -147,10 +104,21 @@ type Props = Omit<EditBodyProps, "field" | "onDone" | "onBack"> & {
   readonly onClose: () => void;
 };
 
-/** One bottom sheet for every Training / Nutrition chevron row. */
-export const ProfileEditSheet = ({ field, onClose, ...rest }: Props) =>
-  field ? (
-    <SheetModal visible label={c.rows[field]} onClose={onClose}>
-      <ProfileEditBody field={field} onDone={onClose} {...rest} />
-    </SheetModal>
-  ) : null;
+/** One kit `Sheet` for every editable profile field (title + 44 pt close, VoiceOver reachable). */
+export const ProfileEditSheet = ({ field, onClose, ...rest }: Props) => {
+  // Keep the last field while the sheet slides out, so the body does not blank.
+  const [shown, setShown] = useState<EditableField | null>(field);
+  useEffect(() => {
+    if (field) setShown(field);
+  }, [field]);
+  return (
+    <Sheet visible={field !== null} title={shown ? c.rows[shown] : ""} onClose={onClose}>
+      {shown ? <ProfileEditBody field={shown} onDone={onClose} {...rest} /> : null}
+    </Sheet>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: { gap: grid.x4 },
+  actions: { gap: grid.x2 },
+});

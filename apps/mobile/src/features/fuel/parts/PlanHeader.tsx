@@ -1,21 +1,12 @@
 import { router, type Href } from "expo-router";
-import { MessageCircle, Plus, RefreshCw, SlidersHorizontal } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { MessageCircle, MoreHorizontal, Plus, RefreshCw, SlidersHorizontal } from "lucide-react-native";
+import { useState, type ReactNode } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { FUEL } from "@/content/fuel";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
-
-const IconBtn = ({ label, onPress, children }: { readonly label: string; readonly onPress: () => void; readonly children: React.ReactNode }) => (
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    onPress={onPress}
-    style={sx("h-9 w-9 items-center justify-center rounded-full bg-surface-container-high")}
-  >
-    {children}
-  </Pressable>
-);
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { ListRow, Sheet, Tag, Txt } from "@/ui/kit";
+import { DUR } from "@/ui/motion/motion-tokens";
 
 type Props = {
   readonly count: { readonly done: number; readonly total: number } | null;
@@ -26,47 +17,90 @@ type Props = {
   readonly onRebalance: () => void;
 };
 
-/** S50 plan header: title, `n/m` chip, lime rebalance button (open meals only), prefs, add, coach. */
-export const PlanHeader = ({ count, canRebalance, generating, onPrefs, onAdd, onRebalance }: Props) => (
-  <View style={sx("mb-3 flex-row items-center gap-1.5")}>
-    <Text style={[sx("font-headline text-headline-md text-on-surface"), styles.title]} numberOfLines={1}>
-      {FUEL.plan}
-    </Text>
-    {count ? (
-      <View style={sx("rounded-full bg-secondary px-[10px] py-[2px]")}>
-        <Text style={sx("font-label-bold text-label-md text-on-secondary-fixed")}>
-          {count.done}/{count.total}
-        </Text>
-      </View>
-    ) : null}
-    <View style={sx("min-w-0 flex-1")} />
-    {canRebalance ? (
+const Glyph = ({ children }: { readonly children: ReactNode }) => <View style={styles.glyph}>{children}</View>;
+
+/**
+ * Plan header: title, `2 of 4` tag, one `More` button. The four icon buttons it replaces
+ * (rebalance, prefs, add, coach) had no words; they are now named rows in one sheet.
+ * Rebalance and the coach are AI: they run only from these taps and only for Pro (server gate).
+ */
+export const PlanHeader = ({ count, canRebalance, generating, onPrefs, onAdd, onRebalance }: Props) => {
+  const [open, setOpen] = useState(false);
+  const pick = (run: () => void) => () => {
+    setOpen(false);
+    // Wait for this sheet to leave: iOS drops a modal presented while another is dismissing.
+    setTimeout(run, DUR.enter + 60);
+  };
+  return (
+    <View style={styles.row}>
+      <Txt role="heading" header numberOfLines={1} style={styles.title}>
+        {FUEL.plan}
+      </Txt>
+      {count ? <Tag tone="lilac" label={`${count.done} of ${count.total}`} /> : null}
+      <View style={styles.flex} />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={generating ? "Rebalancing rest of day" : "Rebalance rest of day"}
-        accessibilityState={{ disabled: generating, busy: generating }}
-        disabled={generating}
-        onPress={onRebalance}
-        style={[
-          sx("h-9 w-9 items-center justify-center rounded-full border border-primary-fixed/40 bg-primary-fixed/15"),
-          generating ? styles.busy : null,
-        ]}
+        accessibilityLabel="Plan options"
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => [styles.more, pressed ? styles.pressed : null]}
       >
-        <RefreshCw size={17} color={color.primaryFixed} />
+        <MoreHorizontal size={22} color={tone.text} />
       </Pressable>
-    ) : null}
-    {count ? (
-      <IconBtn label="Food prefs" onPress={onPrefs}>
-        <SlidersHorizontal size={18} color={color.onSurface} />
-      </IconBtn>
-    ) : null}
-    <IconBtn label="Add item to today's plan" onPress={onAdd}>
-      <Plus size={18} color={color.onSurface} />
-    </IconBtn>
-    <IconBtn label="Adjust meals with AI" onPress={() => router.push("/(tabs)/plan-chat" as Href)}>
-      <MessageCircle size={18} color={color.onSurface} />
-    </IconBtn>
-  </View>
-);
+      <Sheet visible={open} title="Plan options" onClose={() => setOpen(false)}>
+        <ListRow
+          leading={<Glyph><Plus size={20} color={tone.text} /></Glyph>}
+          title="Add a meal"
+          sub="Type it in yourself"
+          accessibilityLabel="Add item to today's plan"
+          onPress={pick(onAdd)}
+        />
+        <ListRow
+          leading={<Glyph><SlidersHorizontal size={20} color={tone.text} /></Glyph>}
+          title="Food preferences"
+          sub="Diet, cuisines, foods to avoid"
+          accessibilityLabel="Food prefs"
+          onPress={pick(onPrefs)}
+        />
+        {canRebalance ? (
+          <ListRow
+            leading={<Glyph><RefreshCw size={20} color={tone.text} /></Glyph>}
+            title={generating ? "Rebalancing" : "Rebalance my day"}
+            sub="Pro · fits the meals left to your target"
+            accessibilityLabel="Rebalance rest of day"
+            onPress={pick(() => (generating ? undefined : onRebalance()))}
+          />
+        ) : null}
+        <ListRow
+          leading={<Glyph><MessageCircle size={20} color={tone.text} /></Glyph>}
+          title="Ask the coach"
+          sub="Pro · change meals by chat"
+          accessibilityLabel="Adjust meals with AI"
+          onPress={pick(() => router.push("/(tabs)/plan-chat" as Href))}
+        />
+      </Sheet>
+    </View>
+  );
+};
 
-const styles = StyleSheet.create({ title: { flexShrink: 1 }, busy: { opacity: 0.5 } });
+const styles = StyleSheet.create({
+  row: { minHeight: layout.tapMin, flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  title: { flexShrink: 1 },
+  flex: { minWidth: 0, flex: 1 },
+  more: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+  pressed: { opacity: 0.7 },
+  glyph: {
+    width: layout.control,
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+});

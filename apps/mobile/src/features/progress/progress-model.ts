@@ -142,3 +142,61 @@ export const sessionsInRange = (
   from: string,
   to: string,
 ): number => days.reduce((n, d) => (d.date >= from && d.date <= to ? n + d.sessions : n), 0);
+
+/**
+ * r5 Progress hero ("Am I changing?"). `empty` = no weigh-in, `single` = one (shows the weight),
+ * `change` = two or more (shows latest − first). `scaled` is the number × `scale` as a whole
+ * number, so the hero can count up in tenths (kg) or whole pounds without float drift.
+ */
+export type WeightHeroView =
+  | { readonly kind: "empty"; readonly unit: LoadUnit }
+  | { readonly kind: "single"; readonly unit: LoadUnit; readonly scaled: number; readonly scale: 1 | 10 }
+  | {
+      readonly kind: "change";
+      readonly unit: LoadUnit;
+      readonly scaled: number;
+      readonly scale: 1 | 10;
+      readonly sign: "−" | "+" | "";
+      /** Latest weigh-in, for the line under the number. */
+      readonly now: string;
+      /** Oldest → newest, in the user's unit. */
+      readonly series: readonly number[];
+    };
+
+export const weightHero = (entries: readonly WeighIn[], unit: LoadUnit): WeightHeroView => {
+  const latest = entries[0];
+  const first = entries[entries.length - 1];
+  const scale: 1 | 10 = unit === "lb" ? 1 : 10;
+  if (!latest || !first || !Number.isFinite(latest.kg)) return { kind: "empty", unit };
+  if (entries.length < 2) return { kind: "single", unit, scaled: Math.round(toUnit(latest.kg, unit) * scale), scale };
+  const delta = Math.round(toUnit(latest.kg - first.kg, unit) * scale);
+  return {
+    kind: "change",
+    unit,
+    scaled: Math.abs(delta),
+    scale,
+    sign: delta < 0 ? "−" : delta > 0 ? "+" : "",
+    now: weightNumber(latest.kg, unit),
+    series: [...entries].reverse().map((e) => toUnit(e.kg, unit)),
+  };
+};
+
+/** `784` at scale 10 → `78.4`; `780` → `78`; scale 1 → the whole number. */
+export const scaledText = (scaled: number, scale: 1 | 10): string => {
+  const n = Number.isFinite(scaled) ? Math.round(scaled) : 0;
+  if (scale === 1) return String(n);
+  return n % 10 === 0 ? String(n / 10) : (n / 10).toFixed(1);
+};
+
+/** Points for a trend polyline in a `width × height` box (2 pt inset). Fewer than 2 values = none. */
+export const trendPoints = (values: readonly number[], width: number, height: number, inset = 2): string => {
+  const clean = values.filter((v) => Number.isFinite(v));
+  if (clean.length < 2 || width <= inset * 2 || height <= inset * 2) return "";
+  const min = Math.min(...clean);
+  const span = Math.max(...clean) - min || 1;
+  const step = (width - inset * 2) / (clean.length - 1);
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  return clean
+    .map((v, i) => `${r1(inset + i * step)},${r1(inset + (1 - (v - min) / span) * (height - inset * 2))}`)
+    .join(" ");
+};

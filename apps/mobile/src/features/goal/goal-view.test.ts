@@ -100,7 +100,7 @@ test("trend reversed: honest 'if you get back on plan' line", () => {
 
 test("calibrating (day 7): lavender pill + firms-up notice", () => {
   const v = view(responseOf(fixtureInput({}, "2026-11-11")));
-  assert.deepEqual(v.status, { label: "Calibrating", tone: "lavender" });
+  assert.deepEqual(v.status, { label: "Learning your pace", tone: "lavender" });
   assert.ok(v.notices.includes("Estimate firms up after two weeks of weigh-ins."));
   // Early what-if still names one lever (check-ins are the biggest gap on day 7).
   assert.match(v.action ?? "", /: around [A-Z][a-z]{2} \d+\.$/);

@@ -1,18 +1,14 @@
 import type { LucideIcon } from "lucide-react-native";
 import { Cake, Gauge, Pencil, Ruler, Scale, Target, User } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { StyleSheet, Text, View } from "react-native";
 
 import { profileCopy } from "@/content/profile";
-import { color, font } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { useSelectSpring } from "@/ui/motion";
-import { PressCard } from "@/ui/visual/PressCard";
-import { StepPips } from "@/ui/visual/StepPips";
+import { grid, layout, radii, text, tone } from "@/theme/r5";
+import { Card, Chip, Txt } from "@/ui/kit";
+import { useDigitRoll } from "@/ui/motion/micro";
+import Animated from "react-native-reanimated";
 
 import type { Units } from "./profile-format";
-import { line } from "./you-settings";
 import type { DetailTile as Tile, DetailTileId } from "./you-view";
 
 const d = profileCopy.details;
@@ -26,95 +22,94 @@ const ICONS: Record<DetailTileId, LucideIcon> = {
   pace: Gauge,
 };
 
-/** s71 value tile: 32 pt icon square + caps label on top, big value (small unit) at the bottom. */
+/**
+ * Value tile: label + icon on top, the value below (it rolls when a save changes it). An
+ * unset value reads `Tap to add`, never `Not set` (audit Y-03). The whole tile opens the editor.
+ */
 export const DetailTile = ({ tile, onPress }: { tile: Tile; onPress: () => void }) => {
   const Icon = ICONS[tile.id];
-  const lime = tile.accent;
-  const valueStyle = tile.empty ? s.empty : tile.pips !== null ? s.word : /\d/.test(tile.value) ? s.number : s.wordLg;
+  const shown = tile.empty ? d.add : tile.value;
+  const roll = useDigitRoll(shown);
   return (
-    <PressCard
-      accessibilityLabel={`${tile.label}, ${tile.value}${tile.unit ? ` ${tile.unit}` : ""}. Edit`}
+    <Card
       onPress={onPress}
-      outerStyle={sx("min-w-0 flex-1")}
-      style={[sx("h-[100px] justify-between rounded-md bg-surface-container-low p-4"), line.hair]}
+      accessibilityLabel={`${tile.label}, ${tile.empty ? d.add : `${tile.value}${tile.unit ? ` ${tile.unit}` : ""}`}. Edit`}
+      style={styles.cell}
     >
-      <View style={sx("flex-row items-center justify-between")}>
-        <View style={sx("h-8 w-8 items-center justify-center rounded-[12px] bg-surface-container-high")}>
-          <Icon size={16} color={lime ? color.primaryFixed : color.onSurfaceVariant} />
+      <View style={styles.tile}>
+        <View style={styles.top}>
+          <Txt role="label" numberOfLines={1} style={styles.flex}>
+            {tile.label}
+          </Txt>
+          <Icon size={18} color={tile.accent ? tone.accent : tone.textMuted} />
         </View>
-        <CapsLabel style={s.outline}>{tile.label}</CapsLabel>
+        <Animated.View style={[styles.valueRow, roll]}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            maxFontSizeMultiplier={1.3}
+            style={[tile.empty ? text.subhead : text.metric, styles.shrink, { color: tile.empty ? tone.textMuted : tile.accent ? tone.accent : tone.text }]}
+          >
+            {shown}
+          </Text>
+          {tile.unit && !tile.empty ? (
+            <Txt role="bodySm" ink="muted">
+              {tile.unit}
+            </Txt>
+          ) : null}
+        </Animated.View>
       </View>
-      <View>
-        <Text numberOfLines={1} style={[valueStyle, lime ? s.lime : null]}>
-          {tile.value}
-          {tile.unit ? <Text style={[s.unit, lime ? s.limeUnit : null]}>{` ${tile.unit}`}</Text> : null}
-        </Text>
-        {tile.pips !== null && !tile.empty ? (
-          <View style={sx("mt-1")}>
-            <StepPips total={3} done={tile.pips} size={8} />
-          </View>
-        ) : null}
-      </View>
-    </PressCard>
+    </Card>
   );
 };
 
-const Seg = ({ label, active, disabled, onPress }: { label: string; active: boolean; disabled: boolean; onPress: () => void }) => {
-  const spring = useSelectSpring(active);
-  return (
-    <Animated.View style={[sx("flex-1"), spring]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={{ selected: active, disabled }}
-        disabled={disabled || active}
-        onPress={onPress}
-        style={sx(`h-full items-center justify-center rounded-full ${active ? "bg-primary-fixed" : ""}`)}
-      >
-        <Text style={sx(`font-label-bold text-xs ${active ? "text-on-primary-fixed" : "text-on-surface-variant"}`)}>{label}</Text>
-      </Pressable>
-    </Animated.View>
-  );
-};
-
-/** s71 units tile: kg / lb segmented pill. Saves `units` (stored values stay metric). */
+/** Units row: label left, two kit chips right (the picked one is lime and springs). Saves `units`. */
 export const UnitsTile = ({ units, saving, onChange }: { units: Units; saving: boolean; onChange: (u: Units) => void }) => (
-  <View style={[sx("h-[72px] flex-row items-center justify-between rounded-md bg-surface-container-low px-5"), line.hair]}>
-    <CapsLabel style={s.outline}>{d.units}</CapsLabel>
-    <View style={[sx("h-10 w-28 flex-row rounded-full bg-surface-container-high p-1"), s.segBorder]}>
-      <Seg label={d.kg} active={units === "metric"} disabled={saving} onPress={() => onChange("metric")} />
-      <Seg label={d.lb} active={units === "imperial"} disabled={saving} onPress={() => onChange("imperial")} />
+  <Card>
+    <View style={styles.units}>
+      <Txt role="subhead" style={styles.flex}>
+        {d.units}
+      </Txt>
+      <Chip label={d.kg} accessibilityLabel="Kilograms" selected={units === "metric"} disabled={saving} onPress={() => onChange("metric")} />
+      <Chip label={d.lb} accessibilityLabel="Pounds" selected={units === "imperial"} disabled={saving} onPress={() => onChange("imperial")} />
     </View>
-  </View>
+  </Card>
 );
 
-/** s71 about tile: caps label, the user's note (or a short prompt), pencil circle. */
-export const AboutTile = ({ text, empty, onPress }: { text: string; empty: boolean; onPress: () => void }) => (
-  <PressCard
-    accessibilityLabel={`${profileCopy.rows.lifestyleNotes}, ${text}. Edit`}
-    onPress={onPress}
-    style={[sx("flex-row items-center justify-between gap-3 rounded-md bg-surface-container-low p-5"), line.hair]}
-  >
-    <View style={sx("min-w-0 flex-1")}>
-      <CapsLabel style={[s.outline, sx("mb-1.5")]}>{profileCopy.rows.lifestyleNotes}</CapsLabel>
-      <Text numberOfLines={3} style={sx(`font-body-medium text-body-md ${empty ? "text-on-surface-variant" : "text-on-surface"}`)}>
-        {text}
-      </Text>
+/** About tile: label, the user's note (or a short prompt), pencil. */
+export const AboutTile = ({ text: note, empty, onPress }: { text: string; empty: boolean; onPress: () => void }) => (
+  <Card onPress={onPress} accessibilityLabel={`${profileCopy.rows.lifestyleNotes}, ${note}. Edit`}>
+    <View style={styles.about}>
+      <View style={styles.aboutCopy}>
+        <Txt role="label">{profileCopy.rows.lifestyleNotes}</Txt>
+        <Txt role="body" ink={empty ? "muted" : "strong"} numberOfLines={3}>
+          {note}
+        </Txt>
+      </View>
+      <View style={styles.pencil}>
+        <Pencil size={18} color={tone.text} />
+      </View>
     </View>
-    <View style={sx("h-9 w-9 items-center justify-center rounded-full bg-surface-container-high")}>
-      <Pencil size={16} color={color.onSurfaceVariant} />
-    </View>
-  </PressCard>
+  </Card>
 );
 
-const s = StyleSheet.create({
-  outline: { color: color.outline },
-  number: { fontFamily: font.headline, fontSize: 26, lineHeight: 32, color: color.onSurface },
-  wordLg: { fontFamily: font.headline, fontSize: 22, lineHeight: 28, color: color.onSurface },
-  word: { fontFamily: font.headline, fontSize: 20, lineHeight: 24, color: color.onSurface },
-  empty: { fontFamily: font.body, fontSize: 16, lineHeight: 24, color: color.onSurfaceVariant },
-  unit: { fontFamily: font.body, fontSize: 14, color: color.onSurfaceVariant },
-  lime: { color: color.primaryFixed },
-  limeUnit: { color: color.primaryFixed, opacity: 0.8 },
-  segBorder: { borderWidth: 1, borderColor: color.outlineVariant },
+const styles = StyleSheet.create({
+  cell: { flex: 1 },
+  flex: { minWidth: 0, flex: 1 },
+  shrink: { flexShrink: 1 },
+  tile: { minHeight: 76, justifyContent: "space-between", gap: grid.x3 },
+  top: { flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  valueRow: { flexDirection: "row", alignItems: "baseline", gap: grid.x1 },
+  units: { flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  about: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  aboutCopy: { minWidth: 0, flex: 1, gap: grid.x1 },
+  pencil: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
 });

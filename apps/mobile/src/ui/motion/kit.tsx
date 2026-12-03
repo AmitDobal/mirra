@@ -98,5 +98,5 @@ export const ProgressFill = ({ value, target, tone: t = "lime", height = 8, dela
 
 const styles = StyleSheet.create({
   track: { width: "100%", overflow: "hidden" },
-  fill: { ...StyleSheet.absoluteFillObject },
+  fill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
 });

@@ -1,47 +1,41 @@
-import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 
-import { s13cPaywallHighlights } from "../../../../assets/stitch";
 import { onboardingCopy } from "@/content/onboarding";
-import { PhotoScrim } from "@/features/fuel/snap/PhotoScrim";
-import { sx } from "@/theme/sx";
-import { font } from "@/theme/tokens";
+import { grid } from "@/theme/r5";
+import { Card, Cutout, Enter, Tag, Txt, cardInk } from "@/ui/kit";
 
 const SHORT_SCREEN = 700;
+const ink = cardInk("lime");
 
 /**
- * S72 hero: gym photo card (radius 24, 185 pt) under the s72 surface scrim
- * (`from-surface/95 via-surface/40 to-transparent`), `Live coach` chip top-left,
- * two-line promise bottom-left. Static: the paywall is press-only motion (spec §5).
- * Short phones (iPhone SE) get a 120 pt hero so the annual price sits above the fold
+ * Paywall hero (r5, spec docs/02-design/r5-revamp.md §8): lime card, dark tag, the promise
+ * in display type, athlete cutout standing on the card's bottom edge. No photo, no scrim.
+ * Short phones (iPhone SE) get a smaller cutout so the annual price stays above the fold
  * next to the sticky CTA (Guideline 3.1.2: price visible with the trial button).
+ * Motion: rises in once with the screen; nothing loops on a purchase screen.
  */
 export const PaywallHero = () => {
   const c = onboardingCopy.paywall;
   const short = useWindowDimensions().height < SHORT_SCREEN;
+  const size = short ? 112 : 168;
   return (
-    <View
-      style={sx(
-        `${short ? "h-[120px]" : "h-[185px]"} justify-between overflow-hidden rounded-[24px] border border-surface-container-high bg-surface-container-low p-space-md`,
-      )}
-    >
-      <Image
-        source={s13cPaywallHighlights.coachHero}
-        accessibilityLabel={c.heroImageLabel}
-        resizeMode="cover"
-        style={StyleSheet.absoluteFill}
-      />
-      <PhotoScrim variant="hero" />
-      <View style={sx("self-start rounded-full border border-primary-fixed/30 bg-black/40 px-[10px] py-1")}>
-        <Text style={sx("font-label-bold text-label-caps uppercase text-primary-fixed")}>{c.heroChip}</Text>
-      </View>
-      <Text accessibilityRole="header" style={[sx("text-on-surface"), styles.title]}>
-        {c.heroTitle}
-      </Text>
-    </View>
+    <Enter index={0}>
+      <Card tone="lime" size="hero" style={styles.card}>
+        <View style={styles.copy}>
+          <Tag tone="ink" label={c.heroChip} />
+          <Txt role={short ? "heading" : "title"} header color={ink.strong}>
+            {c.heroTitle}
+          </Txt>
+        </View>
+        <Cutout name="curl" size={size} decorative={false} style={styles.cutout} />
+      </Card>
+    </Enter>
   );
 };
 
 const styles = StyleSheet.create({
-  // Stitch `text-2xl font-bold leading-tight` (24 / 30).
-  title: { fontFamily: font.headline, fontSize: 24, lineHeight: 30, letterSpacing: -0.24 },
+  // No bottom padding: the athlete stands on the card edge and the card clips the feet line.
+  card: { flexDirection: "row", alignItems: "flex-end", gap: grid.x2, paddingBottom: 0 },
+  copy: { minWidth: 0, flex: 1, gap: grid.x3, paddingBottom: grid.x5 },
+  cutout: { marginRight: -grid.x2 },
 });

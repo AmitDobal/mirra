@@ -1,11 +1,11 @@
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useIsFocused } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { SoftAskSheet } from "@/features/alerts/SoftAskSheet";
 import { useAlertsStore } from "@/features/alerts/alerts-store";
 import { CapsLabel } from "@/ui/CapsLabel";
-import { ScreenScroll } from "@/ui/ScreenScroll";
+import { Enter, Screen } from "@/ui/kit";
 import { selectLoggedKcal, useFuelStore } from "@/features/fuel/fuel-store";
 import {
   selectHasOpenPlannedMeal,
@@ -24,7 +24,9 @@ import { GoalChecklist } from "./GoalChecklist";
 import { HeroNextCard } from "./HeroNextCard";
 import { MacroStrip } from "./MacroStrip";
 import { ExerciseTeaserRow } from "./ExerciseTeaserRow";
-import { TwinTargetCards } from "./TwinTargetCards";
+import { CoachLine } from "./CoachLine";
+import { TodayTargets } from "./TodayTargets";
+import { todayCoach } from "./today-coach";
 import { FuelPhotoRow } from "./FuelPhotoRow";
 import { TodayActionsPending } from "./TodayActionsPending";
 import { TodayBrief } from "./TodayBrief";
@@ -43,8 +45,9 @@ import { localTodayIso } from "@/lib/datetime";
 import { sx } from "@/theme/sx";
 
 /**
- * S15c Today home, Focus-first: compact week → Focus hero → twin targets → routine teaser
- * (→ Exercise tab) → fuel row → weekly mirror. Check-in is a small header pill when due.
+ * Today home (r5, spec docs/02-design/r5-revamp.md §8): week strip → Volt's one line → lime
+ * hero with the single primary action → two numbers → routine → fuel row → the rest.
+ * Sections rise in once on mount (50 ms stagger); tab switches do not replay it.
  */
 export const TodayScreen = () => {
   const workout = useTodayStore((s) => s.workout);
@@ -60,7 +63,6 @@ export const TodayScreen = () => {
   const setNotice = useTodayStore((s) => s.setNotice);
   const meals = useFuelStore((s) => s.meals);
   const target = useFuelStore((s) => s.target);
-  const proteinTarget = useFuelStore((s) => s.proteinTarget);
   const adjustment = useTodayAdjustStore((s) => s.adjustment);
   const hydrateFuel = useFuelStore((s) => s.hydrate);
   const hydratePlan = useMealPlanStore((s) => s.hydrate);
@@ -131,6 +133,10 @@ export const TodayScreen = () => {
   const minutes = adjustedMinutes(adjustment, activeDay?.date ?? todayDate, workout?.durationMin ?? 0);
   const totalSets = (workout?.exercises ?? []).reduce((n, e) => n + e.targetSets, 0);
 
+  const workoutDone = totalSets > 0 && activeDay ? attendance[activeDay.date] === "active" : false;
+  const coach = todayCoach({ hasWorkout: Boolean(workout), workoutDone, minutes });
+  const focused = useIsFocused();
+
   const routineEdit = useRoutineEdit(workout, hydrate, setNotice);
 
   const handleStart = () => {
@@ -146,7 +152,7 @@ export const TodayScreen = () => {
   const handleGoalPress = (goal: DailyGoal) => handleOpenRoute(goal.ctaRoute);
 
   return (
-    <ScreenScroll refreshing={refreshing} onRefresh={handleRefresh}>
+    <Screen dock refreshing={refreshing} onRefresh={handleRefresh}>
       <TodayHeader
         onBell={() => router.push("/(tabs)/alerts")}
         unreadCount={unreadAlerts}
@@ -180,24 +186,34 @@ export const TodayScreen = () => {
       {dayHistorySheet}
       <SoftAskSheet />
 
-      <TodayHeroCard
-        title={title}
-        focus={workout?.focus ?? (workout ? `${workout.exercises.length} exercises` : null)}
-        minutes={minutes}
-        hasWorkout={Boolean(workout)}
-        onStart={handleStart}
-        onSwap={swapDay}
-      />
+      <Enter index={0} style={sx("mb-space-sm mt-space-sm")}>
+        <CoachLine coach={coach} paused={!focused} />
+      </Enter>
 
-      <TwinTargetCards
-        focus={workout?.focus ?? null}
-        minutes={minutes}
-        totalSets={totalSets}
-        workoutDone={totalSets > 0 && activeDay ? attendance[activeDay.date] === "active" : false}
-        fuelTarget={fuelTarget}
-        proteinTarget={proteinTarget}
-        fuelPct={kcal.pct}
-      />
+      <Enter index={1} style={sx("mb-space-sm")}>
+        <TodayHeroCard
+          title={title}
+          minutes={minutes}
+          totalSets={totalSets}
+          hasWorkout={Boolean(workout)}
+          workoutDone={workoutDone}
+          onStart={handleStart}
+          onSwap={swapDay}
+        />
+      </Enter>
+
+      <Enter index={2} style={sx("mb-space-md")}>
+        <TodayTargets
+          minutes={minutes}
+          workoutDone={workoutDone}
+          fuelTarget={fuelTarget}
+          fuelLeft={kcal.left}
+          fuelOver={kcal.over}
+          fuelOverBy={kcal.overBy}
+          fuelPct={kcal.pct}
+          onFuel={() => router.push("/(tabs)/fuel")}
+        />
+      </Enter>
 
       <ExerciseTeaserRow
         exercises={workout?.exercises ?? []}
@@ -230,6 +246,6 @@ export const TodayScreen = () => {
           {insights ? <TodayBrief insights={insights} /> : null}
         </View>
       )}
-    </ScreenScroll>
+    </Screen>
   );
 };

@@ -1,33 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-import { getProfile } from "@/db";
+import { usePersonSex } from "@/features/person/use-person-sex";
 import { useMeStore } from "@/stores/me-store";
-
-import { pickProfileSex, toProfileSex, type ProfileSex } from "./profile-sex";
-
-/** Last local read, so later mounts start on the right figure (no male flash). */
-let lastLocal: ProfileSex | null = null;
+import type { ArtSex } from "@/ui/kit/person-art";
 
 /**
- * Profile sex for sex-aware imagery (anatomy maps): server /me profile, else the
- * local SQLite profile; null until either is known (figures fall back to male).
+ * Sex for the anatomy figures. Same rule as every other picture of the user (AMI-233/239,
+ * `resolvePersonSex`): the server profile wins once loaded, so a change in You → Details
+ * shows at once, and "Prefer not to say" (stored as unspecified) or unknown draws the man.
+ * Before this the figures kept a known local sex over a server "unspecified" until relaunch.
  */
-export const useProfileSex = (): ProfileSex | null => {
-  const remote = useMeStore((s) => s.me?.profile?.sex);
-  const [local, setLocal] = useState<ProfileSex | null>(lastLocal);
+export const useProfileSex = (): ArtSex => {
   useEffect(() => {
-    let alive = true;
-    void getProfile()
-      .then((p) => {
-        lastLocal = toProfileSex(p?.sex);
-        if (alive) setLocal(lastLocal);
-      })
-      .catch(() => undefined);
     // Signed in on a new device: no local row; /me carries the onboarding sex.
     if (!useMeStore.getState().me) void useMeStore.getState().ensureMe().catch(() => undefined);
-    return () => {
-      alive = false;
-    };
   }, []);
-  return pickProfileSex(remote, local);
+  return usePersonSex();
 };

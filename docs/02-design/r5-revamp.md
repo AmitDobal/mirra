@@ -199,8 +199,9 @@ Trainer faces and Volt are characters and do not change.
 Rules: athletes wear black, so they sit on **lime or lilac only** (they vanish on dark). The
 bowl works on any surface. The figure stands on the card's bottom edge or bleeds off the
 right edge; the card clips it (`overflow: hidden`). One cutout per screen. User photos (meal
-snaps, progress photos) and exercise demo media stay real photos inside a plain dark frame
-with radius 16; no text on top of them. The five cutouts are the website's set (same people,
+snaps, progress photos) stay real photos inside a plain dark frame with radius 16; no text on
+top of them. Exercise demo media is a sexed athlete cutout on a lime card since AMI-239
+(`r6-sex-imagery.md` §8; 416 px, ≤ 27 KB). The five cutouts are the website's set (same people,
 same light). Trainer avatars need a cutout set of their own (open question).
 
 ## 6. Volt the trainer
@@ -292,7 +293,7 @@ Shared recipes used in the table below:
 | Paywall | E: hero, features, plans (stagger). Nothing loops | S on the plan card + radio K; P on the CTA | Price / CTA label D when the plan changes; purchase success: Volt `celebrate` on the next screen, not here |
 | Today | E: coach line, hero, tiles, then the rest together | P on hero buttons, tiles, rows; S on a day | Minutes and kcal C; bars F; Volt swaps pose when the day's state changes (done → `celebrate`); notice pill fades in 160 ms |
 | Exercise hub | E: search, chips, first 6 rows | S on a body-part chip; P on a row | Result list cross-fades 160 ms when the filter changes (no per-row stagger on filter) |
-| Exercise detail | E: title block, stats (C), anatomy | P on the CTA | Anatomy muscles fade to their colour 260 ms, once |
+| Exercise detail | E: title block, stats (C), anatomy | P on the CTA | Demo athlete rises 12 pt and fades in 260 ms, once, 100 ms after its card; anatomy muscles fade to their colour 260 ms, once |
 | Live workout | Nav only (user is mid-task) | P + `step` on ± steppers (number D 160 ms); `Log set` P + `success` | Set logged: pip K, Volt `cheer` hop, then `rest` while the ring counts down (ring is a real timer); set active: Volt `push`; last set: `celebrate` |
 | Workout complete | Check K; title rises E; three stats C, 50 ms apart | S on the effort box; P on `Done` | Volt `celebrate` hops once on arrive; tier-up row slides in E after the stats |
 | Fuel | E: hero, macros, plan, logged | P on buttons; water `+250 ml` P and the bar F | Hero number C from the old value when a meal is saved; ring F; new meal row enters with E at the top |
@@ -339,7 +340,7 @@ root), one lime card, at most one cutout or one large Volt.
 | Paywall | Pay or leave | Start free trial / Subscribe | Hero | `curl` cutout | Proposed: `A coach that plans every day` |
 | Today | What do I do now? | Start workout (in hero) | Hero | `squat` / `rest`; Volt 64 with his line | Workout name |
 | Exercise hub | Find a lift | (tap a row) | Today's session card | `squat` | Exercises |
-| Exercise detail | How do I do this lift? | Add to session | none | demo media in dark frame | Lift name |
+| Exercise detail | How do I do this lift? | Add to session | none | demo athlete cutout by movement, lime card (AMI-239) | Lift name |
 | Live workout | Log this set | Log set N | none | Volt 72 `push` / `rest` | Lift name |
 | Workout complete | I did it | Done | Result hero | Volt 160 `celebrate` | Workout name + done |
 | Fuel | How much can I still eat? | Snap a meal (in hero) | kcal-left hero | `bowl` | The number left |

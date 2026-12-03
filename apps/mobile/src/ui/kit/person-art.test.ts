@@ -18,6 +18,9 @@ const SRC = path.resolve(import.meta.dirname, "../..");
 const DIR = path.resolve(SRC, "../assets/cutouts");
 /** 640 px athlete cutout budget (spec r5-revamp §5). */
 const MAX_BYTES = 50 * 1024;
+/** Exercise demo poses (AMI-239): 416 px, drawn at most 208 pt. */
+const DEMO_MAX_BYTES = 27 * 1024;
+const SCENE_SLOTS = ["squat", "curl", "run", "rest", "press"];
 
 test("only Female picks the woman; prefer-not, unknown and no answer pick the man", () => {
   assert.equal(artSex("female"), "female");
@@ -39,7 +42,8 @@ test("every slot ships both variants: transparent WebP, inside the budget, wired
       assert.equal(head.subarray(8, 12).toString("latin1"), "WEBP", file);
       assert.equal(head.subarray(12, 16).toString("latin1"), "VP8X", `${file} has no alpha`);
       assert.ok((head[20] ?? 0) & 0x10, `${file} has no alpha`);
-      assert.ok(statSync(full).size <= MAX_BYTES, `${file} is ${statSync(full).size} bytes`);
+      const budget = SCENE_SLOTS.includes(slot) ? MAX_BYTES : DEMO_MAX_BYTES;
+      assert.ok(statSync(full).size <= budget, `${file} is ${statSync(full).size} bytes`);
       files.add(file);
     }
     assert.equal(files.size, 2, `${slot} uses one file for both sexes`);
@@ -94,6 +98,7 @@ test("lift thumbnails: the pose follows the movement, and always resolves to a s
 
 test("no screen draws a person without the resolver", () => {
   const offenders: string[] = [];
+  const athleteFile = new RegExp(`assets/cutouts/(${PERSON_SLOTS.join("|")})-`);
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
       const full = path.join(dir, name);
@@ -102,12 +107,28 @@ test("no screen draws a person without the resolver", () => {
         const rel = path.relative(SRC, full);
         const text = readFileSync(full, "utf8");
         // The cutout files are required in one place.
-        if (/assets\/cutouts\/(squat|curl|run|rest|press)/.test(text) && rel !== "ui/kit/person-art.ts") offenders.push(rel);
+        if (athleteFile.test(text) && rel !== "ui/kit/person-art.ts") offenders.push(rel);
         // Old Stitch people photos are not shown as the user any more.
         if (/exercise-photo|onboarding\/imagery|\b(s06Target|s11GeneratingWeek|s12WeekReveal|s13Paywall|s15Today)\b/.test(text)) offenders.push(rel);
+        // Exercise demo photos (one sex each) are gone: the detail hero is a resolver cutout (AMI-239).
+        if (/\b(s25ExerciseHub|s26ExerciseDetail|s27ExerciseSwapAdd|s36ExerciseAnatomyV2|heroSource|thumbSource)\b/.test(text)) offenders.push(rel);
       }
     }
   };
   walk(SRC);
   assert.deepEqual(offenders, []);
+});
+
+test("the slot list and the art table are the same set, and no cutout file is left unused", () => {
+  assert.deepEqual([...PERSON_SLOTS].sort(), Object.keys(PERSON_ART).sort());
+  assert.equal(new Set(PERSON_SLOTS).size, PERSON_SLOTS.length);
+  const wired = new Set(PERSON_SLOTS.flatMap((slot) => ART_SEXES.map((sex) => PERSON_ART[slot][sex].file)));
+  const onDisk = readdirSync(DIR).filter((f) => /-(female|male)\.webp$/.test(f));
+  assert.deepEqual(onDisk.filter((f) => !wired.has(f)), []);
+});
+
+test("anatomy figures read the sex from the same hook as the cutouts (AMI-239)", () => {
+  const hook = readFileSync(path.join(SRC, "features/exercise/body-map/use-profile-sex.ts"), "utf8");
+  assert.ok(/return usePersonSex\(\)/.test(hook), "useProfileSex must return usePersonSex()");
+  assert.ok(!/pickProfileSex/.test(hook));
 });

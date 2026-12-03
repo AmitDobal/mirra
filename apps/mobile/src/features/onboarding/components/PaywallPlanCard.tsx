@@ -25,8 +25,11 @@ type PaywallPlanCardProps = {
 
 const CARD_H = 68;
 const RADIO = 24;
-/** The tag sits half on the card's top edge; `PAYWALL_BADGE_RISE` is the room it needs above. */
-export const PAYWALL_BADGE_RISE = 12;
+/**
+ * The 28 pt tag rides the card's top edge: 20 pt above it, 8 pt inside, which is above the
+ * first text line (two 20 pt lines centred in 68 pt start at 13 pt). It never covers the price.
+ */
+export const PAYWALL_BADGE_RISE = 20;
 
 /**
  * Plan card (r5): a 68 pt radio row. The border is always 2 pt (card colour, lime when

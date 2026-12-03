@@ -102,7 +102,8 @@ const styles = StyleSheet.create({
     backgroundColor: tone.accent2,
   },
   on: { backgroundColor: tone.accent },
-  img: { width: "100%", height: "94%" },
+  // Head room: the trimmed cutout drops 8 pt; the card clips the same 8 pt off the shoulders.
+  img: { width: "100%", height: "100%", transform: [{ translateY: grid.x2 }] },
   strip: {
     minHeight: layout.cta,
     justifyContent: "center",

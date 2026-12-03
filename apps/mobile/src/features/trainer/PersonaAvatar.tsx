@@ -66,7 +66,8 @@ export const PersonaAvatar = ({
           source={CUTOUTS[persona.id]}
           accessibilityIgnoresInvertColors
           fadeDuration={0}
-          style={{ width: size, height: size }}
+          // Head room: the trimmed cutout drops 8% so the hair clears the disc edge.
+          style={{ width: size, height: size, transform: [{ translateY: Math.round(size * 0.08) }] }}
           resizeMode="cover"
         />
       </View>

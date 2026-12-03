@@ -121,7 +121,10 @@ const run = async () => {
     assert.deepEqual(lifts, [0, 1, 3, 4]);
     console.log("PASS  heuristic plan: bench Start 72.5 kg, squat Start 85 kg, train days kept");
 
-    // 6. Check-in coach: cycle line for her, not for him.
+    // 6. Check-in coach: cycle line for her, not for him. AMI-224: the AI line is Pro-only.
+    for (const u of [users.her, users.him]) {
+      assert.equal((await call(u, "POST", "/v1/credits/dev/entitlement", { status: "active" })).status, 200);
+    }
     res = await call(users.her, "POST", "/v1/check-ins", { localDate: "2026-11-05", status: "done" }, openai);
     assert.equal(res.status, 201);
     assert.ok(coachSystems.at(-1)?.includes(CYCLE_COACH_LINE), "her check-in coach gets the cycle line");

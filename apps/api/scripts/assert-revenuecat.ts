@@ -59,7 +59,7 @@ const run = async () => {
 
   // --- purchase → Pro, read from the API -------------------------------------------------------
   const free = (await (await call("u-a", "GET", "/v1/credits")).json()) as { tier: string; granted: number };
-  check(free.tier === "free" && free.granted === 200, `before purchase: free tier, 200 credits (${free.tier}/${free.granted})`);
+  check(free.tier === "free" && free.granted === 0, `before purchase: free tier, 0 credits (AMI-224) (${free.tier}/${free.granted})`);
   const first = await hook({ ...purchase, id: "ev-fixed-1" });
   check(first.status === 200 && first.outcome === "applied" && ent("u-a")?.status === "active", "INITIAL_PURCHASE → active");
   const me = (await (await call("u-a", "GET", "/v1/me")).json()) as { entitlement: { status: string; productId: string } };

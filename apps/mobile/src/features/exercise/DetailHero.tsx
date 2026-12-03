@@ -55,8 +55,8 @@ export const DetailHero = memo(({ pose, name, chips }: Props) => {
           entering={
             reduced
               ? undefined
-              : FadeInDown.duration(DUR.settle)
-                  .delay(DUR.quick)
+              : FadeInDown.duration(DUR.enter)
+                  .delay(DUR.tap)
                   .easing(easeOut)
                   .withInitialValues({ opacity: 0, transform: [{ translateY: ENTER.rise }] })
           }

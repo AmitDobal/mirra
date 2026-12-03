@@ -293,7 +293,7 @@ Shared recipes used in the table below:
 | Paywall | E: hero, features, plans (stagger). Nothing loops | S on the plan card + radio K; P on the CTA | Price / CTA label D when the plan changes; purchase success: Volt `celebrate` on the next screen, not here |
 | Today | E: coach line, hero, tiles, then the rest together | P on hero buttons, tiles, rows; S on a day | Minutes and kcal C; bars F; Volt swaps pose when the day's state changes (done → `celebrate`); notice pill fades in 160 ms |
 | Exercise hub | E: search, chips, first 6 rows | S on a body-part chip; P on a row | Result list cross-fades 160 ms when the filter changes (no per-row stagger on filter) |
-| Exercise detail | E: title block, stats (C), anatomy | P on the CTA | Demo athlete rises 12 pt and fades in 420 ms, once, 160 ms after its card; anatomy muscles fade to their colour 260 ms, once |
+| Exercise detail | E: title block, stats (C), anatomy | P on the CTA | Demo athlete rises 12 pt and fades in 260 ms, once, 100 ms after its card; anatomy muscles fade to their colour 260 ms, once |
 | Live workout | Nav only (user is mid-task) | P + `step` on ± steppers (number D 160 ms); `Log set` P + `success` | Set logged: pip K, Volt `cheer` hop, then `rest` while the ring counts down (ring is a real timer); set active: Volt `push`; last set: `celebrate` |
 | Workout complete | Check K; title rises E; three stats C, 50 ms apart | S on the effort box; P on `Done` | Volt `celebrate` hops once on arrive; tier-up row slides in E after the stats |
 | Fuel | E: hero, macros, plan, logged | P on buttons; water `+250 ml` P and the bar F | Hero number C from the old value when a meal is saved; ring F; new meal row enters with E at the top |

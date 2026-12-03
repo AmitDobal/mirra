@@ -183,7 +183,7 @@ Before: a gym photo in a dark frame; a woman on some lifts and a man on others, 
 user picked. Now: the lift name and tags on canvas, then a lime card (radius 24, 16:10 of the
 content width, capped at 480 pt wide) with the athlete cutout centred, drawn at card height
 minus 16 pt (205 pt on a 393 pt phone, 159 pt on SE). The cutout rises 12 pt and fades in
-once (420 ms, 160 ms after the card); still under reduced motion. VoiceOver reads
+once (260 ms, 100 ms after the card); still under reduced motion. VoiceOver reads
 "<lift> demo" for the card; the label has no sex in it.
 
 ### 8.2 Pose per lift

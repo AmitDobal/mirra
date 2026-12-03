@@ -1,4 +1,4 @@
-# Round 6: sex-aware imagery, bigger onboarding Volt, more cutouts (AMI-233)
+# Round 6: sex-aware imagery, bigger onboarding Volt, more cutouts (AMI-233, AMI-239)
 
 Owner brief, 2026-12-03:
 
@@ -17,7 +17,9 @@ One resolver, `apps/mobile/src/ui/kit/person-art.ts`:
 
 - `artSex(value)`: `"female"` → `female`. Every other value (`male`, `prefer_not`,
   `unspecified`, null, junk) → `male`.
-- `personArt(slot, sex)` → `{ source, label }`. Slots: `squat`, `curl`, `run`, `rest`, `press`.
+- `personArt(slot, sex)` → `{ source, label }`. Scene slots: `squat`, `curl`, `run`, `rest`,
+  `press`. Exercise demo slots (AMI-239, §8): `bench`, `dbpress`, `incline`, `machine`, `pushup`,
+  `fly`, `pushdown`, `row`, `pullup`, `deadlift`, `plank`.
   Files: `assets/cutouts/<slot>-<female|male>.webp`.
 - `resolvePersonSex({ draft, remote, local })` picks where the sex comes from:
   1. Quiz open (`draft.completed` false) and the sex step answered → the draft answer.
@@ -51,8 +53,8 @@ Every image in the app. "Sexed" = follows the rule above.
 | 12 | You, plan row thumbnail | `you/YouPlanSection` | Stitch gym photo (man) | yes | `PersonThumb` (pose by workout name) |
 | 13 | Muscle detail, lift rows | `strength/MuscleDetailBody` | Stitch gym photos (mixed) | yes | `PersonThumb` (pose by lift name) |
 | 14 | Onboarding physique tiles (5) | `onboarding/v3/you/PhysiqueTiles` | male + female sets; prefer-not alternated F/M | yes | same sets; prefer-not → male set |
-| 15 | Anatomy figures: exercise rows, exercise detail, strength map, focus picker | `anatomy/*`, `exercise/body-map/*` | male + female paths | yes | already sexed (`useProfileSex`), unchanged |
-| 16 | Exercise detail hero (13 Stitch photos) | `exercise/catalog.ts` `heroSource` | one photo per lift, mixed sexes | demo media | unchanged: only one version exists (see §6) |
+| 15 | Anatomy figures: exercise hub rows, swap/add sheet rows, exercise detail, strength map, focus picker | `anatomy/*`, `exercise/body-map/*` | male + female paths | yes | sexed by the same hook as the cutouts (AMI-239: `useProfileSex` returns `usePersonSex()`), so prefer-not → male and a Details change shows at once |
+| 16 | Exercise detail hero | `exercise/DetailHero`, pose from `exercise/hero-art.ts` | 13 Stitch gym photos, one per lift, mixed sexes | yes | AMI-239: `PersonCutout` on a lime card, pose by movement (§8). Photos deleted |
 | 17 | Trainer faces (6) | `trainer/PersonaAvatar` | cutout portraits | character | unchanged by rule |
 | 18 | Volt, every pose | `ui/volt/*` | 7 poses | character | unchanged |
 | 19 | Fuel hero, Log meal tile | `fuel/*` | `bowl` | no | unchanged |
@@ -64,7 +66,10 @@ Removed: `features/onboarding/imagery.ts` and `features/today/exercise-photo.ts`
 was the old Stitch photo picker (no screen used it); the second fed slots 12 and 13.
 `imageryModeForSex` / `cardGender` ("mixed" alternation) are gone with them.
 
-Slots 1 to 14 are the 14 sexed slots. Onboarding screens not listed (welcome, quiz steps,
+Checked for AMI-239, no person drawn: live workout (Volt and numbers), workout complete (Volt
+and stats). The swap/add sheet and the hub rows draw the anatomy figure (row 15).
+
+Slots 1 to 16 are the sexed slots. Onboarding screens not listed (welcome, quiz steps,
 give-backs, generating, timeline, auth) show Volt only.
 
 ## 3. New images
@@ -162,9 +167,87 @@ Exercise hub, check-in result, Rebuild, You.
 
 ## 7. Open
 
-1. **Exercise detail hero.** 13 Stitch gym photos, one per lift, mixed sexes, dark busy
-   backgrounds. No second version exists, so the brief's rule ("where both versions exist")
-   leaves them. Fixing it means 26 new demo images or a per-pattern cutout hero; needs an owner call.
-2. **Anatomy figures** use `useProfileSex`, where a known local sex beats a server
-   "unspecified". After a change to "Prefer not" in Details the figure can stay female until
-   the next launch. Cutouts do not have this problem. Small follow-up: point the figures at `usePersonSex`.
+Nothing open. Both AMI-233 leftovers were closed in AMI-239 (§8): the exercise detail hero
+(13 single-version Stitch photos) and the anatomy figures that stayed female after a change
+to "Prefer not" until relaunch.
+
+## 8. Exercise imagery (AMI-239)
+
+Owner rule: the sex rule covers **all exercise imagery**. No API change, no new limit or flag
+(nothing for the admin console). Cost: zero at run time; 22 new WebP files, 432 KB in
+the bundle; 13 Stitch JPEGs (642 KB) removed.
+
+### 8.1 Hero
+
+Before: a gym photo in a dark frame; a woman on some lifts and a man on others, whatever the
+user picked. Now: the lift name and tags on canvas, then a lime card (radius 24, 16:10 of the
+content width, capped at 480 pt wide) with the athlete cutout centred, drawn at card height
+minus 16 pt (205 pt on a 393 pt phone, 159 pt on SE). The cutout rises 12 pt and fades in
+once (420 ms, 160 ms after the card); still under reduced motion. VoiceOver reads
+"<lift> demo" for the card; the label has no sex in it.
+
+### 8.2 Pose per lift
+
+`features/exercise/hero-art.ts` `heroSlot({ name, thumb, pattern })`, pure:
+
+1. The lift name decides first (a table of patterns: "curl" → `curl`, "pull-up" or "pulldown"
+   → `pullup`, "squat", "lunge" or "leg press" → `squat`, "plank" or "crunch" → `plank`, …).
+2. Else the catalog pose hint (`thumb`, the old photo key).
+3. Else the movement pattern: push → `press`, pull → `row`, legs → `squat`, core → `plank`.
+4. Else `press`.
+
+So a custom lift from plan chat, a library lift with no hint and a row with junk fields all
+get a picture. The 13 poses on the hero: the 11 new ones plus `press` and `squat`
+(`curl` and `run` also appear, for curls and cardio).
+
+### 8.3 New images
+
+`chatgpt-image` skill, one transparent 3:2 sheet per pose with the man on the left and the
+woman on the right (same pose, angle, scale and light in one generation), sources in
+`~/Downloads/chatgpt-images/mirra-ex-<pose>.png` (not in git). Then
+`scripts/cutout/slice-row.mjs` (split, keep the largest blob) and
+`scripts/cutout/cutout.mjs --size 416 --trim --pad 2` (speckle cleared, 2 px edge erode,
+lanczos3, WebP). 416 px = 2x the largest drawn size. Each checked on lime, near-black and lilac.
+
+| Pose | Male | Female | Notes |
+|---|---|---|---|
+| `bench` | `cutouts/bench-male.webp` (26.8 KB) | `cutouts/bench-female.webp` (23.8 KB) | barbell bench press, three-quarter side |
+| `dbpress` | `cutouts/dbpress-male.webp` (22.9 KB) | `cutouts/dbpress-female.webp` (22.3 KB) | flat dumbbell press on a bench |
+| `incline` | `cutouts/incline-male.webp` (21.8 KB) | `cutouts/incline-female.webp` (19.8 KB) | incline dumbbell press, 40 degrees |
+| `machine` | `cutouts/machine-male.webp` (25.5 KB) | `cutouts/machine-female.webp` (24.3 KB) | seated chest press machine |
+| `pushup` | `cutouts/pushup-male.webp` (19.4 KB) | `cutouts/pushup-female.webp` (18.4 KB) | top of a push-up, side on |
+| `fly` | `cutouts/fly-male.webp` (18.2 KB) | `cutouts/fly-female.webp` (16.9 KB) | cable fly, end position, front on |
+| `pushdown` | `cutouts/pushdown-male.webp` (15.8 KB) | `cutouts/pushdown-female.webp` (15.2 KB) | rope pushdown, end position |
+| `row` | `cutouts/row-male.webp` (21.8 KB) | `cutouts/row-female.webp` (20.4 KB) | barbell bent-over row, side on |
+| `pullup` | `cutouts/pullup-male.webp` (17.7 KB) | `cutouts/pullup-female.webp` (16.4 KB) | top of a pull-up, front on |
+| `deadlift` | `cutouts/deadlift-male.webp` (20.3 KB) | `cutouts/deadlift-female.webp` (18.8 KB) | Romanian deadlift, bar below the knees |
+| `plank` | `cutouts/plank-male.webp` (12.8 KB) | `cutouts/plank-female.webp` (12.3 KB) | forearm plank, side on |
+
+Test budget for these slots: ≤ 27 KB, alpha required, both sexes on disk, no unused file.
+
+### 8.4 Anatomy figures
+
+`useProfileSex` (exercise hub rows, swap/add sheet, exercise detail, strength map) kept its
+own rule: a known local sex beat a server "unspecified". After a change to "Prefer not" in
+You → Details the figures stayed female until relaunch. It now returns `usePersonSex()`:
+one rule for figures and cutouts. `profile-sex.ts` (`pickProfileSex`) is deleted.
+
+### 8.5 Break-proof
+
+Flows touched: exercise detail (from Today, hub, search, swap sheet, plan chat lifts),
+exercise hub rows, swap/add sheet, strength map, muscle detail.
+
+| Case | What happens | Covered by |
+|---|---|---|
+| Sex male / female / prefer-not / unspecified / null / junk × every pose | Woman only for "female"; the man otherwise | `hero-art.test.ts` (pose × sex value), `person-art.test.ts` (file per slot × sex) |
+| Each seeded catalog lift (20) | Pose of its movement | `hero-art.test.ts` (full table; fails when a lift is added without a pose) |
+| Library lift (about 310) with a misleading hint (a curl hinted as a row) | Name wins | `hero-art.test.ts` |
+| Lift with no mapped pattern: custom name, empty name, missing or junk hint or pattern, `toString` as a key | Hint → pattern → `press`; never throws | `hero-art.test.ts` |
+| Sex changed in You → Details (also to Prefer not) | me-store profile changes; hero and anatomy figures re-render from the hook | `person-art.test.ts` (`resolvePersonSex`; the anatomy hook returns `usePersonSex()`) |
+| Offline, new phone, quiz open | Same order as §1 | `person-art.test.ts` |
+| Missing, opaque, heavy or orphan file | Bundle fails on `require`; test checks alpha, ≤ 27 KB, both sexes, no unused file | `person-art.test.ts` |
+| A screen brings back a single-sex exercise photo | Guard test on the removed Stitch exports and `heroSource` | `person-art.test.ts` |
+| Reduced motion | Cutout renders in place, no entrance | `DetailHero` (`useReducedMotion`); e2e `--reduced-motion`, `07-exerciseDetail` read by eye |
+| iPhone SE | Card 175 pt high, figure 159 pt, title and tags above | e2e `e2e:visual:se` and female SE, `07-exerciseDetail` read by eye |
+| Free vs Pro | No gate on the picture | Not applicable |
+| Long lift name (two lines) | Title wraps above the card; card height depends on width only | Unchanged `Txt fit`; SE screenshot |

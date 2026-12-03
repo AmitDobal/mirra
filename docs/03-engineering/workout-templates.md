@@ -1,6 +1,7 @@
 # Workout templates, "My workouts" (AMI-236)
 
-**Status:** design note (no code yet). **Owner request:** 2026-12-03.
+**Status:** T1 built on `feat/ami-236-templates-api` (API + contracts) and
+`feat/ami-236-admin-templates` (mirra-web admin). See "Build notes (T1)" at the end. **Owner request:** 2026-12-03.
 **Related:** `ai-paywall.md` (hard AI paywall, `withAiCredits`, dedupe 0025), `d1-schema.md`,
 `account-deletion.md`, `admin-ops.md`, `integrations.md`, `exercise-hub-today-ux.md`.
 
@@ -387,3 +388,34 @@ Skills: `unslop`, `find-animation-opportunities`, `chatgpt-image` for empty-stat
 - Entry label: `Ask Volt`. Existing users see the first-run guide once after the update.
 - Templates use catalog lifts only (no custom `tag:*` lifts) and store no planned weight (the live workout suggests weight from history).
 - Ticket order: AMI-236 (API + contracts + admin) and AMI-238 (home IA, guide, history, free-in-tabs) build in parallel; AMI-237 (templates mobile) starts when AMI-236 contracts are merged.
+
+## Build notes (T1, 2026-12-03)
+
+What shipped differs from the note above only here:
+
+- **Response extras for the app (r6 §6.3 ask 1):** each exercise row adds `primaryMuscle` (null when
+  `missing`), each template adds `estimatedMin`, and `limits` adds `maxNameLength`. No `thumbKey`:
+  the app picks thumbnails from `exerciseId` / `primaryMuscle`.
+- **r6 asks answered by the design note, not changed:** start is `POST /v1/workouts/sessions
+  { templateId }` (no `/start` route); limits are 50 templates / 20 exercises / name 60 and the app
+  reads them from `GET /v1/templates` `limits`; the AI response is `{ draft, generator, adjusted }`.
+- **Plan chat action (owner decision):** `POST /v1/coach/revise` detects a "make me a workout" ask
+  deterministically (`services/revise/template-action.ts`: verb + workout noun or "<focus> day",
+  never when the message names today / tomorrow / my plan / a weekday / swap / add / move / meals).
+  It returns `action: { kind: "template_draft", draft, generator, adjusted }` (contracts
+  `CoachChatActionSchema`), `items: []`, `draftId: null`, and charges `template_gen` (2 credits)
+  through the same generator and validation as `/v1/templates/ai`. Focus, minutes, kit (hotel,
+  bodyweight, named gear) and injury words are parsed from the message; the full text goes in as
+  `request` data. The revise route's Pro gate and dedupe apply.
+- **from-session:** for a template session whose template still exists, reps and rest come from
+  that template's rows (matched by row id); else plan rows, else logged reps.
+- **API asks (r6 §6.3 7–8):** `GET /v1/credits` already returned `costs` (now includes
+  `template_gen: 2`). New `GET /v1/check-ins?from&to&limit&cursor`. `GET /v1/workouts/sessions`
+  already had `from` / `to`; items gain `templateId` and the title fallback.
+- **Admin:** `AdminOps.health()` returns `templates.maxPerUser`; `/v1/ai/usage` features gain `templateGen`.
+- **Tests:** `test:templates` = `assert-templates.ts` (CRUD, bounds, race at 49, idempotency, version,
+  ownership, rate limit), `assert-templates-flow.ts` (start vs plan, history titles, edit / delete
+  mid-session, from-session, catalog-missing, Pro lapse), `assert-templates-ai.ts` (candidates,
+  heuristic, chat detection, gate, dedupe, credits, fallback, chat action). `test:ai-paywall` adds
+  the template endpoints to the 403 matrix and `assert-free-in-app.ts`. `test:account-delete` seeds a
+  template + template session. Offline / mobile rows of §9 belong to T2 (AMI-237).

@@ -53,9 +53,9 @@ name: smoke-core
     timeout: 30000
 - takeScreenshot: 04-complete
 - scrollUntilVisible:
-    element: "RPE 8"
+    element: "Effort 8 of 10"
     direction: DOWN
-- tapOn: "RPE 8"
+- tapOn: "Effort 8 of 10"
 - scrollUntilVisible:
     element: "Done"
     direction: DOWN

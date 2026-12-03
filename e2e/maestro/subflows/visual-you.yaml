@@ -12,7 +12,7 @@ appId: ${APP_ID}
     visible: "Details"
     timeout: 20000
 - takeScreenshot: 18-personalDetails
-# A tile opens its editor in the kit Sheet inside the Details page.
+# A tile opens its editor in the kit Sheet over the Details screen.
 - tapOn: "Age, .*"
 - extendedWaitUntil:
     visible: "Save"
@@ -26,14 +26,13 @@ appId: ${APP_ID}
     visible: "Weight trend|WEIGHT TREND"
     timeout: 20000
 - takeScreenshot: 19-goal
-# Known issue (AMI-229 report): the first sheet opened after the Details page and its nested
-# editor sheet reads as empty to the accessibility tree (idb); every later sheet reads fine.
-# Open and close one sheet by position here so the muscle sheet below can be asserted by text.
+# Details is a route (AMI-230), so its editor sheet is no longer a Modal inside a Modal and
+# the next sheet reads normally: open and close it by label.
 - tapOn: "More goal options"
-- waitForAnimationToEnd
-- tapOn:
-    point: "50%,12%"
-- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Goal options"
+    timeout: 20000
+- tapOn: "Close Goal options"
 - tapOn: "Go back"
 
 - tapOn: "Strength: .*"

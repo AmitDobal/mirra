@@ -6,6 +6,7 @@
  *   npm run e2e:ios                     # idb driver on a headless simulator
  *   npm run e2e:android                 # Maestro on a -no-window emulator
  *   node e2e/scripts/e2e.mjs --platform android --driver native --flows smoke-core
+ *   npm run e2e:visual:se               # same sweep on the small phone (`--device mirra-e2e-se`)
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -55,15 +56,18 @@ const { values } = parseArgs({
     driver: { type: "string" }, // maestro | native
     flows: { type: "string", default: DEFAULT_FLOWS.join(",") },
     sim: { type: "string", default: process.env.E2E_IOS_SIM ?? "mirra-e2e" },
+    // iOS simulator name; same as --sim and wins over it (`--device mirra-e2e-se` = iPhone SE).
+    device: { type: "string" },
     avd: { type: "string", default: process.env.E2E_AVD ?? "Medium_Phone_API_36" },
     keep: { type: "boolean", default: false }, // leave device booted
     // Dev-only EXPO_PUBLIC_FORCE_REDUCED_MOTION=1 (AMI-202) for the Metro bundle; never via host UI.
     "reduced-motion": { type: "boolean", default: false },
   },
 });
+if (values.device) values.sim = values.device;
 const platform = values.platform;
 if (!["ios", "android"].includes(platform)) {
-  console.error("usage: e2e.mjs --platform ios|android [--driver maestro|native] [--flows a,b] [--keep]");
+  console.error("usage: e2e.mjs --platform ios|android [--driver maestro|native] [--flows a,b] [--device <sim name>] [--keep]");
   process.exit(2);
 }
 const driverKind = values.driver ?? (platform === "ios" ? "native" : "maestro");
@@ -71,7 +75,8 @@ const flows = FLOW_ORDER.filter((f) => values.flows.split(",").includes(f));
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const runId = `e2e-${platform}-${Date.now().toString(36)}`;
 if (values["reduced-motion"]) process.env.EXPO_PUBLIC_FORCE_REDUCED_MOTION = "1";
-const outDir = path.join(ROOT, "e2e/artifacts", `${platform}-${stamp}${values["reduced-motion"] ? "-rm" : ""}`);
+const deviceTag = platform === "ios" && values.sim !== "mirra-e2e" ? `-${values.sim.replace(/[^a-z0-9-]/gi, "")}` : "";
+const outDir = path.join(ROOT, "e2e/artifacts", `${platform}-${stamp}${deviceTag}${values["reduced-motion"] ? "-rm" : ""}`);
 mkdirSync(outDir, { recursive: true });
 const log = (m) => console.log(`[e2e] ${m}`);
 

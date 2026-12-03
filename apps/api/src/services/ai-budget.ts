@@ -18,6 +18,8 @@ export type UsageSummary = {
     coach: UsageWindow;
     voice: UsageWindow;
     mealPlan: UsageWindow;
+    /** AMI-236: AI workout template drafts. */
+    templateGen: UsageWindow;
   };
 };
 
@@ -78,6 +80,7 @@ export const getUsageSummary = async (db: AppDB, userId: string): Promise<UsageS
       coach: win("coach"),
       voice: win("voice_tts"),
       mealPlan: win("meal_plan"),
+      templateGen: win("template_gen"),
     },
   };
 };
@@ -112,6 +115,8 @@ const dailyUsed = (s: UsageSummary, feature: AiFeature): number => {
       return s.features.voice.used;
     case "meal_plan":
       return s.features.mealPlan.used;
+    case "template_gen":
+      return s.features.templateGen.used;
     default:
       return 0;
   }

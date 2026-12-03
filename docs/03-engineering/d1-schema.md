@@ -281,6 +281,29 @@ Spec: `onboarding-v2-motion.md` §2.7. Four nullable columns on `preferences` (c
 
 Written by `PUT /v1/onboarding` (omitted key = column untouched) and `PATCH /v1/me/profile` (`focusAreas`, `cycleAware`, `strengthBaseline`); echoed by `GET /v1/me`. **Prod:** back up D1 (`wrangler d1 export mirra-db --remote --output backups/pre-0022-<date>.sql`, same runbook as 0021), then `npm run db:migrate:remote -w @mirra/api` (PM step).
 
+## Workout templates (0026, AMI-236)
+
+Spec: `workout-templates.md` §2. Additive only.
+
+### `workout_templates` (0026)
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | text PK | |
+| user_id | text FK → users ON DELETE CASCADE | every query scoped by it |
+| name | text | 1–60 chars |
+| source | text | `manual` \| `ai` \| `session` (label only) |
+| exercises_json | text | `StoredTemplateExercise[]` (1–20): `{ id: tx_…, exerciseId, name (snapshot), sets, repsMin, repsMax, restSec, note }` |
+| exercise_count | integer | |
+| version | integer | optimistic concurrency (PUT `version`, 409 when stale) |
+| client_key | text null | `Idempotency-Key` of the creating request; partial unique `(user_id, client_key)` |
+| times_used / last_used_at | integer / integer ms null | bumped on start |
+| created_at / updated_at | integer ms | index `(user_id, updated_at)` |
+
+`workout_sessions` gains `template_id` (FK → workout_templates ON DELETE SET NULL, indexed) and
+`title` (snapshot of the template name; history falls back to it). Cap 50 per user
+(`TEMPLATES_MAX_PER_USER`), enforced by an atomic `INSERT … SELECT … WHERE count < cap`.
+**Prod:** back up D1, then `npm run db:migrate:remote -w @mirra/api` before the Worker (PM step).
+
 ---
 
 ## Monetization

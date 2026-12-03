@@ -41,6 +41,7 @@ export const loadDayHistory = async (
         .select({
           id: workoutSessions.id,
           workoutId: workoutSessions.workoutId,
+          title: workoutSessions.title,
           endedAt: workoutSessions.endedAt,
         })
         .from(workoutSessions)
@@ -104,7 +105,8 @@ export const loadDayHistory = async (
     workout: {
       sessions: done.length,
       completedSets: setRows.length,
-      title: doneWorkout?.title ?? null,
+      // AMI-236: a template session (no plan workout) shows its own title snapshot.
+      title: doneWorkout?.title ?? done[0]?.title ?? null,
     },
     meals: {
       count: dayMeals.length,

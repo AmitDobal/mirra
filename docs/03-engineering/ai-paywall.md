@@ -55,6 +55,15 @@ Pro users keep the monthly credit pool, per-feature token caps and daily caps.
 | `POST /v1/check-ins` | saved, no coach message | saved + AI coach message |
 | `POST /v1/workouts/:id/exercises` (custom name tag) | heuristic tagger | AI tagger |
 | `POST /v1/meals` with `analyzeAsync` | job row only (no consumer ships today) | same; gate the consumer when it lands |
+| `POST /v1/templates/ai` (AMI-236) | 403 (before Zod, no provider call) | AI draft (template_gen, 2 credits); nothing saved |
+| `POST /v1/coach/revise` typed "make me a push workout" | 403 (route gate) | `action: template_draft` (template_gen, 2 credits), no plan edit |
+| `/v1/templates` CRUD, duplicate, from-session, start `{ templateId }` | allowed (no AI) | same |
+
+**AMI-236 cost row:** `template_gen` = 2 credits, Pro 20 calls/day, 60/month action cap, free 0,
+max 900 output tokens (`OPENAI_MODEL_TEMPLATE_GEN` → `OPENAI_MODEL`). Dedupe key: `Idempotency-Key`
+(`tpl-ai:<uuid>` per tap), else body hash + `preferences.updated_at`. Heuristic fallback (provider
+down, invalid output, fewer than 3 valid rows, daily cap) releases the hold. Free-in-app coverage:
+`scripts/assert-free-in-app.ts` (runs with `test:ai-paywall`).
 
 ## Onboarding
 

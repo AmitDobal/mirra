@@ -108,6 +108,10 @@ const run = async () => {
       ["POST", "/v1/plans/rebuild/preview", { reason: "Missed session" }],
       ["POST", "/v1/recipe/meal-x/generate", undefined],
       ["POST", "/v1/recipe/chat", { mealId: "meal-x", message: "Can I use tofu?" }],
+      // AMI-236: AI workout template drafts (route + the plan-chat typed ask).
+      ["POST", "/v1/templates/ai", { focus: ["push"] }],
+      ["POST", "/v1/templates/ai", { focus: ["push"] }, { "x-mirra-ai-mode": "heuristic" }],
+      ["POST", "/v1/coach/revise", { message: "make me a push workout", dryRun: true }],
     ];
     const before = openAiCalls;
     for (const [method, path, body, headers] of gated) {

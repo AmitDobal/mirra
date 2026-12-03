@@ -22,6 +22,7 @@ export const CREDIT_COSTS: Record<AiFeature, number> = {
   recipe_gen: 2,
   chef_chat: 1,
   voice_tts: 1,
+  template_gen: 2,
 };
 
 /**
@@ -51,8 +52,8 @@ export const DEFAULT_USD_CAP_MICROS: Record<AiTier, number> = {
  * (one meal plan a day, weekly plan refresh) once credits rose to 200. Sized to ~1-2 per day.
  */
 export const MONTHLY_ACTION_CAPS: Record<AiTier, Partial<Record<AiFeature, number>>> = {
-  free: { meal_plan: 0, plan_gen: 0 },
-  pro: { meal_plan: 120, plan_gen: 16 },
+  free: { meal_plan: 0, plan_gen: 0, template_gen: 0 },
+  pro: { meal_plan: 120, plan_gen: 16, template_gen: 60 },
 };
 
 /** AMI-199: monthly token soft cap = credits x this (heuristic fallback past it, never an error). */

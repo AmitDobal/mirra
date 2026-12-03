@@ -35,6 +35,9 @@ const run = async () => {
     await exec("INSERT INTO sessions (id, expires_at, token, user_id) VALUES (?, ?, ?, ?)", `s-${uid}`, now + 1e6, `tok-${uid}`, uid);
     await exec("INSERT INTO plans (id, user_id, version, status, week_start, source) VALUES (?, ?, 1, 'active', '2026-11-02', 'test')", `p-${uid}`, uid);
     await exec("INSERT INTO meals (id, user_id, eaten_at, name, meal_slot, kcal) VALUES (?, ?, ?, 'x', 'lunch', 100)", `m-${uid}`, uid, now);
+    // AMI-236: a template + a session started from it (cascade + SET NULL in one DELETE users).
+    await exec("INSERT INTO workout_templates (id, user_id, name, exercises_json, exercise_count) VALUES (?, ?, 'Push', '[]', 0)", `wt-${uid}`, uid);
+    await exec("INSERT INTO workout_sessions (id, user_id, template_id, title, started_at) VALUES (?, ?, ?, 'Push', ?)", `ws-${uid}`, uid, `wt-${uid}`, now);
     const key = `meal/${uid}/m1`;
     await exec("INSERT INTO media_objects (id, user_id, kind, r2_key, content_type) VALUES (?, ?, 'meal', ?, 'image/jpeg')", `mo-${uid}`, uid, key);
     await MEDIA.put(key, "bytes");
@@ -109,7 +112,7 @@ const run = async () => {
   assert.equal(await count("SELECT COUNT(*) n FROM users WHERE id = ?", bystander), 1);
   assert.equal(await count("SELECT COUNT(*) n FROM meals WHERE user_id = ?", bystander), 1);
   assert.equal(await count("SELECT COUNT(*) n FROM ai_credit_ledger WHERE user_id = ?", bystander), 1);
-  for (const t of ["exercise_scores", "muscle_scores", "strength_summary", "strength_events", "goal_plans", "goal_snapshots", "preferences"]) {
+  for (const t of ["exercise_scores", "muscle_scores", "strength_summary", "strength_events", "goal_plans", "goal_snapshots", "preferences", "workout_templates", "workout_sessions"]) {
     assert.equal(await count(`SELECT COUNT(*) n FROM ${t} WHERE user_id = ?`, victim), 0, `${t} victim rows`);
     assert.equal(await count(`SELECT COUNT(*) n FROM ${t} WHERE user_id = ?`, bystander), 1, `${t} bystander rows`);
   }

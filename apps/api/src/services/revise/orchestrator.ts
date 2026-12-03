@@ -20,6 +20,7 @@ import { assertProposeLimit, assertReviseLimit, MEAL_DAY_ACTION, mealDayQuotaOk,
 import { mealStep, type MealStepResult } from "./meal-step";
 import { prefsStep } from "./prefs-step";
 import { scheduleStep, type ScheduleDraft } from "./schedule-step";
+import { templateDraftTurn } from "./template-action";
 import { workoutStep, type WorkoutDraft } from "./workout-step";
 
 type Proposal = {
@@ -173,6 +174,9 @@ export const revisePlans = async (ctx: MealPlanCtx, body: CoachReviseBody): Prom
     const applied = await applyLegacyPending(ctx, date, echoed);
     if (applied) return applied;
   }
+  // AMI-236: "make me a push workout" → a template draft card, not a plan edit (template_gen credits).
+  const templateTurn = await templateDraftTurn(ctx, body);
+  if (templateTurn) return templateTurn;
   if (dryRun) await assertProposeLimit(ctx);
   else await assertReviseLimit(ctx);
 

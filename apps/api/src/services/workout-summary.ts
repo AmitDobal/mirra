@@ -10,6 +10,7 @@ const DEFAULT_HISTORY_DAYS = 30;
 export const toHistorySession = (s: SessionStat): WorkoutHistorySession => ({
   id: s.id,
   workoutId: s.workoutId,
+  templateId: s.templateId,
   title: s.title,
   startedAt: s.startedAt,
   endedAt: s.endedAt,

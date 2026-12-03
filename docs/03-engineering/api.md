@@ -54,7 +54,15 @@
   Aggregates: today’s workout, fuel remaining, week strip, check-in due flag
 
 ### Workouts
-- `POST /v1/workouts/sessions` `{ workoutId }` → session
+- `POST /v1/workouts/sessions` `{ workoutId }` **or** `{ templateId }` (AMI-236) → session (+ `templateId`, `title`)
+- `GET /v1/workouts/sessions?from&to` history (titles fall back to the session title for template sessions)
+
+### Templates ("My workouts", AMI-236, `workout-templates.md`)
+- `GET /v1/templates` → `{ items, limits }` · `GET /v1/templates/:id`
+- `POST /v1/templates` (`Idempotency-Key` optional) · `PUT /v1/templates/:id` (`version`) · `DELETE /v1/templates/:id`
+- `POST /v1/templates/:id/duplicate` · `POST /v1/templates/from-session { sessionId, name? }`
+- `POST /v1/templates/ai` (Pro, draft only) · plan chat may return `action: { kind: "template_draft", draft, generator, adjusted }`
+- Errors: `409 limit_reached { limit, kind: "templates" }`, `409 conflict` (stale version), `429` (60 writes/h), `400` (16 KB, Zod, `unknownExerciseIds`)
 - `POST /v1/workouts/sessions/:id/sets` log set
 - `POST /v1/workouts/sessions/:id/complete` `{ rpe?, notes? }`
 - `POST /v1/workouts/sessions/:id/swap-exercise` `{ exerciseId, replacementId? }`
@@ -67,7 +75,7 @@
 ### Check-ins
 - `POST /v1/check-ins` `{ localDate, status, note? }`  
   If `skipped` (policy): may auto-enqueue rebuild preview flag
-- `GET /v1/check-ins?limit=3`
+- `GET /v1/check-ins?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=20&cursor=` newest first → `{ items, nextCursor }`
 
 ### Media
 - `POST /v1/media/upload-url` `{ kind, contentType }` → `{ mediaId, uploadUrl, headers, expiresAt }`

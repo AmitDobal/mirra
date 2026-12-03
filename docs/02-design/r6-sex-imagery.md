@@ -91,7 +91,7 @@ New files: 512 px, each ≤ 25 KB. The four older halves stay at 640 px (24 to 4
 Before: Volt was 56 pt beside the question on every quiz step. Steps with two or three
 answers left half the screen empty.
 
-Now: on a step with room to spare Volt stands **above** the question, centred, at 128, 104 or
+Now: on a step with room to spare Volt stands **above** the question, centred, at 160, 128, 104 or
 88 pt, and the question is centred under him. On a full step nothing changes.
 
 The size comes from `features/onboarding/v3/quiz-volt-layout.ts` (`quizVoltSize`): for the
@@ -102,10 +102,16 @@ button and never makes a step scroll that did not scroll before.
 
 | Step | iPhone 16 Pro (874 pt) | iPhone SE (667 pt) |
 |---|---|---|
-| sex, pace, schedule, cycle | 128 | 128 |
-| experience | 128 | 104 or inline |
-| goal, age, height, weight, target, session | 88 to 128 | inline |
-| physique, focus, baseline, equipment, lifestyle, diet, avoid, cuisine, trainer, mirror | inline | inline |
+| sex, experience, pace, schedule, cycle | 160 | 160 |
+| goal | 160 | inline |
+| session | 160 | 104 |
+| age, height, weight, target | 128 to 160 | inline (the wheel and rulers do not scroll) |
+| equipment, diet | 128 | inline |
+| physique, focus, baseline, trainer, mirror (already full) | inline | inline |
+| lifestyle, avoid, cuisine (text field: the keyboard needs the room) | inline | inline |
+
+Checked by eye on both phones (e2e screenshots `qNN-*` of `onboarding-fresh` and
+`onboarding-v3-plan`): every answer and the button are on screen on every step.
 
 Motion (same Volt, same rules as r5 §6, nothing new loops): Volt enters first, then the
 question 50 ms later, then the answers. He breathes in `think` while the user chooses, swaps
@@ -132,7 +138,7 @@ Exercise hub, check-in result, Rebuild, You.
 
 | Case | What happens | Covered by |
 |---|---|---|
-| Sex male / female | Man / woman in every slot | `ui/kit/person-art.test.ts`; e2e `smoke-visual` (male seed) and `smoke-visual-female` (female seed), screenshots read by eye |
+| Sex male / female | Man / woman in every slot | `ui/kit/person-art.test.ts`; e2e `smoke-visual` with a male seed (16 Pro and SE) and with `--seed-sex female` (`npm run e2e:visual:female`), screenshots read by eye |
 | Prefer not / unspecified | Man | `person-art.test.ts` (`artSex`, `resolvePersonSex`); `you-models.test.ts` (physique set) |
 | Unknown or junk value from storage or server | Man, never a crash | `person-art.test.ts` |
 | Onboarding, before the sex step | Man (welcome and the first two steps show no person, so nothing flips later) | `person-art.test.ts` (draft null) |

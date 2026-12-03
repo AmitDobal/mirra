@@ -283,7 +283,7 @@ Shared recipes used in the table below:
 |---|---|---|---|
 | Splash | Volt `idle` scales 0.9 → 1 + fade, 420 ms `EASE.out`; wordmark fades 160 ms after | none | Cross-fade to Welcome, 260 ms |
 | Welcome | E: Volt, then the line | P on both buttons | Volt hops once 430 ms after mount (says hi) |
-| Quiz step (goal, sex, age, height, weight, target, pace, experience, baseline, equipment, schedule, session, focus, lifestyle, diet, avoid, cuisine, cycle, trainer, mirror) | E: question, then options (6 max) | S on the picked option + `select` haptic; P on `Next` | Progress bar F to the new step, 260 ms; Volt (`think`) swaps to `cheer` for 600 ms when an answer lands or a section starts. Roomy steps (AMI-233): Volt stands above the question at 88 to 128 pt (`quizVoltSize`), enters first, the question 50 ms after, the answers after that; full steps keep him at 56 pt beside the question |
+| Quiz step (goal, sex, age, height, weight, target, pace, experience, baseline, equipment, schedule, session, focus, lifestyle, diet, avoid, cuisine, cycle, trainer, mirror) | E: question, then options (6 max) | S on the picked option + `select` haptic; P on `Next` | Progress bar F to the new step, 260 ms; Volt (`think`) swaps to `cheer` for 600 ms when an answer lands or a section starts. Roomy steps (AMI-233): Volt stands above the question at 88 to 160 pt (`quizVoltSize`), enters first, the question 50 ms after, the answers after that; full steps keep him at 56 pt beside the question |
 | Reflect (give-back) | Number C 600 ms; line fades in 160 ms after | none (auto-advances) | Volt `cheer` hop on arrive; dots fill left to right 50 ms apart |
 | Generating | Volt `think`, breathing | none | Status line D on each real job phase; bar F per phase; on ready Volt swaps to `celebrate` |
 | Week reveal | E: day pills (7, 30 ms apart), hero, rows | P on `Looks good`; S on a day pill | Hero title D when the selected day changes |
@@ -330,7 +330,7 @@ root), one lime card, at most one cutout or one large Volt.
 | Screen | Job (the user's words) | Primary action | Lime card | Picture / Volt | Headline (≤ 8 words) |
 |---|---|---|---|---|---|
 | Welcome | Who is this? | Let's go | none | Volt 220 `idle` | Hi, I'm Volt. Your coach. |
-| Quiz step | Answer one thing | Next (56 pt, sticky) | none | Volt `think`: 88 to 128 above the question when the step has room, else 56 beside it | The question, ≤ 6 words |
+| Quiz step | Answer one thing | Next (56 pt, sticky) | none | Volt `think`: 88 to 160 above the question when the step has room, else 56 beside it | The question, ≤ 6 words |
 | Reflect | See what my answer gave me | (auto) | none | Volt 160 `cheer` | The number |
 | Generating | Wait | none | none | Volt 160 `think` | Building your week |
 | Week reveal | See my week | Looks good | Day hero | `run` cutout | Your week is ready |

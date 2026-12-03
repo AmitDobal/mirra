@@ -18,9 +18,7 @@ appId: ${APP_ID}
     visible: "Save"
     timeout: 20000
 - takeScreenshot: 18b-detailsEdit
-- tapOn:
-    text: "Close Age"
-    index: 1
+- tapOn: "Close Age"
 - tapOn: "Back"
 
 - tapOn: "Goal timeline.*"
@@ -41,11 +39,8 @@ appId: ${APP_ID}
     visible: "Rest never lowers a tier\\."
     timeout: 20000
 - takeScreenshot: 21-muscleDetail
-# Kit Sheet: the backdrop and the X share "Close <title>"; index 0 is the full-screen
-# backdrop (its centre lies under the sheet), 1 is the X.
-- tapOn:
-    text: "Close .*"
-    index: 1
+# Kit Sheet is modal for accessibility: only its X ("Close <title>") is exposed.
+- tapOn: "Close .*"
 - tapOn: "All tiers"
 - extendedWaitUntil:
     visible: "Tiers"

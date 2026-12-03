@@ -122,3 +122,18 @@ Daily meal plans for Pro become deterministic unless the user taps Rebuild / Bui
 Flows touched: onboarding generating screen, post-auth plan sync, Today plan ensure, Fuel meal plan
 ensure + rebuild, meal snap / describe, Chef recipe + chat, plan chat, coach rebuild, check-in,
 spoken cue, paywall purchase / restore / dev trial, admin user page.
+
+## AMI-231 review fixes (r5)
+
+| # | Change | What can break → covered by |
+| --- | --- | --- |
+| 1 | Gate opened inside a sheet (Chef, food prefs) closes that sheet first, shows after its slide-out (`ui/kit/sheet-stack.ts`, used by every `AiLimitSheet` open) | no sheet / open sheet / sheet already closing / sheet ignores close (1.5 s fallback) / two gates → `sheet-stack.test.ts` |
+| 2 | Personalise runs AI once per user, only over the untouched onboarding preview. Restore, later week, coach rebuild, edited preview (`source = onboarding_edited`), onboarding redo → job done with the current plan, no AI | `test:ai-review` + `test:ai-paywall` (same week) |
+| 3 | `force` + `ai: false` = deterministic meal-plan rebuild for any user; `force` alone still AI (old builds) | `test:ai-review`, `ai-gate.test.ts` |
+| 4 | Dedupe stale-claim DELETE is compare-and-delete on the `created_at` read | race test in `test:ai-review` (fails on old code) |
+| 5 | Body-hash dedupe keys for meal-plan AI, rebalance, revise include a plan/meal-day state token; `Idempotency-Key` stays a pure retry key | `test:ai-review` |
+| 6 | Volt pose A→B→A inside the squash cancels it; the swap point reads the latest pose | not unit-testable (worklet timing); e2e |
+| 7 | `/v1/today?date=` = device date when a real YYYY-MM-DD, else profile tz (no 400) | `test:missed-day` |
+| 8 | One shared Reduce Motion listener pair | `reduced-motion-store.test.ts` |
+
+No migration: plan `source` is free text and nothing branches on it.

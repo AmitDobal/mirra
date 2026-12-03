@@ -87,6 +87,8 @@ test("lift thumbnails: the pose follows the movement, and always resolves to a s
   assert.equal(personSlotForLift("Seated Cable Row", 0), "curl");
   assert.equal(personSlotForLift("Goblet Squat", 0), "squat");
   assert.equal(personSlotForLift("Easy run", 0), "run");
+  assert.equal(personSlotForLift("Lower day", 0), "squat");
+  assert.equal(personSlotForLift("Upper day", 0), "press");
   for (const i of [0, 1, 2, 3, -1, 2.7]) assert.ok(PERSON_SLOTS.includes(personSlotForLift("", i)));
 });
 

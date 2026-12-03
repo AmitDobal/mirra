@@ -88,9 +88,9 @@ export const resolvePersonSex = ({ draft, remote, local }: PersonSexSources): Ar
 /** Small lift thumbnails: the pose that matches the movement, cycling when the name says nothing. */
 export const personSlotForLift = (name: string, index: number): PersonSlot => {
   const n = name.toLowerCase();
-  if (/press|push|fly|raise|dip|bench/.test(n)) return "press";
+  if (/press|push|fly|raise|dip|bench|upper|chest|shoulder/.test(n)) return "press";
   if (/row|pull|curl|lat|chin/.test(n)) return "curl";
-  if (/squat|lunge|deadlift|leg|hip|glute|calf/.test(n)) return "squat";
+  if (/squat|lunge|deadlift|leg|hip|glute|calf|lower/.test(n)) return "squat";
   if (/run|sprint|jog|cardio|walk/.test(n)) return "run";
   const cycle: readonly PersonSlot[] = ["press", "curl", "squat"];
   return cycle[Math.abs(Math.trunc(index)) % cycle.length]!;

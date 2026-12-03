@@ -1,15 +1,14 @@
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
-import { useEffect, useMemo } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { memo, useEffect, useMemo } from "react";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import type { AttendanceState, PlanDay } from "@/lib/api";
 import { localTodayIso } from "@/lib/datetime";
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Txt, hitSlopFor } from "@/ui/kit";
 
 import { useAttendanceStore } from "./attendance-store";
 import { DayMarker } from "./DayMarker";
-import { TodayIconBtn } from "./TodayIconBtn";
 import { buildStrip, markerFor, mondayOf, type DayMarker as Marker } from "./week-strip-model";
 
 const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = { weekday: "long" };
@@ -41,8 +40,22 @@ type Props = {
   readonly onSelectDay: (index: number) => void;
 };
 
-/** S15c compact week strip (S42 markers): flame = workout done, muted dot = presence only. */
-export const WeekStripCard = ({
+const ARROW = 32;
+
+const Arrow = ({ label, Icon, onPress }: { label: string; Icon: typeof ChevronLeft; onPress: () => void }) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    hitSlop={hitSlopFor(ARROW)}
+    onPress={onPress}
+    style={({ pressed }) => [styles.arrow, pressed ? styles.dim : null]}
+  >
+    <Icon size={18} color={tone.textBody} />
+  </Pressable>
+);
+
+/** Week strip (r5): one 44 pt target per day. Flame = workout done, muted dot = presence only. */
+export const WeekStripCard = memo(({
   weekDays,
   dayIndex,
   attendance = {},
@@ -63,9 +76,9 @@ export const WeekStripCard = ({
   }, [noPlan, loadAttendance, today]);
 
   return (
-    <View style={sx("mb-space-sm flex-row items-center rounded-full bg-surface-container-low px-1 py-1")}>
-      <TodayIconBtn label="Previous day" Icon={ChevronLeft} small onPress={onPrev} />
-      <View style={sx("flex-1 flex-row justify-between")}>
+    <View style={styles.strip}>
+      <Arrow label="Previous day" Icon={ChevronLeft} onPress={onPrev} />
+      <View style={styles.days}>
         {strip.map((day) => {
           const marker = markerFor(day.date, today, attendance, workoutByDate);
           const ring = day.isToday && !day.selected;
@@ -76,53 +89,53 @@ export const WeekStripCard = ({
               accessibilityLabel={dayLabel(day.date, day.dayNum, marker)}
               accessibilityState={{ selected: day.selected }}
               onPress={() => onSelectDay(day.index)}
-              style={sx("items-center")}
+              style={styles.day}
             >
-              <Text
-                style={sx(
-                  `font-label text-label-caps ${day.selected ? "text-primary-fixed" : "text-on-surface-variant"}`,
-                )}
-              >
+              <Txt role="caption" color={day.selected ? tone.accent : tone.textMuted}>
                 {day.letter}
-              </Text>
+              </Txt>
               <View
                 // Remount on state change: Android drops borderRadius when a fill is added late.
                 key={day.selected ? "selected" : ring ? "ring" : "plain"}
-                style={[
-                  styles.circle,
-                  day.selected ? styles.selected : null,
-                  ring ? styles.todayRing : null,
-                ]}
+                style={[styles.circle, day.selected ? styles.selected : null, ring ? styles.todayRing : null]}
               >
-                <Text
-                  style={sx(
-                    `font-headline-sm text-label-md ${
-                      day.selected ? "text-on-primary-fixed" : ring ? "text-primary-fixed" : "text-on-surface"
-                    }`,
-                  )}
-                >
+                <Txt role="buttonSm" color={day.selected ? tone.onAccent : ring ? tone.accent : tone.text}>
                   {day.dayNum}
-                </Text>
+                </Txt>
               </View>
               <DayMarker marker={marker} />
             </Pressable>
           );
         })}
       </View>
-      <TodayIconBtn label="Next day" Icon={ChevronRight} small onPress={onNext} />
+      <Arrow label="Next day" Icon={ChevronRight} onPress={onNext} />
     </View>
   );
-};
+});
+WeekStripCard.displayName = "WeekStripCard";
 
 const CIRCLE = 32;
 
 /**
- * Explicit radius (not `rounded-full` 9999) + no iOS shadow props on Android:
- * Android QA saw the selected past day drawn as a square. Every state keeps the same
- * box (fixed size, radius, 1.5 border, background) so only colors change, and the
- * view remounts per state; Android also clips to the circle.
+ * Explicit radius + a fixed box in every state, so only colours change (Android drew a
+ * late-filled circle as a square). No glow: depth is the fill (spec r5-revamp §1 rule 4).
  */
 const styles = StyleSheet.create({
+  strip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: grid.x1,
+    borderRadius: radii.tile,
+    paddingHorizontal: grid.x2,
+    paddingVertical: grid.x2,
+    backgroundColor: tone.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: tone.hairline,
+  },
+  days: { flex: 1, flexDirection: "row" },
+  day: { flex: 1, minHeight: layout.tapMin + grid.x4, alignItems: "center", justifyContent: "center", gap: 2 },
+  arrow: { width: ARROW, height: ARROW, alignItems: "center", justifyContent: "center", borderRadius: radii.pill },
+  dim: { opacity: 0.6 },
   circle: {
     width: CIRCLE,
     height: CIRCLE,
@@ -134,20 +147,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     ...Platform.select({ android: { overflow: "hidden" as const }, default: {} }),
   },
-  selected: {
-    backgroundColor: color.primaryFixed,
-    borderColor: color.primaryFixed,
-    ...Platform.select({
-      ios: {
-        shadowColor: color.primaryFixed,
-        shadowOpacity: 0.35,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 0 },
-      },
-      default: {},
-    }),
-  },
-  todayRing: {
-    borderColor: color.primaryFixed,
-  },
+  selected: { backgroundColor: tone.accent, borderColor: tone.accent },
+  todayRing: { borderColor: tone.accent },
 });

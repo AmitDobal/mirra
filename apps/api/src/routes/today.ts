@@ -10,6 +10,7 @@ import { dayBoundsIn, localDateIn } from "../lib/dates";
 import { parseBody } from "../lib/validate";
 import type { AuthVars } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
+import { loadMissedYesterday } from "../services/missed-day";
 import { defaultFuelTargets, loadCurrentPlan } from "../services/plan-loaders";
 import { userTz } from "../services/user-day";
 
@@ -74,6 +75,7 @@ todayRoutes.get("/v1/today", requireAuth, async (c) => {
       isToday: d.date === date,
     })),
     checkInDue: !checkIn,
+    missedYesterday: await loadMissedYesterday(db, userId, date, current.days),
     summary: current.plan?.summary ?? null,
   };
   return c.json(body);

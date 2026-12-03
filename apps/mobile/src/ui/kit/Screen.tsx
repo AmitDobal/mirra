@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { layout, tone } from "@/theme/r5";
 import { KEYBOARD_BEHAVIOR } from "@/ui/keyboard";
 
+import { useDockInFlow } from "./dock-flow";
 import { screenLayout } from "./layout-model";
 
 type Props = {
@@ -45,7 +46,8 @@ export const Screen = ({
   scrollRef,
 }: Props) => {
   const insets = useSafeAreaInsets();
-  const l = screenLayout({ insets, hasHeader: Boolean(header), hasFooter: Boolean(footer), dock });
+  const dockInFlow = useDockInFlow();
+  const l = screenLayout({ insets, hasHeader: Boolean(header), hasFooter: Boolean(footer), dock, dockInFlow });
   const bodyPad = { paddingTop: l.bodyTop, paddingBottom: l.bodyBottom, paddingHorizontal: layout.margin };
 
   return (

@@ -29,6 +29,8 @@ type TodayState = {
   /** Index of the device-calendar "today" inside `weekDays` (drives isToday copy). */
   readonly todayIndex: number;
   readonly checkInDue: boolean;
+  /** Yesterday's planned session was skipped (server truth; false offline). AMI-228. */
+  readonly missedYesterday: boolean;
   readonly fuelRemaining: number | null;
   readonly kcalTarget: number | null;
   readonly loading: boolean;
@@ -154,6 +156,7 @@ export const useTodayStore = create<TodayState>((set, get) => ({
   dayIndex: 0,
   todayIndex: 0,
   checkInDue: false,
+  missedYesterday: false,
   fuelRemaining: null,
   kcalTarget: null,
   loading: false,
@@ -205,13 +208,14 @@ export const useTodayStore = create<TodayState>((set, get) => ({
         checkInDue: today.checkInDue,
         fuelRemaining,
         kcalTarget: kcalTarget ?? null,
-        notice: days.length ? null : "No week plan yet — finish onboarding or rebuild in Coach",
+        notice: days.length ? null : "No plan yet. Ask the coach for one",
       });
+      set({ missedYesterday: today.missedYesterday === true });
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Could not reach API";
-      set({ notice: `Today offline — ${message}` });
+      // Copy rule C-7: no codes. The reason goes to the log, not the screen.
+      console.warn("[today] offline", err instanceof Error ? err.message : err);
+      set({ notice: "Offline. Showing your saved plan", missedYesterday: false });
     }
 
     try {

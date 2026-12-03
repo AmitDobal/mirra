@@ -41,3 +41,14 @@ test("heroStats: numbers first, null when there are none", () => {
   assert.equal(heroStats(0, 0), null);
   assert.equal(heroStats(Number.NaN, 9), "9 sets");
 });
+
+test("todayCoach: a miss followed by a rest day does not promise a session", () => {
+  const c = todayCoach({ hasWorkout: false, workoutDone: false, minutes: 0, missedYesterday: true });
+  assert.equal(c.pose, "sad");
+  assert.equal(c.line, "Missed yesterday. Rest, then we go");
+  assert.ok(words(c.line) <= COACH_LINE_MAX_WORDS);
+});
+
+test("todayCoach: a finished workout beats yesterday's miss", () => {
+  assert.equal(todayCoach({ hasWorkout: true, workoutDone: true, minutes: 45, missedYesterday: true }).pose, "celebrate");
+});

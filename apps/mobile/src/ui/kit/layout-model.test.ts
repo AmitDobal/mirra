@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { hitSlopFor, screenLayout } from "./layout-model";
+import { dockZone, hitSlopFor, screenLayout } from "./layout-model";
 
 const notch = { top: 59, bottom: 34 };
 const se = { top: 20, bottom: 0 };
@@ -44,4 +44,24 @@ test("hitSlopFor: grows small controls to 44 pt, leaves big ones alone", () => {
   assert.equal(hitSlopFor(36), 4);
   assert.equal(hitSlopFor(31), 7);
   assert.equal(hitSlopFor(0), 0);
+});
+
+test("dock in flow: the screen adds no dock clearance, the dock row owns the bottom", () => {
+  const body = screenLayout({ insets: notch, hasHeader: false, hasFooter: false, dock: true, dockInFlow: true });
+  assert.equal(body.bodyBottom, 24);
+  assert.equal(body.footerBottom, 0);
+  const withFooter = screenLayout({ insets: notch, hasHeader: true, hasFooter: true, dock: true, dockInFlow: true });
+  assert.equal(withFooter.bodyBottom, 24);
+  assert.equal(withFooter.footerBottom, 12);
+});
+
+test("dockInFlow is ignored on a screen without the dock", () => {
+  const l = screenLayout({ insets: notch, hasHeader: false, hasFooter: true, dock: false, dockInFlow: true });
+  assert.equal(l.footerBottom, 34);
+});
+
+test("dockZone: pill + gaps, never under the home indicator", () => {
+  assert.deepEqual(dockZone(notch), { height: 12 + 64 + 34, padBottom: 34, padTop: 12 });
+  assert.deepEqual(dockZone(se), { height: 12 + 64 + 20, padBottom: 20, padTop: 12 });
+  assert.equal(dockZone({ top: 0, bottom: Number.NaN }).padBottom, 20);
 });

@@ -1,11 +1,9 @@
 import { router, type Href } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { generatingStatus } from "@/content/onboarding-v3/brand";
 import { useOnboardingStore } from "@/features/onboarding";
-import { ClipFeather } from "@/features/onboarding/components/ClipFeather";
 import { GeneratingStatus } from "@/features/onboarding/components/GeneratingStatus";
 import { handoffDelay } from "@/features/onboarding/motion/generating-progress";
 import { useGeneratingProgress } from "@/features/onboarding/motion/use-generating-progress";
@@ -18,18 +16,14 @@ import {
   runOnboardingGenerate,
 } from "@/features/onboarding/services/run-generate";
 import type { OnboardingWeekPlan } from "@/features/onboarding/types";
-import { useVoltScene } from "@/features/volt";
 import type { CurrentPlan } from "@/lib/api";
 import { logger } from "@/lib/logger";
-import { MOTION_CLIPS } from "@/motion/clips.generated";
 import { usePlanStore } from "@/stores/plan-store";
-import { color, space } from "@/theme/tokens";
-import { MotionClip, useReducedMotion } from "@/ui/motion";
+import { layout } from "@/theme/r5";
+import { Enter, Screen, Volt } from "@/ui/kit";
 
-const clip = MOTION_CLIPS["volt-think"];
-/** Stitch s11c: 300 pt slot, 120 pt below the status bar. */
-const SLOT = 300;
-const SLOT_TOP = 120;
+/** Volt is the subject: 160 pt, 120 pt on a short phone. */
+const voltSize = (height: number): number => (height < 700 ? 120 : 160);
 
 const toCurrentPlan = (plan: OnboardingWeekPlan): CurrentPlan => ({
   id: plan.id,
@@ -48,14 +42,13 @@ const toCurrentPlan = (plan: OnboardingWeekPlan): CurrentPlan => ({
 });
 
 /**
- * S11c — PUT onboarding → generate plan → week-reveal over the `volt-think` loop (Volt is in
- * the clip, host hidden). Status line + pill follow the real job (AMI-190); AMI-177 guard kept.
+ * Generating (r5 spec §8 "Wait"): PUT onboarding → build the no-AI plan preview (AMI-224) →
+ * week reveal. Volt thinks (breathing) while the job runs and swaps to `celebrate` the moment
+ * the plan is ready; the status line and bar follow the real job phase (AMI-190). The AMI-177
+ * guard is unchanged: no quiz this session / already onboarded never submits again.
  */
 const GeneratingScreen = () => {
-  useVoltScene({ slot: "hidden" });
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const reducedMotion = useReducedMotion();
+  const { height } = useWindowDimensions();
   const goal = useOnboardingStore((s) => s.goal) ?? "build_muscle";
   const setWeekPlan = useOnboardingStore((s) => s.setWeekPlan);
   const setPlan = usePlanStore((s) => s.setPlan);
@@ -63,7 +56,6 @@ const GeneratingScreen = () => {
   const [ready, setReady] = useState(false);
   const lines = generatingStatus[goal];
   const { progress, lineIndex } = useGeneratingProgress(ready);
-  const slot = Math.min(SLOT, width - space.margin * 2);
 
   useEffect(() => {
     if (started.current) return;
@@ -101,23 +93,22 @@ const GeneratingScreen = () => {
   }, [setPlan, setWeekPlan]);
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + SLOT_TOP, paddingBottom: insets.bottom }]}>
-      <View style={{ width: slot, height: slot }}>
-        <MotionClip source={clip.source} poster={clip.poster} aspect={clip.w / clip.h} bg="surface" />
-        <ClipFeather width={slot} height={slot} />
+    <Screen scroll={false}>
+      <View style={styles.body}>
+        <Enter index={0}>
+          <Volt pose={ready ? "celebrate" : "think"} size={voltSize(height)} />
+        </Enter>
+        <Enter index={1} style={styles.copy}>
+          <GeneratingStatus line={lines[lineIndex]} progress={progress} />
+        </Enter>
       </View>
-      <GeneratingStatus line={lines[lineIndex]} progress={progress} reducedMotion={reducedMotion} />
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: space.margin,
-    backgroundColor: color.surface,
-  },
+  body: { flex: 1, alignItems: "center", justifyContent: "center", gap: layout.section },
+  copy: { alignSelf: "stretch" },
 });
 
 export default GeneratingScreen;

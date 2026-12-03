@@ -21,6 +21,9 @@ export const quotaView = (usage: { used: number; limit: number } | null, l: Quot
 };
 
 /** First `max` words of `text` (Volt bubble cap); adds an ellipsis when it cut. */
+/** Longest line Volt says in a chat bubble. */
+export const VOLT_LINE_MAX_WORDS = 15;
+
 export const clipWords = (text: string, max: number): string => {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length <= max) return words.join(" ");

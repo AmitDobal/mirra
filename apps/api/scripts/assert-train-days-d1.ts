@@ -81,8 +81,10 @@ const run = async () => {
       },
     });
     assert.equal(onb.status, 200, await onb.clone().text());
+    // AMI-224: the AI plan is the paid personalise step (preview before payment is heuristic).
+    assert.equal((await call("POST", "/v1/credits/dev/entitlement", { status: "active" })).status, 200);
 
-    const gen = await call("POST", "/v1/plans/generate", {});
+    const gen = await call("POST", "/v1/plans/generate", { personalize: true });
     assert.equal(gen.status, 201, await gen.clone().text());
     assert.ok(sent.some((s) => s.system.includes("lift ONLY on Mon, Wed, Thu, Fri")), "plan prompt names the train days");
     assert.deepEqual(await liftDays(), [0, 2, 3, 4], "generate: model's Sat lift persisted on Fri");

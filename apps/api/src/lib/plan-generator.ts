@@ -35,7 +35,8 @@ export const withTrainDays = (base: PlanGenerator, where: string): PlanGenerator
   },
 });
 
-type FactoryOpts = { db?: AppDB; userId?: string };
+/** `forceHeuristic` (AMI-224): deterministic preview, never a paid provider. */
+type FactoryOpts = { db?: AppDB; userId?: string; forceHeuristic?: boolean };
 
 /**
  * Provider-swappable plan AI. Add Anthropic / Workers AI adapters here —
@@ -47,7 +48,7 @@ export const getPlanGenerator = (
 ): PlanGenerator => withTrainDays(pickPlanGenerator(env, opts), "plan-generator");
 
 const pickPlanGenerator = (env: MirraEnv, opts?: FactoryOpts): PlanGenerator => {
-  const provider = resolveAiProvider(env);
+  const provider = opts?.forceHeuristic ? "heuristic" : resolveAiProvider(env);
   switch (provider) {
     case "openai":
       return createOpenAiPlanGenerator(env, opts);

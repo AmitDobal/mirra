@@ -4,22 +4,22 @@ import type { VisualCopy } from "./visual-budget";
 export const HISTORY = {
   title: "History",
   ranges: { day: "Day", week: "Week", month: "Month" },
-  avgDay: "Avg / day",
+  avgDay: "Avg per day",
   workoutsChip: "Workouts",
   onTarget: "On target",
   workouts: "Workouts",
   protein: "Protein",
   carbs: "Carbs",
   fat: "Fat",
-  gAvg: "g avg",
+  gAvg: "g a day",
   meals: "Meals",
-  all: "All →",
+  all: "See all",
   offline: "Offline",
   /** Behind the chart `(i)`: replaces the old 3-item legend. */
   info: "Lime bars are at or under target. Lilac bars are over.",
-  emptyChart: "Nothing logged yet.",
-  emptyMeals: "No meals yet.",
-  snapOne: "Snap one",
+  emptyChart: "Nothing logged yet",
+  emptyMeals: "No meals yet",
+  snapOne: "Log a meal",
   loadError: "Couldn't load. Pull to retry.",
 } as const;
 

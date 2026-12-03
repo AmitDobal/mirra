@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
+import { create } from "zustand";
 
 import { patchLocalProfile } from "@/db";
 import { useWeightStore } from "@/features/progress/weight-store";
@@ -14,6 +15,13 @@ export type RebuildSection = "training" | "nutrition";
 
 const NUTRITION_KEYS = ["mealsPerDay", "dietTags"];
 
+/**
+ * The rebuild prompt is shared: an edit saved on Details or Goal (their own routes) must
+ * still raise the prompt on You. Session memory only; a fresh launch starts with none.
+ */
+const useRebuildFlag = create<{ readonly section: RebuildSection | null }>(() => ({ section: null }));
+const setRebuild = (section: RebuildSection | null) => useRebuildFlag.setState({ section });
+
 /** Write server truth into the me-store so every units/prefs reader updates at once. */
 const mergeMe = (patch: Partial<Pick<MeResponse, "profile" | "preferences">>) =>
   useMeStore.setState((s) => (s.me ? { me: { ...s.me, ...patch } } : {}));
@@ -23,7 +31,7 @@ const mergeMe = (patch: Partial<Pick<MeResponse, "profile" | "preferences">>) =>
  * Plan-affecting changes raise an inline rebuild prompt; the plan is never regenerated here.
  */
 export const useProfileEdit = () => {
-  const [rebuild, setRebuild] = useState<RebuildSection | null>(null);
+  const rebuild = useRebuildFlag((f) => f.section);
 
   const flagRebuild = useCallback((patch: Record<string, unknown>, before: PrefsSource | null) => {
     if (!affectsPlan(patch, before)) return;

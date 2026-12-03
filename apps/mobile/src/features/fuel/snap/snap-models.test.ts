@@ -105,6 +105,8 @@ test("zero items detected: empty estimate fails, kcal-only estimate still shows 
 test("failure mapping: credits, unreadable, timeout, network, generic", () => {
   assert.equal(toSnapFailure(apiError(402)).kind, "credits");
   assert.equal(toSnapFailure(apiError(429)).kind, "credits");
+  // AMI-224: 403 pro_required → Pro copy, manual log only (never retry into the paywall).
+  assert.equal(toSnapFailure(apiError(403)).kind, "pro");
   assert.equal(toSnapFailure(apiError(413)).kind, "unreadable");
   assert.equal(toSnapFailure(apiError(504)).kind, "timeout");
   assert.equal(toSnapFailure(apiError(500)).kind, "generic");
@@ -119,6 +121,7 @@ test("fail copy: titles ≤5 words, bodies ≤8; credits / permission hide retry
     assert.ok(countWords(f.body) <= 8, f.body);
   }
   assert.deepEqual(failActions("credits"), { retry: false, describe: false });
+  assert.deepEqual(failActions("pro"), { retry: false, describe: false });
   assert.deepEqual(failActions("permission"), { retry: false, describe: true });
   for (const k of ["network", "unreadable", "timeout", "generic"] as SnapFailKind[]) {
     assert.deepEqual(failActions(k), { retry: true, describe: true });

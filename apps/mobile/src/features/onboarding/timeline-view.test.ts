@@ -130,9 +130,9 @@ test("S43 build muscle: gain timeline with strength milestone", () => {
 });
 
 test("S43 recomp / consistency hold: band, no ETA, no whatIf", () => {
-  const v = view({ ...src, goal: "recomp", goalWeightKg: 82 }, { goalLabel: "Recomp" });
+  const v = view({ ...src, goal: "recomp", goalWeightKg: 82 }, { goalLabel: "Tone up" });
   assert.equal(v.kind, "hold");
-  assert.equal(v.headline, "Recomp,\nholding 82 kg");
+  assert.equal(v.headline, "Tone up,\nholding 82 kg");
   assert.equal(v.paceLine, "Hold");
   assert.equal(v.stats[2]!.value, "Dec 2");
   assert.equal(v.whatIf, null);

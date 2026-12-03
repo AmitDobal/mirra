@@ -4,7 +4,7 @@ import type { VisualCopy } from "./visual-budget";
 export const rebuildCopy = {
   title: "Rebuild",
   close: "Close",
-  loading: "Rebuilding…",
+  loading: "Rebuilding your week",
   heroChip: "Week rebuilt",
   moved: (n: number) => (n === 1 ? "1 day moved" : `${n} days moved`),
   noMoves: "Week already fits",
@@ -21,7 +21,10 @@ export const rebuildCopy = {
     session: "session",
     free: "free",
   },
-  volume: "Volume",
+  /** Copy rule C-4: `Volume` → `Total sets`. */
+  volume: "Total sets",
+  setsUnit: "sets",
+  hoursUnit: "h between",
   kcal: "Kcal",
   recovery: "Recovery",
   hours: (h: number) => `${h}h`,
@@ -33,12 +36,12 @@ export const rebuildCopy = {
   movedChip: "Moved",
   rest: "Rest",
   minutes: (m: number) => `${m} min`,
-  empty: "No plan days yet.",
+  empty: "No plan days yet",
   apply: "Apply",
   applying: "Applying…",
   editDays: "Edit days",
-  previewFailed: "Couldn't rebuild. Try again.",
-  applyFailed: "Couldn't apply. Plan unchanged.",
+  previewFailed: "Could not rebuild",
+  applyFailed: "Could not apply. Plan unchanged",
   retry: "Try again",
 } as const;
 

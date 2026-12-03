@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Alert, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Alert, StyleSheet, View } from "react-native";
 
 import { profileCopy } from "@/content/profile";
 import type { TrainerPersonaId } from "@/content/trainer-personas";
@@ -9,11 +10,11 @@ import { useMealPlanStore } from "@/features/fuel/meal-plan-store";
 import { usePersonaStore } from "@/features/trainer";
 import type { FoodPrefs } from "@/lib/api/me";
 import { localTodayIso } from "@/lib/datetime";
-import { sx } from "@/theme/sx";
-import { ScreenScroll } from "@/ui/ScreenScroll";
+import { isProNow } from "@/stores/pro-access";
+import { layout } from "@/theme/r5";
+import { Enter, Screen, ScreenHeader } from "@/ui/kit";
 
 import { CreditsTile } from "./CreditsTile";
-import { DetailsScreen } from "./DetailsScreen";
 import { GoalTimelineCard } from "./GoalTimelineCard";
 import { ProfileCard } from "./ProfileCard";
 import { ProfileListSheet } from "./ProfileListSheet";
@@ -31,26 +32,31 @@ import { YouTiles } from "./YouTiles";
 import { SectionTitle } from "./you-settings";
 import { bodyChips, foodChip, planLine, subscriptionChip, trainingChip } from "./you-view";
 
-type Sheet = "details" | "training" | "food" | "location" | "subscription" | "legal" | null;
+type SheetId = "training" | "food" | "location" | "subscription" | "legal" | null;
 
 /**
- * s70 You v3 (AMI-213): profile card with body chips → s71 Details, goal row, Rank + Strength
- * tiles, credits ring, trainer faces, Plan (plan, location, training, food), one settings card.
- * Every AMI-176 editor stays; the disabled adaptive-rebuild row is gone (D3).
+ * You (spec r5-revamp §8 "My account"): `You` title at the same y as every tab, profile card
+ * → Details, goal row, Streak + Strength tiles, AI credits ring, trainer faces, Plan rows and
+ * one settings card. The body ends above the dock (audit Y-01). No primary action here.
  */
 export const YouScreen = () => {
   const data = useYouData();
-  const [sheet, setSheet] = useState<Sheet>(null);
+  const [sheet, setSheet] = useState<SheetId>(null);
   const close = () => setSheet(null);
-
   const hasMealPlan = useMealPlanStore((s) => s.plan !== null);
   const regenerateMealPlan = useMealPlanStore((s) => s.generate);
   const persona = usePersonaStore((s) => s.persona);
   const personaSaving = usePersonaStore((s) => s.saving);
   const choosePersona = usePersonaStore((s) => s.choose);
-
   const edit = useProfileEdit();
   const { deleting, confirm: confirmDelete } = useDeleteAccount();
+  // Details is its own route: pick up what it saved when You is on screen again.
+  const { reloadLocal } = data;
+  useFocusEffect(
+    useCallback(() => {
+      void reloadLocal();
+    }, [reloadLocal]),
+  );
   const actions = useYouActions({
     credits: data.credits,
     creditsFetchedAt: data.creditsFetchedAt,
@@ -59,7 +65,8 @@ export const YouScreen = () => {
 
   const { profile, prefs, view, plan } = data;
   const today = localTodayIso();
-  const workoutTitle = plan?.days.find((d) => d.date === today && d.workout)?.workout?.title ?? plan?.days.find((d) => d.workout)?.workout?.title ?? "";
+  const workoutTitle =
+    plan?.days.find((d) => d.date === today && d.workout)?.workout?.title ?? plan?.days.find((d) => d.workout)?.workout?.title ?? "";
   const mealsRow = view.nutrition.find((r) => r.id === "mealsPerDay");
   const trainingRows = mealsRow ? [...view.training, mealsRow] : view.training;
   const fallbackName = profile?.sex != null ? `Athlete · ${(prefs?.primaryGoal ?? "training").replace(/_/g, " ")}` : "Mirra athlete";
@@ -75,9 +82,10 @@ export const YouScreen = () => {
     edit.flagRebuild({ dietTags: saved.dietTags }, prefs);
     void data.ensureMe({ force: true }).catch(() => undefined);
     if (!hasMealPlan) return;
+    // The rebuild is an explicit tap. AI only for Pro; free users get the no-AI plan (ai-paywall.md).
     Alert.alert("Food prefs saved", "Rebuild today's meal plan with them?", [
       { text: "Not now", style: "cancel" },
-      { text: "Rebuild", onPress: () => void regenerateMealPlan(true) },
+      { text: "Rebuild", onPress: () => void regenerateMealPlan(true, { ai: isProNow() }) },
     ]);
   };
 
@@ -94,56 +102,54 @@ export const YouScreen = () => {
   };
 
   return (
-    <ScreenScroll refreshing={data.refreshing} onRefresh={data.refresh}>
-      <View style={sx("gap-[14px]")}>
-        <ProfileCard
-          user={data.meUser}
-          entitlement={data.entitlement}
-          fallbackName={fallbackName}
-          chips={bodyChips(profile, view.units)}
-          onPress={() => setSheet("details")}
-        />
-        {edit.rebuild ? <RebuildRow title={workoutTitle} onPress={handleRebuild} /> : null}
-        <GoalTimelineCard variant="row" />
-        <YouTiles />
-        <CreditsTile credits={data.credits} onPress={actions.creditsPress} />
+    <Screen dock refreshing={data.refreshing} onRefresh={data.refresh} header={<ScreenHeader variant="root" title={profileCopy.you.title} />}>
+      <View style={styles.sections}>
+        <Enter index={0}>
+          <View style={styles.group}>
+            <ProfileCard
+              user={data.meUser}
+              entitlement={data.entitlement}
+              fallbackName={fallbackName}
+              chips={bodyChips(profile, view.units)}
+              onPress={() => router.push("/details")}
+            />
+            {edit.rebuild ? <RebuildRow title={workoutTitle} onPress={handleRebuild} /> : null}
+            <GoalTimelineCard />
+          </View>
+        </Enter>
+        <Enter index={1}>
+          <View style={styles.group}>
+            <YouTiles />
+            <CreditsTile credits={data.credits} onPress={actions.creditsPress} />
+          </View>
+        </Enter>
+        <Enter index={2}>
+          <SectionTitle>{profileCopy.you.trainer}</SectionTitle>
+          <TrainerFaces value={persona} disabled={personaSaving} onPress={(id) => void handleTrainer(id)} />
+        </Enter>
+        <Enter index={3}>
+          <YouPlanSection
+            planText={planLine(plan, today)}
+            workoutTitle={workoutTitle}
+            locationLabel={profileCopy.locations[data.locationId]}
+            trainingChip={trainingChip(prefs)}
+            foodChip={foodChip(prefs)}
+            onLocation={() => setSheet("location")}
+            onTraining={() => setSheet("training")}
+            onFood={() => setSheet("food")}
+          />
+        </Enter>
+        <Enter index={4}>
+          <SectionTitle>{profileCopy.you.settings}</SectionTitle>
+          <YouSettingsCard
+            subChip={subscriptionChip(data.entitlement?.status)}
+            onSubscription={() => setSheet("subscription")}
+            onLegal={() => setSheet("legal")}
+            onSignOut={actions.signOut}
+          />
+        </Enter>
       </View>
 
-      <View style={sx("mt-5")}>
-        <SectionTitle>{profileCopy.you.trainer}</SectionTitle>
-        <TrainerFaces value={persona} disabled={personaSaving} onPress={(id) => void handleTrainer(id)} />
-      </View>
-
-      <View style={sx("mt-5")}>
-        <YouPlanSection
-          planText={planLine(plan, today)}
-          workoutTitle={workoutTitle}
-          locationLabel={profileCopy.locations[data.locationId]}
-          trainingChip={trainingChip(prefs)}
-          foodChip={foodChip(prefs)}
-          onLocation={() => setSheet("location")}
-          onTraining={() => setSheet("training")}
-          onFood={() => setSheet("food")}
-        />
-      </View>
-
-      <View style={sx("mt-6")}>
-        <YouSettingsCard
-          subChip={subscriptionChip(data.entitlement?.status)}
-          onSubscription={() => setSheet("subscription")}
-          onLegal={() => setSheet("legal")}
-          onSignOut={actions.signOut}
-        />
-      </View>
-
-      <DetailsScreen
-        visible={sheet === "details"}
-        units={view.units}
-        profile={profile}
-        prefs={prefs}
-        onSave={handleSave}
-        onClose={close}
-      />
       <ProfileListSheet
         visible={sheet === "training"}
         title={profileCopy.you.training}
@@ -178,6 +184,11 @@ export const YouScreen = () => {
         onDelete={confirmDelete}
         onClose={close}
       />
-    </ScreenScroll>
+    </Screen>
   );
 };
+
+const styles = StyleSheet.create({
+  sections: { gap: layout.section },
+  group: { gap: layout.gutter },
+});

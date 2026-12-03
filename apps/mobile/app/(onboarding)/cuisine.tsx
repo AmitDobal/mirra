@@ -11,16 +11,16 @@ import {
   Soup,
   type LucideIcon,
 } from "lucide-react-native";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { QUIZ_NEXT, planCopy } from "@/content/onboarding-v3";
 import { CUISINE_OPTIONS } from "@/content/cuisines";
 import { useOnboardingStore, type CuisineId } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
+import { QuizInput } from "@/features/onboarding/v3/QuizInput";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { TileGrid } from "@/features/onboarding/v3/training/TileGrid";
-import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { grid } from "@/theme/r5";
 
 /** Stitch s09h glyphs (Material Symbols there; nearest lucide here). */
 const ICONS: Record<CuisineId, LucideIcon> = {
@@ -44,7 +44,6 @@ const CuisineScreen = () => {
   const cuisineOther = useOnboardingStore((s) => s.cuisineOther);
   const toggleCuisine = useOnboardingStore((s) => s.toggleCuisine);
   const setCuisineOther = useOnboardingStore((s) => s.setCuisineOther);
-  useQuizVolt({ answered: cuisines.length > 0 });
 
   const otherSelected = cuisines.includes("other");
   const canContinue = cuisines.length > 0 && (!otherSelected || cuisineOther.trim().length > 0);
@@ -59,16 +58,13 @@ const CuisineScreen = () => {
       />
       {otherSelected ? (
         <View style={styles.otherWrap}>
-          <TextInput
+          <QuizInput
             autoFocus
             accessibilityLabel={c.options.other}
             placeholder={c.placeholder}
-            placeholderTextColor={color.outline}
             value={cuisineOther}
             onChangeText={setCuisineOther}
             maxLength={200}
-            returnKeyType="done"
-            style={styles.input}
           />
         </View>
       ) : null}
@@ -76,19 +72,6 @@ const CuisineScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  otherWrap: { marginTop: space.md },
-  input: {
-    height: 56,
-    paddingHorizontal: 20,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-    fontFamily: font.body,
-    fontSize: type.bodyMd.size,
-    color: color.onSurface,
-  },
-});
+const styles = StyleSheet.create({ otherWrap: { marginTop: grid.x4 } });
 
 export default CuisineScreen;

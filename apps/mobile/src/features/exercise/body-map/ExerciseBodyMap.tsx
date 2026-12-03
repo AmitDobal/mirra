@@ -1,8 +1,9 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AnatomyPair, MUSCLE_LABEL, type AnatomyMode, type MuscleRole } from "@/features/anatomy";
-import { color, font, space } from "@/theme/tokens";
+import { grid, radii, tone } from "@/theme/r5";
+import { Card, Txt } from "@/ui/kit";
 
 import type { CatalogEntry } from "../catalog";
 import { focusMusclesFor, type FocusMuscle } from "./catalog-muscles";
@@ -12,8 +13,8 @@ type Props = {
   readonly entry: CatalogEntry;
 };
 
-/** S36 figure height inside the "Muscles worked" card. */
 const FIGURE_PT = 250;
+const DOT = 10;
 
 const namesFor = (muscles: readonly FocusMuscle[], role: MuscleRole) =>
   muscles
@@ -21,7 +22,7 @@ const namesFor = (muscles: readonly FocusMuscle[], role: MuscleRole) =>
     .map((m) => MUSCLE_LABEL[m.id])
     .join(", ");
 
-/** S36 "Muscles worked": real anatomy front + back, lime primary, lavender secondary. */
+/** "Muscles worked": anatomy front + back, lime primary, lilac secondary, names under the figures. */
 export const ExerciseBodyMap = ({ entry }: Props) => {
   const sex = useProfileSex();
   const focus = useMemo(() => focusMusclesFor(entry.muscles, entry.muscle), [entry]);
@@ -31,69 +32,36 @@ export const ExerciseBodyMap = ({ entry }: Props) => {
 
   return (
     <View style={styles.section}>
-      <Text style={styles.eyebrow}>Muscles worked</Text>
-      <View style={styles.card}>
-        <AnatomyPair sex={sex === "female" ? "female" : "male"} mode={mode} height={FIGURE_PT} />
-        {primary || secondary ? (
-          <View style={styles.legend}>
-            {primary ? <LegendItem role="primary" names={primary} /> : null}
-            {secondary ? <LegendItem role="secondary" names={secondary} /> : null}
-          </View>
-        ) : null}
-      </View>
+      <Txt role="label" ink="muted">
+        Muscles worked
+      </Txt>
+      <Card>
+        <View style={styles.body}>
+          <AnatomyPair sex={sex === "female" ? "female" : "male"} mode={mode} height={FIGURE_PT} />
+          {primary ? <LegendRow role="primary" names={primary} /> : null}
+          {secondary ? <LegendRow role="secondary" names={secondary} /> : null}
+        </View>
+      </Card>
     </View>
   );
 };
 
-const LegendItem = ({ role, names }: { readonly role: MuscleRole; readonly names: string }) => (
-  <View style={styles.legendItem}>
-    <View style={[styles.dot, role === "primary" ? styles.dotPrimary : styles.dotSecondary]} />
-    <Text style={styles.legendRole}>{role === "primary" ? "Primary" : "Secondary"}</Text>
-    <Text style={styles.legendNames} numberOfLines={1}>
+const LegendRow = ({ role, names }: { readonly role: MuscleRole; readonly names: string }) => (
+  <View style={styles.row}>
+    <View style={[styles.dot, { backgroundColor: role === "primary" ? tone.accent : tone.accent2 }]} />
+    <Txt role="bodySm" ink="strong">
+      {role === "primary" ? "Primary" : "Secondary"}
+    </Txt>
+    <Txt role="bodySm" ink="muted" numberOfLines={1} style={styles.names}>
       {names}
-    </Text>
+    </Txt>
   </View>
 );
 
 const styles = StyleSheet.create({
-  section: { gap: 10 },
-  eyebrow: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    textTransform: "uppercase",
-    color: color.onSurfaceVariant,
-  },
-  card: {
-    gap: space.md,
-    padding: space.md,
-    borderRadius: 28,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  legend: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-    paddingTop: 12,
-    paddingHorizontal: space.xs,
-    borderTopWidth: 1,
-    borderTopColor: color.surfaceContainerHigh,
-  },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: space.sm, flexShrink: 1 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  dotPrimary: { backgroundColor: color.primaryContainer },
-  dotSecondary: { backgroundColor: color.secondary },
-  legendRole: { fontFamily: font.labelBold, fontSize: 12, lineHeight: 16, color: color.onSurface },
-  legendNames: {
-    flexShrink: 1,
-    fontFamily: font.bodyMedium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: color.onSurfaceVariant,
-  },
+  section: { gap: grid.x3 },
+  body: { gap: grid.x3 },
+  row: { flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  dot: { width: DOT, height: DOT, borderRadius: radii.pill },
+  names: { flex: 1, minWidth: 0 },
 });

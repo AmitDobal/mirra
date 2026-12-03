@@ -1,85 +1,93 @@
-import { Dumbbell } from "lucide-react-native";
-import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { HISTORY } from "@/content/history";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { IconTile } from "@/ui/visual/IconTile";
+import { grid, layout } from "@/theme/r5";
+import { Card, ProgressFill, StatTile, Txt } from "@/ui/kit";
 
-import { NA, type HistoryDay, type HistoryKpis } from "./history-model";
-import { onTargetLabel, onTargetPct, targetDots, type DotTone } from "./history-view";
+import type { HistoryKpis, MacroAverages } from "./history-model";
+import { macroRows, macroValue, onTargetPct, onTargetTile, proteinTile, workoutsTile, type MacroKey } from "./history-view";
 
-const DOT: Record<DotTone, string> = {
-  on: color.primaryFixed,
-  off: color.secondary,
-  none: color.surfaceContainerHighest,
+type Props = {
+  readonly kpis: HistoryKpis;
+  readonly proteinAvg: number | null;
 };
 
-const Tile = ({ label, children }: { readonly label: string; readonly children: ReactNode }) => (
-  <View
-    style={sx("min-w-0 flex-1 justify-between rounded-[24px] border border-surface-container-high bg-surface-container-low p-3")}
-  >
-    <CapsLabel numberOfLines={1}>{label}</CapsLabel>
-    {children}
-  </View>
-);
-
-const Big = ({ children }: { readonly children: string }) => (
-  <Text
-    numberOfLines={1}
-    adjustsFontSizeToFit
-    style={[sx("mt-1 font-display text-headline-md text-on-surface"), { fontVariant: ["tabular-nums"] }]}
-  >
-    {children}
-  </Text>
-);
-
-/** Week / day: one dot per elapsed day. Month: a thin bar of the on-target share. */
-const TargetMeter = ({ days, kpis, today }: { days: readonly HistoryDay[]; kpis: HistoryKpis; today: string }) => {
-  const dots = targetDots(days, today);
-  if (dots === null) {
-    return (
-      <View style={sx("mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-container-highest")}>
-        <View style={{ width: `${onTargetPct(kpis)}%`, height: 6, borderRadius: 3, backgroundColor: color.primaryFixed }} />
-      </View>
-    );
-  }
+/**
+ * Two number tiles (audit F-05: no `N/A`): days on target with a bar, and workouts. A tile
+ * with nothing behind it shows a dash and a unit that says why.
+ */
+export const KpiRow = ({ kpis, proteinAvg }: Props) => {
+  const target = onTargetTile(kpis);
+  const workouts = workoutsTile(kpis);
+  const protein = proteinTile(proteinAvg);
   return (
-    <View style={sx("mt-2 h-1.5 flex-row items-center gap-1")}>
-      {dots.map((tone, i) => (
-        <View key={i} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: DOT[tone] }} />
-      ))}
+    <View style={styles.stack}>
+      <View style={styles.row}>
+        <StatTile
+          label={HISTORY.onTarget}
+          value={target.value}
+          unit={target.unit}
+          progress={kpis.daysLogged > 0 ? onTargetPct(kpis) / 100 : undefined}
+          accessibilityLabel={
+            kpis.daysLogged > 0 ? `On target ${kpis.daysOnTarget} of ${kpis.daysLogged} logged days` : "On target: nothing logged yet"
+          }
+        />
+        <StatTile
+          label={HISTORY.workouts}
+          value={workouts.value}
+          unit={workouts.unit}
+          accessibilityLabel={`Workouts: ${kpis.workoutSessions > 0 ? kpis.workoutSessions : "none yet"}`}
+        />
+      </View>
+      <View style={styles.row}>
+        <StatTile
+          tone="lilac"
+          label={HISTORY.protein}
+          value={protein.value}
+          unit={protein.unit}
+          accessibilityLabel={proteinAvg === null ? "Protein: not logged" : `Protein: ${Math.round(proteinAvg)} grams a day on average`}
+        />
+      </View>
     </View>
   );
 };
 
-type Props = {
-  readonly days: readonly HistoryDay[];
-  readonly kpis: HistoryKpis;
-  readonly proteinAvg: number | null;
-  readonly today: string;
-  readonly loading?: boolean;
+const LABEL: Record<MacroKey, string> = { protein: HISTORY.protein, carbs: HISTORY.carbs, fat: HISTORY.fat };
+const FILL: Record<MacroKey, "lime" | "lilac"> = { protein: "lilac", carbs: "lime", fat: "lime" };
+
+type MacroProps = {
+  readonly averages: MacroAverages;
+  readonly proteinTarget: number | null;
+  readonly carbsTarget: number | null;
+  readonly fatTarget: number | null;
 };
 
-/** S54 three number tiles: `ON TARGET 5/7` + day dots, `WORKOUTS 4` + dumbbell, `PROTEIN 142 g avg`. */
-export const KpiRow = ({ days, kpis, proteinAvg, today, loading = false }: Props) => (
-  <View style={[sx("mb-4 flex-row gap-3"), { opacity: loading ? 0.5 : 1 }]}>
-    <Tile label={HISTORY.onTarget}>
-      <Big>{onTargetLabel(kpis)}</Big>
-      <TargetMeter days={days} kpis={kpis} today={today} />
-    </Tile>
-    <Tile label={HISTORY.workouts}>
-      <View style={sx("flex-row items-center justify-between")}>
-        <Big>{kpis.workoutSessions > 0 ? String(kpis.workoutSessions) : NA}</Big>
-        <IconTile icon={Dumbbell} size={28} />
-      </View>
-      <View style={sx("h-1.5")} />
-    </Tile>
-    <Tile label={HISTORY.protein}>
-      <Big>{proteinAvg === null ? NA : String(proteinAvg)}</Big>
-      <Text style={sx("font-body text-body-sm text-on-surface-variant")}>{HISTORY.gAvg}</Text>
-    </Tile>
-  </View>
+/** Macro card: average per logged day against the daily target, one bar each (fills once). */
+export const MacroAdherence = ({ averages, proteinTarget, carbsTarget, fatTarget }: MacroProps) => (
+  <Card>
+    <View style={styles.macros}>
+      {macroRows(averages, { protein: proteinTarget, carbs: carbsTarget, fat: fatTarget }).map((row) => (
+        <View key={row.key} accessible accessibilityLabel={`${LABEL[row.key]}: ${macroValue(row)}`} style={styles.macro}>
+          <View style={styles.line}>
+            <Txt role="subhead" style={styles.flex}>
+              {LABEL[row.key]}
+            </Txt>
+            <Txt role="bodySm" ink="muted">
+              {macroValue(row)}
+            </Txt>
+          </View>
+          <ProgressFill value={row.pct} target={100} tone={FILL[row.key]} height={6} />
+        </View>
+      ))}
+    </View>
+  </Card>
 );
+
+const styles = StyleSheet.create({
+  stack: { gap: layout.gutter },
+  row: { flexDirection: "row", gap: layout.gutter },
+  macros: { gap: grid.x4 },
+  macro: { gap: grid.x2 },
+  line: { flexDirection: "row", alignItems: "baseline", gap: grid.x3 },
+  flex: { minWidth: 0, flex: 1 },
+});

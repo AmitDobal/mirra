@@ -3,11 +3,7 @@
 import type { color } from "../theme/tokens";
 
 export type MotionClipId =
-  | "tier-sweep"
-  | "volt-splash"
-  | "volt-welcome"
-  | "volt-think"
-  | "volt-celebrate";
+  | "tier-sweep";
 
 export interface MotionClipMeta {
   id: MotionClipId;
@@ -40,58 +36,6 @@ export const MOTION_CLIPS: Record<MotionClipId, MotionClipMeta> = {
     posterAt: "last",
     bytes: 40632,
     posterBytes: 2498,
-  },
-  "volt-splash": {
-    id: "volt-splash",
-    source: require("../../assets/motion/volt-splash.mp4"),
-    poster: require("../../assets/motion/volt-splash.poster.webp"),
-    w: 720,
-    h: 720,
-    durationMs: 2200,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 79763,
-    posterBytes: 5498,
-  },
-  "volt-welcome": {
-    id: "volt-welcome",
-    source: require("../../assets/motion/volt-welcome.mp4"),
-    poster: require("../../assets/motion/volt-welcome.poster.webp"),
-    w: 720,
-    h: 624,
-    durationMs: 4000,
-    loop: true,
-    bgToken: "surface",
-    posterAt: "first",
-    bytes: 70727,
-    posterBytes: 4390,
-  },
-  "volt-think": {
-    id: "volt-think",
-    source: require("../../assets/motion/volt-think.mp4"),
-    poster: require("../../assets/motion/volt-think.poster.webp"),
-    w: 720,
-    h: 720,
-    durationMs: 3000,
-    loop: true,
-    bgToken: "surface",
-    posterAt: "first",
-    bytes: 94203,
-    posterBytes: 6762,
-  },
-  "volt-celebrate": {
-    id: "volt-celebrate",
-    source: require("../../assets/motion/volt-celebrate.mp4"),
-    poster: require("../../assets/motion/volt-celebrate.poster.webp"),
-    w: 720,
-    h: 720,
-    durationMs: 1600,
-    loop: false,
-    bgToken: "surface",
-    posterAt: "last",
-    bytes: 136253,
-    posterBytes: 4574,
   },
 };
 

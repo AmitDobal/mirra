@@ -1,14 +1,15 @@
 import { ChevronRight } from "lucide-react-native";
 import { Fragment, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
+import { profileCopy } from "@/content/profile";
+import { grid, tone } from "@/theme/r5";
+import { Sheet, Txt } from "@/ui/kit";
 
-import { ProfileEditBody, SheetModal } from "./ProfileEditSheet";
+import { ProfileEditBody } from "./ProfileEditSheet";
 import { isSheetField, type EditableField } from "./profile-fields";
 import type { PrefsSource, ProfileRow, ProfileSource, Units } from "./profile-format";
-import { Card, Divider } from "./you-settings";
+import { Card } from "./you-settings";
 
 type Props = {
   readonly visible: boolean;
@@ -23,39 +24,35 @@ type Props = {
 
 const Row = ({ row, onPress }: { row: ProfileRow; onPress?: () => void }) => (
   <Pressable
-    accessibilityRole={onPress ? "button" : undefined}
+    accessibilityRole={onPress ? "button" : "text"}
     accessibilityLabel={`${row.title}, ${row.value}`}
     disabled={!onPress}
     onPress={onPress}
-    style={({ pressed }) => [sx("min-h-[52px] flex-row items-center gap-2 px-4 py-2"), pressed ? sx("bg-surface-container") : null]}
+    style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
   >
-    <Text style={sx("font-body-medium text-body-md text-on-surface")}>{row.title}</Text>
-    <Text numberOfLines={1} style={sx("min-w-0 flex-1 text-right font-body text-body-md text-on-surface-variant")}>
+    <Txt role="body" ink="strong">
+      {row.title}
+    </Txt>
+    <Txt role="bodySm" ink="muted" numberOfLines={1} style={styles.value}>
       {row.value}
-    </Text>
-    {onPress ? <ChevronRight size={16} color={color.outline} /> : null}
+    </Txt>
+    {onPress ? <ChevronRight size={20} color={tone.textMuted} /> : null}
   </Pressable>
 );
 
 /**
- * Training answers (goal, physique, experience, days, session, equipment, meals): one modal that
- * swaps list ↔ field editor (no stacked modals; iOS drops a second one). Same editors as AMI-176.
+ * Training answers (goal, physique, experience, days, session, equipment, meals) in one kit
+ * `Sheet` that swaps list ↔ field editor (never a second modal over the first). The sheet
+ * title names what is open; `Back` in the editor returns to the list.
  */
 export const ProfileListSheet = ({ visible, title, rows, units, profile, prefs, onSave, onClose }: Props) => {
   const [editing, setEditing] = useState<EditableField | null>(null);
-
   useEffect(() => {
     if (!visible) setEditing(null);
   }, [visible]);
 
   return (
-    <SheetModal
-      visible={visible}
-      label={title}
-      onClose={onClose}
-      // Hardware back in a field editor returns to the list, not out of the sheet.
-      onRequestClose={editing ? () => setEditing(null) : onClose}
-    >
+    <Sheet visible={visible} title={editing ? profileCopy.rows[editing] : title} onClose={onClose}>
       {editing ? (
         <ProfileEditBody
           field={editing}
@@ -67,20 +64,22 @@ export const ProfileListSheet = ({ visible, title, rows, units, profile, prefs, 
           onBack={() => setEditing(null)}
         />
       ) : (
-        <View>
-          <Text accessibilityRole="header" style={sx("mb-4 font-headline-semi text-headline-sm text-on-surface")}>
-            {title}
-          </Text>
-          <Card>
-            {rows.map((row, i) => (
-              <Fragment key={row.id}>
-                {i > 0 ? <Divider /> : null}
-                <Row row={row} onPress={isSheetField(row.id) ? () => setEditing(row.id as EditableField) : undefined} />
-              </Fragment>
-            ))}
-          </Card>
-        </View>
+        <Card>
+          {rows.map((row, i) => (
+            <Fragment key={row.id}>
+              {i > 0 ? <View style={styles.rule} /> : null}
+              <Row row={row} onPress={isSheetField(row.id) ? () => setEditing(row.id as EditableField) : undefined} />
+            </Fragment>
+          ))}
+        </Card>
       )}
-    </SheetModal>
+    </Sheet>
   );
 };
+
+const styles = StyleSheet.create({
+  row: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: grid.x2, paddingHorizontal: grid.x4, paddingVertical: grid.x2 },
+  pressed: { backgroundColor: tone.cardRaised },
+  value: { minWidth: 0, flex: 1, textAlign: "right" },
+  rule: { height: StyleSheet.hairlineWidth, marginLeft: grid.x4, backgroundColor: tone.hairline },
+});

@@ -1,7 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
-import { color, font, radius, type } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius, type } from "@/theme/tokens";
+
+import { PickPressable } from "../PickPressable";
 
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 
@@ -19,20 +22,20 @@ export const DayCircles = ({ letters, days, countLabel, onToggle }: Props) => (
       {letters.map((letter, i) => {
         const on = days[i] === true;
         return (
-          <Pressable
+          <PickPressable
+            selected={on}
             key={DAY_NAMES[i]}
             accessibilityRole="checkbox"
             accessibilityLabel={DAY_NAMES[i]}
             accessibilityState={{ checked: on }}
-            hitSlop={4}
             onPress={() => {
               haptics.select();
               onToggle(i);
             }}
-            style={({ pressed }) => [styles.day, on ? styles.dayOn : null, pressed ? styles.pressed : null]}
+            style={[styles.day, on ? styles.dayOn : null]}
           >
             <Text style={[styles.letter, on ? styles.letterOn : null]}>{letter}</Text>
-          </Pressable>
+          </PickPressable>
         );
       })}
     </View>
@@ -54,29 +57,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
-  dayOn: { borderColor: color.primaryFixed, backgroundColor: color.primaryFixed },
-  pressed: { transform: [{ scale: 0.92 }] },
+  dayOn: { borderColor: tone.accent, backgroundColor: tone.accent },
   letter: {
     fontFamily: font.label,
     fontSize: type.labelLg.size,
     lineHeight: type.labelLg.line,
-    color: color.onSurfaceVariant,
+    color: tone.textMuted,
   },
-  letterOn: { color: color.onPrimaryFixed },
+  letterOn: { color: tone.onAccent },
   pill: {
     marginTop: 24,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: radius.full,
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
   pillText: {
     fontFamily: font.headlineSemi,
     fontSize: type.headlineSm.size,
     lineHeight: type.headlineSm.line,
-    color: color.onSurface,
+    color: tone.textBody,
   },
 });

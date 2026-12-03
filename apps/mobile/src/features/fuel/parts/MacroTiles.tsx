@@ -1,9 +1,12 @@
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { FUEL } from "@/content/fuel";
-import { macroMeter } from "@/lib/macro-meter";
-import { sx } from "@/theme/sx";
-import { StatTile } from "@/ui/visual/StatTile";
+import { grid, layout, text, tone } from "@/theme/r5";
+import { Card, Ring, Txt } from "@/ui/kit";
+import { ENTER } from "@/ui/motion/motion-tokens";
+import { CountUpText } from "@/ui/visual/CountUpText";
+
+import { macroRing } from "./fuel-model";
 
 type Macro = { readonly logged: number; readonly target: number | null };
 
@@ -13,25 +16,48 @@ type Props = {
   readonly fat: Macro;
 };
 
-const tile = (label: string, m: Macro, tone: "lime" | "lilac") => {
-  const target = m.target ?? 0;
+type TileProps = {
+  readonly label: string;
+  readonly macro: Macro;
+  readonly ringTone: "lime" | "lilac";
+  readonly index: number;
+};
+
+const Tile = ({ label, macro, ringTone, index }: TileProps) => {
+  const m = macroRing(macro.logged, macro.target);
   return (
-    <StatTile
-      key={label}
-      label={label}
-      value={`${Math.round(m.logged)}`}
-      unit={target > 0 ? `/${Math.round(target)} g` : "g"}
-      pct={macroMeter(m.logged, target).pct}
-      barTone={tone}
-    />
+    <Card style={styles.tile}>
+      <View
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={`${label}: ${m.value} grams${m.target > 0 ? ` of ${m.target}` : " eaten, no target yet"}`}
+        style={styles.stack}
+      >
+        <Ring value={m.value} target={m.target} size={72} stroke={8} tone={ringTone} delayMs={ENTER.staggerMs * (index + 2)}>
+          <CountUpText value={m.value} numberOfLines={1} style={[text.heading, { color: tone.text }]} />
+        </Ring>
+        <Txt role="label" numberOfLines={1}>
+          {label}
+        </Txt>
+        <Txt role="bodySm" ink="muted" numberOfLines={1} fit>
+          {m.line}
+        </Txt>
+      </View>
+    </Card>
   );
 };
 
-/** S50 three macro tiles: number first, thin bar, no sentences. */
+/** Three macro rings (spec r5 §7.3 Fuel, "ring F"): grams eaten in the ring, the target under it. */
 export const MacroTiles = ({ protein, carbs, fat }: Props) => (
-  <View style={sx("mb-6 mt-4 flex-row gap-[10px]")}>
-    {tile(FUEL.protein, protein, "lime")}
-    {tile(FUEL.carbs, carbs, "lilac")}
-    {tile(FUEL.fat, fat, "lime")}
+  <View style={styles.row}>
+    <Tile label={FUEL.protein} macro={protein} ringTone="lime" index={0} />
+    <Tile label={FUEL.carbs} macro={carbs} ringTone="lilac" index={1} />
+    <Tile label={FUEL.fat} macro={fat} ringTone="lime" index={2} />
   </View>
 );
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: layout.gutter },
+  tile: { flex: 1, paddingHorizontal: grid.x2 },
+  stack: { alignItems: "center", gap: grid.x1 },
+});

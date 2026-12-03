@@ -15,7 +15,7 @@ const ScheduleScreen = () => {
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
   const toggleTrainingDay = useOnboardingStore((s) => s.toggleTrainingDay);
   const count = trainingDays.filter(Boolean).length;
-  const react = useQuizVolt({ answered: count > 0 });
+  const react = useQuizVolt();
 
   return (
     <QuizScreen bubble={c.bubble} cta={{ label: QUIZ_NEXT, disabled: count === 0, onPress: flow.next }}>

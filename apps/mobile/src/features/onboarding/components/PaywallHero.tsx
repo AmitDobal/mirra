@@ -1,47 +1,36 @@
-import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { s13cPaywallHighlights } from "../../../../assets/stitch";
 import { onboardingCopy } from "@/content/onboarding";
-import { PhotoScrim } from "@/features/fuel/snap/PhotoScrim";
-import { sx } from "@/theme/sx";
-import { font } from "@/theme/tokens";
+import { grid } from "@/theme/r5";
+import { Card, Cutout, Txt, cardInk } from "@/ui/kit";
 
-const SHORT_SCREEN = 700;
+const ink = cardInk("lime");
 
-/**
- * S72 hero: gym photo card (radius 24, 185 pt) under the s72 surface scrim
- * (`from-surface/95 via-surface/40 to-transparent`), `Live coach` chip top-left,
- * two-line promise bottom-left. Static: the paywall is press-only motion (spec §5).
- * Short phones (iPhone SE) get a 120 pt hero so the annual price sits above the fold
- * next to the sticky CTA (Guideline 3.1.2: price visible with the trial button).
- */
-export const PaywallHero = () => {
-  const c = onboardingCopy.paywall;
-  const short = useWindowDimensions().height < SHORT_SCREEN;
-  return (
-    <View
-      style={sx(
-        `${short ? "h-[120px]" : "h-[185px]"} justify-between overflow-hidden rounded-[24px] border border-surface-container-high bg-surface-container-low p-space-md`,
-      )}
-    >
-      <Image
-        source={s13cPaywallHighlights.coachHero}
-        accessibilityLabel={c.heroImageLabel}
-        resizeMode="cover"
-        style={StyleSheet.absoluteFill}
-      />
-      <PhotoScrim variant="hero" />
-      <View style={sx("self-start rounded-full border border-primary-fixed/30 bg-black/40 px-[10px] py-1")}>
-        <Text style={sx("font-label-bold text-label-caps uppercase text-primary-fixed")}>{c.heroChip}</Text>
-      </View>
-      <Text accessibilityRole="header" style={[sx("text-on-surface"), styles.title]}>
-        {c.heroTitle}
-      </Text>
-    </View>
-  );
+type Props = {
+  /** Short phone (iPhone SE): smaller cutout and headline so the plans stay on screen. */
+  readonly short: boolean;
 };
 
+/**
+ * Paywall hero (r5 spec §8): lime card, the approved promise in heavy type, athlete cutout
+ * standing on the card's bottom edge. No photo, no scrim, no chip: the headline is the one job.
+ * Motion comes from the screen's entrance; nothing loops on a purchase screen.
+ */
+export const PaywallHero = ({ short }: Props) => (
+  <Card tone="lime" size="hero" style={[styles.card, short ? styles.cardShort : null]}>
+    <View style={styles.copy}>
+      <Txt role={short ? "heading" : "title"} header color={ink.strong}>
+        {onboardingCopy.paywall.heroTitle}
+      </Txt>
+    </View>
+    <Cutout name="curl" size={short ? 88 : 152} decorative={false} style={styles.cutout} />
+  </Card>
+);
+
 const styles = StyleSheet.create({
-  // Stitch `text-2xl font-bold leading-tight` (24 / 30).
-  title: { fontFamily: font.headline, fontSize: 24, lineHeight: 30, letterSpacing: -0.24 },
+  // No bottom padding: the athlete stands on the card edge and the card clips the feet line.
+  card: { flexDirection: "row", alignItems: "flex-end", gap: grid.x2, paddingBottom: 0 },
+  cardShort: { paddingTop: grid.x3 },
+  copy: { minWidth: 0, flex: 1, alignSelf: "center", paddingBottom: grid.x5 },
+  cutout: { marginRight: -grid.x2 },
 });

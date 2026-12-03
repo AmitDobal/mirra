@@ -1,8 +1,11 @@
 import { Check, type LucideIcon } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
-import { color, font, radius, space } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius, space } from "@/theme/tokens";
+
+import { PickPressable } from "../PickPressable";
 
 export type PickChipItem<Id extends string> = {
   readonly id: Id;
@@ -38,9 +41,10 @@ export const PickChip = ({
   height = 44,
   onPress,
 }: ChipProps) => {
-  const ink = selected ? color.onPrimaryFixed : color.onSurface;
+  const ink = selected ? tone.onAccent : tone.textBody;
   return (
-    <Pressable
+    <PickPressable
+      selected={selected}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, selected }}
@@ -48,20 +52,14 @@ export const PickChip = ({
         haptics.select();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.chip,
-        { height },
-        fill ? styles.fill : null,
-        selected ? styles.on : null,
-        pressed ? styles.pressed : null,
-      ]}
+      style={[styles.chip, { height }, fill ? styles.fill : null, selected ? styles.on : null]}
     >
       {Icon ? <Icon size={16} color={ink} strokeWidth={2} /> : null}
       {check && selected && !Icon ? <Check size={16} color={ink} strokeWidth={3} /> : null}
       <Text numberOfLines={1} style={[styles.label, { color: ink }, selected ? styles.labelOn : null]}>
         {label}
       </Text>
-    </Pressable>
+    </PickPressable>
   );
 };
 
@@ -100,12 +98,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
   fill: { flex: 1, paddingHorizontal: space.xs },
-  on: { borderColor: color.primaryFixed, backgroundColor: color.primaryFixed },
-  pressed: { transform: [{ scale: 0.95 }] },
-  label: { fontFamily: font.label, fontSize: 13, lineHeight: 17, letterSpacing: 0.2 },
+  on: { borderColor: tone.accent, backgroundColor: tone.accent },
+  label: { fontFamily: font.label, fontSize: 14, lineHeight: 18 },
   labelOn: { fontFamily: font.labelBold },
 });

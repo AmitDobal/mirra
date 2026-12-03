@@ -1,111 +1,71 @@
 import { Bell, X } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { ALERTS } from "@/content/alerts";
-import { color, font, radius, space, type } from "@/theme/tokens";
-import { InfoButton, PressCard } from "@/ui/visual";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Button, Card, Txt } from "@/ui/kit";
 
 type Props = {
   readonly onEnable: () => void;
   readonly onNotNow: () => void;
-  /** Inbox row shows the `x`; the Today sheet hides it and shows a `Not now` button instead. */
+  /** Inbox card shows the `x`; the Today sheet hides it and shows a `Not now` button instead. */
   readonly showClose?: boolean;
 };
 
 /**
- * s69 one-line soft ask: lime bell, `Turn on alerts`, `(i)` for the old footer, Enable, `x`.
- * Sheet variant (Today, already a modal) shows that sentence inline instead of stacking a
- * second modal behind the `(i)`.
+ * Soft ask (r5): bell, `Turn on alerts`, the one sentence that says what it does, `Enable`.
+ * The inbox card closes with a 44 pt `x`; the Today sheet has `Not now` under the button.
  */
 export const SoftAskBanner = ({ onEnable, onNotNow, showClose = true }: Props) => (
-  <View style={[styles.card, !showClose && styles.sheet]}>
+  <Card style={styles.card}>
     <View style={styles.row}>
       <View style={styles.bell} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <Bell size={20} color={color.onPrimaryFixed} />
+        <Bell size={22} color={tone.onAccent} />
       </View>
-      <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-        {ALERTS.softAsk}
-      </Text>
+      <View style={styles.copy}>
+        <Txt role="subhead" header>
+          {ALERTS.softAsk}
+        </Txt>
+        <Txt role="bodySm" ink="muted">
+          {ALERTS.softAskInfo}
+        </Txt>
+      </View>
       {showClose ? (
-        <>
-          <InfoButton text={ALERTS.softAskInfo} accessibilityLabel={ALERTS.softAskInfoA11y} />
-          <PressCard accessibilityLabel={ALERTS.enable} onPress={onEnable} style={styles.enable}>
-            <Text style={styles.enableText}>{ALERTS.enable}</Text>
-          </PressCard>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={ALERTS.dismissA11y}
-            onPress={onNotNow}
-            hitSlop={8}
-            style={styles.close}
-          >
-            <X size={16} color={color.onSurfaceVariant} />
-          </Pressable>
-        </>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={ALERTS.dismissA11y}
+          onPress={onNotNow}
+          style={({ pressed }) => [styles.close, pressed ? styles.pressed : null]}
+        >
+          <X size={20} color={tone.textMuted} />
+        </Pressable>
       ) : null}
     </View>
-    {showClose ? null : <Text style={styles.info}>{ALERTS.softAskInfo}</Text>}
-    {showClose ? null : (
-      <View style={styles.actions}>
-        <PressCard accessibilityLabel={ALERTS.enable} onPress={onEnable} style={styles.enableWide} outerStyle={styles.grow}>
-          <Text style={styles.enableWideText}>{ALERTS.enable}</Text>
-        </PressCard>
-        <Pressable accessibilityRole="button" accessibilityLabel={ALERTS.notNow} onPress={onNotNow} hitSlop={8} style={styles.notNow}>
-          <Text style={styles.notNowText}>{ALERTS.notNow}</Text>
-        </Pressable>
-      </View>
-    )}
-  </View>
+    <Button size="md" label={ALERTS.enable} onPress={onEnable} />
+    {showClose ? null : <Button variant="ghost" size="md" label={ALERTS.notNow} onPress={onNotNow} />}
+  </Card>
 );
 
 const styles = StyleSheet.create({
-  card: {
-    minHeight: 64,
-    justifyContent: "center",
-    paddingHorizontal: space.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  sheet: { paddingVertical: space.md, gap: space.md },
-  row: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  card: { gap: grid.x3 },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: grid.x3 },
   bell: {
-    width: 40,
-    height: 40,
-    marginRight: 4,
+    width: layout.control,
+    height: layout.control,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.full,
-    backgroundColor: color.primaryFixed,
+    borderRadius: radii.thumb,
+    backgroundColor: tone.accent,
   },
-  label: {
-    flexShrink: 1,
-    fontFamily: font.headlineSemi,
-    fontSize: type.labelLg.size,
-    lineHeight: type.labelLg.line,
-    color: color.onSurface,
-  },
-  enable: {
-    marginLeft: "auto",
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: radius.full,
-    backgroundColor: color.primaryFixed,
-  },
-  enableText: { fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.onPrimaryFixed },
-  close: { width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: radius.full },
-  info: { fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: type.bodyMd.line, color: color.onSurfaceVariant },
-  actions: { flexDirection: "row", alignItems: "center", gap: space.md },
-  grow: { flex: 1 },
-  enableWide: {
-    height: space.touch,
+  copy: { minWidth: 0, flex: 1, gap: 2 },
+  close: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    marginTop: -grid.x2,
+    marginRight: -grid.x2,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.full,
-    backgroundColor: color.primaryFixed,
+    borderRadius: radii.pill,
   },
-  enableWideText: { fontFamily: font.labelBold, fontSize: type.labelLg.size, lineHeight: type.labelLg.line, color: color.onPrimaryFixed },
-  notNow: { height: space.touch, justifyContent: "center", paddingHorizontal: space.sm },
-  notNowText: { fontFamily: font.label, fontSize: type.labelLg.size, lineHeight: type.labelLg.line, color: color.onSurfaceVariant },
+  pressed: { backgroundColor: tone.cardRaised },
 });

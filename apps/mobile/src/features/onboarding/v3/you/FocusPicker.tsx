@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AnatomyFigure, type AnatomyMode } from "@/features/anatomy";
 import { haptics } from "@/lib/haptics";
-import { color, font, radius, type } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius } from "@/theme/tokens";
 
 import { MAX_FOCUS_AREAS } from "../../flow/variants";
 import { anatomySexFor, focusMuscles } from "../../quiz-v2-model";
@@ -21,7 +22,7 @@ type Props = {
 };
 
 /**
- * Stitch s06h: tappable `AnatomyFigure` (250 pt) over wrapping 40 pt chips, max 3. Picking a
+ * Stitch s06h: tappable `AnatomyFigure` (250 pt) over wrapping 44 pt chips, max 3. Picking a
  * back-only area (glutes, back) flips the figure so the pick is visible. A 4th pick is ignored.
  */
 export const FocusPicker = ({ sex, order, labels, selected, onToggle }: Props) => {
@@ -76,16 +77,15 @@ const styles = StyleSheet.create({
   root: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingVertical: 8 },
   figure: { height: FIGURE_H, alignItems: "center", justifyContent: "center" },
   chips: { marginTop: 16, flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
-  chip: { height: 40, paddingHorizontal: 16, borderRadius: radius.full, alignItems: "center", justifyContent: "center" },
-  chipOff: { borderWidth: 1, borderColor: color.surfaceContainerHigh, backgroundColor: color.surfaceContainerLow },
-  chipOn: { backgroundColor: color.primaryFixed },
+  chip: { height: 44, paddingHorizontal: 16, borderRadius: radius.full, alignItems: "center", justifyContent: "center" },
+  chipOff: { borderWidth: 1, borderColor: tone.hairline, backgroundColor: tone.card },
+  chipOn: { backgroundColor: tone.accent },
   pressed: { transform: [{ scale: 0.95 }] },
   chipText: {
     fontFamily: font.label,
-    fontSize: type.labelMd.size,
-    lineHeight: type.labelMd.line,
-    letterSpacing: type.labelMd.size * type.labelMd.tracking,
-    color: color.onSurface,
+    fontSize: 14,
+    lineHeight: 18,
+    color: tone.textBody,
   },
-  chipTextOn: { color: color.onPrimaryFixed },
+  chipTextOn: { color: tone.onAccent },
 });

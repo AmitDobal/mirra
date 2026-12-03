@@ -10,7 +10,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { haptics } from "@/lib/haptics";
 
 import { useOnboardingStore } from "../store";
-import { voltPort } from "../v3/volt-port";
+import { quizVolt } from "../v3/quiz-volt";
 import { useScreenReader } from "../v3/use-screen-reader";
 import { createAutoAdvance, type AutoAdvance } from "./auto-advance";
 import type { QuizStepId } from "./flow-table";
@@ -40,7 +40,7 @@ export const useAutoAdvance = (id: QuizStepId): AutoAdvanceHandle => {
       createAutoAdvance({
         onPick: () => {
           haptics.select();
-          voltPort().react("cheer", useOnboardingStore.getState().goal);
+          quizVolt.react("cheer");
         },
         onAdvance: () => flowRef.current.next(),
         timers: TIMERS,

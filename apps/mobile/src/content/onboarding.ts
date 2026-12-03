@@ -33,7 +33,7 @@ export const onboardingCopy = {
     options: [
       { id: "lose_fat" as const, label: "Lose fat", hint: "Drop fat, keep your muscle" },
       { id: "build_muscle" as const, label: "Build muscle", hint: "Add size with steady overload" },
-      { id: "recomp" as const, label: "Recomp", hint: "Same weight, new shape" },
+      { id: "recomp" as const, label: "Tone up", hint: "Same weight, new shape" },
       { id: "performance" as const, label: "Get stronger", hint: "Raise your main lifts" },
       { id: "consistent" as const, label: "Get consistent", hint: "Train on the days you pick" },
     ],

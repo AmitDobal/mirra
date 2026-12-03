@@ -14,7 +14,6 @@ import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { BarbellIcon } from "@/features/onboarding/v3/training/BarbellIcon";
 import { TileGrid, type TileIcon } from "@/features/onboarding/v3/training/TileGrid";
-import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
 
 /** Stitch s07c glyphs (Material Symbols there; nearest lucide here). */
 const ICONS: Record<EquipmentId, TileIcon> = {
@@ -36,7 +35,6 @@ const EquipmentScreen = () => {
   const flow = useFlowStep("equipment");
   const equipment = useOnboardingStore((s) => s.equipment);
   const toggleEquipment = useOnboardingStore((s) => s.toggleEquipment);
-  useQuizVolt({ answered: equipment.length > 0 });
 
   return (
     <QuizScreen

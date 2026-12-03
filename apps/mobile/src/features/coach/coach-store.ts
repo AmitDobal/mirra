@@ -11,6 +11,7 @@ import {
   type CurrentPlan,
 } from "@/lib/api";
 import { openProUpsell } from "@/features/you/AiLimitSheet";
+import { handleAiGateError } from "@/features/you/ai-gate-ui";
 import { MirraApiError } from "@/lib/api/client";
 import { errorMessage, logger } from "@/lib/logger";
 import { usePlanStore } from "@/stores/plan-store";
@@ -145,7 +146,7 @@ export const useCoachStore = create<CoachState>((set, get) => ({
       if (seq !== previewSeq) return;
       if (proRequired(err)) {
         set({ ...CLEARED_PREVIEW });
-        openProUpsell();
+        if (!handleAiGateError(err, "coach.rebuild.preview")) openProUpsell();
         return;
       }
       logger.error("coach.rebuild.preview.failed", {
@@ -171,7 +172,7 @@ export const useCoachStore = create<CoachState>((set, get) => ({
         status: err instanceof MirraApiError ? err.status : undefined,
       });
       if (proRequired(err)) {
-        openProUpsell();
+        if (!handleAiGateError(err, "coach.rebuild.apply")) openProUpsell();
         return false;
       }
       set({ previewError: copy.coach.rebuildApplyFailed });

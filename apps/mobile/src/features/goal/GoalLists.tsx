@@ -1,20 +1,19 @@
-import { Check, Flag, Scale, Trophy } from "lucide-react-native";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Check, Flag, Trophy } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { goalCopy } from "@/content/goal";
-import { PhotoScrim } from "@/features/fuel/snap/PhotoScrim";
 import { TierBadge } from "@/features/strength-ui";
 import { TIER_IDS, TIER_LABEL, type Division, type TierId } from "@/features/strength-ui/tier-meta";
-import { sx } from "@/theme/sx";
-import { color, space } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { LimeCta } from "@/ui/LimeCta";
-import { RingStat } from "@/ui/visual/RingStat";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Card, Ring, Txt } from "@/ui/kit";
+import { useCheckPop } from "@/ui/motion/micro";
+import { DUR } from "@/ui/motion/motion-tokens";
 
 import type { BadgeV3, RingV3 } from "./goal-v3";
 
 const c = goalCopy.screen;
+const MARK = 32;
 
 /** "Bench press Silver I" → silver hexagon, division I (engine labels name the tier). */
 const tierOf = (title: string): { tier: TierId | null; division: Division | null } => {
@@ -24,112 +23,105 @@ const tierOf = (title: string): { tier: TierId | null; division: Division | null
 };
 
 const Marker = ({ badge }: { readonly badge: BadgeV3 }) => {
+  // A reached milestone pops once when it flips to done while the screen is open.
+  const pop = useCheckPop(badge.marker === "done");
   if (badge.marker === "strength") {
     const t = tierOf(badge.title);
-    return <TierBadge tier={t.tier} division={t.division} size="sm" />;
+    return <TierBadge tier={t.tier} division={t.division} size="sm" pips="none" />;
   }
   if (badge.marker === "goal") {
     return (
-      <View style={sx("h-7 w-7 items-center justify-center rounded-full bg-primary-fixed")}>
-        <Trophy size={16} color={color.onPrimaryFixed} />
+      <View style={[styles.mark, styles.goal]}>
+        <Trophy size={16} color={tone.onAccent} />
       </View>
     );
   }
   if (badge.marker === "done") {
     return (
-      <View style={sx("h-7 w-7 items-center justify-center rounded-full bg-surface-container-high")}>
-        <Check size={16} color={color.primaryFixed} strokeWidth={3} />
-      </View>
+      <Animated.View style={[styles.mark, styles.done, pop]}>
+        <Check size={16} color={tone.accent} strokeWidth={3} />
+      </Animated.View>
     );
   }
   return (
-    <View style={sx("h-7 w-7 items-center justify-center rounded-full bg-secondary")}>
-      <Flag size={14} color={color.onSecondaryFixed} fill={color.onSecondaryFixed} />
+    <View style={[styles.mark, styles.open]}>
+      <Flag size={14} color={tone.onAccent2} fill={tone.onAccent2} />
     </View>
   );
 };
 
-/** s57 milestone badge rail: 120×104 cards, icon, short title (weight when there is one), date. */
-export const MilestoneRail = ({ badges }: { readonly badges: readonly BadgeV3[] }) => (
-  <View style={sx("gap-3")}>
-    <Text accessibilityRole="header" style={sx("font-headline-semi text-headline-md text-on-surface")}>
+/**
+ * Milestones as a list, not a rail: every title gets the full row width and two lines, so
+ * nothing is cut (audit P-03 `Strength usually c…`). Date on the right, hairline between rows.
+ */
+export const MilestoneList = ({ badges }: { readonly badges: readonly BadgeV3[] }) => (
+  <View style={styles.group}>
+    <Txt role="heading" header>
       {c.milestonesTitle}
-    </Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
-      {badges.map((b) => (
+    </Txt>
+    <Card>
+      {badges.map((b, i) => (
         <View
           key={b.id}
           accessible
+          accessibilityRole="text"
           accessibilityLabel={[b.title, b.date].filter(Boolean).join(", ")}
-          style={sx("h-[104px] w-[120px] justify-between rounded-md border border-surface-container-high bg-surface-container-low p-3")}
+          style={[styles.row, i > 0 ? styles.rule : null]}
         >
-          <Marker badge={b} />
-          <View>
-            <Text
-              numberOfLines={2}
-              style={sx(`font-headline text-headline-sm ${b.marker === "goal" ? "text-primary-fixed" : "text-on-surface"}`)}
-            >
-              {b.title}
-            </Text>
-            {b.date ? <Text style={sx("font-body text-body-sm text-on-surface-variant")}>{b.date}</Text> : null}
+          <View style={styles.lead}>
+            <Marker badge={b} />
           </View>
+          <Txt role="subhead" numberOfLines={2} style={styles.flex}>
+            {b.title}
+          </Txt>
+          {b.date ? (
+            <Txt role="bodySm" ink="muted" numberOfLines={1}>
+              {b.date}
+            </Txt>
+          ) : null}
         </View>
       ))}
-    </ScrollView>
+    </Card>
   </View>
 );
 
-/** s57 adherence rings: Sessions / Check-ins / Fuel as n/m, filling once on mount. */
+/** Last 28 days: Sessions / Check-ins / Fuel as `n/m` rings that fill once, 50 ms apart. */
 export const AdherenceRings = ({ rings }: { readonly rings: readonly RingV3[] }) =>
   rings.length === 0 ? null : (
-    <View style={sx("gap-3")}>
-      <Text accessibilityRole="header" style={sx("font-headline-semi text-headline-md text-on-surface")}>
+    <View style={styles.group}>
+      <Txt role="heading" header>
         {goalCopy.v3.ringsTitle}
-      </Text>
-      <View style={sx("flex-row gap-[10px]")}>
-        {rings.map((r) => (
-          <View
-            key={r.label}
-            accessible
-            accessibilityLabel={`${r.label} ${r.value}`}
-            style={sx("flex-1 items-center gap-[10px] rounded-md border border-surface-container-high bg-surface-container-low p-[14px]")}
-          >
-            <RingStat pct={r.pct} value={r.value} size={64} stroke={5} tone={r.tone} />
-            <CapsLabel>{r.label}</CapsLabel>
-          </View>
+      </Txt>
+      <View style={styles.rings}>
+        {rings.map((r, i) => (
+          <Card key={r.label} style={styles.ringCard}>
+            <View accessible accessibilityRole="text" accessibilityLabel={`${r.label} ${r.value}`} style={styles.ring}>
+              <Ring value={r.pct} target={100} size={72} stroke={7} tone={r.tone} delayMs={DUR.enter + i * 50}>
+                <Txt role="buttonSm" numberOfLines={1}>
+                  {r.value}
+                </Txt>
+              </Ring>
+              <Txt role="label" ink="muted" center numberOfLines={1} fit>
+                {r.label}
+              </Txt>
+            </View>
+          </Card>
         ))}
       </View>
     </View>
   );
 
-/** Room the scroll content leaves for the sticky footer. */
-export const FOOTER_SPACE = 132;
-
-/** s57 sticky footer: lime `Log weight` (scale icon) + `Estimate. Not medical advice.` over a scrim. */
-export const GoalFooter = ({ onLogWeight }: { readonly onLogWeight: () => void }) => {
-  const insets = useSafeAreaInsets();
-  return (
-    <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>
-      <View pointerEvents="none" style={styles.scrim}>
-        <PhotoScrim variant="hero" />
-      </View>
-      <LimeCta label={c.logWeight} onPress={onLogWeight} iconLeading icon={<Scale size={20} color={color.onPrimaryFixed} />} style={sx("h-14")} />
-      <Text style={sx("mt-space-sm text-center font-body text-body-sm text-on-surface-variant")}>{goalCopy.v3.disclaimer}</Text>
-    </View>
-  );
-};
-
 const styles = StyleSheet.create({
-  bleed: { marginHorizontal: -space.margin },
-  rail: { paddingHorizontal: space.margin, gap: 10 },
-  footer: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: space.margin,
-    paddingTop: space.md,
-    backgroundColor: color.surface,
-  },
-  scrim: { position: "absolute", left: 0, right: 0, top: -32, height: 32 },
+  group: { gap: layout.gutter },
+  flex: { minWidth: 0, flex: 1 },
+  row: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: grid.x3, paddingVertical: grid.x2 },
+  rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tone.hairline },
+  lead: { width: 40, alignItems: "center" },
+  mark: { width: MARK, height: MARK, alignItems: "center", justifyContent: "center", borderRadius: radii.pill },
+  goal: { backgroundColor: tone.accent },
+  done: { backgroundColor: tone.cardRaised },
+  open: { backgroundColor: tone.accent2 },
+  rings: { flexDirection: "row", gap: grid.x2 },
+  ringCard: { flex: 1 },
+  ring: { alignItems: "center", gap: grid.x2 },
 });

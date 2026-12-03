@@ -5,45 +5,58 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { profileCopy } from "@/content/profile";
 import { useBadgeStore } from "@/features/rank/badge-store";
-import { earnedRankId, titleForRank, unlockedSet } from "@/features/rank/rank-meta";
+import { rankScreenView, unlockedSet } from "@/features/rank/rank-meta";
 import { teaserView, useStrengthStore } from "@/features/strength";
 import { TierBadge } from "@/features/strength-ui";
 import { FlameIcon } from "@/features/today/FlameIcon";
 import { useStreakStore } from "@/features/today/streak-store";
-import { sx } from "@/theme/sx";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { PressCard } from "@/ui/visual/PressCard";
-
-import { line } from "./you-settings";
+import { grid, text, tone } from "@/theme/r5";
+import { Card, Txt } from "@/ui/kit";
+import { useCountUp } from "@/ui/motion/micro";
 
 const c = profileCopy.you;
 
-const Tile = ({ label, a11y, onPress, children }: { label: string; a11y: string; onPress: () => void; children: ReactNode }) => (
-  <PressCard
-    accessibilityLabel={a11y}
-    onPress={onPress}
-    outerStyle={sx("min-w-0 flex-1")}
-    style={[sx("h-[126px] justify-between rounded-md bg-surface-container-low p-4"), line.hair]}
-  >
-    <CapsLabel numberOfLines={1}>{label}</CapsLabel>
-    {children}
-  </PressCard>
+type TileProps = { readonly label: string; readonly a11y: string; readonly onPress: () => void; readonly children: ReactNode };
+
+const Tile = ({ label, a11y, onPress, children }: TileProps) => (
+  <Card onPress={onPress} accessibilityLabel={a11y} style={styles.cell}>
+    <View style={styles.tile}>
+      <Txt role="label" numberOfLines={1}>
+        {label}
+      </Txt>
+      {children}
+    </View>
+  </Card>
 );
 
+const StreakNumber = ({ streak }: { readonly streak: number }) => {
+  const shown = useCountUp(streak);
+  return (
+    <View style={styles.baseline}>
+      <Text maxFontSizeMultiplier={1.3} style={[text.metric, { color: tone.text }]}>
+        {shown}
+      </Text>
+      <Txt role="bodySm" ink="muted">
+        {c.streakDays(streak)}
+      </Txt>
+      <FlameIcon size={22} lit />
+    </View>
+  );
+};
+
 /**
- * s70 Rank + Strength tiles. Rank = current check-in streak (crimson flame, P6) + earned tier;
- * Strength = overall tier badge + label (or the locked / add-weight teaser). Both refetch on focus.
+ * Streak + Strength tiles (audit Y-02). Streak: the day count with the flame and the way to
+ * the next rank (`3/7 to Spark`); no streak = `Start a streak`, never `0 Unranked`. Strength:
+ * the badge above the label, so `3/8 to unlock` never wraps beside it. Both refetch on focus.
  */
 export const YouTiles = () => {
   const data = useBadgeStore((s) => s.data);
   const loadBadges = useBadgeStore((s) => s.load);
-  const defs = data?.definitions ?? [];
-  const rank = titleForRank(defs, earnedRankId(defs, unlockedSet(data?.unlocked ?? []))) ?? c.unranked;
   const streak = useStreakStore((s) => s.checkIn?.current ?? 0);
   const loadStreak = useStreakStore((s) => s.load);
-
   const overview = useStrengthStore((s) => s.overview);
   const loadStrength = useStrengthStore((s) => s.loadOverview);
+
   // Workouts and check-ins finished elsewhere change both tiles.
   useFocusEffect(
     useCallback(() => {
@@ -52,34 +65,42 @@ export const YouTiles = () => {
       void loadStreak();
     }, [loadBadges, loadStrength, loadStreak]),
   );
+
+  const rank = data ? rankScreenView(data.definitions, unlockedSet(data.unlocked), streak) : null;
   const strength = teaserView(overview);
 
   return (
-    <View style={sx("flex-row gap-3")}>
-      <Tile label={c.rank} a11y={`${c.rank}: ${rank}, ${streak} day streak`} onPress={() => router.push("/kinetic-rank")}>
-        <View style={sx("flex-row items-center gap-1.5")}>
-          <Text style={sx("font-display-metric text-display-metric text-on-surface")}>{streak}</Text>
-          <FlameIcon size={26} lit={streak > 0} />
-        </View>
-        <Text numberOfLines={1} style={sx("font-label-md text-sm text-on-surface")}>
-          {rank}
-        </Text>
+    <View style={styles.row}>
+      <Tile label={c.rank} a11y={`Rank: ${streak} day streak${rank ? `, ${rank.chip}` : ""}`} onPress={() => router.push("/kinetic-rank")}>
+        {streak > 0 ? (
+          <StreakNumber streak={streak} />
+        ) : (
+          <Txt role="subhead" numberOfLines={1} fit>
+            {c.startStreak}
+          </Txt>
+        )}
+        {rank ? (
+          <Txt role="bodySm" ink="muted" numberOfLines={1}>
+            {rank.chip}
+          </Txt>
+        ) : null}
       </Tile>
       <Tile label={c.strength} a11y={`${c.strength}: ${strength.title}`} onPress={() => router.push("/strength")}>
-        <View style={sx("flex-row items-center gap-2")}>
-          <TierBadge tier={strength.place?.tier ?? null} division={strength.place?.division} pips="none" pt={28} size="sm" />
-          <Text numberOfLines={2} style={[sx("min-w-0 font-headline-semi text-headline-sm text-on-surface"), styles.shrink]}>
-            {strength.title}
-          </Text>
+        <View style={styles.badge}>
+          <TierBadge tier={strength.place?.tier ?? null} division={strength.place?.division} pips="none" pt={32} size="sm" />
         </View>
-        <View style={styles.spacer} />
+        <Txt role="subhead" numberOfLines={1} fit>
+          {strength.title}
+        </Txt>
       </Tile>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  shrink: { flexShrink: 1 },
-  /** Stitch `h-4` filler keeps the badge row centred like the rank number. */
-  spacer: { height: 16 },
+  row: { flexDirection: "row", gap: grid.x3 },
+  cell: { flex: 1 },
+  tile: { minHeight: 96, gap: grid.x2 },
+  baseline: { flexDirection: "row", alignItems: "baseline", gap: grid.x1 },
+  badge: { alignItems: "flex-start" },
 });

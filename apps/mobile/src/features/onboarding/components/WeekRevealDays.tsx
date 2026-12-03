@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   Easing,
   ReduceMotion,
@@ -9,7 +9,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { color, font, radius, type } from "@/theme/tokens";
+import { layout, radii, tone } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
 
 import type { WeekPill } from "../week-reveal-view";
 
@@ -22,14 +23,7 @@ type PillProps = {
   readonly durationMs: number;
 };
 
-const Label = ({ day, lift }: { readonly day: WeekPill; readonly lift: boolean }) => (
-  <>
-    <Text style={[styles.letter, lift ? styles.onLime : styles.onRest]}>{day.letter}</Text>
-    <Text style={[styles.tag, lift ? styles.onLime : styles.onRest]}>{day.tag.toUpperCase()}</Text>
-  </>
-);
-
-/** One S12c day pill (44 × 64). Lift days fill lime in place; rest days stay outlined. */
+/** One day disc (44 pt). Lift days fill lime in place; rest days stay dark. The tag is spoken, not drawn. */
 const DayPill = ({ day, delay, durationMs }: PillProps) => {
   const fill = useSharedValue(delay === null ? 1 : 0);
 
@@ -46,17 +40,17 @@ const DayPill = ({ day, delay, durationMs }: PillProps) => {
   const lime = useAnimatedStyle(() => ({ opacity: fill.value, transform: [{ scale: 0.88 + 0.12 * fill.value }] }));
 
   return (
-    <View
-      accessible
-      accessibilityLabel={`${day.letter}, ${day.tag}`}
-      style={styles.slot}
-    >
+    <View accessible accessibilityLabel={`${day.letter}, ${day.tag}`} style={styles.slot}>
       <Animated.View style={[styles.pill, styles.rest, base]}>
-        <Label day={day} lift={false} />
+        <Txt role="subhead" ink="muted">
+          {day.letter}
+        </Txt>
       </Animated.View>
       {day.lift ? (
         <Animated.View style={[styles.pill, styles.lime, styles.overlay, lime]}>
-          <Label day={day} lift />
+          <Txt role="subhead" color={tone.onAccent}>
+            {day.letter}
+          </Txt>
         </Animated.View>
       ) : null}
     </View>
@@ -70,7 +64,7 @@ type Props = {
   readonly durationMs: number;
 };
 
-/** S12c 7-day strip: pills fill in 40 ms steps on arrival (AMI-191). */
+/** 7-day strip: lift days fill lime in 40 ms steps on arrival (AMI-191). Opacity and scale only. */
 export const WeekRevealDays = ({ days, delays, durationMs }: Props) => (
   <View style={styles.row}>
     {days.map((d, i) => (
@@ -81,19 +75,15 @@ export const WeekRevealDays = ({ days, delays, durationMs }: Props) => (
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  slot: { width: 44, height: 64 },
-  pill: { width: 44, height: 64, borderRadius: radius.full, alignItems: "center", justifyContent: "center" },
-  overlay: { position: "absolute", left: 0, top: 0 },
-  rest: { backgroundColor: color.surfaceContainerLow, borderWidth: 1, borderColor: color.surfaceContainerHigh },
-  lime: { backgroundColor: color.primaryFixed },
-  letter: { fontFamily: font.label, fontSize: type.labelLg.size, lineHeight: type.labelLg.line },
-  tag: {
-    marginTop: 2,
-    fontFamily: font.labelBold,
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 10 * type.labelCaps.tracking,
+  slot: { width: layout.tapMin, height: layout.tapMin },
+  pill: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    borderRadius: radii.pill,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  onLime: { color: color.onPrimaryFixed },
-  onRest: { color: color.onSurfaceVariant },
+  overlay: { position: "absolute", left: 0, top: 0 },
+  rest: { backgroundColor: tone.card },
+  lime: { backgroundColor: tone.accent },
 });

@@ -1,40 +1,50 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useFocusEffect, useIsFocused } from "expo-router";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { reflectCopy } from "@/content/onboarding-v3/reflect";
-import { useVoltScene } from "@/features/volt";
-import { color, font, space, type } from "@/theme/tokens";
+import { grid, layout, text, tone } from "@/theme/r5";
+import { Enter, Screen, Txt, Volt } from "@/ui/kit";
+import { useReducedMotion } from "@/ui/motion";
+import { DUR, staggerTotal } from "@/ui/motion/motion-tokens";
 
 import type { ReflectId } from "../../flow/flow-table";
 import { leaveReflect } from "../../flow/use-flow-step";
-import { REFLECT_MS } from "../reflect/reflect-model";
+import { giveBackVolt, REFLECT_MS, REFLECT_THINK_MS } from "../reflect/reflect-model";
 import { useScreenReader } from "../use-screen-reader";
-import { VoltSlot } from "../VoltSlot";
+import { DwellBar } from "./DwellBar";
 
 type Props = {
   readonly id: ReflectId;
-  /** Big line, styled by the caller (R4 splits number + unit, R5 is one 38 pt line). */
+  /** The number or phrase, styled by the caller with `giveBackType`. */
   readonly big: ReactNode;
   readonly line: string;
   /** Whole-screen reading for screen readers. */
   readonly a11y: string;
+  /** Echo under the line (day dots, mini curve, target pills). */
   readonly children?: ReactNode;
+  /** Picture between Volt and the number (anatomy figure). Volt shrinks to make room. */
+  readonly figure?: ReactNode;
+  /** Volt works the number out first (`think`), then cheers when it lands. */
+  readonly think?: boolean;
 };
 
 /**
- * Give-back frame for R4 / R5 (same contract as `ReflectScreen`, arch v3 §3): header hidden,
- * Volt centre spot (cheer), 2.4 s auto-advance, tap skips, polite live line, waits for a tap
- * with a screen reader on, `replace` on leave so Back skips it. Takes a styled big line so
- * the Stitch s08r / s09r type sizes hold.
+ * Give-back screen (r5 spec §8 "Reflect"): Volt cheers, one number, one line, centred in the
+ * free space. It moves on by itself after 2.4 s; the bar in the footer shows that, and a tap
+ * anywhere skips. With a screen reader on it waits for the tap. Leaving replaces the route,
+ * so Back from the next question skips this screen.
  */
-export const GiveBackFrame = ({ id, big, line, a11y, children }: Props) => {
-  const insets = useSafeAreaInsets();
+export const GiveBackFrame = ({ id, big, line, a11y, children, figure, think = false }: Props) => {
   const { height } = useWindowDimensions();
   const screenReader = useScreenReader();
+  const reduced = useReducedMotion();
+  const focused = useIsFocused();
   const left = useRef(false);
-  useVoltScene({ slot: "center", state: "cheer" });
+  const [landed, setLanded] = useState(!think);
+  const [hop, setHop] = useState(0);
+  const size = giveBackVolt(height, Boolean(figure));
 
   const leave = useCallback(() => {
     if (left.current) return;
@@ -51,58 +61,74 @@ export const GiveBackFrame = ({ id, big, line, a11y, children }: Props) => {
     }, [leave, screenReader]),
   );
 
+  // Volt says "good": a hop once the number is on screen (or the swap to cheer after thinking).
+  useEffect(() => {
+    const t = setTimeout(
+      () => {
+        setLanded(true);
+        setHop(1);
+      },
+      think ? REFLECT_THINK_MS : staggerTotal(2),
+    );
+    return () => clearTimeout(t);
+  }, [think]);
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={a11y}
       accessibilityHint={screenReader ? reflectCopy.tapToContinue : undefined}
       onPress={leave}
-      style={[styles.root, { paddingTop: Math.max(insets.top, height * 0.22) }]}
+      style={styles.root}
     >
-      <VoltSlot size="lg" />
-      <View style={styles.big}>{big}</View>
-      <Text accessibilityLiveRegion="polite" style={styles.line}>
-        {line}
-      </Text>
-      {children ? <View style={styles.echo}>{children}</View> : null}
+      <Screen
+        scroll={false}
+        footer={
+          <View style={styles.footer}>
+            <DwellBar ms={REFLECT_MS} running={focused && !screenReader && !reduced} />
+            <Txt role="bodySm" ink="muted" center>
+              {reflectCopy.tapToContinue}
+            </Txt>
+          </View>
+        }
+      >
+        <View style={styles.body}>
+          <Enter index={0}>
+            <Volt pose={landed ? "cheer" : "think"} bump={think ? 0 : hop} size={size} paused={!focused} />
+          </Enter>
+          {figure ? <Enter index={1}>{figure}</Enter> : null}
+          <Enter index={figure ? 2 : 1} style={styles.copy}>
+            <View style={styles.big}>{big}</View>
+            <Animated.View entering={reduced ? undefined : FadeIn.delay(staggerTotal(2)).duration(DUR.quick)}>
+              <Txt role="body" ink="muted" center>
+                {line}
+              </Txt>
+            </Animated.View>
+          </Enter>
+          {children ? (
+            <Enter index={figure ? 3 : 2} style={styles.echo}>
+              {children}
+            </Enter>
+          ) : null}
+        </View>
+      </Screen>
     </Pressable>
   );
 };
 
+/** Type for the big line: a counted number, its unit, or a short phrase. */
 export const giveBackType = StyleSheet.create({
-  number: {
-    fontFamily: font.display,
-    fontSize: type.displayLg.size,
-    lineHeight: type.displayLg.line,
-    letterSpacing: type.displayLg.size * type.displayLg.tracking,
-    color: color.onSurface,
-  },
-  unit: {
-    fontFamily: font.headlineSemi,
-    fontSize: type.headlineMd.size,
-    lineHeight: type.headlineMd.line,
-    color: color.onSurfaceVariant,
-  },
-  phrase: {
-    textAlign: "center",
-    fontFamily: font.display,
-    fontSize: type.displayMetric.size,
-    lineHeight: type.displayMetric.line,
-    letterSpacing: type.displayMetric.size * type.displayMetric.tracking,
-    color: color.onSurface,
-  },
+  number: { ...text.metricXl, flexShrink: 1, color: tone.text, textAlign: "center" },
+  unit: { ...text.heading, color: tone.textMuted },
+  phrase: { ...text.display, color: tone.text, textAlign: "center" },
+  list: { ...text.title, flexShrink: 1, color: tone.text, textAlign: "center" },
 });
 
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: "center", paddingHorizontal: space.margin, backgroundColor: color.background },
-  big: { marginTop: space.xl + 12, alignItems: "center" },
-  line: {
-    marginTop: space.sm,
-    textAlign: "center",
-    fontFamily: font.bodyMedium,
-    fontSize: type.bodyLg.size,
-    lineHeight: type.bodyLg.line,
-    color: color.onSurfaceVariant,
-  },
-  echo: { marginTop: space.lg, alignItems: "center" },
+  root: { flex: 1 },
+  body: { flex: 1, alignItems: "center", justifyContent: "center", gap: layout.section },
+  copy: { alignSelf: "stretch", alignItems: "center", gap: grid.x2 },
+  big: { alignSelf: "stretch", alignItems: "center" },
+  echo: { alignItems: "center" },
+  footer: { gap: grid.x2 },
 });

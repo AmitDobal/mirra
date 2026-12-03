@@ -6,15 +6,13 @@ import type { VisualCopy } from "./visual-budget";
  */
 export const planChatCopy = {
   title: "Plan chat",
-  /** Volt welcome; clipped to `VOLT_BUBBLE_MAX_WORDS` at render. */
+  /** Volt welcome; clipped to `VOLT_LINE_MAX_WORDS` at render. */
   welcome: "What should I change?",
   composer: {
     placeholder: "Type a change…",
     locked: "Reply after you decide…",
     inputLabel: "Message your coach",
     send: "Send message",
-    mic: "Dictate a message",
-    micHint: "Opens the keyboard. Tap the keyboard mic to dictate.",
   },
   preparing: "Preparing…",
   /** Screen-reader line for a proposal (the card itself carries no sentence). */
@@ -96,6 +94,5 @@ export const PLAN_CHAT_COPY: VisualCopy = [
   planChatCopy.card.change,
   planChatCopy.card.apply,
   planChatCopy.composer.locked,
-  planChatCopy.quota.left(0),
   planChatCopy.quota.out,
 ];

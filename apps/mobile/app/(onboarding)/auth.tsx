@@ -1,19 +1,17 @@
-import { router } from "expo-router";
-import { ChevronLeft } from "lucide-react-native";
+import { router, useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
 import { brandChrome, brandCopy } from "@/content/onboarding-v3/brand";
 import { youCopy } from "@/content/onboarding-v3/you";
-import { OnboardingShell, useOnboardingStore } from "@/features/onboarding";
+import { useOnboardingStore } from "@/features/onboarding";
 import { AuthLegalLine } from "@/features/onboarding/components/AuthLegalLine";
 import { AuthLoadingOverlay } from "@/features/onboarding/components/AuthLoadingOverlay";
 import { AuthPlanCard } from "@/features/onboarding/components/AuthPlanCard";
 import { AuthProviderButton } from "@/features/onboarding/components/AuthProviderButton";
-import { AuthVoltRow } from "@/features/onboarding/components/AuthVoltRow";
+import { BackHeader } from "@/features/onboarding/components/BackHeader";
 import { finishAfterAuth } from "@/features/onboarding/services/post-auth-flow";
-import { useVoltScene } from "@/features/volt";
 import {
   getBearerToken,
   hasSession,
@@ -27,17 +25,21 @@ import { devTesterAllowed } from "@/lib/auth/dev-tester";
 import { isGoogleAuthHandoff } from "@/lib/auth/funnel-nav";
 import { logger } from "@/lib/logger";
 import { getPurchases } from "@/lib/purchases";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { layout } from "@/theme/r5";
+import { Enter, Screen, Txt, Volt } from "@/ui/kit";
 
 const devAuthAllowed = devTesterAllowed();
+const VOLT = 120;
 
-/** S14c — Volt asks "Save your plan?"; Apple (iOS, when configured) + Google save-plan. Routing after sign-in comes from /v1/me. */
+/**
+ * Auth (r5 spec §8): one question, "Save your plan?", under Volt, the plan being saved, then
+ * Apple (iOS, when configured) and Google. Routing after sign-in comes from /v1/me.
+ */
 const AuthScreen = () => {
-  // The screen draws its own quiz-spot Volt (S14c row); the shared host stays hidden.
-  useVoltScene({ slot: "hidden" });
   const c = onboardingCopy.auth;
   const chrome = brandChrome.auth;
   const [appleLabel, googleLabel] = brandCopy.auth.buttons;
+  const focused = useIsFocused();
   const goal = useOnboardingStore((s) => s.goal);
   const trainingDays = useOnboardingStore((s) => s.trainingDays);
   /** Google flow in flight: authorize URL → browser return → session → post-auth start. */
@@ -100,84 +102,67 @@ const AuthScreen = () => {
     Alert.alert(c.googleFailedTitle, message || c.googleFailedBody);
   };
 
+  const footer = (
+    <>
+      <AppleSignInButton
+        label={appleLabel}
+        pending={applePending}
+        disabled={googlePending}
+        onPendingChange={setApplePending}
+        onSignedIn={(userId, bearer) => handleSignedIn("apple", userId, bearer)}
+        onError={handleAppleError}
+        renderButton={(p) => <AuthProviderButton provider="apple" {...p} />}
+      />
+      <GoogleSignInButton
+        label={googleLabel}
+        pending={googlePending}
+        onPendingChange={setGooglePending}
+        onSignedIn={(userId, bearer) => handleSignedIn("google", userId, bearer)}
+        onError={handleGoogleError}
+        renderButton={(p) => <AuthProviderButton provider="google" {...p} disabled={p.disabled || applePending} />}
+      />
+      <AuthLegalLine />
+    </>
+  );
+
   return (
-    <OnboardingShell
-      header={
-        <View style={styles.header}>
+    <Screen header={<BackHeader label={chrome.back} onBack={handleBack} />} footer={footer}>
+      <View style={styles.body}>
+        <Enter index={0}>
+          <Volt pose="idle" size={VOLT} paused={!focused || busy} />
+        </Enter>
+        <Enter index={1}>
+          <Txt role="title" header center>
+            {brandCopy.auth.bubble}
+          </Txt>
+        </Enter>
+        <Enter index={2} style={styles.card}>
+          <AuthPlanCard title={planTitle} />
+        </Enter>
+        {devAuthAllowed ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={chrome.back}
-            onPress={handleBack}
+            accessibilityLabel={c.devTester}
+            onPress={handleDevTester}
             disabled={busy}
-            style={styles.back}
+            style={styles.dev}
           >
-            <ChevronLeft color={color.onSurface} size={20} strokeWidth={2.5} />
+            <Txt role="bodySm" ink="accent" center>
+              {paywallIntent ? c.devTesterPaywall : c.devTester}
+            </Txt>
           </Pressable>
-        </View>
-      }
-      footer={
-        <View style={styles.footer}>
-          <AppleSignInButton
-            label={appleLabel}
-            pending={applePending}
-            disabled={googlePending}
-            onPendingChange={setApplePending}
-            onSignedIn={(userId, bearer) => handleSignedIn("apple", userId, bearer)}
-            onError={handleAppleError}
-            renderButton={(p) => <AuthProviderButton provider="apple" {...p} />}
-          />
-          <GoogleSignInButton
-            label={googleLabel}
-            pending={googlePending}
-            onPendingChange={setGooglePending}
-            onSignedIn={(userId, bearer) => handleSignedIn("google", userId, bearer)}
-            onError={handleGoogleError}
-            renderButton={(p) => <AuthProviderButton provider="google" {...p} disabled={p.disabled || applePending} />}
-          />
-          <AuthLegalLine />
-        </View>
-      }
-    >
-      <AuthVoltRow text={brandCopy.auth.bubble} />
-      <View style={styles.card}>
-        <AuthPlanCard title={planTitle} />
+        ) : null}
       </View>
-      {devAuthAllowed ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={c.devTester}
-          onPress={handleDevTester}
-          disabled={busy}
-          hitSlop={8}
-          style={styles.dev}
-        >
-          <Text style={styles.devText}>{paywallIntent ? c.devTesterPaywall : c.devTester}</Text>
-        </Pressable>
-      ) : null}
       <AuthLoadingOverlay visible={busy} body={applePending ? c.loadingBodyApple : undefined} />
-    </OnboardingShell>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  header: { height: 48, justifyContent: "center" },
-  back: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  card: { marginTop: space.lg + 4 },
-  dev: { marginTop: space.md, alignSelf: "center", paddingHorizontal: space.md, paddingVertical: space.xs },
-  devText: {
-    fontFamily: font.label,
-    fontSize: type.labelMd.size,
-    lineHeight: type.labelMd.line,
-    color: color.primaryContainer,
-  },
-  footer: { gap: space.md - 4, paddingBottom: space.xs },
+  body: { flex: 1, alignItems: "center", justifyContent: "center", gap: layout.gutter },
+  card: { alignSelf: "stretch", marginTop: layout.gutter },
+  // Day-test builds only: 44 pt target, wraps instead of truncating.
+  dev: { minHeight: layout.tapMin, justifyContent: "center" },
 });
 
 export default AuthScreen;

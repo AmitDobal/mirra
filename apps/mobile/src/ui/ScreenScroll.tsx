@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { color, space } from "@/theme/tokens";
+import { useDockInFlow } from "@/ui/kit/dock-flow";
 
 type Props = {
   children: ReactNode;
@@ -36,7 +37,9 @@ export const ScreenScroll = ({
   insetTop = true,
 }: Props) => {
   const insets = useSafeAreaInsets();
-  const bottom = (dockPad ? space.dockClearance : space.xl) + insets.bottom;
+  // Dock in flow (tab shell): the dock row below already clears the home indicator.
+  const dockInFlow = useDockInFlow();
+  const bottom = dockInFlow ? space.xl : (dockPad ? space.dockClearance : space.xl) + insets.bottom;
 
   return (
     <ScrollView

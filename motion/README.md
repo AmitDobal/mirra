@@ -39,6 +39,8 @@ Posters are WebP and at most 35 KB each. Loops use their first frame as the post
 
 Shipped Volt clips are the four brand moments of arch v3 (`docs/03-engineering/onboarding-v3-volt.md` §4.5, §5). They are 720 px wide on `surface`, and together they must stay ≤ 820 KB. Every other Volt state is drawn live in the app.
 
+> **AMI-230:** the four Volt clips (`volt-splash`, `volt-welcome`, `volt-think`, `volt-celebrate`) are retired. The app draws Volt from `apps/mobile/assets/volt/*.webp` with `<Volt pose />`. Their rows below and the sources stay for reference; `scripts/motion/clips.config.mjs` renders only `tier-sweep`.
+
 | Clip id | Screen | px (slot) | Length | Loop | Budget | Volt rect in the clip |
 | --- | --- | --- | --- | --- | --- | --- |
 | `volt-splash` | S01c | 720×720 (300 pt, 2.4 px/pt) | 2.2 s | once; last 0.25 s = idle t=0 | 120 KB | body 288 px tall, base y 415, centred; `MIRRA` top y 511 |

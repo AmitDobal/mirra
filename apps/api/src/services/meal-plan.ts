@@ -35,6 +35,13 @@ export type { MealPlanCtx };
 
 const view = async (db: AppDB, day: DayRow): Promise<DayMealPlan> => buildDayPlan(db, day);
 
+/**
+ * AMI-224: a meal-plan generate may use AI only when the user tapped for it. `force` alone still
+ * means AI (old builds); `force` + `ai: false` = deterministic rebuild for any user (AMI-231).
+ */
+export const wantsAiMealPlan = (body: Pick<GenerateMealPlanBody, "ai" | "force">): boolean =>
+  body.ai === true || (body.ai !== false && body.force === true);
+
 export const getTodayPlan = async (
   ctx: MealPlanCtx,
   date: string,
@@ -84,13 +91,16 @@ export const generatePlan = async (
   const slots = pickSlotsToPlan(openSlots, remaining.kcal);
   const skippedSlots = openSlots.filter((s) => !slots.includes(s));
 
+  // AMI-224: AI only from an explicit tap (`ai` / `force`, Pro-checked in the route).
+  // Mount / focus paths get the deterministic catalog plan (no ctx = heuristic generator, $0).
+  const useAi = wantsAiMealPlan(body);
   const { meals, source } =
     slots.length > 0
       ? await withAiCredits(
           ctx,
           {
             feature: "meal_plan",
-            paid: resolveAiProvider(ctx.env) === "openai",
+            paid: useAi && resolveAiProvider(ctx.env) === "openai",
             wasPaid: (r) => r.source === "openai",
           },
           async () =>
@@ -107,7 +117,7 @@ export const generatePlan = async (
                 recentFoodIds: await recentFoodIds(ctx.db, ctx.userId, date),
                 seed: body.force ? String(Date.now()) : undefined,
               },
-              ctx,
+              useAi ? ctx : undefined,
             ),
         )
       : { meals: new Map<MealSlot, Drafted>(), source: "heuristic" as const };

@@ -1,70 +1,91 @@
 import { router } from "expo-router";
-import { Image, Text, useWindowDimensions, View } from "react-native";
+import { Play } from "lucide-react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 
-import { s15Today } from "../../../assets/stitch";
-import { sx } from "@/theme/sx";
-import { HeroCard, InfoButton } from "@/ui/visual";
-import { focusLabel } from "./focus-label";
+import { grid } from "@/theme/r5";
+import { Button, Card, Cutout, Tag, Txt, buttonInk, cardInk } from "@/ui/kit";
+import { InfoButton } from "@/ui/visual";
+
 import { heroLayout } from "./hero-layout";
+import { heroStats } from "./today-coach";
 
 type Props = {
   readonly title: string;
-  readonly focus: string | null;
   readonly minutes: number;
+  readonly totalSets: number;
   readonly hasWorkout: boolean;
+  readonly workoutDone: boolean;
   readonly onStart: () => void;
   readonly onSwap: () => void;
 };
 
-/** S15c lime Today's Focus hero: title, one line, Start / Swap, portrait photo + minutes badge. */
-export const TodayHeroCard = ({ title, focus, minutes, hasWorkout, onStart, onSwap }: Props) => {
+const ink = cardInk("lime");
+
+/**
+ * Today hero (spec r5-revamp §8 Today): the one lime card. Tag, workout name, numbers,
+ * athlete cutout, then one row of actions under everything, so the buttons never share
+ * a row with the picture and nothing can overlap on a narrow phone.
+ */
+export const TodayHeroCard = ({ title, minutes, totalSets, hasWorkout, workoutDone, onStart, onSwap }: Props) => {
   const { width } = useWindowDimensions();
-  const layout = heroLayout(width);
+  const cutout = heroLayout(width).compact ? 104 : 128;
+  const stats = heroStats(minutes, totalSets);
   return (
-    <HeroCard
-      chip="Today's Focus"
-      compact={layout.compact}
-      topRight={
+    <Card tone="lime" size="hero">
+      <View style={styles.top}>
+        <Tag tone="ink" label={workoutDone ? "Done today" : hasWorkout ? "Today" : "Rest day"} />
         <InfoButton
           tone="dark"
           accessibilityLabel="Why this workout?"
           text="Picked from your plan and how you recover."
           action={{ label: "Ask the coach", onPress: () => router.push("/(tabs)/plan-chat") }}
         />
-      }
-      title={title}
-      sub={focusLabel(focus) ?? "Recovery focus"}
-      primary={
-        hasWorkout
-          ? { label: "Start Workout", accessibilityLabel: "Start workout", onPress: onStart }
-          : undefined
-      }
-      secondary={{ label: "Swap", accessibilityLabel: "Swap today's workout", onPress: onSwap }}
-      right={
-        <View
-          style={[
-            sx("overflow-hidden rounded-lg bg-on-primary-fixed"),
-            { width: layout.photoW, height: layout.photoH },
-          ]}
-        >
-          <Image
-            source={s15Today.trainerSquat}
-            accessibilityLabel="Today's focus"
-            style={{ width: layout.photoW, height: layout.photoH }}
-            resizeMode="cover"
-          />
-          {minutes > 0 ? (
-            <View
-              style={[
-                sx("rounded-full bg-surface-dim/80 px-2 py-0.5"),
-                { position: "absolute", right: 6, bottom: 6 },
-              ]}
-            >
-              <Text style={sx("font-label-bold text-label-md text-on-surface")}>{minutes}m</Text>
-            </View>
+      </View>
+      <View style={styles.body}>
+        <View style={styles.copy}>
+          <Txt role="title" header color={ink.strong} numberOfLines={2} fit>
+            {title}
+          </Txt>
+          {stats ? (
+            <Txt role="subhead" color={ink.muted} numberOfLines={1}>
+              {stats}
+            </Txt>
           ) : null}
         </View>
-      }
-    />
+        <Cutout name={hasWorkout ? "squat" : "rest"} size={cutout} style={styles.cutout} />
+      </View>
+      <View style={styles.actions}>
+        {hasWorkout ? (
+          <Button
+            variant="ink"
+            size="md"
+            label="Start workout"
+            accessibilityLabel="Start workout"
+            icon={<Play size={14} color={buttonInk("ink")} fill={buttonInk("ink")} />}
+            onPress={onStart}
+            style={styles.grow}
+          />
+        ) : null}
+        <Button
+          variant="inkSoft"
+          size="md"
+          label="Swap"
+          accessibilityLabel="Swap today's workout"
+          onPress={onSwap}
+          style={hasWorkout ? styles.swap : styles.grow}
+        />
+      </View>
+    </Card>
   );
 };
+
+const styles = StyleSheet.create({
+  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  body: { flexDirection: "row", alignItems: "flex-end", gap: grid.x3, marginTop: grid.x3 },
+  copy: { minWidth: 0, flex: 1, gap: grid.x1, alignSelf: "center" },
+  // The cutout stands on the action row: no gap under its feet.
+  cutout: { marginRight: -grid.x1 },
+  actions: { flexDirection: "row", gap: grid.x2 },
+  grow: { flex: 1, alignSelf: "auto" },
+  swap: { alignSelf: "auto", minWidth: 96 },
+});

@@ -1,10 +1,10 @@
-import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 
-import { color } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
 
 type Props = {
   readonly size?: number;
-  /** `false` = cold streak: flat muted flame, no gradient. */
+  /** `false` = cold streak: muted flame. */
   readonly lit?: boolean;
 };
 
@@ -13,17 +13,10 @@ const OUTER =
 const CORE =
   "M24 42C28.4 42 32 38.4 32 34C32 29.5 28.5 26 26.5 23.5C26 25 25 26.2 23.5 27C23.5 24 22 21 20 19C18 23 16 27.5 16 33C16 38 19.6 42 24 42Z";
 
-/** Stitch S29 crimson flame (`stitch_mirra_ai_personal_trainer/s29_streak_fire/code.svg`). */
+/** Streak flame: one flat crimson with a white core (spec r5-revamp §1: no gradients). */
 export const FlameIcon = ({ size = 20, lit = true }: Props) => (
   <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-    <Defs>
-      <LinearGradient id="mirraFlame" x1="24" y1="44" x2="24" y2="4" gradientUnits="userSpaceOnUse">
-        <Stop offset="0" stopColor={color.streakFireDeep} />
-        <Stop offset="0.5" stopColor={color.streakFire} />
-        <Stop offset="1" stopColor={color.streakFireTip} />
-      </LinearGradient>
-    </Defs>
-    <Path d={OUTER} fill={lit ? "url(#mirraFlame)" : color.outline} />
-    <Path d={CORE} fill={lit ? color.onSurface : color.surfaceContainerHigh} fillOpacity={0.9} />
+    <Path d={OUTER} fill={lit ? tone.flame : tone.flameOff} />
+    <Path d={CORE} fill={lit ? tone.text : tone.cardRaised} fillOpacity={0.9} />
   </Svg>
 );

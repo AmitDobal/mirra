@@ -2,6 +2,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { RESULT } from "@/content/meal-snap";
+import { handleAiGateError } from "@/features/you/ai-gate-ui";
 import { estimateMeal, type MealSlot, uploadMealPhoto } from "@/lib/api";
 import { errorMessage, logger } from "@/lib/logger";
 
@@ -105,6 +106,8 @@ export const useMealSnap = (initialMode: SnapMode, onExit: () => void) => {
     } catch (err) {
       if (id !== runId.current) return;
       logger.error("snap.estimate_failed", { message: errorMessage(err) });
+      // AMI-224: scans are Pro-only. Show the Pro sheet; the fail view offers manual logging.
+      handleAiGateError(err, "snap.estimate");
       setPhase({ name: "failed", failure: toSnapFailure(err) });
     }
   }, []);

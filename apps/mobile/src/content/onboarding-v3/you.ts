@@ -13,7 +13,7 @@ export const youCopy = {
     options: {
       lose_fat: "Lose fat",
       build_muscle: "Build muscle",
-      recomp: "Recomp",
+      recomp: "Tone up",
       performance: "Get stronger",
       consistent: "Get consistent",
     },
@@ -23,7 +23,7 @@ export const youCopy = {
     options: { new: "New", some_months: "Months", one_two_years: "1–2 years", three_plus: "3+ years" },
   },
   sex: {
-    bubble: "Your sex, for the math?",
+    bubble: "What's your sex?",
     options: { female: "Female", male: "Male", prefer_not: "Prefer not" },
   },
   age: { bubble: "How old are you?", buttons: [NEXT], options: { unit: "years" } },

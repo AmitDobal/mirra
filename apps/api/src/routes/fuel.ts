@@ -22,6 +22,8 @@ import { decodeCursor, olderThan, parsePageQuery, toPage } from "../lib/paginati
 import { parseBody } from "../lib/validate";
 import type { AuthVars } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
+import { requireAiAccess } from "../lib/entitlement";
+import { withAiDedupe } from "../services/ai-dedupe";
 import { withAiCredits } from "../services/credits-gate";
 import { loadHydration } from "../services/hydration";
 import { enqueueMealAnalysis, findMealAnalysisJob } from "../services/meal-analysis-jobs";
@@ -91,9 +93,12 @@ fuelRoutes.post("/v1/meals/estimate", requireAuth, async (c) => {
   const body = parseBody(MealEstimateBodySchema, await c.req.json());
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
+  // AMI-224: meal scan / describe is Pro-only (free users log manually).
+  await requireAiAccess(db, userId, "meal_estimate");
   const forceHeuristic = c.req.header("x-mirra-ai-mode")?.toLowerCase() === "heuristic";
   const estimator = getMealEstimator(c.env, db, { forceHeuristic });
-  const result = await withAiCredits(
+  const dedupe = { userId, feature: "meal_estimate", idempotencyKey: c.req.header("Idempotency-Key"), body };
+  const result = await withAiDedupe(db, dedupe, () => withAiCredits(
     { env: c.env, db, userId },
     {
       feature: "meal_estimate",
@@ -106,7 +111,7 @@ fuelRoutes.post("/v1/meals/estimate", requireAuth, async (c) => {
         imageDataUrl: body.imageDataUrl,
         description: body.description,
       }),
-  );
+  ));
   const response: MealEstimateResponse = {
     name: sanitizeAiCopy(result.name) || result.name,
     kcal: Math.round(result.kcal),

@@ -89,11 +89,11 @@ test("D1: the volt tier displays as Surge; id and server title unchanged", () =>
 
 test("s61 new user: Unranked, chip toward Spark, all nodes locked, Spark perk", () => {
   const v = rankScreenView(DEFS, new Set(), 3);
-  assert.equal(v.title, "Unranked");
+  assert.equal(v.title, "No rank yet");
   assert.equal(v.chip, "3/7 to Spark");
   assert.equal(v.ringPct, 43);
   assert.ok(v.nodes.every((n) => n.state === "locked"));
-  assert.equal(v.perk?.line, "Spark chip on Today");
+  assert.equal(v.perk?.line, "Spark badge on Today");
   assert.equal(v.earnedLevel, 0);
 });
 

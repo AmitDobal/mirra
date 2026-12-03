@@ -8,16 +8,13 @@ import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { LimePill } from "@/features/onboarding/v3/you/LimePill";
 import { MeasureRuler } from "@/features/onboarding/v3/you/MeasureRuler";
-import { useVoltGlance } from "@/features/onboarding/v3/you/use-volt-glance";
 import {
-  glance,
   holdBand,
   rulerToWeightKg,
   targetDelta,
   weightSpec,
   weightToRuler,
 } from "@/features/onboarding/v3/you/you-models";
-import { useVoltScene } from "@/features/volt";
 
 const label = (v: number) => `${v}`;
 
@@ -32,8 +29,6 @@ const TargetScreen = () => {
   const heightCm = useOnboardingStore((s) => s.heightCm);
   const weightUnit = useOnboardingStore((s) => s.weightUnit);
   const setGoalWeightKg = useOnboardingStore((s) => s.setGoalWeightKg);
-  const look = useVoltGlance();
-  useVoltScene({ slot: "quiz" });
 
   const direction = TARGET_DIRECTION[flow.ctx.goal] ?? "hold";
   const hold = direction === "hold";
@@ -73,7 +68,6 @@ const TargetScreen = () => {
         value={value}
         label={label}
         onChange={(v) => {
-          look(glance(value, v, "x"));
           setGoalWeightKg(rulerToWeightKg(v, weightUnit));
         }}
       />

@@ -9,6 +9,7 @@ export const LIVE = {
   updateSet: (n: number) => `Update set ${n}`,
   resume: "Resume to log",
   reps: "REPS",
+  setN: (n: number) => `Set ${n}`,
   repRange: (targetReps: string) => `${targetReps} reps`,
   swap: "Swap",
   skip: "Skip",
@@ -17,8 +18,11 @@ export const LIVE = {
 
 export const COMPLETE = {
   moves: "MOVES",
-  tierUp: "TIER UP",
-  howHard: "HOW HARD?",
+  tierUp: "Tier up",
+  howHard: "How hard?",
+  tapOne: "Tap one",
+  easy: "Easy",
+  max: "Max",
   recovery: (hours: number) => `${hours}h recovery`,
   done: "Done",
 } as const;
@@ -49,6 +53,7 @@ export const LIVE_COPY = [
   LIVE.skip,
   LIVE.finish,
   LIVE.repRange("8–12"),
+  LIVE.setN(1),
 ] as const;
 
 /** Worst case: no plan title, tier-up on, a two-word RPE label, both chips. */
@@ -59,6 +64,8 @@ export const COMPLETE_COPY = [
   COMPLETE.moves,
   COMPLETE.tierUp,
   COMPLETE.howHard,
+  COMPLETE.easy,
+  COMPLETE.max,
   RPE_WORDS[8]!,
   COMPLETE.recovery(36),
   COMPLETE.done,

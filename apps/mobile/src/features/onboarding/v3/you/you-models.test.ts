@@ -7,8 +7,6 @@ import {
   figureSideFor,
   BODY_DEFAULTS,
   clampAge,
-  focusGlance,
-  glance,
   heightBig,
   heightLabel,
   heightSpec,
@@ -73,14 +71,6 @@ test("wheel tiers and age clamp (minors stay ≥13)", () => {
   assert.equal(clampAge(120), 90);
 });
 
-test("Volt glances point at the moving control", () => {
-  assert.deepEqual(glance(158, 159, "x"), { x: 0.8, y: 1 });
-  assert.deepEqual(glance(159, 158, "x"), { x: -0.8, y: 1 });
-  assert.equal(glance(29, 28, "y").y, -0.4);
-  assert.equal(focusGlance(0, 7).x, -0.6);
-  assert.equal(Math.round(focusGlance(6, 7).x * 10) / 10, 1);
-});
-
 test("target delta pill and hold band", () => {
   const kg158 = rulerToWeightKg(158, "lb");
   assert.equal(targetDelta(kg158, rulerToWeightKg(145, "lb"), "lb"), "−13 lb");
@@ -109,11 +99,12 @@ test("pace tiles show an engine ETA per pace; faster lands first", () => {
   assert.deepEqual(paceEtas({ ...SOURCE, goalWeightKg: null }, "2026-11-04"), { steady: null, aggressive: null });
 });
 
-test("physique art: female photos; male and prefer_not fall back to icons as a set", () => {
-  assert.ok(physiqueArt("female", 5).every((a) => a.kind === "photo"));
-  assert.ok(physiqueArt("male", 5).every((a) => a.kind === "icon"));
-  assert.ok(physiqueArt("prefer_not", 5).every((a) => a.kind === "icon"));
-  assert.ok(physiqueArt(null, 5).every((a) => a.kind === "icon"));
+test("physique art: a cutout set for every sex answer; prefer_not and no answer alternate", () => {
+  assert.deepEqual(physiqueArt("female", 5), Array(5).fill({ kind: "photo", gender: "female" }));
+  assert.deepEqual(physiqueArt("male", 5), Array(5).fill({ kind: "photo", gender: "male" }));
+  for (const sex of ["prefer_not", null] as const) {
+    assert.deepEqual(physiqueArt(sex, 5).map((a) => (a.kind === "photo" ? a.gender : "icon")), ["female", "male", "female", "male", "female"]);
+  }
 });
 
 test("figure taps map to focus areas; back-only areas flip the figure", () => {

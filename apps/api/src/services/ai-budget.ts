@@ -4,7 +4,7 @@ import type { AppDB } from "../db";
 import { aiUsageDaily, aiUsageEvents, entitlements } from "../db/schema";
 import { AI_QUOTAS, TOKEN_METERED, type AiFeature, type AiTier } from "../lib/ai-quotas";
 import { todayUtc } from "../lib/dates";
-import { ApiError } from "../lib/errors";
+import { ApiError, proRequired } from "../lib/errors";
 import { newId } from "../lib/id";
 
 export type UsageWindow = { used: number; limit: number };
@@ -89,6 +89,8 @@ export const assertCanSpend = async (
   feature: AiFeature,
 ): Promise<UsageSummary> => {
   const summary = await getUsageSummary(db, userId);
+  // AMI-224 (L3): no paid model call for a user without Pro; adapters fall back to heuristic.
+  if (summary.tier !== "pro") throw proRequired(feature);
   const cap = AI_QUOTAS[summary.tier].dailyCalls[feature];
   const used = dailyUsed(summary, feature);
   if (cap !== undefined && used >= cap) {

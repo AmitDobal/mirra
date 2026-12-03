@@ -13,11 +13,16 @@ export const CHECKIN = {
   energy: "Energy",
   sleep: "Sleep",
   sore: "Sore?",
+  /** Ends of the energy row (audit C-02: icons alone said nothing). */
+  energyLow: "Low",
+  energyHigh: "High",
   note: "Note",
+  noteAdded: "Note added",
   photo: "Photo",
+  photoAdded: "Photo added",
   submit: "Update my day",
   busy: "Updating…",
-  skip: "Skip — rest counts",
+  skip: "Skip today",
   close: "Close check-in",
   sleepOptions: { poor: "Poor", ok: "OK", great: "Great" },
   soreOptions: { none: "None", some: "Some", very: "Very" },
@@ -36,7 +41,7 @@ export const CHECKIN = {
   cameraOffBody: "Allow it in Settings.",
   settings: "Settings",
   /** Rule 4: ≤8 words; the CTA (Update my day) is the one action. */
-  failed: "Not saved. Check your connection.",
+  failed: "Not saved. Check your connection",
 } as const;
 
 export type ResultLineId = "lighter" | "short" | "keep" | "rest";
@@ -44,10 +49,10 @@ export type ResultLineId = "lighter" | "short" | "keep" | "rest";
 export const CHECKIN_RESULT = {
   /** Volt's 2-word line, from the outcome. */
   line: {
-    lighter: "Lighter today.",
-    short: "Shorter today.",
-    keep: "Plan stays.",
-    rest: "Rest day.",
+    lighter: "Lighter day",
+    short: "Shorter day",
+    keep: "Plan stays",
+    rest: "Rest day",
   } satisfies Record<ResultLineId, string>,
   lighter: "Lighter",
   keep: "Keep plan",
@@ -56,11 +61,15 @@ export const CHECKIN_RESULT = {
   fresh: "Fresh",
   sore: (area: string | null, very: boolean) =>
     area ? `${area} sore` : very ? "Very sore" : "Sore",
-  volume: "Volume",
-  fatigue: "Fatigue",
+  /** Copy rule C-4: `Volume` → `Total sets`, `Fatigue` → `Tiredness`. */
+  volume: "Total sets",
+  fatigue: "Tiredness",
+  /** Tag on the plan card. */
+  changed: "New plan",
+  same: "Today",
   done: "Looks good",
   keepOriginal: "Keep original",
-  week: "Week preview →",
+  week: "Week preview",
   close: "Close",
   /** Icon-only chip under the Volt row; spoken, not shown. */
   autoA11y: "Auto-applied",
@@ -84,6 +93,8 @@ export const CHECKIN_OPTIONS: readonly string[] = [
 export const CHECKIN_COPY: VisualCopy = [
   CHECKIN.ask,
   CHECKIN.energy,
+  CHECKIN.energyLow,
+  CHECKIN.energyHigh,
   CHECKIN.sleep,
   CHECKIN.sore,
   CHECKIN.submit,
@@ -93,8 +104,7 @@ export const CHECKIN_COPY: VisualCopy = [
 /** s68 worst case: longest line, two-word sore chip, all pills, both tiles, footer. */
 export const CHECKIN_RESULT_COPY: VisualCopy = [
   CHECKIN_RESULT.line.lighter,
-  CHECKIN.sleepOptions.great,
-  CHECKIN_RESULT.sore(CHECKIN.areas.shoulders, false),
+  CHECKIN_RESULT.changed,
   CHECKIN_RESULT.lighter,
   CHECKIN_RESULT.keep,
   CHECKIN_RESULT.short(20),

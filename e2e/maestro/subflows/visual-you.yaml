@@ -12,6 +12,13 @@ appId: ${APP_ID}
     visible: "Details"
     timeout: 20000
 - takeScreenshot: 18-personalDetails
+# A tile opens its editor in the kit Sheet over the Details screen.
+- tapOn: "Age, .*"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 20000
+- takeScreenshot: 18b-detailsEdit
+- tapOn: "Close Age"
 - tapOn: "Back"
 
 - tapOn: "Goal timeline.*"
@@ -19,6 +26,25 @@ appId: ${APP_ID}
     visible: "Weight trend|WEIGHT TREND"
     timeout: 20000
 - takeScreenshot: 19-goal
+# Open P2 (AMI-230): after workout complete -> Details -> a field editor sheet, the FIRST sheet
+# opened next has an empty accessibility tree on the simulator (sheet is on screen, idb sees no
+# elements). Closing and opening it again reads normally. Not caused by nested Modals (Details
+# is a route now), the workout presentation, or `accessibilityViewIsModal` (all three ruled out).
+# Until it is fixed: if the sheet does not read, close it by position once and open it again.
+- tapOn: "More goal options"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "Goal options"
+    commands:
+      - tapOn:
+          point: "50%,12%"
+      - waitForAnimationToEnd
+      - tapOn: "More goal options"
+- extendedWaitUntil:
+    visible: "Goal options"
+    timeout: 20000
+- tapOn: "Close Goal options"
 - tapOn: "Go back"
 
 - tapOn: "Strength: .*"
@@ -26,16 +52,19 @@ appId: ${APP_ID}
     visible: "All tiers"
     timeout: 30000
 - takeScreenshot: 20-strengthMap
-# Grid tile ("Chest, Unranked"); the body map region reads "Chest, unranked" and is not a button.
+# Grid tile ("Chest, Not ranked yet" / "Chest, Gold III"); the body map region reads "Chest, unranked" and is not a button.
+# The grid starts under the sticky "Start workout" footer: bring the tile clear of it first.
+- scrollUntilVisible:
+    element: "Chest, [A-Z].*"
+    direction: DOWN
+    timeout: 30000
 - tapOn: "Chest, [A-Z].*"
 - extendedWaitUntil:
     visible: "Rest never lowers a tier\\."
     timeout: 20000
 - takeScreenshot: 21-muscleDetail
-# index 0 is the full-screen backdrop (its centre lies under the sheet); 1 is the X.
-- tapOn:
-    text: "Close"
-    index: 1
+# Kit Sheet is modal for accessibility: only its X ("Close <title>") is exposed.
+- tapOn: "Close .*"
 - tapOn: "All tiers"
 - extendedWaitUntil:
     visible: "Tiers"

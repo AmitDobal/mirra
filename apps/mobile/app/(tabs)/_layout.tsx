@@ -1,6 +1,7 @@
 import { Redirect, usePathname, type Href } from "expo-router";
 import { useEffect, useLayoutEffect } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useOnboardingStore } from "@/features/onboarding";
 import { useTabGuardHydration } from "@/features/onboarding/services/use-tab-hydration";
@@ -16,7 +17,10 @@ import {
 } from "@/lib/auth/tab-entitlement";
 import { useEntitlementStore } from "@/stores/entitlement-store";
 import { useMeStore } from "@/stores/me-store";
+import { tone } from "@/theme/r5";
 import { sx } from "@/theme/sx";
+import { DockFlowContext } from "@/ui/kit/dock-flow";
+import { dockZone } from "@/ui/kit/layout-model";
 import { TabsStack } from "@/ui/nav";
 import { TabDock } from "@/ui/TabDock";
 
@@ -24,12 +28,15 @@ const hideDock = (path: string) =>
   /log-meal|meal-snap|rebuild|compare|plan-chat|exercise-detail|\/coach$/.test(path);
 
 /**
- * Tab shell with floating pill dock (hidden on modal tab routes).
+ * Tab shell with the pill dock (hidden on modal tab routes).
+ * One inset rule (spec r5-revamp L-5): the dock has its own row under the stack, so tab
+ * content ends where the dock starts and can never sit under it, at any scroll position.
  * Hard guard: session + onboarded + entitled (trial counts). `__DEV__` may soft-skip paywall.
  * Never redirects on unhydrated state: cold deep links wait for /v1/me + SQLite (AMI-177).
  */
 const TabsLayout = () => {
   const path = usePathname();
+  const zone = dockZone(useSafeAreaInsets());
   const onboarded = useOnboardingStore((s) => s.completed);
   const zustandStatus = useEntitlementStore((s) => s.status);
   const meStatus = useMeStore((s) => s.me?.entitlement?.status);
@@ -69,12 +76,26 @@ const TabsLayout = () => {
 
   return (
     <View style={sx("flex-1 bg-background")}>
-      <View style={sx("flex-1")}>
-        <TabsStack />
-      </View>
-      {showDock ? <TabDock /> : null}
+      <DockFlowContext.Provider value={showDock}>
+        <View style={sx("flex-1")}>
+          <TabsStack />
+        </View>
+      </DockFlowContext.Provider>
+      {showDock ? (
+        <View style={[styles.dockRow, { height: zone.height }]}>
+          <TabDock />
+        </View>
+      ) : null}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  dockRow: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: tone.hairline,
+    backgroundColor: tone.canvas,
+  },
+});
 
 export default TabsLayout;

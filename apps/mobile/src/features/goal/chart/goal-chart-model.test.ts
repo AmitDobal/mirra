@@ -82,7 +82,7 @@ test("lb conversion: labels in lb, geometry unchanged", () => {
 });
 
 test("fixture months at 326 pt: NOV … APR", () => {
-  assert.deepEqual(model(base).xLabels.map((l) => l.text), ["NOV", "DEC", "JAN", "FEB", "MAR", "APR"]);
+  assert.deepEqual(model(base).xLabels.map((l) => l.text), ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr"]);
 });
 
 test("label thinning: 2-year line keeps MONTH_GAP at 390 and 320 pt", () => {
@@ -98,7 +98,7 @@ test("label thinning: 2-year line keeps MONTH_GAP at 390 and 320 pt", () => {
 
 test("monthLabels: short span keeps every month", () => {
   const ls = monthLabels("2026-11-04", 12, (w) => w * 30, 0);
-  assert.deepEqual(ls.map((l) => l.text), ["NOV", "DEC", "JAN"]);
+  assert.deepEqual(ls.map((l) => l.text), ["Nov", "Dec", "Jan"]);
 });
 
 test("empty series: no paths, no crash", () => {

@@ -6,17 +6,14 @@ import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { heightA11y } from "@/features/onboarding/height-input";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { MeasureRuler } from "@/features/onboarding/v3/you/MeasureRuler";
-import { useVoltGlance } from "@/features/onboarding/v3/you/use-volt-glance";
 import {
   bodyDefaults,
-  glance,
   heightBig,
   heightLabel,
   heightSpec,
   heightToRuler,
   rulerToHeightCm,
 } from "@/features/onboarding/v3/you/you-models";
-import { useVoltScene } from "@/features/volt";
 
 const UNITS: readonly HeightUnit[] = ["ft", "cm"];
 const LABELS: Record<HeightUnit, (v: number) => string> = {
@@ -32,8 +29,6 @@ const HeightScreen = () => {
   const heightUnit = useOnboardingStore((s) => s.heightUnit);
   const setHeightCm = useOnboardingStore((s) => s.setHeightCm);
   const setHeightUnit = useOnboardingStore((s) => s.setHeightUnit);
-  const look = useVoltGlance();
-  useVoltScene({ slot: "quiz" });
 
   useEffect(() => {
     const s = useOnboardingStore.getState();
@@ -59,7 +54,6 @@ const HeightScreen = () => {
         value={value}
         label={LABELS[heightUnit]}
         onChange={(v) => {
-          look(glance(value, v, "x"));
           setHeightCm(rulerToHeightCm(v, heightUnit));
         }}
       />

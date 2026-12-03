@@ -1,27 +1,19 @@
 import { router } from "expo-router";
-import { StyleSheet, View } from "react-native";
 
-import { OnboardingShell } from "@/features/onboarding";
 import { WelcomeFooter } from "@/features/onboarding/components/WelcomeFooter";
 import { WelcomeHero } from "@/features/onboarding/components/WelcomeHero";
 import { finishAfterAuth } from "@/features/onboarding/services/post-auth-flow";
-import { useVoltScene } from "@/features/volt";
 import { hasSession, setPostAuthIntent } from "@/lib/auth";
-import { haptics } from "@/lib/haptics";
+import { Screen } from "@/ui/kit";
 
-/** Stitch s02e: the slot sits 56 pt below the status bar (the shell already adds 8). */
-const SLOT_TOP = 48;
-
-/** S02e — Volt says hi over the `volt-welcome` loop (Volt lives in the clip, host hidden). */
+/**
+ * Welcome (r5): Volt the trainer says hi; one lime action in the sticky CTA zone.
+ * The quiz's SVG Volt host stays hidden here (the new Volt is drawn by `WelcomeHero`).
+ */
 const WelcomeScreen = () => {
-  useVoltScene({ slot: "hidden" });
 
-  const handleContinue = () => {
-    haptics.step();
-    router.push("/(onboarding)/goal");
-  };
+  const handleContinue = () => router.push("/(onboarding)/goal");
   const handleAccount = () => {
-    haptics.select();
     setPostAuthIntent("signin");
     if (hasSession()) {
       void finishAfterAuth("existing");
@@ -31,14 +23,10 @@ const WelcomeScreen = () => {
   };
 
   return (
-    <OnboardingShell footer={<WelcomeFooter onContinue={handleContinue} onAccount={handleAccount} />}>
-      <View style={styles.top}>
-        <WelcomeHero />
-      </View>
-    </OnboardingShell>
+    <Screen footer={<WelcomeFooter onContinue={handleContinue} onAccount={handleAccount} />}>
+      <WelcomeHero />
+    </Screen>
   );
 };
-
-const styles = StyleSheet.create({ top: { marginTop: SLOT_TOP } });
 
 export default WelcomeScreen;

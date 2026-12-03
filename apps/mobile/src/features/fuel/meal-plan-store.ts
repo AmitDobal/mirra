@@ -13,6 +13,8 @@ import {
   type PlannedMeal,
 } from "@/lib/api";
 import { errorMessage, logger } from "@/lib/logger";
+import { handleAiGateError } from "@/features/you/ai-gate-ui";
+import { mealPlanGenerateBody } from "@/lib/api/ai-gate";
 
 import { canGenerateMealPlan } from "./meal-plan-gate";
 import { useFuelStore, type LocalMeal } from "./fuel-store";
@@ -27,7 +29,8 @@ type MealPlanState = {
   readonly busyId: string | null;
   readonly error: string | null;
   readonly hydrate: () => Promise<void>;
-  readonly generate: (force?: boolean) => Promise<void>;
+  /** User tap (AMI-224: AI, Pro only). `opts.ai: false` = deterministic plan for mount paths. */
+  readonly generate: (force?: boolean, opts?: { readonly ai?: boolean }) => Promise<void>;
   /** First Fuel/Today after Google + funnel soft-finish — generate once if empty. */
   readonly ensureAfterOnboarding: () => Promise<void>;
   readonly log: (meal: PlannedMeal) => Promise<void>;
@@ -97,7 +100,7 @@ export const useMealPlanStore = create<MealPlanState>((set, get) => ({
     }
   },
 
-  generate: async (force) => {
+  generate: async (force, opts) => {
     if (get().generating) return;
     if (!(await canGenerateMealPlan())) {
       logger.info("meal_plan.generate_deferred", { reason: "funnel_or_auth" });
@@ -108,10 +111,14 @@ export const useMealPlanStore = create<MealPlanState>((set, get) => ({
     }
     set({ generating: true, error: null });
     try {
-      const plan = await generateMealPlan({ date: todayIso(), force });
+      const plan = await generateMealPlan(mealPlanGenerateBody(todayIso(), force, opts?.ai));
       set({ plan, generating: false });
     } catch (err) {
       logger.warn("meal_plan.generate_failed", { message: errorMessage(err) });
+      if (handleAiGateError(err, "meal_plan.generate")) {
+        set({ generating: false });
+        return;
+      }
       set({ generating: false, error: "Couldn't build today's plan. Try again." });
     }
   },
@@ -121,7 +128,8 @@ export const useMealPlanStore = create<MealPlanState>((set, get) => ({
     if (get().plan || get().generating) return;
     await get().hydrate();
     if (get().plan || get().generating) return;
-    await get().generate(false);
+    // AMI-224: runs on mount/focus, so never AI: the deterministic plan from the catalog.
+    await get().generate(false, { ai: false });
   },
 
   log: async (meal) => {
@@ -161,6 +169,10 @@ export const useMealPlanStore = create<MealPlanState>((set, get) => ({
       set({ plan: next, generating: false });
     } catch (err) {
       logger.warn("meal_plan.rebalance_failed", { message: errorMessage(err) });
+      if (handleAiGateError(err, "meal_plan.rebalance")) {
+        set({ generating: false });
+        return;
+      }
       set({ generating: false, error: "Couldn't rebalance. Try again." });
     }
   },

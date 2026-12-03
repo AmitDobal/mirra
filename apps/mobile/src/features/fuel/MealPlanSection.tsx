@@ -1,31 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
-
-import { getMyFoodPrefs } from "@/lib/api";
-import { sx } from "@/theme/sx";
-import { space } from "@/theme/tokens";
-import { AiBadge } from "@/ui/AiBadge";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { FormSheet, type FormChoice, type FormField } from "@/ui/FormSheet";
-import { entrance } from "@/ui/motion/entrance";
-import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
-import { PressCard } from "@/ui/visual/PressCard";
-import Animated from "react-native-reanimated";
+import { Alert, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { FUEL } from "@/content/fuel";
-
+import { getMyFoodPrefs } from "@/lib/api";
 import type { MealSlot, PlannedMeal } from "@/lib/api";
+import { isProNow } from "@/stores/pro-access";
+import { grid, layout } from "@/theme/r5";
+import { FormSheet, type FormChoice, type FormField } from "@/ui/FormSheet";
+import { Button, Card, Enter, Txt } from "@/ui/kit";
 
 import { needsDietPrompt } from "./diet-prefs";
-import { slotKey } from "./fuel-helpers";
-import { canGenerateMealPlanSync } from "./meal-plan-gate";
-import { SLOT_LABELS, toAmount } from "./MealEditor";
 import { DietPrefsSheet } from "./DietPrefsSheet";
+import { slotKey } from "./fuel-helpers";
 import { MealDetailSheet } from "./MealDetailSheet";
+import { SLOT_LABELS, toAmount } from "./MealEditor";
+import { canGenerateMealPlanSync } from "./meal-plan-gate";
+import { isPlannedOpen, useMealPlanStore } from "./meal-plan-store";
+import { planCount, railCardWidth } from "./parts/fuel-model";
 import { PlanHeader } from "./parts/PlanHeader";
 import { PlanRailCard } from "./parts/PlanRailCard";
-import { planCount } from "./parts/fuel-model";
-import { isPlannedOpen, useMealPlanStore } from "./meal-plan-store";
 
 const ADD_FIELDS: readonly FormField[] = [
   { key: "name", label: "Name", placeholder: "e.g. Greek yogurt bowl" },
@@ -35,7 +28,11 @@ const ADD_FIELDS: readonly FormField[] = [
 const ADD_CHOICE: FormChoice = { key: "slot", label: "Meal", options: SLOT_LABELS };
 const ADD_INITIAL = { name: "", kcal: "", protein: "", slot: "Snack" } as const;
 
-/** Fuel "Today's plan" — photo rail (S50). Tap = log, long-press = menu. */
+/**
+ * Fuel "Today's plan": a rail of planned meals. The plan that appears on its own is the
+ * no-AI one (AMI-224). AI runs only from a tap (rebalance, rebuild after new food prefs,
+ * Pro's `Plan my meals`) and the server refuses it for free accounts (Pro sheet).
+ */
 export const MealPlanSection = () => {
   const plan = useMealPlanStore((s) => s.plan);
   const generating = useMealPlanStore((s) => s.generating);
@@ -48,7 +45,7 @@ export const MealPlanSection = () => {
   const addItem = useMealPlanStore((s) => s.addItem);
   const deleteItem = useMealPlanStore((s) => s.deleteItem);
 
-  const reduced = useReducedMotion();
+  const { width } = useWindowDimensions();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [needsPrefs, setNeedsPrefs] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -72,15 +69,16 @@ export const MealPlanSection = () => {
       return;
     }
     if (needsPrefs) setSheetOpen(true);
-    else void generate();
+    // Free accounts get the no-AI plan from this tap instead of a paywall and an empty rail.
+    else void generate(false, { ai: isProNow() });
   };
 
   const handlePrefsSaved = () => {
     setSheetOpen(false);
     setNeedsPrefs(false);
     if (!canGenerateMealPlanSync()) return;
-    // Existing plan was built with old prefs → rebuild; otherwise first generate.
-    void generate(Boolean(plan));
+    // Existing plan was built with old prefs → rebuild (AI for Pro, no-AI for free); otherwise the first plan.
+    void generate(Boolean(plan), { ai: isProNow() });
   };
 
   const handleAddSubmit = (values: Record<string, string>) => {
@@ -116,8 +114,10 @@ export const MealPlanSection = () => {
       { text: "Cancel", style: "cancel" as const },
     ]);
 
+  const cardWidth = railCardWidth(width);
+
   return (
-    <View style={sx("mb-space-md")}>
+    <View style={styles.group}>
       <PlanHeader
         count={planCount(plan?.meals)}
         canRebalance={Boolean(plan && hasOpen)}
@@ -128,41 +128,41 @@ export const MealPlanSection = () => {
       />
 
       {error ? (
-        <View style={sx("mb-space-sm")}>
-          <CapsLabel tone="alert">{error}</CapsLabel>
-        </View>
+        <Txt role="bodySm" ink="danger">
+          {error}
+        </Txt>
       ) : null}
 
-      {plan ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.rail}
-          style={styles.railBleed}
-        >
+      {plan && plan.meals.length > 0 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail} style={styles.railBleed}>
           {plan.meals.map((meal, i) => (
-            <Animated.View key={meal.id} entering={entrance(i, reduced)}>
+            <Enter key={meal.id} index={i}>
               <PlanRailCard
                 meal={meal}
+                width={cardWidth}
                 busy={busyId !== null}
                 onLog={(m) => void log(m)}
                 onOpen={(m) => setDetail({ meal: m, chat: false })}
                 onMenu={openMenu}
               />
-            </Animated.View>
+            </Enter>
           ))}
         </ScrollView>
       ) : (
-        <PressCard
-          accessibilityLabel={FUEL.planMeals}
-          onPress={handleGenerate}
-          style={sx("flex-row items-center justify-center gap-space-sm rounded-lg bg-primary-fixed p-space-md")}
-        >
-          <AiBadge label={false} tone="dark" size={18} />
-          <Text style={sx("font-headline-semi text-body-lg text-on-primary-fixed")}>
-            {generating ? FUEL.building : FUEL.planMeals}
-          </Text>
-        </PressCard>
+        <Card>
+          <View style={styles.empty}>
+            <Txt role="subhead" header>
+              No plan for today
+            </Txt>
+            <Button
+              variant="secondary"
+              size="md"
+              label={plan ? "Add a meal" : FUEL.planMeals}
+              loading={generating}
+              onPress={plan ? () => setAddOpen(true) : handleGenerate}
+            />
+          </View>
+        </Card>
       )}
 
       <FormSheet
@@ -175,21 +175,15 @@ export const MealPlanSection = () => {
         onClose={() => setAddOpen(false)}
         onSubmit={handleAddSubmit}
       />
-      <MealDetailSheet
-        meal={detail?.meal ?? null}
-        startInChat={detail?.chat ?? false}
-        onClose={() => setDetail(null)}
-      />
-      <DietPrefsSheet
-        visible={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        onSaved={handlePrefsSaved}
-      />
+      <MealDetailSheet meal={detail?.meal ?? null} startInChat={detail?.chat ?? false} onClose={() => setDetail(null)} />
+      <DietPrefsSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} onSaved={handlePrefsSaved} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  rail: { gap: 12, paddingHorizontal: space.margin, paddingBottom: space.xs },
-  railBleed: { marginHorizontal: -space.margin },
+  group: { gap: layout.gutter },
+  rail: { gap: layout.gutter, paddingHorizontal: layout.margin },
+  railBleed: { marginHorizontal: -layout.margin },
+  empty: { gap: grid.x3 },
 });

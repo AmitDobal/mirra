@@ -1,37 +1,11 @@
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Utensils } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 
 import { HISTORY } from "@/content/history";
-import { MEAL_PHOTO } from "@/features/fuel/parts/meal-photo";
 import type { Meal } from "@/lib/api";
-import { sx } from "@/theme/sx";
-import { space } from "@/theme/tokens";
-import { CapsLabel } from "@/ui/CapsLabel";
-import { PhotoThumb } from "@/ui/visual/PhotoThumb";
-import { PressCard } from "@/ui/visual/PressCard";
-
-import { NA } from "./history-model";
-
-const CARD_W = 160;
-
-/** Rail card: round thumb over name + lime kcal (s54). Photo is the neutral oats bowl (AMI-199). */
-const MealCard = ({ meal, onPress }: { readonly meal: Meal; readonly onPress: (m: Meal) => void }) => (
-  <PressCard
-    accessibilityLabel={`${meal.name}, ${meal.kcal > 0 ? `${meal.kcal} kcal` : NA}. Tap for details`}
-    onPress={() => onPress(meal)}
-    outerStyle={{ width: CARD_W }}
-    style={sx("rounded-[24px] border border-surface-container-high bg-surface-container-low p-3")}
-  >
-    <View style={sx("mb-[10px]")}>
-      <PhotoThumb source={MEAL_PHOTO} size={44} />
-    </View>
-    <Text numberOfLines={1} style={sx("font-headline-semi text-body-md text-on-surface")}>
-      {meal.name}
-    </Text>
-    <Text style={[sx("mt-[2px] font-label text-label-md text-primary-fixed"), { fontVariant: ["tabular-nums"] }]}>
-      {meal.kcal > 0 ? `${meal.kcal} kcal` : NA}
-    </Text>
-  </PressCard>
-);
+import { formatLocalDateTime } from "@/lib/datetime";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Button, Card, ListRow, Txt } from "@/ui/kit";
 
 type Props = {
   readonly meals: readonly Meal[];
@@ -39,49 +13,64 @@ type Props = {
   readonly hasMore: boolean;
   readonly onSeeAll: () => void;
   readonly onPressMeal: (meal: Meal) => void;
-  readonly onSnap: () => void;
+  readonly onLog: () => void;
 };
 
-/** `Meals` + `ALL →` and a horizontal photo rail of the newest logged meals (`GET /v1/meals`). */
-export const RecentMeals = ({ meals, expanded, hasMore, onSeeAll, onPressMeal, onSnap }: Props) => (
-  <View>
-    <View style={sx("mb-3 flex-row items-center justify-between")}>
-      <Text accessibilityRole="header" style={sx("font-headline text-headline-sm text-on-surface")}>
-        {HISTORY.meals}
-      </Text>
-      {!expanded && hasMore ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="See all meals" hitSlop={12} onPress={onSeeAll}>
-          <CapsLabel tone="lime">{HISTORY.all}</CapsLabel>
-        </Pressable>
-      ) : null}
-    </View>
+/**
+ * Newest logged meals as same-height rows (`GET /v1/meals`): name, when, kcal. A meal with
+ * no kcal reads `Not set`, never `N/A`. `See all` loads the rest under the list.
+ */
+export const RecentMeals = ({ meals, expanded, hasMore, onSeeAll, onPressMeal, onLog }: Props) => (
+  <View style={styles.group}>
+    <Txt role="heading" header>
+      {HISTORY.meals}
+    </Txt>
     {meals.length === 0 ? (
-      <PressCard
-        accessibilityLabel={`${HISTORY.emptyMeals} ${HISTORY.snapOne}`}
-        onPress={onSnap}
-        style={sx(
-          "flex-row items-center gap-3 rounded-[24px] border border-surface-container-high bg-surface-container-low p-3",
-        )}
-      >
-        <Text numberOfLines={1} style={sx("min-w-0 flex-1 font-body-medium text-body-md text-on-surface-variant")}>
-          {HISTORY.emptyMeals}
-        </Text>
-        <View style={sx("rounded-full bg-primary-fixed px-3 py-1.5")}>
-          <CapsLabel tone="dark">{HISTORY.snapOne}</CapsLabel>
+      <Card>
+        <View style={styles.empty}>
+          <Txt role="subhead">{HISTORY.emptyMeals}</Txt>
+          <Button variant="secondary" size="md" label={HISTORY.snapOne} onPress={onLog} />
         </View>
-      </PressCard>
+      </Card>
     ) : (
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        // Bleed to the screen edges like Stitch (`px-5` rail inside the 20 pt page margin).
-        style={{ marginHorizontal: -space.margin }}
-        contentContainerStyle={{ paddingHorizontal: space.margin, gap: 12 }}
-      >
-        {meals.map((m) => (
-          <MealCard key={m.id} meal={m} onPress={onPressMeal} />
-        ))}
-      </ScrollView>
+      meals.map((m) => {
+        const kcal = m.kcal > 0 ? `${m.kcal.toLocaleString("en-US")} kcal` : "Not set";
+        return (
+          <ListRow
+            key={m.id}
+            leading={
+              <View style={styles.icon}>
+                <Utensils size={20} color={tone.textMuted} />
+              </View>
+            }
+            title={m.name}
+            sub={formatLocalDateTime(m.eatenAt)}
+            trailing={
+              <Txt role="subhead" ink={m.kcal > 0 ? "strong" : "muted"} numberOfLines={1}>
+                {kcal}
+              </Txt>
+            }
+            accessibilityLabel={`${m.name}, ${kcal}. Opens details`}
+            onPress={() => onPressMeal(m)}
+          />
+        );
+      })
     )}
+    {!expanded && hasMore && meals.length > 0 ? (
+      <Button variant="ghost" size="md" label={HISTORY.all} accessibilityLabel="See all meals" onPress={onSeeAll} />
+    ) : null}
   </View>
 );
+
+const styles = StyleSheet.create({
+  group: { gap: layout.gutter },
+  empty: { gap: grid.x3 },
+  icon: {
+    width: layout.control,
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.thumb,
+    backgroundColor: tone.cardRaised,
+  },
+});

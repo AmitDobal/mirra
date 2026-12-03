@@ -15,6 +15,27 @@ export type ReflectView = { readonly big: string; readonly line: string };
 
 /** Auto-advance after this long; tap skips (arch §3). */
 export const REFLECT_MS = 2400;
+/** R1: Volt thinks over the math this long before the number counts as landed. */
+export const REFLECT_THINK_MS = 600;
+
+/**
+ * Volt's size on a give-back (r5 spec §6): the subject at 160 pt, 120 pt on a short phone,
+ * and 72 pt when a figure is the picture of the screen.
+ */
+export const giveBackVolt = (windowHeight: number, hasFigure: boolean): number =>
+  hasFigure ? 72 : Number.isFinite(windowHeight) && windowHeight < 700 ? 120 : 160;
+
+/**
+ * Split a big line into a leading whole number and the rest, so the number can count up
+ * ("3 days" → 3 + " days", "1,460" → 1460). Lines that do not start with a whole number
+ * ("Mar 26", "±5 lb", "Steady", "2.5 kg") return null and render as they are.
+ */
+export const leadingNumber = (big: string): { readonly value: number; readonly rest: string } | null => {
+  const m = /^(\d{1,3}(?:,\d{3})+|\d+)(?![\d.,])([\s\S]*)$/.exec(big);
+  if (!m?.[1]) return null;
+  const value = Number(m[1].replace(/,/g, ""));
+  return Number.isSafeInteger(value) ? { value, rest: m[2] ?? "" } : null;
+};
 
 const ENGINE_SEX: Record<SexId, "female" | "male" | "unspecified"> = {
   female: "female",

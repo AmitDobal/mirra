@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
-import { color, radius } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { radius } from "@/theme/tokens";
 
 const HEIGHTS = [6, 11, 16, 21] as const;
 
@@ -26,8 +27,8 @@ export const SignalBars = ({ level, selected }: { readonly level: 1 | 2 | 3 | 4;
 const styles = StyleSheet.create({
   row: { height: 44, flexDirection: "row", alignItems: "flex-end", gap: 3, paddingBottom: 10 },
   bar: { width: 3, borderRadius: radius.full },
-  lit: { backgroundColor: color.primaryFixed },
-  off: { backgroundColor: color.outlineVariant },
-  litOn: { backgroundColor: color.onPrimaryFixed },
-  offOn: { backgroundColor: color.onPrimaryFixed, opacity: 0.3 },
+  lit: { backgroundColor: tone.accent },
+  off: { backgroundColor: tone.field },
+  litOn: { backgroundColor: tone.onAccent },
+  offOn: { backgroundColor: tone.onAccent, opacity: 0.3 },
 });

@@ -1,20 +1,16 @@
 import type { MuscleId, TierStanding } from "@mirra/contracts";
-import { X } from "lucide-react-native";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { strengthCopy } from "@/content/strength";
 import { MUSCLE_LABEL } from "@/features/anatomy";
 import { TierBadge } from "@/features/strength-ui";
-import { sx } from "@/theme/sx";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { grid, tone } from "@/theme/r5";
+import { Button, Sheet, Txt } from "@/ui/kit";
 
 import { MuscleDetailBody } from "./MuscleDetailBody";
 import { useMuscleStrength } from "./strength-store";
 import { muscleDetailView, placeOf } from "./strength-view";
-
-/** Sheet top sits under the status bar so the map shows through the scrim (s59: y ≈ 92). */
-const SHEET_TOP = 48;
 
 type Props = {
   /** Null = closed. */
@@ -24,105 +20,53 @@ type Props = {
   readonly onClose: () => void;
 };
 
-/** s59 muscle sheet: badge + name, bar to the next division, lime NEXT card, lifts with thumbs. */
+/**
+ * Muscle sheet on the kit `Sheet` (hugs its content, title + 44 pt close always visible,
+ * reachable by VoiceOver): badge + tier, bar to the next step, `Next` target, lifts.
+ */
 export const MuscleDetailSheet = ({ muscleId, standing, onClose }: Props) => {
-  const insets = useSafeAreaInsets();
-  const { data, status, retry } = useMuscleStrength(muscleId);
-  const name = muscleId ? MUSCLE_LABEL[muscleId] : "";
+  // Keep the last muscle while the sheet slides out, so the title and body do not blank.
+  const [shown, setShown] = useState<MuscleId | null>(muscleId);
+  useEffect(() => {
+    if (muscleId) setShown(muscleId);
+  }, [muscleId]);
+  const { data, status, retry } = useMuscleStrength(shown);
   const view = data ? muscleDetailView(data) : null;
   const place = view ? view.place : placeOf(standing);
   const title = view?.title ?? standing?.label ?? strengthCopy.unranked;
 
   return (
-    <Modal visible={muscleId !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={[sx("flex-1 bg-black/60"), { paddingTop: insets.top + SHEET_TOP }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={StyleSheet.absoluteFill} />
-        <View style={styles.sheet}>
-          <View style={styles.handle} />
-          <View style={styles.header}>
-            <View style={styles.headerLeft}>
-              <TierBadge tier={place?.tier ?? null} division={place?.division ?? null} size="md" pt={56} pips="none" />
-              <View style={styles.headerText}>
-                <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
-                  {name}
-                </Text>
-                <Text style={styles.title}>{title}</Text>
-              </View>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              onPress={onClose}
-              style={({ pressed }) => [styles.close, pressed && styles.closePressed]}
-            >
-              <X size={18} strokeWidth={2.5} color={color.onSurface} />
-            </Pressable>
-          </View>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.md }]}
-          >
-            {view ? (
-              <MuscleDetailBody view={view} />
-            ) : status === "error" ? (
-              <View style={styles.state}>
-                <Text style={styles.stateText}>{strengthCopy.errorTitle}</Text>
-                <Pressable accessibilityRole="button" onPress={retry} hitSlop={8}>
-                  <Text style={styles.retry}>{strengthCopy.retry}</Text>
-                </Pressable>
-              </View>
-            ) : (
-              <View style={styles.state}>
-                <ActivityIndicator color={color.primaryFixed} />
-              </View>
-            )}
-          </ScrollView>
+    <Sheet visible={muscleId !== null} title={shown ? MUSCLE_LABEL[shown] : strengthCopy.headerTitle} onClose={onClose}>
+      <View style={styles.root}>
+        <View accessible accessibilityRole="text" accessibilityLabel={title} style={styles.head}>
+          <TierBadge tier={place?.tier ?? null} division={place?.division ?? null} size="md" pt={48} pips="none" />
+          <Txt role="subhead" numberOfLines={1} style={styles.flex}>
+            {title}
+          </Txt>
         </View>
+        {view ? (
+          <MuscleDetailBody view={view} />
+        ) : status === "error" ? (
+          <View style={styles.state}>
+            <Txt role="body" center>
+              {strengthCopy.errorTitle}
+            </Txt>
+            <Button variant="secondary" size="md" inline label={strengthCopy.retry} onPress={retry} style={styles.center} />
+          </View>
+        ) : (
+          <View style={styles.state}>
+            <ActivityIndicator color={tone.accent} />
+          </View>
+        )}
       </View>
-    </Modal>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    flex: 1,
-    paddingHorizontal: space.margin,
-    paddingTop: 12,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    borderTopWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainer,
-  },
-  handle: {
-    alignSelf: "center",
-    width: 36,
-    height: 4,
-    marginBottom: space.md,
-    borderRadius: radius.full,
-    backgroundColor: color.outlineVariant,
-  },
-  header: { marginBottom: space.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  headerLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14 },
-  headerText: { flex: 1, minWidth: 0 },
-  name: {
-    fontFamily: font.headlineSemi,
-    fontSize: type.headlineMd.size,
-    lineHeight: type.headlineMd.line,
-    color: color.onSurface,
-  },
-  title: { fontFamily: font.label, fontSize: type.labelMd.size, lineHeight: type.labelMd.line, color: color.onSurfaceVariant },
-  close: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  closePressed: { transform: [{ scale: 0.95 }] },
-  content: { flexGrow: 1 },
-  state: { paddingVertical: space.xl, alignItems: "center", gap: space.sm },
-  stateText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onSurfaceVariant },
-  retry: { fontFamily: font.bodySemi, fontSize: 14, lineHeight: 20, color: color.primaryFixed },
+  root: { gap: grid.x4 },
+  head: { flexDirection: "row", alignItems: "center", gap: grid.x3 },
+  flex: { minWidth: 0, flex: 1 },
+  state: { minHeight: 96, alignItems: "center", justifyContent: "center", gap: grid.x3 },
+  center: { alignSelf: "center" },
 });

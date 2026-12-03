@@ -1,17 +1,13 @@
-import { X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { SCAN } from "@/content/meal-snap";
-import { sx } from "@/theme/sx";
-import { color } from "@/theme/tokens";
-import { StepPips } from "@/ui/visual/StepPips";
+import { grid, radii, tone } from "@/theme/r5";
+import { ProgressFill, Screen, ScreenHeader, Txt, Volt, poseForEvent } from "@/ui/kit";
+import { useDigitRoll } from "@/ui/motion/micro";
 
-import { MEAL_PHOTO } from "../parts/meal-photo";
-import { PhotoScrim } from "./PhotoScrim";
 import { SCAN_STEP_MS, scanStepAt } from "./result-model";
-import { ScanReticle } from "./ScanReticle";
 
 /** Walks the 4 statuses once, then holds on `Adding up…` until the API answers. */
 const useScanStep = (): number => {
@@ -33,63 +29,53 @@ type Props = {
   readonly onCancel: () => void;
 };
 
-/** s52 analyzing: full-bleed photo, brackets + one scan line, one 2-word status chip, 4 pips. */
+/**
+ * Meal scan (spec r5-revamp §7.3): the user's photo in a plain dark frame, Volt thinking
+ * under it, one status line that rolls as the steps pass, and a bar. No scan line, no scrim,
+ * no text on the photo. Described meals have no photo: Volt is the subject.
+ */
 export const AnalyzingView = ({ photoUri, onCancel }: Props) => {
-  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const step = useScanStep();
   const status = SCAN.statuses[step]!;
+  const roll = useDigitRoll(status);
+  const small = height < 700;
 
   return (
-    <View style={styles.root}>
-      <Image
-        source={photoUri ? { uri: photoUri } : MEAL_PHOTO}
-        style={StyleSheet.absoluteFill}
-        resizeMode="cover"
-        accessibilityIgnoresInvertColors
-      />
-      <PhotoScrim variant="scan" />
-
-      <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={SCAN.cancel}
-          onPress={onCancel}
-          hitSlop={8}
-          style={sx("h-10 w-10 items-center justify-center rounded-full bg-surface-container-high")}
-        >
-          <X size={18} strokeWidth={2.2} color={color.onSurface} />
-        </Pressable>
-      </View>
-
-      <View pointerEvents="none" style={styles.center}>
-        <ScanReticle />
-      </View>
-
-      <View style={[styles.bottom, { paddingBottom: insets.bottom + 24 }]}>
+    <Screen scroll={false} header={<ScreenHeader variant="modal" onBack={onCancel} backLabel={SCAN.cancel} />}>
+      <View style={styles.body}>
+        {photoUri ? (
+          <Image
+            source={{ uri: photoUri }}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
+            accessibilityLabel="Your meal photo"
+            style={[styles.photo, small ? styles.photoSmall : null]}
+          />
+        ) : null}
+        <Volt pose={poseForEvent("ai-working")} size={photoUri ? (small ? 96 : 120) : 160} />
         <View
           accessible
           accessibilityRole="progressbar"
           accessibilityLabel={status}
           accessibilityLiveRegion="polite"
-          style={sx(
-            "flex-row items-center gap-space-sm rounded-full border border-surface-container-high bg-surface-container-low/90 px-4 py-2",
-          )}
+          style={styles.status}
         >
-          <View style={sx("h-2 w-2 rounded-full bg-primary-fixed")} />
-          <Text style={sx("font-label-md text-label-md text-on-surface")}>{status}</Text>
-        </View>
-        <View style={styles.pips}>
-          <StepPips total={SCAN.statuses.length} done={step + 1} size={6} />
+          <Animated.View style={roll}>
+            <Txt role="heading" center numberOfLines={1} fit>
+              {status}
+            </Txt>
+          </Animated.View>
+          <ProgressFill value={step + 1} target={SCAN.statuses.length} />
         </View>
       </View>
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.surface },
-  top: { paddingHorizontal: 20 },
-  center: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" },
-  bottom: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center" },
-  pips: { marginTop: 12 },
+  body: { flex: 1, alignItems: "center", justifyContent: "center", gap: grid.x6 },
+  photo: { width: "100%", height: 240, borderRadius: radii.thumb, backgroundColor: tone.card },
+  photoSmall: { height: 160 },
+  status: { alignSelf: "stretch", gap: grid.x3, paddingHorizontal: grid.x8 },
 });

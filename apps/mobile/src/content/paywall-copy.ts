@@ -7,21 +7,18 @@
  * annual discount are derived from the offering (`paywall-prices.ts`), never typed in.
  */
 export const paywallV3Copy = {
-  badge: "Mirra Pro",
   restoreShort: "Restore",
-  /** Spoken label for both Restore buttons. */
+  /** Spoken label for the Restore button. */
   restore: "Restore Purchases",
   closeLabel: "Close paywall",
-  heroChip: "Live coach",
-  heroTitle: "Your week,\nadaptive.",
-  heroImageLabel: "Athlete training in a dark gym",
-  /** Five benefit tiles: title + lime number chip. `1 tap` replaces `Sub-second` (honest claim). */
+  /** Owner-approved headline (round 5). */
+  heroTitle: "A coach that plans every day",
+  /** Four benefit tiles: title + lime number line. `1 tap` replaces `Sub-second` (honest claim). */
   benefits: [
     { id: "aiTrainer", title: "AI trainer", chip: "6 voices" },
     { id: "workouts", title: "Workouts", chip: "180+ moves" },
     { id: "mealSnap", title: "Meal snap", chip: "1 tap" },
     { id: "coachChat", title: "Coach chat", chip: "24/7" },
-    { id: "rebuilds", title: "Week rebuilds", chip: "Zero guilt" },
   ],
   plansLabel: "Choose a plan",
   annual: "Annual",
@@ -68,9 +65,6 @@ const c = paywallV3Copy;
  * runbook offering: 7-day annual trial, monthly without one, 48% annual saving.
  */
 export const PAYWALL_COPY: readonly string[] = [
-  c.badge,
-  c.restoreShort,
-  c.heroChip,
   c.heroTitle,
   ...c.benefits.flatMap((b) => [b.title, b.chip]),
   c.bestPct.replace("{pct}", "48"),

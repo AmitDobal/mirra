@@ -6,7 +6,6 @@ import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { toggleDietPick } from "@/features/onboarding/v3/plan/plan-model";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { TileGrid } from "@/features/onboarding/v3/training/TileGrid";
-import { useQuizVolt } from "@/features/onboarding/v3/training/use-quiz-volt";
 
 const ICONS: Record<DietId, LucideIcon> = {
   no_preference: Utensils,
@@ -29,7 +28,6 @@ const DietScreen = () => {
   const flow = useFlowStep("diet");
   const diet = useOnboardingStore((s) => s.diet);
   const toggleDiet = useOnboardingStore((s) => s.toggleDiet);
-  useQuizVolt({ answered: diet.length > 0 });
 
   // Apply the exclusive rule through the store's own toggle (every id that changes).
   const toggle = (id: DietId) => {

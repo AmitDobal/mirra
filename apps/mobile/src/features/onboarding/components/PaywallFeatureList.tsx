@@ -1,16 +1,9 @@
-import {
-  Camera,
-  Dumbbell,
-  MessageSquare,
-  Mic,
-  RefreshCcw,
-  type LucideIcon,
-} from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { Camera, Dumbbell, MessageSquare, Mic, type LucideIcon } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
-import { sx } from "@/theme/sx";
-import { color, font } from "@/theme/tokens";
+import { grid, radii, tone } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
 
 type Benefit = (typeof onboardingCopy.paywall.benefits)[number];
 
@@ -19,75 +12,60 @@ const ICONS: Record<Benefit["id"], LucideIcon> = {
   workouts: Dumbbell,
   mealSnap: Camera,
   coachChat: MessageSquare,
-  rebuilds: RefreshCcw,
 };
 
-const TILE = "flex-row items-center rounded-[24px] border border-surface-container-high bg-surface-container-low";
+const TILE_H = 56;
+const TILE_H_SHORT = 48;
 
-const IconDot = ({ id }: { readonly id: Benefit["id"] }) => {
-  const Icon = ICONS[id];
+/** One benefit: lime icon, bold title, the number that backs it. Not tappable, so no press state. */
+const Tile = ({ b, short }: { readonly b: Benefit; readonly short: boolean }) => {
+  const Icon = ICONS[b.id];
   return (
-    <View style={sx("h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container")}>
-      <Icon color={color.primaryFixed} size={16} strokeWidth={2} />
-    </View>
-  );
-};
-
-/** 2×2 tile: icon dot, bold title, lime number line (s72 64 pt, radius 24). */
-const Tile = ({ b }: { readonly b: Benefit }) => (
-  <View
-    accessible
-    accessibilityLabel={`${b.title}, ${b.chip}`}
-    style={sx(`${TILE} h-[64px] min-w-0 flex-1 gap-[10px] px-3`)}
-  >
-    <IconDot id={b.id} />
-    <View style={sx("min-w-0 flex-1")}>
-      <Text numberOfLines={1} style={[sx("text-on-surface"), styles.title]}>
-        {b.title}
-      </Text>
-      <Text numberOfLines={1} style={[sx("mt-[2px] text-primary-fixed"), styles.chip]}>
-        {b.chip}
-      </Text>
-    </View>
-  </View>
-);
-
-/** S72 benefits: four tiles in a 2×2 grid + one full-width tile with a `Zero guilt` pill. */
-export const PaywallFeatureList = () => {
-  const [a, b, c, d, wide] = onboardingCopy.paywall.benefits;
-  return (
-    <View style={sx("gap-2")}>
-      <View style={sx("flex-row gap-2")}>
-        <Tile b={a} />
-        <Tile b={b} />
-      </View>
-      <View style={sx("flex-row gap-2")}>
-        <Tile b={c} />
-        <Tile b={d} />
-      </View>
-      <View
-        accessible
-        accessibilityLabel={`${wide.title}, ${wide.chip}`}
-        style={sx(`${TILE} h-[58px] justify-between px-[14px]`)}
-      >
-        <View style={sx("min-w-0 flex-1 flex-row items-center gap-[10px]")}>
-          <IconDot id={wide.id} />
-          <Text numberOfLines={1} style={[sx("flex-1 text-on-surface"), styles.wideTitle]}>
-            {wide.title}
-          </Text>
-        </View>
-        <View style={sx("rounded-full border border-surface-container-high bg-surface-container px-[10px] py-1")}>
-          <Text style={[sx("text-primary-fixed"), styles.pill]}>{wide.chip}</Text>
-        </View>
+    <View accessible accessibilityLabel={`${b.title}, ${b.chip}`} style={[styles.tile, short ? styles.tileShort : null]}>
+      <Icon color={tone.accent} size={20} strokeWidth={2.2} />
+      <View style={styles.copy}>
+        <Txt role="buttonSm" ink="strong" numberOfLines={1} fit>
+          {b.title}
+        </Txt>
+        <Txt role="caption" numberOfLines={1}>
+          {b.chip}
+        </Txt>
       </View>
     </View>
   );
 };
 
-// Stitch type: 13/11 tile lines, 14 wide title, 12 pill (Space Grotesk bold / semibold).
+/** What Pro gives (r5 spec §8): four benefits in a 2×2 grid, 56 pt each (48 pt on a short phone). */
+export const PaywallFeatureList = ({ short }: { readonly short: boolean }) => {
+  const [a, b, c, d] = onboardingCopy.paywall.benefits;
+  return (
+    <View style={styles.grid}>
+      <View style={styles.row}>
+        <Tile b={a} short={short} />
+        <Tile b={b} short={short} />
+      </View>
+      <View style={styles.row}>
+        <Tile b={c} short={short} />
+        <Tile b={d} short={short} />
+      </View>
+    </View>
+  );
+};
+
 const styles = StyleSheet.create({
-  title: { fontFamily: font.headline, fontSize: 13, lineHeight: 16 },
-  chip: { fontFamily: font.label, fontSize: 11, lineHeight: 14, letterSpacing: 0.28 },
-  wideTitle: { fontFamily: font.headline, fontSize: 14, lineHeight: 18 },
-  pill: { fontFamily: font.label, fontSize: 12, lineHeight: 16 },
+  grid: { gap: grid.x2 },
+  row: { flexDirection: "row", gap: grid.x2 },
+  tile: {
+    minWidth: 0,
+    flex: 1,
+    height: TILE_H,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: grid.x3,
+    paddingHorizontal: grid.x3,
+    borderRadius: radii.thumb,
+    backgroundColor: tone.card,
+  },
+  tileShort: { height: TILE_H_SHORT },
+  copy: { minWidth: 0, flex: 1 },
 });

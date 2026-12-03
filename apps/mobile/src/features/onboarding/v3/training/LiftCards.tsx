@@ -2,7 +2,8 @@ import { Minus, Plus } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
-import { color, font, radius, type } from "@/theme/tokens";
+import { tone } from "@/theme/r5";
+import { font, radius, type } from "@/theme/tokens";
 
 import { formatWeight, stepReps, stepWeightKg } from "../../quiz-v2-model";
 import type { StrengthBaselineRow, WeightUnit } from "../../types";
@@ -40,7 +41,7 @@ const StepCard = ({ name, value, unit, onStep }: CardProps) => {
           onPress={() => press(-1)}
           style={({ pressed }) => [styles.btn, pressed ? styles.btnPressed : null]}
         >
-          <Minus size={16} color={color.onSurface} strokeWidth={2.5} />
+          <Minus size={16} color={tone.textBody} strokeWidth={2.5} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -49,7 +50,7 @@ const StepCard = ({ name, value, unit, onStep }: CardProps) => {
           onPress={() => press(1)}
           style={({ pressed }) => [styles.btn, pressed ? styles.btnPressed : null]}
         >
-          <Plus size={16} color={color.onSurface} strokeWidth={2.5} />
+          <Plus size={16} color={tone.textBody} strokeWidth={2.5} />
         </Pressable>
       </View>
     </View>
@@ -91,24 +92,24 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
   value: {
     fontFamily: font.display,
     fontSize: type.displayMetric.size,
     lineHeight: type.displayMetric.line,
-    color: color.onSurface,
+    color: tone.textBody,
   },
-  unit: { marginTop: 2, fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: 20, color: color.onSurfaceVariant },
-  btns: { marginTop: 12, flexDirection: "row", gap: 10 },
+  unit: { marginTop: 2, fontFamily: font.body, fontSize: type.bodyMd.size, lineHeight: 20, color: tone.textMuted },
+  btns: { marginTop: 12, flexDirection: "row", gap: 12 },
   btn: {
     width: 44,
     height: 44,
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
-  btnPressed: { backgroundColor: color.surfaceContainerHighest },
+  btnPressed: { backgroundColor: tone.field },
 });

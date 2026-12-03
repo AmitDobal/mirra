@@ -1,9 +1,9 @@
 import Svg, { Path } from "react-native-svg";
+import { tone } from "@/theme/r5";
 
-import { color } from "@/theme/tokens";
 
 /** Apple mark from Stitch S14 (viewBox 170). Fill defaults to surface for the white button. */
-export const AppleGlyph = ({ size = 20, fill = color.surface }: { size?: number; fill?: string }) => (
+export const AppleGlyph = ({ size = 20, fill = tone.canvas }: { size?: number; fill?: string }) => (
   <Svg width={size} height={size} viewBox="0 0 170 170" accessibilityElementsHidden>
     <Path
       fill={fill}

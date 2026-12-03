@@ -11,6 +11,12 @@ export const PlanGenerateBodySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  /**
+   * AMI-224: absent = deterministic preview (templates + catalog, no AI, any user; onboarding uses it
+   * before the paywall). true = AI-personalised plan, Pro only, at most once per week (a repeat call
+   * returns the existing personalised plan without an AI call). Sent once after purchase.
+   */
+  personalize: z.boolean().optional(),
 });
 
 export const PlanGenerateResponseSchema = z.object({

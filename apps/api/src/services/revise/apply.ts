@@ -7,6 +7,7 @@ import { ApiError, notFound } from "../../lib/errors";
 import { recordRegen, type MealPlanCtx } from "../meal-plan-draft";
 import { getTodayPlan } from "../meal-plan";
 import { commitMealDraft } from "../meal-plan-targeted";
+import { markPreviewEdited } from "../plan-edit-mark";
 import { loadReviseState } from "./context";
 import { claimDraft, loadDraft, setDraftStatus, touchHash, type StoredDraft } from "./drafts";
 import { legacyChanges } from "./legacy";
@@ -68,8 +69,14 @@ export const applyDraft = async (ctx: MealPlanCtx, draftId: string): Promise<Coa
   if (draft.meal && hasMeals) {
     statements.push(...commitMealDraft(ctx, draft.meal));
   }
-  if (draft.workout) statements.push(...commitWorkoutDraft(ctx.db, draft.workout));
-  if (draft.schedule) statements.push(...commitScheduleDraft(ctx.db, draft.schedule));
+  if (draft.workout) {
+    statements.push(...commitWorkoutDraft(ctx.db, draft.workout));
+    statements.push(markPreviewEdited(ctx.db, { workoutId: draft.workout.workoutId }));
+  }
+  if (draft.schedule) {
+    statements.push(...commitScheduleDraft(ctx.db, draft.schedule));
+    statements.push(markPreviewEdited(ctx.db, { planId: draft.schedule.planId }));
+  }
   try {
     await ctx.db.batch([recordRegen(ctx, REVISE_ACTION, draft.date), ...statements]);
   } catch (err) {

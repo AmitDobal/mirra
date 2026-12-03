@@ -5,15 +5,12 @@ import { useOnboardingStore, type WeightUnit } from "@/features/onboarding";
 import { useFlowStep } from "@/features/onboarding/flow/use-flow-step";
 import { QuizScreen } from "@/features/onboarding/v3/QuizScreen";
 import { MeasureRuler } from "@/features/onboarding/v3/you/MeasureRuler";
-import { useVoltGlance } from "@/features/onboarding/v3/you/use-volt-glance";
 import {
   bodyDefaults,
-  glance,
   rulerToWeightKg,
   weightSpec,
   weightToRuler,
 } from "@/features/onboarding/v3/you/you-models";
-import { useVoltScene } from "@/features/volt";
 
 const UNITS: readonly WeightUnit[] = ["lb", "kg"];
 const label = (v: number) => `${v}`;
@@ -26,8 +23,6 @@ const WeightScreen = () => {
   const weightUnit = useOnboardingStore((s) => s.weightUnit);
   const setWeightKg = useOnboardingStore((s) => s.setWeightKg);
   const setWeightUnit = useOnboardingStore((s) => s.setWeightUnit);
-  const look = useVoltGlance();
-  useVoltScene({ slot: "quiz" });
 
   useEffect(() => {
     const s = useOnboardingStore.getState();
@@ -53,7 +48,6 @@ const WeightScreen = () => {
         value={value}
         label={label}
         onChange={(v) => {
-          look(glance(value, v, "x"));
           setWeightKg(rulerToWeightKg(v, weightUnit));
         }}
       />

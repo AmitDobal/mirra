@@ -1,7 +1,3 @@
-export { OnboardingShell } from "./components/OnboardingShell";
-export { QuizEyebrow } from "./components/QuizEyebrow";
-export { QuizHint } from "./components/QuizHint";
-export { SelectRow } from "./components/SelectRow";
 export {
   getOnboardingImagery,
   imageryGenderForSex,

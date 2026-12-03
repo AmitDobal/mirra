@@ -37,22 +37,28 @@ Day-test Worker today: `ALLOW_DEV_USER_HEADER=true`, no production marker. Real 
 
 Tiers come from RevenueCat-synced `entitlements` (`active` / `trial` / `grace` → Pro). No admin roles.
 
+AMI-224 hard AI paywall: free users get **0 AI credits** and no AI. Every AI endpoint answers a
+non-Pro account with **403 `pro_required`** (`paywall: true`). Full table: `ai-paywall.md`.
+
 | Surface | Free | Pro |
 | --- | --- | --- |
-| First meal-plan generate / cache hit | Yes | Yes |
-| `POST /v1/meal-plan/generate` with `force: true` | **403** (`requirePro`) | Yes |
-| Meal swap / rebalance | Yes (credits + daily regen) | Yes |
-| Coach advise / revise | Yes (credits) | Yes |
-| Meals estimate | Yes (credits) | Yes |
-| `POST /v1/plans/generate` (onboarding / first week) | Yes (credits) | Yes |
-| `POST /v1/plans/rebuild/preview` | Yes | Yes |
-| `POST /v1/plans/rebuild/apply` | **403** (`requirePro`) | Yes |
-| Recipe / chef chat | Yes (credits + caps) | Higher caps |
+| `POST /v1/meal-plan/generate` (default, deterministic) | Yes | Yes |
+| `POST /v1/meal-plan/generate` with `ai` / `force` | **403** | Yes (AI) |
+| Meal swap (heuristic) | Yes | Yes |
+| Meal rebalance | **403** | Yes |
+| Coach advise / revise (plan chat) | **403** | Yes |
+| Meals estimate (photo / describe) | **403** | Yes |
+| `POST /v1/plans/generate` (default preview, no AI) | Yes | Yes |
+| `POST /v1/plans/generate` with `personalize` | **403** | Yes (once per week) |
+| `POST /v1/plans/rebuild/preview` + `apply` | **403** | Yes |
+| Recipe generate / chef chat | **403** (GET recipe template still works) | Yes |
+| `GET /v1/voice/cue/today` | text only | text; `?audio=1` cloud TTS |
+| `POST /v1/check-ins` | saved, no AI coach line | + AI coach line |
 
 AI spend still goes through the credits ledger (`withAiCredits`, shadow/enforce). Heuristic fallbacks stay free (no reserve settle).
 
 ## Related
 
 - Middleware: `apps/api/src/middleware/auth.ts`, `apps/api/src/lib/runtime-env.ts`
-- Pro helper: `apps/api/src/lib/entitlement.ts` (`requirePro`)
+- Pro helper: `apps/api/src/lib/entitlement.ts` (`requirePro` / `requireAiAccess`, 403 `pro_required`)
 - Day-test runbook: `docs/09-runbooks/ios-day-test.md`

@@ -1,15 +1,17 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { Alert, Linking, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
-import { OnboardingShell, useOnboardingStore } from "@/features/onboarding";
-import { PaywallFooter, PaywallTopBar } from "@/features/onboarding/components/PaywallChrome";
+import { useOnboardingStore } from "@/features/onboarding";
+import { BackHeader } from "@/features/onboarding/components/BackHeader";
+import { PaywallFooter } from "@/features/onboarding/components/PaywallChrome";
 import { PaywallFeatureList } from "@/features/onboarding/components/PaywallFeatureList";
 import { PaywallHero } from "@/features/onboarding/components/PaywallHero";
-import { PaywallPlanCard } from "@/features/onboarding/components/PaywallPlanCard";
+import { PAYWALL_BADGE_RISE, PaywallPlanCard } from "@/features/onboarding/components/PaywallPlanCard";
 import { completeOnboardingFunnel } from "@/features/onboarding/services/complete-funnel";
 import { createSingleFlight, purchaseFailureText } from "@/features/onboarding/services/paywall-flow";
+import { personalizePlanAfterPurchase } from "@/features/onboarding/services/personalize-plan";
 import { paywallLabels, resolvePaywallPlans } from "@/features/onboarding/services/paywall-prices";
 import { grantDevEntitlement } from "@/lib/api/credits";
 import {
@@ -27,11 +29,21 @@ import {
 } from "@/lib/purchases";
 import { useEntitlementStore } from "@/stores/entitlement-store";
 import { useMeStore } from "@/stores/me-store";
-import { sx } from "@/theme/sx";
+import { grid, layout } from "@/theme/r5";
+import { Enter, Screen } from "@/ui/kit";
 
-/** S72 — Hard paywall (AMI-214 visuals on AMI-218 logic). No continue without Pro. X never grants Pro. */
+/** Below this height (iPhone SE) the hero and the gaps shrink so the whole offer fits one screen. */
+const SHORT_SCREEN = 700;
+
+/**
+ * Hard paywall (r5 spec §8 on AMI-218 / AMI-220 logic): one promise, four benefits, two plans,
+ * one CTA. Everything fits one screen on iPhone SE and up; the CTA and the legal line are in
+ * the sticky footer, so they are on screen even with large text. No continue without Pro.
+ * X never grants Pro.
+ */
 const PaywallScreen = () => {
   const c = onboardingCopy.paywall;
+  const short = useWindowDimensions().height < SHORT_SCREEN;
   const selected = useOnboardingStore((s) => s.paywallPlan);
   const setPaywallPlan = useOnboardingStore((s) => s.setPaywallPlan);
   const { purchase, restore, loadOfferings, offerings, trialEligibility } = usePurchases();
@@ -45,6 +57,8 @@ const PaywallScreen = () => {
   }, [loadOfferings]);
 
   const finishPro = () => {
+    // AMI-224: the purchase is the one trigger for the AI-personalised plan (non-blocking).
+    void personalizePlanAfterPurchase();
     void completeOnboardingFunnel().then(() => {
       if (!shouldReplaceFunnelDest("/(tabs)/today")) return;
       router.replace("/(tabs)/today");
@@ -138,12 +152,8 @@ const PaywallScreen = () => {
   };
 
   return (
-    <OnboardingShell
-      header={
-        <View style={sx("pb-3")}>
-          <PaywallTopBar onRestore={() => void handleRestore()} onClose={handleClose} />
-        </View>
-      }
+    <Screen
+      header={<BackHeader close label={c.closeLabel} onBack={handleClose} />}
       footer={
         <PaywallFooter
           cta={labels.cta}
@@ -157,38 +167,51 @@ const PaywallScreen = () => {
         />
       }
     >
-      <View style={sx("gap-3 pb-1")}>
-        <PaywallHero />
-        <PaywallFeatureList />
-        <View accessibilityRole="radiogroup" accessibilityLabel={c.plansLabel} style={sx("gap-[10px] pt-[2px]")}>
-          {plans.annual.available ? (
-            <PaywallPlanCard
-              title={c.annual}
-              price={plans.annual.price}
-              unit={c.annualUnit}
-              unitSpoken={c.annualUnitSpoken}
-              perMonth={labels.annualPerMonth}
-              note={labels.annualNote}
-              badge={labels.badge}
-              selected={labels.plan === "annual"}
-              onSelect={() => setPaywallPlan("annual")}
-            />
-          ) : null}
-          {plans.monthly.available ? (
-            <PaywallPlanCard
-              title={c.monthly}
-              price={plans.monthly.price}
-              unit={c.monthlyUnit}
-              unitSpoken={c.monthlyUnitSpoken}
-              note={labels.monthlyNote}
-              selected={labels.plan === "monthly"}
-              onSelect={() => setPaywallPlan("monthly")}
-            />
-          ) : null}
-        </View>
+      <View style={short ? styles.tight : styles.roomy}>
+        <Enter index={0}>
+          <PaywallHero short={short} />
+        </Enter>
+        <Enter index={1}>
+          <PaywallFeatureList short={short} />
+        </Enter>
+        <Enter index={2}>
+          <View accessibilityRole="radiogroup" accessibilityLabel={c.plansLabel} style={styles.plans}>
+            {plans.annual.available ? (
+              <PaywallPlanCard
+                title={c.annual}
+                price={plans.annual.price}
+                unit={c.annualUnit}
+                unitSpoken={c.annualUnitSpoken}
+                perMonth={labels.annualPerMonth}
+                note={labels.annualNote}
+                badge={labels.badge}
+                selected={labels.plan === "annual"}
+                onSelect={() => setPaywallPlan("annual")}
+              />
+            ) : null}
+            {plans.monthly.available ? (
+              <PaywallPlanCard
+                title={c.monthly}
+                price={plans.monthly.price}
+                unit={c.monthlyUnit}
+                unitSpoken={c.monthlyUnitSpoken}
+                note={labels.monthlyNote}
+                selected={labels.plan === "monthly"}
+                onSelect={() => setPaywallPlan("monthly")}
+              />
+            ) : null}
+          </View>
+        </Enter>
       </View>
-    </OnboardingShell>
+    </Screen>
   );
 };
+
+const styles = StyleSheet.create({
+  tight: { gap: grid.x2 },
+  roomy: { gap: layout.section },
+  // Room above the first card for its "Best value" tag, so the tag never touches the tiles.
+  plans: { gap: layout.gutter, paddingTop: PAYWALL_BADGE_RISE },
+});
 
 export default PaywallScreen;

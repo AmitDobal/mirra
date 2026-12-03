@@ -34,15 +34,15 @@ test("options and icon captions stay ≤2 words; error copy ≤8 words", () => {
 });
 
 test("Volt line follows the outcome", () => {
-  assert.equal(resultLine("lighter", buildDiff(workout(45), "lighter")), "Lighter today.");
-  assert.equal(resultLine("short", buildDiff(workout(45), "short")), "Shorter today.");
-  assert.equal(resultLine("keep", buildDiff(workout(45), "keep")), "Plan stays.");
+  assert.equal(resultLine("lighter", buildDiff(workout(45), "lighter")), "Lighter day");
+  assert.equal(resultLine("short", buildDiff(workout(45), "short")), "Shorter day");
+  assert.equal(resultLine("keep", buildDiff(workout(45), "keep")), "Plan stays");
 });
 
 test("first-ever / deep-link check-in on a rest day: rest line, no auto chip, no overlay", () => {
   const diff = buildDiff(null, "lighter");
   assert.equal(diff, null);
-  assert.equal(resultLine("keep", diff), "Rest day.");
+  assert.equal(resultLine("keep", diff), "Rest day");
   assert.equal(isAutoApplied("keep", "keep", diff), false);
   assert.equal(adjustmentFor("lighter", diff, "2026-12-03"), null);
 });
@@ -50,7 +50,7 @@ test("first-ever / deep-link check-in on a rest day: rest line, no auto chip, no
 test("short day already under 20 min: no fake change, line says the plan stays", () => {
   const diff = buildDiff(workout(15), "short");
   assert.equal(diff?.afterMin, 15);
-  assert.equal(resultLine("short", diff), "Plan stays.");
+  assert.equal(resultLine("short", diff), "Plan stays");
   assert.equal(adjustmentFor("short", diff, "2026-12-03"), null);
   assert.equal(modeLabel("short", 15), "15 min");
 });

@@ -1,128 +1,157 @@
-import { Plus, SearchX } from "lucide-react-native";
-import type { ReactNode } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Plus } from "lucide-react-native";
+import { memo } from "react";
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 
-import { ScrimGradient } from "@/features/checkin/ScrimGradient";
+import { loadText, railCardWidth, setsLine } from "@/features/today/today-model";
 import type { PlanExercise } from "@/lib/api";
-import { color, font, radius, space } from "@/theme/tokens";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Card, Cutout, EmptyState, Tag, Txt, cardInk } from "@/ui/kit";
 
-import { entryForPlanExercise, thumbSource } from "./catalog";
-
-export const SectionLabel = ({ left, right, tone = "muted" }: { readonly left: string; readonly right?: string; readonly tone?: "muted" | "lime" }) => (
+export const SectionLabel = memo(({ left, right }: { readonly left: string; readonly right?: string }) => (
   <View style={styles.section}>
-    <Text style={styles.label}>{left}</Text>
-    {right ? <Text style={[styles.right, tone === "lime" ? styles.rightLime : null]}>{right}</Text> : null}
+    <Txt role="heading" header style={styles.flex}>
+      {left}
+    </Txt>
+    {right ? (
+      <Txt role="bodySm" ink="muted">
+        {right}
+      </Txt>
+    ) : null}
   </View>
-);
+));
+SectionLabel.displayName = "SectionLabel";
 
 type TodayProps = {
   readonly title: string;
+  readonly minutes: number;
   readonly exercises: readonly PlanExercise[];
   readonly onOpen: (e: PlanExercise) => void;
   readonly onAdd: () => void;
 };
 
-/** S25b "For today": tall photo cards for the session's lifts + an add card. */
-export const TodayRow = ({ title, exercises, onOpen, onAdd }: TodayProps) => (
-  <View style={styles.today}>
-    <SectionLabel left="For today" right={title} tone="lime" />
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.cards}>
-      {exercises.map((e) => {
-        const entry = entryForPlanExercise(e);
-        return (
-          <Pressable
-            key={e.id}
-            accessibilityRole="button"
-            accessibilityLabel={`Open ${e.name} from today`}
-            onPress={() => onOpen(e)}
-            style={({ pressed }) => [styles.card, pressed ? styles.pressed : null]}
-          >
-            <Image source={thumbSource(entry.thumb)} style={StyleSheet.absoluteFill} resizeMode="cover" />
-            <ScrimGradient id={`today-card-${e.id}`} />
-            <View style={styles.cardBody}>
-              <Text style={styles.cardName} numberOfLines={2}>
-                {e.name}
-              </Text>
-              <View style={styles.sets}>
-                <Text style={styles.setsText}>
-                  {e.targetSets} × {e.targetReps}
-                </Text>
+const ink = cardInk("lime");
+
+/**
+ * Today's session on the hub (spec r5-revamp §8 Exercise hub): the one lime card with the
+ * squat cutout, then the session's lifts as a rail of plain cards. No photos, no scrims.
+ */
+export const TodayRow = memo(({ title, minutes, exercises, onOpen, onAdd }: TodayProps) => {
+  const { width } = useWindowDimensions();
+  const cardW = railCardWidth(width, layout.margin, layout.gutter);
+  const stats = [`${exercises.length} ${exercises.length === 1 ? "lift" : "lifts"}`, minutes > 0 ? `${minutes} min` : null]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <View style={styles.today}>
+      <Card tone="lime" size="hero" style={styles.hero}>
+        <View style={styles.heroCopy}>
+          <View style={styles.tagRow}>
+            <Tag tone="ink" label="Today" />
+          </View>
+          <Txt role="heading" header color={ink.strong} numberOfLines={2}>
+            {title}
+          </Txt>
+          <Txt role="bodySm" color={ink.muted} numberOfLines={1}>
+            {stats}
+          </Txt>
+        </View>
+        <Cutout name="squat" size={96} style={styles.cutout} />
+      </Card>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.cards}>
+        {exercises.map((e, i) => {
+          const load = loadText(e.targetLoadKg);
+          return (
+            <Pressable
+              key={e.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${e.name} from today`}
+              onPress={() => onOpen(e)}
+              style={({ pressed }) => [styles.card, { width: cardW }, pressed ? styles.pressed : null]}
+            >
+              <View style={styles.order}>
+                <Txt role="buttonSm" ink="strong">
+                  {i + 1}
+                </Txt>
               </View>
-            </View>
-          </Pressable>
-        );
-      })}
-      <Pressable accessibilityRole="button" accessibilityLabel="Add exercise to today" onPress={onAdd} style={[styles.card, styles.addCard]}>
-        <Plus size={22} color={color.primaryFixed} />
-        <Text style={styles.addText}>Add</Text>
-      </Pressable>
-    </ScrollView>
-  </View>
-);
+              <Txt role="subhead" ink="strong" numberOfLines={2} style={styles.name}>
+                {e.name}
+              </Txt>
+              <Txt role="bodySm" ink="muted" numberOfLines={1}>
+                {setsLine(e.targetSets, e.targetReps)}
+              </Txt>
+              {load ? (
+                <Txt role="bodySm" color={tone.accent} numberOfLines={1}>
+                  {load}
+                </Txt>
+              ) : null}
+            </Pressable>
+          );
+        })}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add exercise to today"
+          onPress={onAdd}
+          style={({ pressed }) => [styles.card, styles.addCard, { width: cardW }, pressed ? styles.pressed : null]}
+        >
+          <Plus size={24} color={tone.accent} />
+          <Txt role="buttonSm" ink="strong">
+            Add a lift
+          </Txt>
+        </Pressable>
+      </ScrollView>
+    </View>
+  );
+});
+TodayRow.displayName = "TodayRow";
 
-type EmptyProps = { readonly onClear: () => void; readonly title?: string; readonly body?: string; readonly action?: string; readonly icon?: ReactNode };
+type EmptyProps = {
+  readonly onClear: () => void;
+  /** The list failed to load (offline, server down) rather than matched nothing. */
+  readonly failed?: boolean;
+};
 
-/** S25b no-results / error state. */
-export const HubEmpty = ({ onClear, title = "No matches", body = "Try a muscle or a piece of equipment.", action = "Clear filters", icon }: EmptyProps) => (
-  <View style={styles.empty} accessibilityLiveRegion="polite">
-    <View style={styles.emptyIcon}>{icon ?? <SearchX size={26} color={color.onSurfaceVariant} />}</View>
-    <Text style={styles.emptyTitle}>{title}</Text>
-    <Text style={styles.emptyBody}>{body}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onClear} style={styles.emptyBtn}>
-      <Text style={styles.emptyBtnText}>{action}</Text>
-    </Pressable>
+/** No results, or the library did not load: Volt, one line, one button (spec §4.7). */
+export const HubEmpty = ({ onClear, failed = false }: EmptyProps) => (
+  <View accessibilityLiveRegion="polite">
+    <EmptyState
+      size="compact"
+      pose={failed ? "sad" : "think"}
+      title={failed ? "Could not load exercises" : "No matches"}
+      hint={failed ? "Check your connection" : "Try a muscle or a piece of equipment"}
+      action={{ label: failed ? "Try again" : "Clear filters", onPress: onClear }}
+    />
   </View>
 );
 
 const styles = StyleSheet.create({
-  pressed: { opacity: 0.85 },
-  section: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  label: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    textTransform: "uppercase",
-    color: color.onSurfaceVariant,
-  },
-  right: { fontFamily: font.body, fontSize: 12, color: color.onSurfaceVariant },
-  rightLime: { fontFamily: font.label, color: color.primaryFixed },
-  today: { marginBottom: space.lg },
-  bleed: { marginHorizontal: -space.margin },
-  cards: { gap: 12, paddingHorizontal: space.margin },
+  flex: { flex: 1 },
+  section: { flexDirection: "row", alignItems: "center", minHeight: layout.tapMin, marginBottom: grid.x1 },
+  today: { gap: layout.gutter, marginBottom: layout.section },
+  hero: { flexDirection: "row", alignItems: "flex-end", gap: grid.x3, paddingBottom: 0 },
+  heroCopy: { minWidth: 0, flex: 1, gap: grid.x1, paddingBottom: grid.x5 },
+  tagRow: { flexDirection: "row", marginBottom: grid.x1 },
+  cutout: { marginRight: -grid.x1 },
+  bleed: { marginHorizontal: -layout.margin },
+  cards: { gap: layout.gutter, paddingHorizontal: layout.margin },
   card: {
-    width: 140,
-    height: 176,
-    overflow: "hidden",
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerHigh,
+    minHeight: 148,
+    gap: grid.x1,
+    borderRadius: radii.tile,
+    padding: grid.x4,
+    backgroundColor: tone.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: tone.hairline,
   },
-  cardBody: { position: "absolute", left: 12, right: 12, bottom: 12, gap: 8 },
-  cardName: { fontFamily: font.label, fontSize: 14, lineHeight: 18, color: color.onSurface },
-  sets: { alignSelf: "flex-start", borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: color.primaryFixed },
-  setsText: { fontFamily: font.labelBold, fontSize: 12, color: color.onPrimaryFixed },
-  addCard: {
+  addCard: { alignItems: "center", justifyContent: "center", gap: grid.x2, backgroundColor: tone.cardRaised },
+  pressed: { opacity: 0.8 },
+  order: {
+    width: grid.x8,
+    height: grid.x8,
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
-    borderStyle: "dashed",
-    borderColor: color.outlineVariant,
-    backgroundColor: color.surfaceContainerLow,
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+    marginBottom: grid.x2,
   },
-  addText: { fontFamily: font.label, fontSize: 14, color: color.onSurface },
-  empty: { alignItems: "center", paddingVertical: space.xl, gap: 10 },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  emptyTitle: { fontFamily: font.headlineSemi, fontSize: 18, lineHeight: 24, color: color.onSurface },
-  emptyBody: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.onSurfaceVariant, textAlign: "center" },
-  emptyBtn: { marginTop: 4, height: 40, paddingHorizontal: 18, borderRadius: radius.full, justifyContent: "center", backgroundColor: color.surfaceContainerHigh },
-  emptyBtnText: { fontFamily: font.label, fontSize: 14, color: color.onSurface },
+  name: { minHeight: 44 },
 });

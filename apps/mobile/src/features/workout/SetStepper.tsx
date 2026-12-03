@@ -1,11 +1,10 @@
 import { Minus, Plus } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { memo, useEffect, useRef, useState } from "react";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { CapsLabel } from "@/ui/CapsLabel";
-import { color } from "@/theme/tokens";
-import { sx } from "@/theme/sx";
+import { grid, layout, radii, text as type, tone } from "@/theme/r5";
+import { Txt } from "@/ui/kit";
 import { useDigitRoll, usePressScale } from "@/ui/motion";
 
 const HOLD_DELAY_MS = 400;
@@ -26,7 +25,7 @@ const formatValue = (value: number) =>
   Number.isInteger(value) ? `${value}` : value.toFixed(1);
 
 /** KG / REPS stepper: tap ± to step, hold to repeat, tap number to type. */
-export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: Props) => {
+export const SetStepper = memo(({ label, unit, value, onStep, onCommit, disabled }: Props) => {
   const roll = useDigitRoll(value);
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
@@ -66,9 +65,11 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
   const handleEndTyping = () => setTyping(false);
 
   return (
-    <View style={sx("flex-1 rounded-md border border-surface-container-high bg-surface-container-low p-3")}>
-      <CapsLabel style={sx("text-center")}>{label}</CapsLabel>
-      <View style={sx("mt-1 flex-row items-center justify-between")}>
+    <View style={[styles.card, disabled ? styles.off : null]}>
+      <Txt role="label" ink="muted" center numberOfLines={1}>
+        {label}
+      </Txt>
+      <View style={styles.row}>
         <StepButton
           Icon={Minus}
           label={`Decrease ${label}`}
@@ -86,16 +87,16 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
             onChangeText={handleChangeText}
             onBlur={handleEndTyping}
             onSubmitEditing={handleEndTyping}
-            style={sx("min-w-0 flex-1 text-center font-headline text-headline-lg text-primary-fixed")}
+            style={[type.metric, styles.input]}
           />
         ) : (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${label} ${formatValue(value)} ${unit}, tap to type`}
             onPress={handleStartTyping}
-            style={sx("min-w-0 flex-1 items-center")}
+            style={styles.value}
           >
-            <Animated.Text style={[sx("font-headline text-headline-lg text-on-surface"), TABULAR, roll]}>
+            <Animated.Text numberOfLines={1} style={[type.metric, styles.number, roll]}>
               {formatValue(value)}
             </Animated.Text>
           </Pressable>
@@ -109,9 +110,8 @@ export const SetStepper = ({ label, unit, value, onStep, onCommit, disabled }: P
       </View>
     </View>
   );
-};
-
-const TABULAR = { fontVariant: ["tabular-nums" as const] };
+});
+SetStepper.displayName = "SetStepper";
 
 const StepButton = ({
   Icon,
@@ -138,14 +138,34 @@ const StepButton = ({
         onPressOut();
       }}
     >
-      <Animated.View
-        style={[
-          sx("h-11 w-11 items-center justify-center rounded-full border border-surface-container-high bg-surface"),
-          press.style,
-        ]}
-      >
-        <Icon size={18} color={color.onSurface} strokeWidth={2.5} />
+      <Animated.View style={[styles.step, press.style]}>
+        <Icon size={18} color={tone.text} strokeWidth={2.5} />
       </Animated.View>
     </Pressable>
   );
 };
+
+const styles = StyleSheet.create({
+  card: {
+    flex: 1,
+    gap: grid.x1,
+    borderRadius: radii.tile,
+    padding: grid.x3,
+    backgroundColor: tone.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: tone.hairline,
+  },
+  off: { opacity: 0.4 },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  value: { minWidth: 0, flex: 1, minHeight: layout.tapMin, alignItems: "center", justifyContent: "center" },
+  number: { color: tone.text, fontVariant: ["tabular-nums"] },
+  input: { minWidth: 0, flex: 1, padding: 0, textAlign: "center", color: tone.accent },
+  step: {
+    width: layout.tapMin,
+    height: layout.tapMin,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
+  },
+});

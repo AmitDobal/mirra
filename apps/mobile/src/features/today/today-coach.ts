@@ -23,7 +23,10 @@ export const COACH_LINE_MAX_WORDS = 8;
 export const todayCoach = ({ hasWorkout, workoutDone, minutes, missedYesterday = false }: CoachInput): CoachLine => {
   const pose = todayPose({ hasWorkout, workoutDone, missedYesterday });
   if (pose === "celebrate") return { pose, line: "Done for today. Strong work" };
-  if (pose === "sad") return { pose, line: "Missed yesterday. Today we fix it" };
+  if (pose === "sad") {
+    // A missed day followed by a rest day: no session to "fix it" with, so say what is true.
+    return { pose, line: hasWorkout ? "Missed yesterday. Today we fix it" : "Missed yesterday. Rest, then we go" };
+  }
   if (pose === "rest") return { pose, line: "Rest day. Eat well, sleep early" };
   const mins = Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : 0;
   return { pose, line: mins ? `${mins} minutes. No excuses` : "Your session is ready" };

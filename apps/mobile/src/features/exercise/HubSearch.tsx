@@ -2,9 +2,15 @@ import { History, Search, X } from "lucide-react-native";
 import { memo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { color, font, radius, space } from "@/theme/tokens";
+import { grid, layout, radii, text, tone } from "@/theme/r5";
+
+import { haptics } from "@/lib/haptics";
+import { hitSlopFor } from "@/ui/kit/layout-model";
 
 import { gearIcon } from "./ExerciseRow";
+
+const CHIP_H = 36;
+const CHIP_SLOP = hitSlopFor(CHIP_H);
 
 type FieldProps = {
   readonly value: string;
@@ -13,17 +19,17 @@ type FieldProps = {
   readonly tone?: "low" | "surface";
 };
 
-/** S25b / S27b search field: 52pt pill, magnifier, clear button. */
-export const SearchField = ({ value, onChange, onSubmit, tone = "low" }: FieldProps) => (
-  <View style={[styles.field, tone === "surface" ? styles.fieldSurface : null]}>
-    <Search size={18} color={color.onSurfaceVariant} />
+/** Search field: 48 pt pill, magnifier, clear button with a 44 pt target. */
+export const SearchField = ({ value, onChange, onSubmit, tone: fill = "low" }: FieldProps) => (
+  <View style={[styles.field, fill === "surface" ? styles.fieldSurface : null]}>
+    <Search size={18} color={tone.textMuted} />
     <TextInput
       accessibilityLabel="Search exercises"
       value={value}
       onChangeText={onChange}
       onSubmitEditing={onSubmit}
       placeholder="Search 300+ exercises"
-      placeholderTextColor={color.onSurfaceVariant}
+      placeholderTextColor={tone.textMuted}
       autoCorrect={false}
       autoCapitalize="none"
       returnKeyType="search"
@@ -31,8 +37,8 @@ export const SearchField = ({ value, onChange, onSubmit, tone = "low" }: FieldPr
       style={styles.input}
     />
     {value ? (
-      <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={10} onPress={() => onChange("")}>
-        <X size={16} color={color.onSurfaceVariant} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={14} onPress={() => onChange("")}>
+        <X size={16} color={tone.textMuted} />
       </Pressable>
     ) : null}
   </View>
@@ -63,14 +69,15 @@ export const ChipRow = memo(function ChipRow({ chips, selected, onSelect, allLab
         accessibilityRole="button"
         accessibilityLabel={`${a11yPrefix} ${label}`}
         accessibilityState={{ selected: on }}
-        hitSlop={4}
-        onPress={() => onSelect(on && id !== null ? null : id)}
-        style={[solid ? styles.solid : styles.outline, on ? (solid ? styles.solidOn : styles.outlineOn) : null]}
+        hitSlop={CHIP_SLOP}
+        onPress={() => {
+          haptics.select();
+          onSelect(on && id !== null ? null : id);
+        }}
+        style={[styles.chip, on ? styles.chipOn : null]}
       >
-        {Icon ? <Icon size={13} color={on ? color.onSurface : color.onSurfaceVariant} /> : null}
-        <Text style={[solid ? styles.solidText : styles.outlineText, on ? (solid ? styles.solidTextOn : styles.outlineTextOn) : null]}>
-          {label}
-        </Text>
+        {Icon ? <Icon size={14} color={on ? tone.onAccent : tone.textMuted} /> : null}
+        <Text style={[text.buttonSm, on ? styles.chipTextOn : styles.chipText]}>{label}</Text>
       </Pressable>
     );
   };
@@ -92,7 +99,7 @@ export const ChipRow = memo(function ChipRow({ chips, selected, onSelect, allLab
 export const RecentRow = ({ recent, onPick }: { readonly recent: readonly string[]; readonly onPick: (q: string) => void }) =>
   recent.length ? (
     <View style={styles.recentWrap}>
-      <Text style={styles.label}>Recent</Text>
+      <Text style={[text.label, styles.label]}>Recent</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -101,9 +108,9 @@ export const RecentRow = ({ recent, onPick }: { readonly recent: readonly string
         keyboardShouldPersistTaps="handled"
       >
         {recent.map((q) => (
-          <Pressable key={q} accessibilityRole="button" accessibilityLabel={`Search ${q}`} onPress={() => onPick(q)} style={styles.recent}>
-            <History size={13} color={color.onSurfaceVariant} />
-            <Text style={styles.recentText}>{q}</Text>
+          <Pressable key={q} accessibilityRole="button" accessibilityLabel={`Search ${q}`} hitSlop={CHIP_SLOP} onPress={() => onPick(q)} style={styles.chip}>
+            <History size={14} color={tone.textMuted} />
+            <Text style={[text.buttonSm, styles.chipText]}>{q}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -112,62 +119,31 @@ export const RecentRow = ({ recent, onPick }: { readonly recent: readonly string
 
 const styles = StyleSheet.create({
   field: {
-    height: 52,
+    height: layout.control,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 18,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    gap: grid.x2,
+    paddingHorizontal: grid.x4,
+    borderRadius: radii.pill,
+    backgroundColor: tone.field,
   },
-  fieldSurface: { backgroundColor: color.surface },
-  input: { flex: 1, height: "100%", fontFamily: font.bodyMedium, fontSize: 16, color: color.onSurface },
-  /** Chip rows scroll edge to edge past the 20pt screen margin (Stitch S25b). */
-  bleed: { marginHorizontal: -space.margin, flexGrow: 0 },
-  chips: { gap: 8, paddingHorizontal: space.margin },
-  solid: {
-    height: 36,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    borderRadius: radius.full,
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  solidOn: { backgroundColor: color.primaryFixed },
-  solidText: { fontFamily: font.label, fontSize: 14, color: color.onSurface },
-  solidTextOn: { color: color.onPrimaryFixed },
-  outline: {
-    height: 32,
+  fieldSurface: { backgroundColor: tone.cardRaised },
+  input: { flex: 1, height: "100%", padding: 0, fontFamily: text.body.fontFamily, fontSize: text.body.fontSize, color: tone.text },
+  /** Chip rows scroll edge to edge past the screen margin; the cut chip reads as "more". */
+  bleed: { marginHorizontal: -layout.margin, flexGrow: 0 },
+  chips: { gap: grid.x2, paddingHorizontal: layout.margin },
+  chip: {
+    height: CHIP_H,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color.outlineVariant,
-    backgroundColor: color.surfaceContainerLow,
+    gap: grid.x1 + 2,
+    paddingHorizontal: grid.x4,
+    borderRadius: radii.pill,
+    backgroundColor: tone.cardRaised,
   },
-  outlineOn: { borderColor: color.onSurfaceVariant, backgroundColor: color.surfaceContainerHighest },
-  outlineText: { fontFamily: font.label, fontSize: 13, color: color.onSurfaceVariant },
-  outlineTextOn: { color: color.onSurface },
-  recentWrap: { gap: 8 },
-  label: {
-    fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.88,
-    textTransform: "uppercase",
-    color: color.onSurfaceVariant,
-  },
-  recent: {
-    height: 32,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    borderRadius: radius.full,
-    backgroundColor: color.surfaceContainerHigh,
-  },
-  recentText: { fontFamily: font.bodyMedium, fontSize: 13, color: color.onSurface },
+  chipOn: { backgroundColor: tone.accent },
+  chipText: { color: tone.textBody },
+  chipTextOn: { color: tone.onAccent },
+  recentWrap: { gap: grid.x2 },
+  label: { color: tone.textMuted },
 });

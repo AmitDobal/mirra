@@ -4,8 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ALERTS } from "@/content/alerts";
-import { sx } from "@/theme/sx";
-import { color, radius, space } from "@/theme/tokens";
+import { grid, radii, tone } from "@/theme/r5";
 
 import { selectSoftAskDue, useAlertsStore } from "./alerts-store";
 import { SoftAskBanner } from "./SoftAskBanner";
@@ -33,14 +32,14 @@ export const SoftAskSheet = () => {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => void dismiss()}>
-      <View style={[styles.root, sx("bg-black/40")]}>
+      <View style={styles.root}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={ALERTS.dismissA11y}
           onPress={() => void dismiss()}
           style={StyleSheet.absoluteFill}
         />
-        <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.md) + space.md }]}>
+        <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, grid.x4) + grid.x4 }]}>
           <SoftAskBanner
             showClose={false}
             onEnable={() => {
@@ -56,11 +55,11 @@ export const SoftAskSheet = () => {
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: "flex-end" },
+  root: { flex: 1, justifyContent: "flex-end", backgroundColor: tone.scrim },
   sheet: {
-    padding: space.md,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    backgroundColor: color.surfaceContainer,
+    padding: grid.x4,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
+    backgroundColor: tone.canvas,
   },
 });

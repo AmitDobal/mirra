@@ -1,12 +1,15 @@
 import { router, type Href } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { memo } from "react";
+import { StyleSheet, View } from "react-native";
 import Animated, { FadeOut } from "react-native-reanimated";
 
 import { ALERTS } from "@/content/alerts";
 import type { NotificationItem } from "@/lib/api";
-import { color, font, radius, space, type } from "@/theme/tokens";
+import { grid, layout, radii, tone } from "@/theme/r5";
+import { Card, Tag, Txt } from "@/ui/kit";
+import { DUR } from "@/ui/motion/motion-tokens";
 import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
-import { IconTile, PressCard } from "@/ui/visual";
+import { IconTile } from "@/ui/visual";
 
 import { TILE_ICON } from "./alert-meta";
 import { displayText, rowPill, safeRoute, shortAgo, tileFor } from "./alert-model";
@@ -27,8 +30,11 @@ const open = (route: string | null) => {
   }
 };
 
-/** s69 row: kind tile, title + time, one-line body, at most one lime pill. Unread = lime dot. */
-export const NotificationRow = ({ item, onRead, now }: Props) => {
+/**
+ * Alert row (r5): kind tile, title + time, body, at most one tag. Unread = lime dot, which
+ * fades out (160 ms) when the row is read. The whole row is one button.
+ */
+export const NotificationRow = memo(({ item, onRead, now }: Props) => {
   const reduced = useReducedMotion();
   const tile = tileFor(item.kind);
   const unread = item.readAt == null;
@@ -43,82 +49,44 @@ export const NotificationRow = ({ item, onRead, now }: Props) => {
   };
 
   return (
-    <PressCard
+    <Card
       accessibilityLabel={`${unread ? `${ALERTS.unreadA11y}. ` : ""}${title}. ${body}. ${ago}`}
       onPress={handlePress}
       style={styles.card}
     >
-      <IconTile icon={TILE_ICON[tile.icon]} tone={tile.tone} size={44} />
+      <IconTile icon={TILE_ICON[tile.icon]} tone={tile.tone} size={layout.control} />
       <View style={styles.main}>
         <View style={styles.top}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Txt role="subhead" numberOfLines={1} style={styles.flex}>
             {title}
-          </Text>
+          </Txt>
           {unread ? (
-            <Animated.View exiting={reduced ? undefined : FadeOut.duration(200)} style={styles.dot} />
+            <Animated.View exiting={reduced ? undefined : FadeOut.duration(DUR.quick)} style={styles.dot} />
           ) : null}
-          <Text style={styles.time}>{ago}</Text>
+          <Txt role="caption" style={styles.time}>
+            {ago}
+          </Txt>
         </View>
-        <Text style={styles.body} numberOfLines={2}>
+        <Txt role="bodySm" ink="muted" numberOfLines={2}>
           {body}
-        </Text>
+        </Txt>
+        {pill ? (
+          <View style={styles.tag}>
+            <Tag tone="lime" label={pill.label} />
+          </View>
+        ) : null}
       </View>
-      {pill ? (
-        <View style={styles.pill}>
-          <Text style={styles.pillText}>{pill.label}</Text>
-        </View>
-      ) : null}
-    </PressCard>
+    </Card>
   );
-};
+});
+NotificationRow.displayName = "NotificationRow";
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 14,
-    padding: space.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
-  },
-  main: { flex: 1, minWidth: 0 },
-  top: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  title: {
-    flex: 1,
-    minWidth: 0,
-    fontFamily: font.headlineSemi,
-    fontSize: type.labelLg.size,
-    lineHeight: type.labelLg.line,
-    color: color.onSurface,
-  },
-  dot: { width: 6, height: 6, borderRadius: radius.full, backgroundColor: color.primaryFixed },
-  time: {
-    fontVariant: ["tabular-nums"],
-    fontFamily: font.label,
-    fontSize: type.bodySm.size,
-    lineHeight: type.bodySm.line,
-    color: color.onSurfaceVariant,
-  },
-  body: {
-    marginTop: 2,
-    fontFamily: font.body,
-    fontSize: type.bodySm.size,
-    lineHeight: type.bodySm.line,
-    color: color.onSurfaceVariant,
-  },
-  pill: {
-    alignSelf: "center",
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: radius.full,
-    backgroundColor: color.primaryFixed,
-  },
-  pillText: {
-    fontFamily: font.label,
-    fontSize: type.labelMd.size,
-    lineHeight: type.labelMd.line,
-    color: color.onPrimaryFixed,
-  },
+  flex: { minWidth: 0, flex: 1 },
+  card: { flexDirection: "row", alignItems: "flex-start", gap: grid.x3 },
+  main: { minWidth: 0, flex: 1, gap: 2 },
+  top: { flexDirection: "row", alignItems: "center", gap: grid.x2 },
+  dot: { width: grid.x2, height: grid.x2, borderRadius: radii.pill, backgroundColor: tone.accent },
+  time: { fontVariant: ["tabular-nums"] },
+  tag: { flexDirection: "row", marginTop: grid.x2 },
 });

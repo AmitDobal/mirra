@@ -19,7 +19,7 @@ import {
   type AnatomySex,
   type MuscleId,
 } from "@/features/anatomy";
-import { color, font, radius } from "@/theme/tokens";
+import { grid, layout, radii, text, tone } from "@/theme/r5";
 
 import { equipmentLabel, primaryLabel } from "./library-item";
 
@@ -122,7 +122,7 @@ export const ExerciseRow = memo(function ExerciseRow({
             <View style={styles.chip}>
               <Text style={styles.chipText}>{muscle}</Text>
             </View>
-            <Icon size={13} color={color.onSurfaceVariant} />
+            <Icon size={14} color={tone.textMuted} />
             <Text style={styles.gear} numberOfLines={1}>
               {gear}
             </Text>
@@ -140,7 +140,7 @@ export const ExerciseRow = memo(function ExerciseRow({
             pressed ? styles.pressed : null,
           ]}
         >
-          <Plus size={18} color={color.primaryFixed} />
+          <Plus size={18} color={tone.accent} />
         </Pressable>
       ) : (
         <Pressable
@@ -187,87 +187,52 @@ const styles = StyleSheet.create({
     marginBottom: ROW_GAP,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 12,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.surfaceContainerHigh,
-    backgroundColor: color.surfaceContainerLow,
+    gap: grid.x3,
+    paddingHorizontal: grid.x3,
+    borderRadius: radii.tile,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: tone.hairline,
+    backgroundColor: tone.card,
   },
-  main: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    alignSelf: "stretch",
-  },
-  rowBest: {
-    borderWidth: 2,
-    borderColor: color.primaryFixed,
-    backgroundColor: color.surfaceContainer,
-  },
+  main: { minWidth: 0, flex: 1, flexDirection: "row", alignItems: "center", gap: grid.x3, alignSelf: "stretch" },
+  rowBest: { borderWidth: 2, borderColor: tone.accent },
   pressed: { opacity: 0.8 },
   thumb: {
     width: 64,
     height: 64,
-    borderRadius: 18,
+    borderRadius: radii.thumb,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
-    backgroundColor: color.surfaceContainer,
+    backgroundColor: tone.cardRaised,
   },
-  body: { flex: 1, gap: 6 },
-  name: {
-    fontFamily: font.headlineSemi,
-    fontSize: 16,
-    lineHeight: 22,
-    color: color.onSurface,
-  },
-  meta: { flexDirection: "row", alignItems: "center", gap: 6 },
-  chip: {
-    borderRadius: radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-    backgroundColor: color.secondaryContainer,
-  },
-  chipText: {
-    fontFamily: font.label,
-    fontSize: 12,
-    lineHeight: 16,
-    color: color.secondary,
-  },
-  gear: {
-    flexShrink: 1,
-    fontFamily: font.body,
-    fontSize: 12,
-    lineHeight: 16,
-    color: color.onSurfaceVariant,
-  },
+  body: { minWidth: 0, flex: 1, gap: grid.x1 },
+  name: { ...text.subhead, color: tone.text },
+  meta: { flexDirection: "row", alignItems: "center", gap: grid.x1 + 2 },
+  chip: { borderRadius: radii.pill, paddingHorizontal: grid.x2, paddingVertical: 2, backgroundColor: tone.cardRaised },
+  chipText: { ...text.bodySm, color: tone.accent2 },
+  gear: { ...text.bodySm, flexShrink: 1, color: tone.textMuted },
   plus: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
+    width: layout.tapMin,
+    height: layout.tapMin,
+    borderRadius: radii.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
   pill: {
-    height: 40,
+    height: layout.tapMin,
     minWidth: 72,
-    paddingHorizontal: 16,
-    borderRadius: radius.full,
+    paddingHorizontal: grid.x4,
+    borderRadius: radii.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceContainerHigh,
+    backgroundColor: tone.cardRaised,
   },
-  pillLime: { backgroundColor: color.primaryFixed },
-  pillText: { fontFamily: font.label, fontSize: 14, color: color.onSurface },
-  pillTextLime: { color: color.onPrimaryFixed },
-  skelFill: { backgroundColor: color.surfaceContainerHigh },
-  bar: {
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: color.surfaceContainerHigh,
-  },
+  pillLime: { backgroundColor: tone.accent },
+  pillText: { ...text.buttonSm, color: tone.text },
+  pillTextLime: { color: tone.onAccent },
+  skelFill: { backgroundColor: tone.cardRaised },
+  bar: { height: 12, borderRadius: 6, backgroundColor: tone.cardRaised },
   barShort: { width: "40%" },
 });

@@ -1,7 +1,8 @@
-import { router } from "expo-router";
 import { Play } from "lucide-react-native";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 
+import { ENTRY } from "@/content/guide";
+import { openAskVolt } from "@/features/coach/open-ask-volt";
 import { grid } from "@/theme/r5";
 import { Button, Card, Cutout, Tag, Txt, buttonInk, cardInk } from "@/ui/kit";
 import { InfoButton } from "@/ui/visual";
@@ -38,7 +39,7 @@ export const TodayHeroCard = ({ title, minutes, totalSets, hasWorkout, workoutDo
           tone="dark"
           accessibilityLabel="Why this workout?"
           text="Picked from your plan and how you recover."
-          action={{ label: "Ask the coach", onPress: () => router.push("/(tabs)/plan-chat") }}
+          action={{ label: ENTRY.askVolt, onPress: openAskVolt }}
         />
       </View>
       <View style={styles.body}>

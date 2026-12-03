@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { COACH_LINE_MAX_WORDS, heroStats, todayCoach } from "./today-coach";
+import { COACH_LINE_MAX_WORDS, heroStats, todayCoach, voltBarLabel } from "./today-coach";
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
@@ -13,6 +13,11 @@ test("todayCoach: every state has a pose and a line of eight words or fewer", ()
     { hasWorkout: false, workoutDone: false, minutes: 0 },
     { hasWorkout: true, workoutDone: false, minutes: 45, missedYesterday: true },
     { hasWorkout: true, workoutDone: false, minutes: Number.NaN },
+    { hasWorkout: true, workoutDone: false, minutes: 45, firstVisit: true },
+    { hasWorkout: true, workoutDone: false, minutes: 45, free: true },
+    { hasWorkout: true, workoutDone: false, minutes: 45, free: true, firstVisit: true },
+    { hasWorkout: false, workoutDone: false, minutes: 0, free: true },
+    { hasWorkout: true, workoutDone: true, minutes: 45, free: true },
   ];
   for (const s of states) {
     const c = todayCoach(s);
@@ -51,4 +56,26 @@ test("todayCoach: a miss followed by a rest day does not promise a session", () 
 
 test("todayCoach: a finished workout beats yesterday's miss", () => {
   assert.equal(todayCoach({ hasWorkout: true, workoutDone: true, minutes: 45, missedYesterday: true }).pose, "celebrate");
+});
+
+test("todayCoach (r6 Volt bar): first visit, free and rest day lines", () => {
+  const due = { hasWorkout: true, workoutDone: false, minutes: 45 };
+  assert.equal(todayCoach({ ...due, firstVisit: true }).line, "Your week is ready. Ask me anything");
+  assert.equal(todayCoach({ ...due, free: true }).line, "Your plan is ready. Let's train");
+  // A free account is never told to ask: the chat is Pro.
+  assert.equal(todayCoach({ ...due, free: true, firstVisit: true }).line, "Your plan is ready. Let's train");
+  assert.equal(todayCoach({ hasWorkout: false, workoutDone: false, minutes: 0 }).line, "Rest day. Want a meal plan?");
+  assert.equal(todayCoach({ hasWorkout: false, workoutDone: false, minutes: 0, free: true }).pose, "rest");
+  // Done and missed keep their own line for every plan.
+  assert.equal(todayCoach({ ...due, workoutDone: true, free: true }).line, "Done for today. Strong work");
+  assert.equal(todayCoach({ ...due, missedYesterday: true, firstVisit: true }).pose, "sad");
+  // No state ever shows a credit count or a zero to a free account.
+  for (const s of [due, { ...due, workoutDone: true }, { hasWorkout: false, workoutDone: false, minutes: 0 }]) {
+    assert.ok(!/\d|credit/i.test(todayCoach({ ...s, minutes: 0, free: true }).line));
+  }
+});
+
+test("voltBarLabel: one VoiceOver element that reads the line, the action and the Pro tag", () => {
+  assert.equal(voltBarLabel("45 minutes. No excuses", true), "Coach: 45 minutes. No excuses. Ask Volt");
+  assert.equal(voltBarLabel("Your plan is ready. Let's train", false), "Coach: Your plan is ready. Let's train. Ask Volt. Pro");
 });

@@ -30,6 +30,12 @@ type Props = {
   readonly footer?: ReactNode;
   /** Keep the newest content in view when the body grows (a chat thread). */
   readonly followEnd?: boolean;
+  /**
+   * Runs once the sheet has left the screen and its Modal is gone. Start navigation or the
+   * next sheet from here, never in the same tick as `onClose`: two Modals in transition at
+   * once leave the next one with an empty accessibility tree.
+   */
+  readonly onClosed?: () => void;
 };
 
 const drawer = Easing.bezier(...EASE.drawer);
@@ -39,7 +45,7 @@ const drawer = Easing.bezier(...EASE.drawer);
  * screen (then the body scrolls). Slides from the bottom edge and leaves the same way;
  * reduced motion fades only. Title row with a 44 pt close button is always visible.
  */
-export const Sheet = ({ visible, onClose, title, children, footer, followEnd = false }: Props) => {
+export const Sheet = ({ visible, onClose, title, children, footer, followEnd = false, onClosed }: Props) => {
   const bodyRef = useRef<ScrollViewInstance>(null);
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
@@ -57,6 +63,14 @@ export const Sheet = ({ visible, onClose, title, children, footer, followEnd = f
       if (done) runOnJS(setMounted)(false);
     });
   }, [visible, reduced, t]);
+
+  // After the commit that removed the Modal: tell the owner it is safe to move on.
+  const wasMounted = useRef(mounted);
+  useEffect(() => {
+    if (wasMounted.current && !mounted) onClosed?.();
+    wasMounted.current = mounted;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted]);
 
   const backdrop = useAnimatedStyle(() => ({ opacity: t.value }));
   const panel = useAnimatedStyle(() => ({

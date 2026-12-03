@@ -35,7 +35,7 @@ week reveal, timeline commit, auth (Apple, Google, dev tester), paywall (purchas
 | Paywall | Webhook late | `usePurchases` waits for server confirm; UI shows the CTA spinner | `lib/purchases/server-confirm.test.ts` |
 | Paywall | One plan unavailable | The other card renders alone; tag room stays | Conditional render, no test (store config case) |
 | Paywall | iPhone 15 Pro height | Hero, 4 benefits, 2 plans, CTA, legal on one screen | e2e visual `24-paywall` |
-| Paywall | iPhone SE height | `short` layout: 104 pt cutout, heading role, 12 pt gaps; CTA and legal are in the sticky footer | SE simulator run (see ticket report) |
+| Paywall | iPhone SE height | `short` layout: 88 pt cutout, heading role, 48 pt tiles, 8 pt gaps; CTA and legal are in the sticky footer | SE simulator run (see ticket report) |
 | Paywall | Large text | Body scrolls; CTA, Restore and legal stay in the footer | `ui/kit/layout-model.test.ts` |
 | All | Reduced motion | `Enter`, `Volt`, `PickPressable`, `ProgressFill`, reveal plans return static state | `motion-tokens.test.ts`, `timeline-mode.test.ts` (reveal plans), `volt-poses.test.ts` |
 | All | Copy budgets | ≤ 15 words a screen, ≤ 2 words an option, paywall ≤ 40 | `copy-budget.test.ts`, `visual-budget.test.ts` |

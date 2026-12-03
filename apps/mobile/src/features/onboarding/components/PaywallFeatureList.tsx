@@ -15,12 +15,13 @@ const ICONS: Record<Benefit["id"], LucideIcon> = {
 };
 
 const TILE_H = 56;
+const TILE_H_SHORT = 48;
 
 /** One benefit: lime icon, bold title, the number that backs it. Not tappable, so no press state. */
-const Tile = ({ b }: { readonly b: Benefit }) => {
+const Tile = ({ b, short }: { readonly b: Benefit; readonly short: boolean }) => {
   const Icon = ICONS[b.id];
   return (
-    <View accessible accessibilityLabel={`${b.title}, ${b.chip}`} style={styles.tile}>
+    <View accessible accessibilityLabel={`${b.title}, ${b.chip}`} style={[styles.tile, short ? styles.tileShort : null]}>
       <Icon color={tone.accent} size={20} strokeWidth={2.2} />
       <View style={styles.copy}>
         <Txt role="buttonSm" ink="strong" numberOfLines={1} fit>
@@ -34,18 +35,18 @@ const Tile = ({ b }: { readonly b: Benefit }) => {
   );
 };
 
-/** What Pro gives (r5 spec §8): four benefits in a 2×2 grid, 56 pt each. */
-export const PaywallFeatureList = () => {
+/** What Pro gives (r5 spec §8): four benefits in a 2×2 grid, 56 pt each (48 pt on a short phone). */
+export const PaywallFeatureList = ({ short }: { readonly short: boolean }) => {
   const [a, b, c, d] = onboardingCopy.paywall.benefits;
   return (
     <View style={styles.grid}>
       <View style={styles.row}>
-        <Tile b={a} />
-        <Tile b={b} />
+        <Tile b={a} short={short} />
+        <Tile b={b} short={short} />
       </View>
       <View style={styles.row}>
-        <Tile b={c} />
-        <Tile b={d} />
+        <Tile b={c} short={short} />
+        <Tile b={d} short={short} />
       </View>
     </View>
   );
@@ -65,5 +66,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.thumb,
     backgroundColor: tone.card,
   },
+  tileShort: { height: TILE_H_SHORT },
   copy: { minWidth: 0, flex: 1 },
 });

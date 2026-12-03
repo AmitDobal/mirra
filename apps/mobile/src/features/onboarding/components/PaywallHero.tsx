@@ -17,19 +17,20 @@ type Props = {
  * Motion comes from the screen's entrance; nothing loops on a purchase screen.
  */
 export const PaywallHero = ({ short }: Props) => (
-  <Card tone="lime" size="hero" style={styles.card}>
+  <Card tone="lime" size="hero" style={[styles.card, short ? styles.cardShort : null]}>
     <View style={styles.copy}>
       <Txt role={short ? "heading" : "title"} header color={ink.strong}>
         {onboardingCopy.paywall.heroTitle}
       </Txt>
     </View>
-    <Cutout name="curl" size={short ? 104 : 152} decorative={false} style={styles.cutout} />
+    <Cutout name="curl" size={short ? 88 : 152} decorative={false} style={styles.cutout} />
   </Card>
 );
 
 const styles = StyleSheet.create({
   // No bottom padding: the athlete stands on the card edge and the card clips the feet line.
   card: { flexDirection: "row", alignItems: "flex-end", gap: grid.x2, paddingBottom: 0 },
+  cardShort: { paddingTop: grid.x3 },
   copy: { minWidth: 0, flex: 1, alignSelf: "center", paddingBottom: grid.x5 },
   cutout: { marginRight: -grid.x2 },
 });

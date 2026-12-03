@@ -29,7 +29,7 @@ import {
 } from "@/lib/purchases";
 import { useEntitlementStore } from "@/stores/entitlement-store";
 import { useMeStore } from "@/stores/me-store";
-import { layout } from "@/theme/r5";
+import { grid, layout } from "@/theme/r5";
 import { Enter, Screen } from "@/ui/kit";
 
 /** Below this height (iPhone SE) the hero and the gaps shrink so the whole offer fits one screen. */
@@ -172,7 +172,7 @@ const PaywallScreen = () => {
           <PaywallHero short={short} />
         </Enter>
         <Enter index={1}>
-          <PaywallFeatureList />
+          <PaywallFeatureList short={short} />
         </Enter>
         <Enter index={2}>
           <View accessibilityRole="radiogroup" accessibilityLabel={c.plansLabel} style={styles.plans}>
@@ -208,7 +208,7 @@ const PaywallScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  tight: { gap: layout.gutter },
+  tight: { gap: grid.x2 },
   roomy: { gap: layout.section },
   // Room above the first card for its "Best value" tag, so the tag never touches the tiles.
   plans: { gap: layout.gutter, paddingTop: PAYWALL_BADGE_RISE },

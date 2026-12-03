@@ -1,10 +1,12 @@
 /**
  * Pure funnel routing (no React Native imports → unit-testable with `node --test`).
  *
- * Rules (docs/03-engineering/auth-onboarding-paywall-gates.md):
- * - Tabs need: session + onboarded + entitled (trial counts).
+ * Rules (docs/03-engineering/auth-onboarding-paywall-gates.md, r6 owner decision 2026-12-03):
+ * - Tabs need: session + onboarded. Free users get in; AI stays behind the Pro sheet.
+ * - The paywall is shown once per device after onboarding. Buying or closing it (X) both set
+ *   `localCompleted`, and from then on a cold start lands on Today, paid or not.
  * - `serverOnboarded` = GET /v1/me `onboardingCompleted` (null = unknown/offline).
- * - `localCompleted` = SQLite `onboardingCompletedAt` / store flag (paywall finished).
+ * - `localCompleted` = SQLite `onboardingCompletedAt` / store flag (paywall bought or closed).
  */
 export type ColdStartDest =
   | "/(tabs)/today"
@@ -66,10 +68,13 @@ export const resolveColdStartRoute = (opts: FunnelInput): ColdStartDest => {
 
   const onboarded = opts.serverOnboarded === true || opts.localCompleted;
   if (onboarded && opts.entitled) return "/(tabs)/today";
+  // Free user who already saw the paywall on this device (r6): straight to Today.
+  if (opts.localCompleted) return "/(tabs)/today";
 
   if (onboarded) {
-    // Returning but unentitled (D/H) or mid-funnel with a stale server flag (G).
-    if (opts.revealSeen || opts.afterSignIn || opts.localCompleted) {
+    // Server says onboarded, this device has not shown the paywall yet (new install, or
+    // mid-funnel with a stale server flag): show it once. Its X lands on Today as free.
+    if (opts.revealSeen || opts.afterSignIn) {
       return "/(onboarding)/paywall";
     }
     return opts.planGenerated
@@ -84,7 +89,9 @@ export const resolveColdStartRoute = (opts: FunnelInput): ColdStartDest => {
 
 export type TabGuardInput = {
   readonly hasSession: boolean;
+  /** Local funnel-complete flag: the paywall was bought or closed on this device. */
   readonly onboarded: boolean;
+  /** Kept for callers and logs; it no longer blocks the tabs (r6: free users get in). */
   readonly entitled: boolean;
   /** `__DEV__` soft-skip of the paywall only. */
   readonly devPaywallSkip?: boolean;
@@ -100,18 +107,15 @@ export type TabGuardDest = Exclude<ColdStartDest, "/(tabs)/today">;
 
 /**
  * `null` = allowed into tabs, `"pending"` = wait (render nothing, never redirect).
- * Only a hydrated funnel decision may send a user out of tabs, so an onboarded,
- * paid user is never bounced to onboarding by unhydrated local state.
+ * Only a hydrated funnel decision may send a user out of tabs, so an onboarded user is
+ * never bounced to onboarding by unhydrated local state. Entitlement never blocks (r6).
  */
 export const resolveTabGuard = (
   opts: TabGuardInput,
 ): TabGuardDest | "pending" | null => {
   if (!opts.hasSession) return "/(onboarding)/splash";
-  const unlocked = opts.entitled || Boolean(opts.devPaywallSkip);
-  if (opts.onboarded && unlocked) return null;
+  if (opts.onboarded) return null;
   if (opts.hydratedDest === undefined) return "pending";
-  if (opts.hydratedDest === "/(tabs)/today") {
-    return unlocked ? null : "/(onboarding)/paywall";
-  }
+  if (opts.hydratedDest === "/(tabs)/today") return null;
   return opts.hydratedDest;
 };

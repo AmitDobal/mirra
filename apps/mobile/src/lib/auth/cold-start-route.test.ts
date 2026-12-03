@@ -77,9 +77,9 @@ test("C/F: returning onboarded + entitled → today", () => {
   assert.equal(resolveColdStartRoute({ ...base, entitled: true }), "/(tabs)/today");
 });
 
-test("D: returning onboarded, not entitled → paywall", () => {
+test("D: returning onboarded, not entitled → paywall once, then Today as free (r6)", () => {
   assert.equal(resolveColdStartRoute({ ...base, afterSignIn: true }), "/(onboarding)/paywall");
-  assert.equal(resolveColdStartRoute({ ...base, localCompleted: true }), "/(onboarding)/paywall");
+  assert.equal(resolveColdStartRoute({ ...base, localCompleted: true }), "/(tabs)/today");
 });
 
 test("E: session, not onboarded → resume quiz (welcome), skip auth", () => {
@@ -124,9 +124,10 @@ test("offline (me unknown): local completed + entitled cache → today; else gat
     resolveColdStartRoute({ ...base, serverOnboarded: null, localCompleted: true, entitled: true }),
     "/(tabs)/today",
   );
+  // r6: the paywall was already closed on this device → free user lands on Today.
   assert.equal(
     resolveColdStartRoute({ ...base, serverOnboarded: null, localCompleted: true }),
-    "/(onboarding)/paywall",
+    "/(tabs)/today",
   );
   assert.equal(
     resolveColdStartRoute({ ...base, serverOnboarded: null }),
@@ -148,8 +149,14 @@ test("H + tab guard: blocks without session / onboarding / entitlement", () => {
     resolveTabGuard({ ...g, onboarded: false, entitled: true, hydratedDest: "/(onboarding)/welcome" }),
     "/(onboarding)/welcome",
   );
+  // r6: a free user who passed the paywall on this device stays in the tabs.
   assert.equal(
     resolveTabGuard({ ...g, onboarded: true, entitled: false, hydratedDest: "/(onboarding)/paywall" }),
+    null,
+  );
+  // Not passed yet on this device (flag unset) and the funnel says paywall → paywall once.
+  assert.equal(
+    resolveTabGuard({ ...g, onboarded: false, entitled: false, hydratedDest: "/(onboarding)/paywall" }),
     "/(onboarding)/paywall",
   );
   assert.equal(resolveTabGuard({ ...g, onboarded: true, entitled: true }), null);
@@ -163,7 +170,8 @@ test("AMI-177: cold deep link never redirects before hydration", () => {
   // Unhydrated onboarding flag (index.tsx skipped) → wait, never Welcome.
   assert.equal(resolveTabGuard({ hasSession: true, onboarded: false, entitled: true }), "pending");
   assert.equal(resolveTabGuard({ hasSession: true, onboarded: false, entitled: false }), "pending");
-  assert.equal(resolveTabGuard({ hasSession: true, onboarded: true, entitled: false }), "pending");
+  // r6: onboarded on this device is enough; no wait and no paywall for a free user.
+  assert.equal(resolveTabGuard({ hasSession: true, onboarded: true, entitled: false }), null);
 });
 
 test("AMI-177: hydrated onboarded + paid user lands in tabs, not onboarding", () => {
@@ -173,10 +181,10 @@ test("AMI-177: hydrated onboarded + paid user lands in tabs, not onboarding", ()
     resolveTabGuard({ hasSession: true, onboarded: false, entitled: true, hydratedDest: dest }),
     null,
   );
-  // Entitlement lapsed after hydration → paywall, still never onboarding.
+  // Entitlement lapsed after hydration → stays in the tabs as a free user (r6), never onboarding.
   assert.equal(
     resolveTabGuard({ hasSession: true, onboarded: true, entitled: false, hydratedDest: dest }),
-    "/(onboarding)/paywall",
+    null,
   );
   // Offline (server unknown) but SQLite says onboarded → Today, never Welcome.
   assert.equal(
@@ -198,4 +206,21 @@ test("AMI-160: effective entitlement prefers me cache when Zustand is none", () 
   assert.equal(resolveEffectiveEntitlementStatus("none", "active"), "active");
   assert.equal(resolveEffectiveEntitlementStatus("none", "trial"), "trial");
   assert.equal(resolveEffectiveEntitlementStatus("active", "none"), "active");
+});
+
+test("r6 free in tabs: paywall once per device, then Today for every entitlement state", () => {
+  // New device, server onboarded, never paid: reveal seen or fresh sign-in → paywall once.
+  assert.equal(resolveColdStartRoute({ ...base, revealSeen: true }), "/(onboarding)/paywall");
+  assert.equal(resolveColdStartRoute({ ...base, afterSignIn: true }), "/(onboarding)/paywall");
+  assert.equal(resolveColdStartRoute({ ...base }), "/(onboarding)/paywall");
+  // Paywall closed (X) → local flag → Today on every later cold start: free, expired, offline.
+  for (const serverOnboarded of [true, false, null]) {
+    assert.equal(resolveColdStartRoute({ ...base, serverOnboarded, localCompleted: true }), "/(tabs)/today");
+  }
+  // Still never tabs without a session or before onboarding.
+  assert.equal(
+    resolveColdStartRoute({ ...base, hasSession: false, localCompleted: true }),
+    "/(onboarding)/splash",
+  );
+  assert.equal(resolveColdStartRoute({ ...base, serverOnboarded: false }), "/(onboarding)/welcome");
 });

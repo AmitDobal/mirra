@@ -367,7 +367,7 @@ tile.
 | C-1 | One screen, one action. If there are two real choices, one is `primary` and one is `ghost`. |
 | C-2 | Headlines ≤ 8 words, 2 lines at most. Button labels ≤ 3 words, verb first. Tags ≤ 2 words. |
 | C-3 | Number first, then the unit, then nothing: `3,200 kcal left`. One format per unit everywhere. |
-| C-4 | Words a 12-year-old knows. Banned → use instead: `Recomp` → `Lose fat, build muscle`; `Calibrating` → `Learning your pace`; `Volume` → `Total sets`; `Fatigue` → `Tiredness`; `Unranked` → `Log a lift to get ranked`; `3×8–12` → `3 sets of 8 to 12`; `Guess` → `Estimate`; `RPE` → `How hard?`. |
+| C-4 | Words a 12-year-old knows. Banned → use instead: `Recomp` → `Tone up`; `Calibrating` → `Learning your pace`; `Volume` → `Total sets`; `Fatigue` → `Tiredness`; `Unranked` → `Log a lift to get ranked`; `3×8–12` → `3 sets of 8 to 12`; `Guess` → `Estimate`; `RPE` → `How hard?`. |
 | C-5 | Say what happens next, not what the system is: `Start workout`, not `Session`. |
 | C-6 | No `N/A`, no lone `—`, no lone `0`. Empty value = the action that fills it. |
 | C-7 | Errors: what happened + what to do, ≤ 10 words, with `Try again`. No codes. |

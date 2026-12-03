@@ -100,7 +100,7 @@ export const goalCopy = {
     goal: {
       lose_fat: "Lose fat",
       build_muscle: "Build muscle",
-      recomp: "Lose fat, build muscle",
+      recomp: "Tone up",
       performance: "Get stronger",
       consistency: "Get consistent",
     } as Record<string, string>,

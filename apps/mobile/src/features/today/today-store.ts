@@ -177,7 +177,8 @@ export const useTodayStore = create<TodayState>((set, get) => ({
     const cached = usePlanStore.getState().plan;
 
     try {
-      const today = await getApiToday();
+      // AMI-231: device date, so the server's "yesterday" (missed-day Volt) is the user's yesterday.
+      const today = await getApiToday(date);
       let plan = await getApiPlan();
       if (!plan?.days?.length) {
         // AMI-224: deterministic preview only (server default); never AI on a Today load.

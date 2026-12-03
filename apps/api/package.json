@@ -43,6 +43,7 @@
     "test:alert-copy": "tsx scripts/assert-alert-copy.ts",
     "test:ai-paywall": "tsx scripts/assert-ai-paywall.ts",
     "test:missed-day": "tsx scripts/assert-missed-day.ts",
+    "test:ai-review": "tsx scripts/assert-ai-review-fixes.ts",
     "smoke:meal-revise": "node scripts/smoke-meal-revise.mjs",
     "smoke:revise-caps": "node scripts/smoke-revise-caps.mjs",
     "smoke:streaks": "node scripts/smoke-streaks.mjs",

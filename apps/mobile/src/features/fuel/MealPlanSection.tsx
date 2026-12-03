@@ -77,9 +77,8 @@ export const MealPlanSection = () => {
     setSheetOpen(false);
     setNeedsPrefs(false);
     if (!canGenerateMealPlanSync()) return;
-    // Existing plan was built with old prefs → rebuild (AI, Pro); otherwise the first plan.
-    if (plan) void generate(true);
-    else void generate(false, { ai: isProNow() });
+    // Existing plan was built with old prefs → rebuild (AI for Pro, no-AI for free); otherwise the first plan.
+    void generate(Boolean(plan), { ai: isProNow() });
   };
 
   const handleAddSubmit = (values: Record<string, string>) => {

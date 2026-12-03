@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   aiGateAction,
   isProRequired,
+  mealPlanGenerateBody,
   mondayOf,
   PERSONALIZE_PENDING_TTL_MS,
   personalizeKey,
@@ -63,4 +64,13 @@ test("resume personalise only while a purchase left it pending and the account i
     shouldResumePersonalize({ pendingAt: now - PERSONALIZE_PENDING_TTL_MS - 1, entitlementStatus: "active", nowMs: now }),
     false,
   );
+});
+
+test("meal-plan body: no-AI rebuild sends ai:false with force (free account)", () => {
+  assert.deepEqual(mealPlanGenerateBody("2026-12-03", true, false), { date: "2026-12-03", force: true, ai: false });
+  assert.deepEqual(mealPlanGenerateBody("2026-12-03", true, true), { date: "2026-12-03", force: true, ai: true });
+  assert.deepEqual(mealPlanGenerateBody("2026-12-03", true), { date: "2026-12-03", force: true, ai: true });
+  assert.deepEqual(mealPlanGenerateBody("2026-12-03", false, false), { date: "2026-12-03" });
+  assert.deepEqual(mealPlanGenerateBody("2026-12-03", false, true), { date: "2026-12-03", ai: true });
+  assert.deepEqual(mealPlanGenerateBody("2026-12-03"), { date: "2026-12-03", ai: true });
 });

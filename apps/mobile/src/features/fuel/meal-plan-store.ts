@@ -14,6 +14,7 @@ import {
 } from "@/lib/api";
 import { errorMessage, logger } from "@/lib/logger";
 import { handleAiGateError } from "@/features/you/ai-gate-ui";
+import { mealPlanGenerateBody } from "@/lib/api/ai-gate";
 
 import { canGenerateMealPlan } from "./meal-plan-gate";
 import { useFuelStore, type LocalMeal } from "./fuel-store";
@@ -110,8 +111,7 @@ export const useMealPlanStore = create<MealPlanState>((set, get) => ({
     }
     set({ generating: true, error: null });
     try {
-      const ai = opts?.ai ?? true;
-      const plan = await generateMealPlan({ date: todayIso(), ...(force ? { force } : {}), ...(ai ? { ai } : {}) });
+      const plan = await generateMealPlan(mealPlanGenerateBody(todayIso(), force, opts?.ai));
       set({ plan, generating: false });
     } catch (err) {
       logger.warn("meal_plan.generate_failed", { message: errorMessage(err) });

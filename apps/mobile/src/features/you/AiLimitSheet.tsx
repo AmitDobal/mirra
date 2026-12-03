@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { create } from "zustand";
 
 import { Button, Sheet, Tag, Txt } from "@/ui/kit";
+import { sheetStack } from "@/ui/kit/sheet-stack";
 
 /**
  * `credits`: AI 402 / exhausted pool. `pro`: AI is Pro-only (AMI-224 hard paywall, 403 `pro_required`).
@@ -18,12 +19,20 @@ type LimitState = {
   readonly close: () => void;
 };
 
-/** Global upsell sheet (credits / Pro). Mount once near root. */
-export const useAiLimitStore = create<LimitState>((set) => ({
+/**
+ * Global upsell sheet (credits / Pro). Mount once near root. AMI-231: opened from inside another
+ * sheet (Chef, food prefs), it first closes that sheet and shows after its slide-out, because
+ * iOS drops a modal presented over or during another modal's dismissal.
+ */
+export const useAiLimitStore = create<LimitState>((set, get) => ({
   visible: false,
   kind: "credits",
   resetsAt: null,
-  open: (resetsAt = null, kind = "credits") => set({ visible: true, resetsAt, kind }),
+  open: (resetsAt = null, kind = "credits") => {
+    const show = () => set({ visible: true, resetsAt, kind });
+    if (get().visible) show();
+    else sheetStack.presentAfterSheets(show);
+  },
   // `kind` stays as it was so the copy does not change while the sheet slides out.
   close: () => set({ visible: false, resetsAt: null }),
 }));

@@ -18,6 +18,7 @@ import { KEYBOARD_BEHAVIOR } from "@/ui/keyboard";
 import { DUR, EASE } from "@/ui/motion/motion-tokens";
 import { useReducedMotion } from "@/ui/motion/use-reduced-motion";
 
+import { sheetStack } from "./sheet-stack";
 import { Txt } from "./Txt";
 
 type Props = {
@@ -52,6 +53,17 @@ export const Sheet = ({ visible, onClose, title, children, footer, followEnd = f
   const { height } = useWindowDimensions();
   const [mounted, setMounted] = useState(visible);
   const t = useSharedValue(0);
+  const live = useRef({ onClose, visible });
+
+  useEffect(() => {
+    live.current = { onClose, visible };
+  });
+
+  // AMI-231: mounted sheets (open or sliding out) block root modals; see `sheet-stack.ts`.
+  useEffect(() => {
+    if (!mounted) return undefined;
+    return sheetStack.register({ close: () => live.current.onClose(), isVisible: () => live.current.visible });
+  }, [mounted]);
 
   useEffect(() => {
     if (visible) {

@@ -11,7 +11,7 @@ import { createApp } from "../src/app";
 import { createDb } from "../src/db";
 import { attendanceDay } from "../src/db/schema";
 import type { MirraEnv } from "../src/env";
-import { addDays } from "../src/lib/dates";
+import { addDays, clientDateOr } from "../src/lib/dates";
 import { isMissedYesterday, plannedWorkoutOn } from "../src/services/missed-day";
 import { createMemoryD1 } from "./lib/memory-d1";
 
@@ -36,6 +36,16 @@ assert.equal(plannedWorkoutOn(week, "2026-12-13"), true);
 assert.equal(plannedWorkoutOn(week, "2026-12-08"), false);
 assert.equal(plannedWorkoutOn([], "2026-12-08"), false);
 console.log("ok  plannedWorkoutOn: exact date, weekday fallback, empty plan");
+
+// ── AMI-231: device date wins when valid; else the profile-timezone today ───────
+assert.equal(clientDateOr("2026-12-04", "2026-12-03"), "2026-12-04");
+assert.equal(clientDateOr(undefined, "2026-12-03"), "2026-12-03");
+assert.equal(clientDateOr("", "2026-12-03"), "2026-12-03");
+assert.equal(clientDateOr("2026-13-01", "2026-12-03"), "2026-12-03");
+assert.equal(clientDateOr("2026-02-30", "2026-12-03"), "2026-12-03");
+assert.equal(clientDateOr("12/04/2026", "2026-12-03"), "2026-12-03");
+assert.equal(clientDateOr("2026-12-04T00:00", "2026-12-03"), "2026-12-03");
+console.log("ok  clientDateOr: valid device date wins; missing / malformed / impossible → profile tz");
 
 // ── Contract: old servers omit the field ─────────────────────────────────────
 const legacy = TodayResponseSchema.parse({
@@ -124,6 +134,12 @@ const run = async () => {
   // Yesterday was a rest day: false whatever the history says.
   assert.equal((await today(user, afterRest)).missedYesterday, false);
   console.log("ok  yesterday was a rest day: false");
+
+  // Travel: profile tz is UTC, device is a day ahead. Yesterday follows the device date.
+  assert.equal((await today(user, addDays(afterLift, 1))).missedYesterday, false, "device day after: lift day is 2 days back");
+  const bad = await callAs(user)("GET", "/v1/today?date=not-a-date");
+  assert.equal(bad.status, 200, "malformed date falls back to the profile timezone, no 400");
+  console.log("ok  device date drives yesterday; malformed date → 200 on profile tz");
 
   // Another user's history never leaks.
   assert.equal((await today("missed-other", afterLift)).missedYesterday, false);

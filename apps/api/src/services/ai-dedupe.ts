@@ -30,14 +30,21 @@ export const canonicalJson = (value: unknown): string => {
   return JSON.stringify(value ?? null);
 };
 
+/**
+ * `stateToken` (AMI-231): fingerprint of the data the answer depends on (plan / meal day). Mixed
+ * into the body hash only: the same body after the plan changed is a new question. An explicit
+ * `Idempotency-Key` stays a pure retry key (a retry of the same tap must replay, never charge twice).
+ */
 export const dedupeKeyOf = async (
   feature: string,
   idempotencyKey: string | null | undefined,
   body: unknown,
+  stateToken?: string | null,
 ): Promise<string> => {
   const header = idempotencyKey?.trim();
   if (header) return `${feature}:idem:${header.slice(0, 200)}`;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalJson(body)));
+  const hashed = stateToken ? { body, state: stateToken } : body;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalJson(hashed)));
   return `${feature}:body:${hex(digest)}`;
 };
 
@@ -48,13 +55,15 @@ export type DedupeInput = {
   feature: string;
   idempotencyKey?: string | null;
   body: unknown;
+  /** See `dedupeKeyOf`. Set for features whose answer depends on mutable plan state. */
+  stateToken?: string | null;
   nowMs?: number;
 };
 
 export const withAiDedupe = async <T>(db: AppDB, input: DedupeInput, run: () => Promise<T>): Promise<T> => {
   const d1 = raw(db);
   const now = input.nowMs ?? Date.now();
-  const key = await dedupeKeyOf(input.feature, input.idempotencyKey, input.body);
+  const key = await dedupeKeyOf(input.feature, input.idempotencyKey, input.body, input.stateToken);
 
   await d1
     .prepare("DELETE FROM ai_request_dedupe WHERE user_id = ?1 AND created_at < ?2")
@@ -73,7 +82,13 @@ export const withAiDedupe = async <T>(db: AppDB, input: DedupeInput, run: () => 
     if (existing.status === "pending" && age < PENDING_STALE_MS) {
       throw conflict("Still working on that. Try again in a moment.");
     }
-    await d1.prepare("DELETE FROM ai_request_dedupe WHERE user_id = ?1 AND dedupe_key = ?2").bind(input.userId, key).run();
+    // Compare-and-delete: only the exact row read above. A faster request may already have swept
+    // it and claimed a fresh row; deleting by key alone would remove that claim and both would run
+    // (and charge). Here the DELETE is a no-op and our INSERT below loses → 409.
+    await d1
+      .prepare("DELETE FROM ai_request_dedupe WHERE user_id = ?1 AND dedupe_key = ?2 AND created_at = ?3 AND status = ?4")
+      .bind(input.userId, key, existing.created_at, existing.status)
+      .run();
   }
 
   const claim = await d1
@@ -89,16 +104,19 @@ export const withAiDedupe = async <T>(db: AppDB, input: DedupeInput, run: () => 
   try {
     result = await run();
   } catch (err) {
+    // Only our own pending claim (same created_at), never a newer one.
     await d1
-      .prepare("DELETE FROM ai_request_dedupe WHERE user_id = ?1 AND dedupe_key = ?2")
-      .bind(input.userId, key)
+      .prepare("DELETE FROM ai_request_dedupe WHERE user_id = ?1 AND dedupe_key = ?2 AND created_at = ?3 AND status = 'pending'")
+      .bind(input.userId, key, now)
       .run()
       .catch(() => undefined);
     throw err;
   }
   await d1
-    .prepare("UPDATE ai_request_dedupe SET status = 'done', response_json = ?3, created_at = ?4 WHERE user_id = ?1 AND dedupe_key = ?2")
-    .bind(input.userId, key, JSON.stringify(result), Date.now())
+    .prepare(
+      "UPDATE ai_request_dedupe SET status = 'done', response_json = ?3, created_at = ?4 WHERE user_id = ?1 AND dedupe_key = ?2 AND created_at = ?5 AND status = 'pending'",
+    )
+    .bind(input.userId, key, JSON.stringify(result), Date.now(), now)
     .run()
     .catch((e) => console.warn("[ai-dedupe] store failed", e instanceof Error ? e.message : e));
   return result;

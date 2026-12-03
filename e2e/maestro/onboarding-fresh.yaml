@@ -18,11 +18,15 @@ name: onboarding-fresh
 # The total is only final once sex is known (cycle is female-only): 19 until "Female", then 20.
 # The total is only true once sex is known (cycle is female-only): 19 → 20 after "Female".
 - assertVisible: "Question 1 of \\d+, You"
+- waitForAnimationToEnd
+- takeScreenshot: q01-you
 - assertVisible: "What's the goal\\?"
 - takeScreenshot: 02-goal
 - tapOn: "Lose fat"
 
 - assertVisible: "Question 2 of \\d+, You"
+- waitForAnimationToEnd
+- takeScreenshot: q02-you
 - tapOn:
     text: "Months"
     retryTapIfNoChange: false
@@ -36,18 +40,26 @@ name: onboarding-fresh
 - extendedWaitUntil:
     visible: "Question 3 of \\d+, You"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q03-you
 - takeScreenshot: 04-sex
 - tapOn: "Female"
 
 - assertVisible: "Question 4 of 20, You"
+- waitForAnimationToEnd
+- takeScreenshot: q04-you
 - tapOn: "29"
 - assertVisible: "29 years"
 - tapOn: "Next"
 
 - assertVisible: "Question 5 of 20, You"
+- waitForAnimationToEnd
+- takeScreenshot: q05-you
 - tapOn: "Next"
 
 - assertVisible: "Question 6 of 20, You"
+- waitForAnimationToEnd
+- takeScreenshot: q06-you
 - tapOn:
     text: "Next"
     retryTapIfNoChange: false
@@ -65,6 +77,8 @@ name: onboarding-fresh
 - extendedWaitUntil:
     visible: "Question 7 of 20, You"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q07-you
 # Back from the question after a give-back skips the give-back.
 - tapOn: "Go back"
 - assertVisible: "Question 6 of 20, You"
@@ -76,6 +90,8 @@ name: onboarding-fresh
 - tapOn: "Next"
 
 - assertVisible: "Question 8 of 20, You"
+- waitForAnimationToEnd
+- takeScreenshot: q08-you
 - tapOn:
     text: "Steady, .*"
     retryTapIfNoChange: false
@@ -89,9 +105,13 @@ name: onboarding-fresh
 - extendedWaitUntil:
     visible: "Question 9 of 20, You"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q09-you
 - tapOn: "Toned"
 
 - assertVisible: "Question 10 of 20, You"
+- waitForAnimationToEnd
+- takeScreenshot: q10-you
 - tapOn: "Glutes"
 - tapOn:
     text: "Next"
@@ -106,13 +126,19 @@ name: onboarding-fresh
 - extendedWaitUntil:
     visible: "Question 11 of 20, Training"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q11-training
 - takeScreenshot: 07-equipment
 - tapOn: "Next"
 
 - assertVisible: "Question 12 of 20, Training"
+- waitForAnimationToEnd
+- takeScreenshot: q12-training
 - tapOn: "Next"
 
 - assertVisible: "Question 13 of 20, Training"
+- waitForAnimationToEnd
+- takeScreenshot: q13-training
 # Give-backs last 2.4 s: skip the runner's 1.2 s re-tap watch so the wait below catches R4.
 - tapOn:
     text: "45 min"
@@ -126,10 +152,14 @@ name: onboarding-fresh
 - extendedWaitUntil:
     visible: "Question 14 of 20, Training"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q14-training
 - tapOn: "Desk job"
 - tapOn: "Next"
 
 - assertVisible: "Question 15 of 20, Training"
+- waitForAnimationToEnd
+- takeScreenshot: q15-training
 - tapOn: "More info"
 - assertVisible: "Nothing's tracked\\."
 - takeScreenshot: 08-cycle-info
@@ -137,12 +167,16 @@ name: onboarding-fresh
 
 # ── PLAN ───────────────────────────────────────────────────────────────
 - assertVisible: "Question 16 of 20, Plan"
+- waitForAnimationToEnd
+- takeScreenshot: q16-plan
 - assertVisible:
     text: "Next"
     enabled: true
 - tapOn: "Next"
 
 - assertVisible: "Question 17 of 20, Plan"
+- waitForAnimationToEnd
+- takeScreenshot: q17-plan
 - tapOn: "Peanuts"
 - tapOn:
     text: "Next"
@@ -157,14 +191,20 @@ name: onboarding-fresh
 - extendedWaitUntil:
     visible: "Question 18 of 20, Plan"
     timeout: 8000
+- waitForAnimationToEnd
+- takeScreenshot: q18-plan
 - tapOn: "American"
 - tapOn: "Next"
 
 - assertVisible: "Question 19 of 20, Plan"
+- waitForAnimationToEnd
+- takeScreenshot: q19-plan
 - takeScreenshot: 10-trainer
 - tapOn: "Next"
 
 - assertVisible: "Question 20 of 20, Plan"
+- waitForAnimationToEnd
+- takeScreenshot: q20-plan
 - tapOn: "Skip"
 
 - runFlow: subflows/commit-tail.yaml

@@ -20,7 +20,7 @@ export type TileItem<Id extends string> = {
 /** `md` = s07c / s09f (76 pt, 44 pt disc, 16 pt label); `sm` = s09h cuisine (64 pt, 36 pt disc). */
 const SIZES = {
   md: { h: 76, disc: 44, icon: 22, label: 16, line: 20, pad: 14, gap: 12 },
-  sm: { h: 64, disc: 36, icon: 18, label: 14, line: 18, pad: 12, gap: 12 },
+  sm: { h: 64, disc: 36, icon: 18, label: 14, line: 18, pad: 12, gap: 8 },
 } as const;
 
 type Props<Id extends string> = {

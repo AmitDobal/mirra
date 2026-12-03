@@ -1,6 +1,6 @@
 import { router, useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 
 import { onboardingCopy } from "@/content/onboarding";
 import { brandChrome, brandCopy } from "@/content/onboarding-v3/brand";
@@ -26,7 +26,7 @@ import { isGoogleAuthHandoff } from "@/lib/auth/funnel-nav";
 import { logger } from "@/lib/logger";
 import { getPurchases } from "@/lib/purchases";
 import { layout } from "@/theme/r5";
-import { Button, Enter, Screen, Txt, Volt } from "@/ui/kit";
+import { Enter, Screen, Txt, Volt } from "@/ui/kit";
 
 const devAuthAllowed = devTesterAllowed();
 const VOLT = 120;
@@ -140,14 +140,17 @@ const AuthScreen = () => {
           <AuthPlanCard title={planTitle} />
         </Enter>
         {devAuthAllowed ? (
-          <Button
-            label={paywallIntent ? c.devTesterPaywall : c.devTester}
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={c.devTester}
-            variant="ghost"
-            size="md"
-            disabled={busy}
             onPress={handleDevTester}
-          />
+            disabled={busy}
+            style={styles.dev}
+          >
+            <Txt role="bodySm" ink="accent" center>
+              {paywallIntent ? c.devTesterPaywall : c.devTester}
+            </Txt>
+          </Pressable>
         ) : null}
       </View>
       <AuthLoadingOverlay visible={busy} body={applePending ? c.loadingBodyApple : undefined} />
@@ -158,6 +161,8 @@ const AuthScreen = () => {
 const styles = StyleSheet.create({
   body: { flex: 1, alignItems: "center", justifyContent: "center", gap: layout.gutter },
   card: { alignSelf: "stretch", marginTop: layout.gutter },
+  // Day-test builds only: 44 pt target, wraps instead of truncating.
+  dev: { minHeight: layout.tapMin, justifyContent: "center" },
 });
 
 export default AuthScreen;

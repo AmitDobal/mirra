@@ -51,7 +51,10 @@ export const WeekRevealPlan = ({ hero, rows, delays, durationMs, rise }: Props) 
           <Txt role="subhead" numberOfLines={1} style={styles.rowTitle}>
             {r.title}
           </Txt>
-          <Tag label={r.mins} />
+          {/* Tag aligns itself to the start of its column; the wrapper centres it in the row. */}
+          <View>
+            <Tag label={r.mins} />
+          </View>
         </View>
       </RevealRise>
     ))}
